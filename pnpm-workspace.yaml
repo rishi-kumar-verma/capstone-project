@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - services/*
+  - packages/*
+  - e2e
+
+# Only these dependencies may run install scripts (pnpm 10 blocks the rest).
+onlyBuiltDependencies:
+  - esbuild
+  - dd-trace
+  - "@datadog/native-appsec"
+  - "@datadog/native-iast-taint-tracking"
+  - "@datadog/native-metrics"
+  - "@datadog/pprof"
+  - "@datadog/wasm-js-rewriter"

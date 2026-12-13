@@ -1,0 +1,17 @@
+node_modules/
+dist/
+bin/
+coverage/
+coverage.out
+.turbo/
+*.log
+.env
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+e2e/cypress/screenshots/
+e2e/cypress/videos/

@@ -1,0 +1,24 @@
+# uv workspace root (virtual: not a package itself).
+[tool.uv.workspace]
+members = [
+  "packages/contracts-py",
+  "packages/platform-py",
+  "services/compliance-documents",
+  "services/partner-coordination",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "httpx>=0.28",
+  "ruff>=0.9",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["packages/contracts-py/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
