@@ -146,6 +146,12 @@ jobs:
       - name: Start the stack
         run: |
           cp .env.example .env
+          # Pull the third-party images first, with retries: a registry's passing 502 once failed the job.
+          for attempt in 1 2 3; do
+            $COMPOSE pull --ignore-buildable --quiet && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::image pull failed (attempt $attempt), retrying in 20 s"; sleep 20
+          done
           $COMPOSE up -d --no-build --wait --wait-timeout 600
 
       - name: Integration tests
