@@ -4,5 +4,6 @@ use (
 	./contracts/go
 	./platform/observability/go
 	./services/backoffice-go
+	./services/property-go
 	./services/transaction-go
 )

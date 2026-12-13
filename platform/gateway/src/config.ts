@@ -6,6 +6,7 @@ export const SERVICE_NAMES = [
   "partner-python",
   "commission-node",
   "backoffice-go",
+  "property-go",
 ] as const;
 export type ServiceName = (typeof SERVICE_NAMES)[number];
 
@@ -36,6 +37,7 @@ const DEFAULT_PORTS: Record<ServiceName, number> = {
   "partner-python": 9103,
   "commission-node": 9104,
   "backoffice-go": 9105,
+  "property-go": 9106,
 };
 
 const DEFAULT_EXPERIMENTS: Experiment[] = [{ name: "timeline-layout", variants: ["control", "compact"] }];

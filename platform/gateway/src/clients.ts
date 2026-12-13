@@ -6,6 +6,7 @@ import {
   transaction,
   TransactionService,
   PartnerService,
+  PropertyService,
 } from "@brokerflow/contracts";
 import { callThrift, type ServiceModule } from "@brokerflow/observability";
 import type { GatewayConfig, ServiceName } from "./config.js";
@@ -38,6 +39,7 @@ const MODULES: Record<ServiceName, ServiceModule<HealthClient>> = {
   "partner-python": PartnerService as never,
   "commission-node": CommissionService as never,
   "backoffice-go": BackofficeService as never,
+  "property-go": PropertyService as never,
 };
 
 type TransactionClient = InstanceType<typeof TransactionService.Client>;

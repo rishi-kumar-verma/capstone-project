@@ -28,13 +28,14 @@ spec:
     - PARTNER_PYTHON_URL
     - COMMISSION_NODE_URL
     - BACKOFFICE_GO_URL
+    - PROPERTY_GO_URL
     - APP_ENV
     - SERVICE_VERSION
     - OTEL_EXPORTER_OTLP_ENDPOINT
     - OTEL_SERVICE_NAME
     - OTEL_SEMCONV_STABILITY_OPT_IN
   secrets: [JWT_SECRET, DEMO_USER_PASSWORD]
-  dependsOn: [transaction-go, compliance-node, partner-python, commission-node, backoffice-go]
+  dependsOn: [transaction-go, compliance-node, partner-python, commission-node, backoffice-go, property-go]
   resources:
     cpu: 250m
     memory: 256Mi

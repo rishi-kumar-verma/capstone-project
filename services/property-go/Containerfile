@@ -1,0 +1,20 @@
+# Build context: repository root.  podman build -f services/property-go/Containerfile .
+FROM docker.io/library/golang:1.27-bookworm AS build
+ENV CGO_ENABLED=0 GOWORK=off GOTOOLCHAIN=local
+WORKDIR /src
+COPY contracts/go contracts/go
+COPY platform/observability/go platform/observability/go
+COPY services/property-go/go.mod services/property-go/go.sum services/property-go/
+WORKDIR /src/services/property-go
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY services/property-go .
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    go build -trimpath -ldflags="-s -w" -o /out/service ./cmd/property-go
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/service /service
+ENV PORT=9106
+EXPOSE 9106
+USER nonroot
+HEALTHCHECK --interval=10s --timeout=3s --retries=6 CMD ["/service", "healthcheck"]
+ENTRYPOINT ["/service"]

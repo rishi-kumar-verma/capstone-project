@@ -39,6 +39,7 @@ services:
       PARTNER_DB_PASSWORD: ${PARTNER_DB_PASSWORD:?}
       COMMISSION_DB_PASSWORD: ${COMMISSION_DB_PASSWORD:?}
       BACKOFFICE_DB_PASSWORD: ${BACKOFFICE_DB_PASSWORD:?}
+      PROPERTY_DB_PASSWORD: ${PROPERTY_DB_PASSWORD:?}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -142,6 +143,20 @@ services:
       <<: *healthcheck-timing
       test: ["CMD", "/service", "healthcheck"]
 
+  property-go:
+    <<: *domain-service
+    build:
+      context: ../..
+      dockerfile: services/property-go/Containerfile
+    image: localhost/brokerflow/property-go:${BROKERFLOW_VERSION:-0.1.0}
+    environment:
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: property-go
+      DATABASE_URL: postgresql://property:${PROPERTY_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "/service", "healthcheck"]
+
   gateway:
     build:
       context: ../..
@@ -165,6 +180,8 @@ services:
       commission-node:
         condition: service_started
       backoffice-go:
+        condition: service_started
+      property-go:
         condition: service_started
     healthcheck:
       <<: *healthcheck-timing

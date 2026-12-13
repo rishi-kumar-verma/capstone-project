@@ -32,13 +32,14 @@ browser ──► bff (Koa, :8080) ──► gateway (Koa, :8081, /api/v3) ─�
             serves the React app
 ```
 
-| Service | Language | Port | Schema | First pass |
+| Service | Language | Port | Schema | Phase 1 |
 |---|---|---|---|---|
 | `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions |
 | `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events |
-| `services/partner-python` | Python | 9103 | `partner` | Health + `partner_tasks` table |
-| `services/commission-node` | Node.js (TS) | 9104 | `commission` | Health + `commission_plans` table |
-| `services/backoffice-go` | Go | 9105 | `backoffice` | Health + `agents` table |
+| `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks and status history |
+| `services/commission-node` | Node.js (TS) | 9104 | `commission` | Health; commission plans, calculations (maker-checker), payouts |
+| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, teams, agents, licenses |
+| `services/property-go` | Go | 9106 | `property` | Health; properties, listings, showings, offers |
 
 The design is in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md).
 The SRS edits are in [docs/srs-changes.md](docs/srs-changes.md).
