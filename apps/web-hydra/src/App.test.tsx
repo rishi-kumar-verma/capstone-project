@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { AppRoutes, SessionLoader } from "./App";
 import { admin, coordinator, finance, flags, mockFetch, sampleTransaction, sessionView } from "./test-utils";
 
@@ -18,6 +18,12 @@ function renderApp(path: string) {
 }
 
 describe("App", () => {
+  // The lazy dashboard pulls in Recharts; transforming it on first import can take seconds on a busy
+  // machine. Warm it here so the test below checks lazy loading, not the transform's speed.
+  beforeAll(async () => {
+    await import("./pages/DashboardPage");
+  }, 60_000);
+
   it("sends anonymous users to the login page, then back where they were", async () => {
     let signedIn = false;
     mockFetch({
