@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
-import { api, errorMessage, type DealList } from "../api";
-import { DEAL_STATUSES, formatDate } from "../format";
+import { api, errorMessage, type TransactionList } from "../api";
+import { TRANSACTION_STATUSES, formatDate } from "../format";
 import { useSession } from "../session";
 
-export function DealsPage() {
+export function TransactionsPage() {
   const { user } = useSession();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
@@ -13,7 +13,7 @@ export function DealsPage() {
 
   const [draftQ, setDraftQ] = useState(q);
   const [draftStatus, setDraftStatus] = useState(status);
-  const [data, setData] = useState<DealList>();
+  const [data, setData] = useState<TransactionList>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +22,7 @@ export function DealsPage() {
     setLoading(true);
     setError(undefined);
     api
-      .listDeals({ q, status, page })
+      .listTransactions({ q, status, page })
       .then((result) => !cancelled && setData(result))
       .catch((err: unknown) => !cancelled && setError(errorMessage(err)))
       .finally(() => !cancelled && setLoading(false));
@@ -52,21 +52,21 @@ export function DealsPage() {
     <>
       <div className="page__header">
         <div>
-          <h1>Deals</h1>
+          <h1>Transactions</h1>
           <p className="muted">Every accepted offer and where it stands.</p>
         </div>
         {user?.role === "coordinator" && (
-          <Link to="/deals/new" className="btn btn--primary">
-            New deal
+          <Link to="/transactions/new" className="btn btn--primary">
+            New transaction
           </Link>
         )}
       </div>
 
       <form className="filters" role="search" onSubmit={apply}>
         <div className="field field--inline">
-          <label htmlFor="deal-search">Search</label>
+          <label htmlFor="transaction-search">Search</label>
           <input
-            id="deal-search"
+            id="transaction-search"
             type="search"
             value={draftQ}
             placeholder="Address or office"
@@ -74,10 +74,10 @@ export function DealsPage() {
           />
         </div>
         <div className="field field--inline">
-          <label htmlFor="deal-status">Status</label>
-          <select id="deal-status" value={draftStatus} onChange={(e) => setDraftStatus(e.target.value)}>
+          <label htmlFor="transaction-status">Status</label>
+          <select id="transaction-status" value={draftStatus} onChange={(e) => setDraftStatus(e.target.value)}>
             <option value="">All statuses</option>
-            {Object.entries(DEAL_STATUSES).map(([value, label]) => (
+            {Object.entries(TRANSACTION_STATUSES).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -95,11 +95,11 @@ export function DealsPage() {
         </p>
       )}
 
-      {loading && !data && <p className="muted">Loading deals…</p>}
+      {loading && !data && <p className="muted">Loading transactions…</p>}
 
       {data && data.items.length === 0 && (
         <div className="empty">
-          <p>{filtered ? "No deals match these filters." : "No deals yet."}</p>
+          <p>{filtered ? "No transactions match these filters." : "No transactions yet."}</p>
         </div>
       )}
 
@@ -107,7 +107,7 @@ export function DealsPage() {
         <div className="card card--flush" aria-busy={loading}>
           <div className="table-wrap">
             <table className="table">
-              <caption className="sr-only">Deals, page {data.page.page}</caption>
+              <caption className="sr-only">Transactions, page {data.page.page}</caption>
               <thead>
                 <tr>
                   <th scope="col">Property</th>
@@ -124,7 +124,7 @@ export function DealsPage() {
                 {data.items.map((d) => (
                   <tr key={d.id}>
                     <td>
-                      <Link to={`/deals/${d.id}`} className="table__primary">
+                      <Link to={`/transactions/${d.id}`} className="table__primary">
                         {d.propertyAddress}
                       </Link>
                     </td>
@@ -133,7 +133,7 @@ export function DealsPage() {
                       <time dateTime={d.closingDate}>{formatDate(d.closingDate)}</time>
                     </td>
                     <td>
-                      <span className={`chip chip--${d.status}`}>{DEAL_STATUSES[d.status] ?? d.status}</span>
+                      <span className={`chip chip--${d.status}`}>{TRANSACTION_STATUSES[d.status] ?? d.status}</span>
                     </td>
                     <td>
                       <span className="progress-cell">

@@ -46,10 +46,10 @@ in `deploy/podman/.env`.
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Create deals, mark milestones done |
-| `compliance` | Compliance reviewer | Read deals |
-| `finance` | Finance | Read deals |
-| `office` | Office manager | Read deals |
+| `coordinator` | Transaction coordinator | Create transactions, mark milestones done |
+| `compliance` | Compliance reviewer | Read transactions |
+| `finance` | Finance | Read transactions |
+| `office` | Office manager | Read transactions |
 
 ## Everyday commands
 
@@ -74,13 +74,13 @@ npm run stack:ps                                   # every container "healthy"
 curl -s http://127.0.0.1:8081/healthz          # {"status":"ok"}
 ```
 
-Then sign in at http://127.0.0.1:8080 as `coordinator`, create a deal and open it. The timeline
+Then sign in at http://127.0.0.1:8080 as `coordinator`, create a transaction and open it. The timeline
 shows six milestones. **System** in the top bar shows the health of all five services.
 
 ## Database layout
 
 `deploy/podman/postgres/init.sh` runs once on an empty volume. It creates one login role and one
-schema per service (`deal`, `compliance`, `partner`, `commission`, `agentops`). Each role owns its schema,
+schema per service (`transaction`, `compliance`, `partner`, `commission`, `backoffice`). Each role owns its schema,
 has `search_path` set to it, and `PUBLIC` loses its default rights. Each service runs its own
 migrations at startup.
 

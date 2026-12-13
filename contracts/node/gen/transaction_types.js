@@ -13,7 +13,7 @@ const common_ttypes = require('./common_types.js');
 
 
 const ttypes = module.exports = {};
-ttypes.DealStatus = {
+ttypes.TransactionStatus = {
   '1' : 'ACTIVE',
   'ACTIVE' : 1,
   '2' : 'CLOSED',
@@ -404,7 +404,7 @@ const Milestone = module.exports.Milestone = class {
   }
 
 };
-const DealSummary = module.exports.DealSummary = class {
+const TransactionSummary = module.exports.TransactionSummary = class {
   constructor(args) {
     this.total = null;
     this.done = null;
@@ -481,7 +481,7 @@ const DealSummary = module.exports.DealSummary = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealSummary');
+      output.writeStructBegin('TransactionSummary');
       if (this.total !== null && this.total !== undefined) {
         output.writeFieldBegin('total', Thrift.Type.I32, 1);
         output.writeI32(this.total);
@@ -511,7 +511,7 @@ const DealSummary = module.exports.DealSummary = class {
   }
 
 };
-const Deal = module.exports.Deal = class {
+const Transaction = module.exports.Transaction = class {
   constructor(args) {
     this.id = null;
     this.propertyAddress = null;
@@ -553,7 +553,7 @@ const Deal = module.exports.Deal = class {
         this.milestones = Thrift.copyList(args.milestones, [ttypes.Milestone]);
       }
       if (args.summary !== undefined && args.summary !== null) {
-        this.summary = new ttypes.DealSummary(args.summary);
+        this.summary = new ttypes.TransactionSummary(args.summary);
       }
       if (args.createdAt !== undefined && args.createdAt !== null) {
         this.createdAt = args.createdAt;
@@ -656,7 +656,7 @@ const Deal = module.exports.Deal = class {
           break;
           case 10:
           if (ftype == Thrift.Type.STRUCT) {
-            this.summary = new ttypes.DealSummary();
+            this.summary = new ttypes.TransactionSummary();
             this.summary[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -684,7 +684,7 @@ const Deal = module.exports.Deal = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('Deal');
+      output.writeStructBegin('Transaction');
       if (this.id !== null && this.id !== undefined) {
         output.writeFieldBegin('id', Thrift.Type.STRING, 1);
         output.writeString(this.id);
@@ -763,7 +763,7 @@ const Deal = module.exports.Deal = class {
   }
 
 };
-const CreateDealRequest = module.exports.CreateDealRequest = class {
+const CreateTransactionRequest = module.exports.CreateTransactionRequest = class {
   constructor(args) {
     this.propertyAddress = null;
     this.office = null;
@@ -860,7 +860,7 @@ const CreateDealRequest = module.exports.CreateDealRequest = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('CreateDealRequest');
+      output.writeStructBegin('CreateTransactionRequest');
       if (this.propertyAddress !== null && this.propertyAddress !== undefined) {
         output.writeFieldBegin('propertyAddress', Thrift.Type.STRING, 1);
         output.writeString(this.propertyAddress);
@@ -902,7 +902,7 @@ const CreateDealRequest = module.exports.CreateDealRequest = class {
   }
 
 };
-const DealFilter = module.exports.DealFilter = class {
+const TransactionFilter = module.exports.TransactionFilter = class {
   constructor(args) {
     this.status = null;
     this.query = null;
@@ -957,7 +957,7 @@ const DealFilter = module.exports.DealFilter = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealFilter');
+      output.writeStructBegin('TransactionFilter');
       if (this.status !== null && this.status !== undefined) {
         output.writeFieldBegin('status', Thrift.Type.I32, 1);
         output.writeI32(this.status);
@@ -977,13 +977,13 @@ const DealFilter = module.exports.DealFilter = class {
   }
 
 };
-const DealPage = module.exports.DealPage = class {
+const TransactionPage = module.exports.TransactionPage = class {
   constructor(args) {
     this.items = null;
     this.page = null;
     if (args) {
       if (args.items !== undefined && args.items !== null) {
-        this.items = Thrift.copyList(args.items, [ttypes.Deal]);
+        this.items = Thrift.copyList(args.items, [ttypes.Transaction]);
       }
       if (args.page !== undefined && args.page !== null) {
         this.page = new common_ttypes.PageInfo(args.page);
@@ -1010,7 +1010,7 @@ const DealPage = module.exports.DealPage = class {
             const _size20 = _rtmp321.size || 0;
             for (let _i22 = 0; _i22 < _size20; ++_i22) {
               let elem23 = null;
-              elem23 = new ttypes.Deal();
+              elem23 = new ttypes.Transaction();
               elem23[Symbol.for("read")](input);
               this.items.push(elem23);
             }
@@ -1042,7 +1042,7 @@ const DealPage = module.exports.DealPage = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealPage');
+      output.writeStructBegin('TransactionPage');
       if (this.items !== null && this.items !== undefined) {
         output.writeFieldBegin('items', Thrift.Type.LIST, 1);
         output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
@@ -1071,12 +1071,12 @@ const DealPage = module.exports.DealPage = class {
 };
 const CompleteMilestoneRequest = module.exports.CompleteMilestoneRequest = class {
   constructor(args) {
-    this.dealId = null;
+    this.transactionId = null;
     this.milestoneId = null;
     this.evidence = null;
     if (args) {
-      if (args.dealId !== undefined && args.dealId !== null) {
-        this.dealId = args.dealId;
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
       }
       if (args.milestoneId !== undefined && args.milestoneId !== null) {
         this.milestoneId = args.milestoneId;
@@ -1101,7 +1101,7 @@ const CompleteMilestoneRequest = module.exports.CompleteMilestoneRequest = class
         switch (fid) {
           case 1:
           if (ftype == Thrift.Type.STRING) {
-            this.dealId = input.readString();
+            this.transactionId = input.readString();
           } else {
             input.skip(ftype);
           }
@@ -1136,9 +1136,9 @@ const CompleteMilestoneRequest = module.exports.CompleteMilestoneRequest = class
     output.incrementRecursionDepth();
     try {
       output.writeStructBegin('CompleteMilestoneRequest');
-      if (this.dealId !== null && this.dealId !== undefined) {
-        output.writeFieldBegin('dealId', Thrift.Type.STRING, 1);
-        output.writeString(this.dealId);
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 1);
+        output.writeString(this.transactionId);
         output.writeFieldEnd();
       }
       if (this.milestoneId !== null && this.milestoneId !== undefined) {

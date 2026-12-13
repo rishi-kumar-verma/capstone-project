@@ -4,6 +4,6 @@
   "private": true,
   "description": "Generated Python Thrift code for BrokerFlow Nexus (DO NOT EDIT src/).",
   "scripts": {
-    "build": "uv run --package brokerflow-contracts python -c \"import brokerflow_contracts.deal.DealService\""
+    "build": "uv run --package brokerflow-contracts python -c \"import brokerflow_contracts.transaction.TransactionService\""
   }
 }

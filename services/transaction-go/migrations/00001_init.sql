@@ -1,5 +1,5 @@
 -- +goose Up
-CREATE TABLE deals (
+CREATE TABLE transactions (
     id               uuid PRIMARY KEY,
     request_id       text UNIQUE,
     property_address text        NOT NULL,
@@ -11,22 +11,22 @@ CREATE TABLE deals (
     created_at       timestamptz NOT NULL DEFAULT now(),
     updated_at       timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX deals_status_idx ON deals (status);
-CREATE INDEX deals_created_at_idx ON deals (created_at DESC);
+CREATE INDEX transactions_status_idx ON transactions (status);
+CREATE INDEX transactions_created_at_idx ON transactions (created_at DESC);
 
 CREATE TABLE parties (
-    deal_id      uuid     NOT NULL REFERENCES deals (id) ON DELETE CASCADE,
+    transaction_id      uuid     NOT NULL REFERENCES transactions (id) ON DELETE CASCADE,
     position     smallint NOT NULL,
     role         smallint NOT NULL,
     name         text     NOT NULL,
     email        text,
     organization text,
-    PRIMARY KEY (deal_id, position)
+    PRIMARY KEY (transaction_id, position)
 );
 
 CREATE TABLE milestones (
     id           uuid PRIMARY KEY,
-    deal_id      uuid       NOT NULL REFERENCES deals (id) ON DELETE CASCADE,
+    transaction_id      uuid       NOT NULL REFERENCES transactions (id) ON DELETE CASCADE,
     type         smallint   NOT NULL,
     title        text       NOT NULL,
     due_date     date       NOT NULL,
@@ -36,10 +36,10 @@ CREATE TABLE milestones (
     evidence     text,
     completed_at timestamptz,
     completed_by text,
-    UNIQUE (deal_id, type)
+    UNIQUE (transaction_id, type)
 );
 
 -- +goose Down
 DROP TABLE milestones;
 DROP TABLE parties;
-DROP TABLE deals;
+DROP TABLE transactions;

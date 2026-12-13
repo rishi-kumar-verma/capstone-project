@@ -7,7 +7,7 @@ import { useSession } from "../session";
 export function LoginPage() {
   const { user, login } = useSession();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/deals";
+  const from = (location.state as { from?: string } | null)?.from ?? "/transactions";
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();

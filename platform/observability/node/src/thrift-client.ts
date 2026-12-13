@@ -19,7 +19,7 @@ export interface CallOptions {
   headers?: Record<string, string>;
 }
 
-/** Generated service module (e.g. DealService) whose `Client` we instantiate. */
+/** Generated service module (e.g. TransactionService) whose `Client` we instantiate. */
 export interface ServiceModule<TClient> {
   Client: new (...args: never[]) => TClient;
 }

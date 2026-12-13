@@ -33,9 +33,9 @@ function fieldLabel(field: string): string {
 let nextKey = 0;
 const newParty = (role: string): PartyDraft => ({ key: nextKey++, role, name: "", email: "", organization: "" });
 
-export function NewDealPage() {
+export function NewTransactionPage() {
   const navigate = useNavigate();
-  // One key per form: a retried submit (e.g. after a timeout) cannot create the deal twice.
+  // One key per form: a retried submit (e.g. after a timeout) cannot create the transaction twice.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [values, setValues] = useState({ propertyAddress: "", office: "", acceptedDate: "", closingDate: "" });
   const [parties, setParties] = useState<PartyDraft[]>(() => [newParty("buyer"), newParty("seller")]);
@@ -79,7 +79,7 @@ export function NewDealPage() {
     setFieldErrors([]);
     setFormError(undefined);
     try {
-      const deal = await api.createDeal(
+      const transaction = await api.createTransaction(
         {
           ...values,
           propertyAddress: values.propertyAddress.trim(),
@@ -93,7 +93,7 @@ export function NewDealPage() {
         },
         idempotencyKey,
       );
-      navigate(`/deals/${deal.id}`);
+      navigate(`/transactions/${transaction.id}`);
     } catch (err) {
       if (err instanceof ApiError && err.fields.length > 0) setFieldErrors(err.fields);
       else setFormError(errorMessage(err));
@@ -106,10 +106,10 @@ export function NewDealPage() {
       <div className="page__header">
         <div>
           <p className="crumbs">
-            <Link to="/deals">Deals</Link>
+            <Link to="/transactions">Transactions</Link>
           </p>
-          <h1>New deal</h1>
-          <p className="muted">Opening a deal builds its six-milestone timeline from the two dates.</p>
+          <h1>New transaction</h1>
+          <p className="muted">Opening a transaction builds its six-milestone timeline from the two dates.</p>
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export function NewDealPage() {
             <>
               <p>
                 <strong>
-                  Fix {fieldErrors.length} {fieldErrors.length === 1 ? "problem" : "problems"} to create the deal
+                  Fix {fieldErrors.length} {fieldErrors.length === 1 ? "problem" : "problems"} to create the transaction
                 </strong>
               </p>
               <ul>
@@ -276,11 +276,11 @@ export function NewDealPage() {
         </section>
 
         <div className="form__footer">
-          <Link to="/deals" className="btn btn--ghost">
+          <Link to="/transactions" className="btn btn--ghost">
             Cancel
           </Link>
           <button type="submit" className="btn btn--primary" disabled={submitting}>
-            {submitting ? "Creating…" : "Create deal"}
+            {submitting ? "Creating…" : "Create transaction"}
           </button>
         </div>
       </form>

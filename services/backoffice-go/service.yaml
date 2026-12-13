@@ -12,15 +12,15 @@ spec:
   port: 9105
   protocol: thrift-http
   thrift:
-    service: AgentOpsService
-    idl: contracts/thrift/agentops.thrift
+    service: BackofficeService
+    idl: contracts/thrift/backoffice.thrift
     path: /thrift
   health:
     liveness: /healthz
     readiness: /readyz
   datastore:
     kind: postgres
-    schema: agentops
+    schema: backoffice
   env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
   secrets: [DATABASE_URL]
   resources:

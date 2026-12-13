@@ -13,15 +13,15 @@ export function Layout() {
       </a>
       <header className="topbar">
         <div className="topbar__inner">
-          <NavLink to="/deals" className="brand">
+          <NavLink to="/transactions" className="brand">
             <Logo size={24} />
             <span>BrokerFlow Nexus</span>
           </NavLink>
           <nav aria-label="Main" className="nav">
-            <NavLink to="/deals" end>
-              Deals
+            <NavLink to="/transactions" end>
+              Transactions
             </NavLink>
-            {isCoordinator && <NavLink to="/deals/new">New deal</NavLink>}
+            {isCoordinator && <NavLink to="/transactions/new">New transaction</NavLink>}
             {flags.systemStatusPage && <NavLink to="/system">System</NavLink>}
           </nav>
           {user && (

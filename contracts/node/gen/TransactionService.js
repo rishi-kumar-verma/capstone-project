@@ -15,10 +15,10 @@ const common_ttypes = require('./common_types.js');
 const HealthService = require('./HealthService.js');
 const HealthServiceClient = HealthService.Client;
 const HealthServiceProcessor = HealthService.Processor;
-const ttypes = require('./deal_types');
+const ttypes = require('./transaction_types');
 //HELPER FUNCTIONS AND STRUCTURES
 
-const DealService_createDeal_args = class {
+const TransactionService_createTransaction_args = class {
   constructor(args) {
     this.rc = null;
     this.req = null;
@@ -27,7 +27,7 @@ const DealService_createDeal_args = class {
         this.rc = new common_ttypes.RequestContext(args.rc);
       }
       if (args.req !== undefined && args.req !== null) {
-        this.req = new ttypes.CreateDealRequest(args.req);
+        this.req = new ttypes.CreateTransactionRequest(args.req);
       }
     }
   }
@@ -54,7 +54,7 @@ const DealService_createDeal_args = class {
           break;
           case 2:
           if (ftype == Thrift.Type.STRUCT) {
-            this.req = new ttypes.CreateDealRequest();
+            this.req = new ttypes.CreateTransactionRequest();
             this.req[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -75,7 +75,7 @@ const DealService_createDeal_args = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_createDeal_args');
+      output.writeStructBegin('TransactionService_createTransaction_args');
       if (this.rc !== null && this.rc !== undefined) {
         output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
         this.rc[Symbol.for("write")](output);
@@ -95,7 +95,7 @@ const DealService_createDeal_args = class {
   }
 
 };
-const DealService_createDeal_result = class {
+const TransactionService_createTransaction_result = class {
   constructor(args) {
     this.success = null;
     this.invalid = null;
@@ -110,7 +110,7 @@ const DealService_createDeal_result = class {
     }
     if (args) {
       if (args.success !== undefined && args.success !== null) {
-        this.success = new ttypes.Deal(args.success);
+        this.success = new ttypes.Transaction(args.success);
       }
       if (args.invalid !== undefined && args.invalid !== null) {
         this.invalid = args.invalid;
@@ -135,7 +135,7 @@ const DealService_createDeal_result = class {
         switch (fid) {
           case 0:
           if (ftype == Thrift.Type.STRUCT) {
-            this.success = new ttypes.Deal();
+            this.success = new ttypes.Transaction();
             this.success[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -172,7 +172,7 @@ const DealService_createDeal_result = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_createDeal_result');
+      output.writeStructBegin('TransactionService_createTransaction_result');
       if (this.success !== null && this.success !== undefined) {
         output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
         this.success[Symbol.for("write")](output);
@@ -197,16 +197,16 @@ const DealService_createDeal_result = class {
   }
 
 };
-const DealService_getDeal_args = class {
+const TransactionService_getTransaction_args = class {
   constructor(args) {
     this.rc = null;
-    this.dealId = null;
+    this.transactionId = null;
     if (args) {
       if (args.rc !== undefined && args.rc !== null) {
         this.rc = new common_ttypes.RequestContext(args.rc);
       }
-      if (args.dealId !== undefined && args.dealId !== null) {
-        this.dealId = args.dealId;
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
       }
     }
   }
@@ -233,7 +233,7 @@ const DealService_getDeal_args = class {
           break;
           case 2:
           if (ftype == Thrift.Type.STRING) {
-            this.dealId = input.readString();
+            this.transactionId = input.readString();
           } else {
             input.skip(ftype);
           }
@@ -253,15 +253,15 @@ const DealService_getDeal_args = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_getDeal_args');
+      output.writeStructBegin('TransactionService_getTransaction_args');
       if (this.rc !== null && this.rc !== undefined) {
         output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
         this.rc[Symbol.for("write")](output);
         output.writeFieldEnd();
       }
-      if (this.dealId !== null && this.dealId !== undefined) {
-        output.writeFieldBegin('dealId', Thrift.Type.STRING, 2);
-        output.writeString(this.dealId);
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
         output.writeFieldEnd();
       }
       output.writeFieldStop();
@@ -273,7 +273,7 @@ const DealService_getDeal_args = class {
   }
 
 };
-const DealService_getDeal_result = class {
+const TransactionService_getTransaction_result = class {
   constructor(args) {
     this.success = null;
     this.notFound = null;
@@ -283,7 +283,7 @@ const DealService_getDeal_result = class {
     }
     if (args) {
       if (args.success !== undefined && args.success !== null) {
-        this.success = new ttypes.Deal(args.success);
+        this.success = new ttypes.Transaction(args.success);
       }
       if (args.notFound !== undefined && args.notFound !== null) {
         this.notFound = args.notFound;
@@ -305,7 +305,7 @@ const DealService_getDeal_result = class {
         switch (fid) {
           case 0:
           if (ftype == Thrift.Type.STRUCT) {
-            this.success = new ttypes.Deal();
+            this.success = new ttypes.Transaction();
             this.success[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -334,7 +334,7 @@ const DealService_getDeal_result = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_getDeal_result');
+      output.writeStructBegin('TransactionService_getTransaction_result');
       if (this.success !== null && this.success !== undefined) {
         output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
         this.success[Symbol.for("write")](output);
@@ -354,7 +354,7 @@ const DealService_getDeal_result = class {
   }
 
 };
-const DealService_listDeals_args = class {
+const TransactionService_listTransactions_args = class {
   constructor(args) {
     this.rc = null;
     this.filter = null;
@@ -364,7 +364,7 @@ const DealService_listDeals_args = class {
         this.rc = new common_ttypes.RequestContext(args.rc);
       }
       if (args.filter !== undefined && args.filter !== null) {
-        this.filter = new ttypes.DealFilter(args.filter);
+        this.filter = new ttypes.TransactionFilter(args.filter);
       }
       if (args.page !== undefined && args.page !== null) {
         this.page = new common_ttypes.PageRequest(args.page);
@@ -394,7 +394,7 @@ const DealService_listDeals_args = class {
           break;
           case 2:
           if (ftype == Thrift.Type.STRUCT) {
-            this.filter = new ttypes.DealFilter();
+            this.filter = new ttypes.TransactionFilter();
             this.filter[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -423,7 +423,7 @@ const DealService_listDeals_args = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_listDeals_args');
+      output.writeStructBegin('TransactionService_listTransactions_args');
       if (this.rc !== null && this.rc !== undefined) {
         output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
         this.rc[Symbol.for("write")](output);
@@ -448,12 +448,12 @@ const DealService_listDeals_args = class {
   }
 
 };
-const DealService_listDeals_result = class {
+const TransactionService_listTransactions_result = class {
   constructor(args) {
     this.success = null;
     if (args) {
       if (args.success !== undefined && args.success !== null) {
-        this.success = new ttypes.DealPage(args.success);
+        this.success = new ttypes.TransactionPage(args.success);
       }
     }
   }
@@ -472,7 +472,7 @@ const DealService_listDeals_result = class {
         switch (fid) {
           case 0:
           if (ftype == Thrift.Type.STRUCT) {
-            this.success = new ttypes.DealPage();
+            this.success = new ttypes.TransactionPage();
             this.success[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -496,7 +496,7 @@ const DealService_listDeals_result = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_listDeals_result');
+      output.writeStructBegin('TransactionService_listTransactions_result');
       if (this.success !== null && this.success !== undefined) {
         output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
         this.success[Symbol.for("write")](output);
@@ -511,7 +511,7 @@ const DealService_listDeals_result = class {
   }
 
 };
-const DealService_completeMilestone_args = class {
+const TransactionService_completeMilestone_args = class {
   constructor(args) {
     this.rc = null;
     this.req = null;
@@ -568,7 +568,7 @@ const DealService_completeMilestone_args = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_completeMilestone_args');
+      output.writeStructBegin('TransactionService_completeMilestone_args');
       if (this.rc !== null && this.rc !== undefined) {
         output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
         this.rc[Symbol.for("write")](output);
@@ -588,7 +588,7 @@ const DealService_completeMilestone_args = class {
   }
 
 };
-const DealService_completeMilestone_result = class {
+const TransactionService_completeMilestone_result = class {
   constructor(args) {
     this.success = null;
     this.notFound = null;
@@ -603,7 +603,7 @@ const DealService_completeMilestone_result = class {
     }
     if (args) {
       if (args.success !== undefined && args.success !== null) {
-        this.success = new ttypes.Deal(args.success);
+        this.success = new ttypes.Transaction(args.success);
       }
       if (args.notFound !== undefined && args.notFound !== null) {
         this.notFound = args.notFound;
@@ -628,7 +628,7 @@ const DealService_completeMilestone_result = class {
         switch (fid) {
           case 0:
           if (ftype == Thrift.Type.STRUCT) {
-            this.success = new ttypes.Deal();
+            this.success = new ttypes.Transaction();
             this.success[Symbol.for("read")](input);
           } else {
             input.skip(ftype);
@@ -665,7 +665,7 @@ const DealService_completeMilestone_result = class {
   [Symbol.for("write")] (output) {
     output.incrementRecursionDepth();
     try {
-      output.writeStructBegin('DealService_completeMilestone_result');
+      output.writeStructBegin('TransactionService_completeMilestone_result');
       if (this.success !== null && this.success !== undefined) {
         output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
         this.success[Symbol.for("write")](output);
@@ -690,7 +690,7 @@ const DealService_completeMilestone_result = class {
   }
 
 };
-const DealServiceClient = class DealServiceClient extends HealthServiceClient {
+const TransactionServiceClient = class TransactionServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
     this.output = output;
@@ -701,26 +701,26 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
   seqid () { return this._seqid; }
   new_seqid () { return this._seqid += 1; }
 
-  createDeal (rc, req) {
+  createTransaction (rc, req) {
     this._seqid = this.new_seqid();
     const self = this;
     return new Promise((resolve, reject) => {
       self._reqs[self.seqid()] = (error, result) => {
         return error ? reject(error) : resolve(result);
       };
-      self.send_createDeal(rc, req);
+      self.send_createTransaction(rc, req);
     });
   }
 
-  send_createDeal (rc, req) {
+  send_createTransaction (rc, req) {
     const output = new this.pClass(this.output);
     const params = {
       rc: rc,
       req: req
     };
-    const args = new DealService_createDeal_args(params);
+    const args = new TransactionService_createTransaction_args(params);
     try {
-      output.writeMessageBegin('createDeal', Thrift.MessageType.CALL, this.seqid());
+      output.writeMessageBegin('createTransaction', Thrift.MessageType.CALL, this.seqid());
       args[Symbol.for("write")](output);
       output.writeMessageEnd();
       return this.output.flush();
@@ -734,7 +734,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     }
   }
 
-  recv_createDeal (input, mtype, rseqid) {
+  recv_createTransaction (input, mtype, rseqid) {
     const callback = this._reqs[rseqid] || function() {};
     delete this._reqs[rseqid];
     if (mtype == Thrift.MessageType.EXCEPTION) {
@@ -743,7 +743,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
       input.readMessageEnd();
       return callback(x);
     }
-    const result = new DealService_createDeal_result();
+    const result = new TransactionService_createTransaction_result();
     result[Symbol.for("read")](input);
     input.readMessageEnd();
 
@@ -756,29 +756,29 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     if (null !== result.success) {
       return callback(null, result.success);
     }
-    return callback('createDeal failed: unknown result');
+    return callback('createTransaction failed: unknown result');
   }
 
-  getDeal (rc, dealId) {
+  getTransaction (rc, transactionId) {
     this._seqid = this.new_seqid();
     const self = this;
     return new Promise((resolve, reject) => {
       self._reqs[self.seqid()] = (error, result) => {
         return error ? reject(error) : resolve(result);
       };
-      self.send_getDeal(rc, dealId);
+      self.send_getTransaction(rc, transactionId);
     });
   }
 
-  send_getDeal (rc, dealId) {
+  send_getTransaction (rc, transactionId) {
     const output = new this.pClass(this.output);
     const params = {
       rc: rc,
-      dealId: dealId
+      transactionId: transactionId
     };
-    const args = new DealService_getDeal_args(params);
+    const args = new TransactionService_getTransaction_args(params);
     try {
-      output.writeMessageBegin('getDeal', Thrift.MessageType.CALL, this.seqid());
+      output.writeMessageBegin('getTransaction', Thrift.MessageType.CALL, this.seqid());
       args[Symbol.for("write")](output);
       output.writeMessageEnd();
       return this.output.flush();
@@ -792,7 +792,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     }
   }
 
-  recv_getDeal (input, mtype, rseqid) {
+  recv_getTransaction (input, mtype, rseqid) {
     const callback = this._reqs[rseqid] || function() {};
     delete this._reqs[rseqid];
     if (mtype == Thrift.MessageType.EXCEPTION) {
@@ -801,7 +801,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
       input.readMessageEnd();
       return callback(x);
     }
-    const result = new DealService_getDeal_result();
+    const result = new TransactionService_getTransaction_result();
     result[Symbol.for("read")](input);
     input.readMessageEnd();
 
@@ -811,30 +811,30 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     if (null !== result.success) {
       return callback(null, result.success);
     }
-    return callback('getDeal failed: unknown result');
+    return callback('getTransaction failed: unknown result');
   }
 
-  listDeals (rc, filter, page) {
+  listTransactions (rc, filter, page) {
     this._seqid = this.new_seqid();
     const self = this;
     return new Promise((resolve, reject) => {
       self._reqs[self.seqid()] = (error, result) => {
         return error ? reject(error) : resolve(result);
       };
-      self.send_listDeals(rc, filter, page);
+      self.send_listTransactions(rc, filter, page);
     });
   }
 
-  send_listDeals (rc, filter, page) {
+  send_listTransactions (rc, filter, page) {
     const output = new this.pClass(this.output);
     const params = {
       rc: rc,
       filter: filter,
       page: page
     };
-    const args = new DealService_listDeals_args(params);
+    const args = new TransactionService_listTransactions_args(params);
     try {
-      output.writeMessageBegin('listDeals', Thrift.MessageType.CALL, this.seqid());
+      output.writeMessageBegin('listTransactions', Thrift.MessageType.CALL, this.seqid());
       args[Symbol.for("write")](output);
       output.writeMessageEnd();
       return this.output.flush();
@@ -848,7 +848,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     }
   }
 
-  recv_listDeals (input, mtype, rseqid) {
+  recv_listTransactions (input, mtype, rseqid) {
     const callback = this._reqs[rseqid] || function() {};
     delete this._reqs[rseqid];
     if (mtype == Thrift.MessageType.EXCEPTION) {
@@ -857,14 +857,14 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
       input.readMessageEnd();
       return callback(x);
     }
-    const result = new DealService_listDeals_result();
+    const result = new TransactionService_listTransactions_result();
     result[Symbol.for("read")](input);
     input.readMessageEnd();
 
     if (null !== result.success) {
       return callback(null, result.success);
     }
-    return callback('listDeals failed: unknown result');
+    return callback('listTransactions failed: unknown result');
   }
 
   completeMilestone (rc, req) {
@@ -884,7 +884,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
       rc: rc,
       req: req
     };
-    const args = new DealService_completeMilestone_args(params);
+    const args = new TransactionService_completeMilestone_args(params);
     try {
       output.writeMessageBegin('completeMilestone', Thrift.MessageType.CALL, this.seqid());
       args[Symbol.for("write")](output);
@@ -909,7 +909,7 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
       input.readMessageEnd();
       return callback(x);
     }
-    const result = new DealService_completeMilestone_result();
+    const result = new TransactionService_completeMilestone_result();
     result[Symbol.for("read")](input);
     input.readMessageEnd();
 
@@ -925,8 +925,8 @@ const DealServiceClient = class DealServiceClient extends HealthServiceClient {
     return callback('completeMilestone failed: unknown result');
   }
 };
-exports.Client = DealServiceClient;
-const DealServiceProcessor = class DealServiceProcessor extends HealthServiceProcessor {
+exports.Client = TransactionServiceClient;
+const TransactionServiceProcessor = class TransactionServiceProcessor extends HealthServiceProcessor {
   constructor(handler) {
     super(handler);
     this._handler = handler;
@@ -945,42 +945,42 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
       output.flush();
     }
   }
-  process_createDeal (seqid, input, output) {
-    const args = new DealService_createDeal_args();
+  process_createTransaction (seqid, input, output) {
+    const args = new TransactionService_createTransaction_args();
     args[Symbol.for("read")](input);
     input.readMessageEnd();
-    if (this._handler.createDeal.length === 2) {
-      new Promise((resolve) => resolve(this._handler.createDeal.bind(this._handler)(
+    if (this._handler.createTransaction.length === 2) {
+      new Promise((resolve) => resolve(this._handler.createTransaction.bind(this._handler)(
         args.rc,
         args.req
       ))).then(result => {
-        const result_obj = new DealService_createDeal_result({success: result});
-        output.writeMessageBegin("createDeal", Thrift.MessageType.REPLY, seqid);
+        const result_obj = new TransactionService_createTransaction_result({success: result});
+        output.writeMessageBegin("createTransaction", Thrift.MessageType.REPLY, seqid);
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       }).catch(err => {
         let result;
         if (err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
-          result = new DealService_createDeal_result(err);
-          output.writeMessageBegin("createDeal", Thrift.MessageType.REPLY, seqid);
+          result = new TransactionService_createTransaction_result(err);
+          output.writeMessageBegin("createTransaction", Thrift.MessageType.REPLY, seqid);
         } else {
           result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-          output.writeMessageBegin("createDeal", Thrift.MessageType.EXCEPTION, seqid);
+          output.writeMessageBegin("createTransaction", Thrift.MessageType.EXCEPTION, seqid);
         }
         result[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       });
     } else {
-      this._handler.createDeal(args.rc, args.req, (err, result) => {
+      this._handler.createTransaction(args.rc, args.req, (err, result) => {
         let result_obj;
         if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
-          result_obj = new DealService_createDeal_result((err !== null || typeof err === 'undefined') ? err : {success: result});
-          output.writeMessageBegin("createDeal", Thrift.MessageType.REPLY, seqid);
+          result_obj = new TransactionService_createTransaction_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("createTransaction", Thrift.MessageType.REPLY, seqid);
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-          output.writeMessageBegin("createDeal", Thrift.MessageType.EXCEPTION, seqid);
+          output.writeMessageBegin("createTransaction", Thrift.MessageType.EXCEPTION, seqid);
         }
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
@@ -988,42 +988,42 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
       });
     }
   }
-  process_getDeal (seqid, input, output) {
-    const args = new DealService_getDeal_args();
+  process_getTransaction (seqid, input, output) {
+    const args = new TransactionService_getTransaction_args();
     args[Symbol.for("read")](input);
     input.readMessageEnd();
-    if (this._handler.getDeal.length === 2) {
-      new Promise((resolve) => resolve(this._handler.getDeal.bind(this._handler)(
+    if (this._handler.getTransaction.length === 2) {
+      new Promise((resolve) => resolve(this._handler.getTransaction.bind(this._handler)(
         args.rc,
-        args.dealId
+        args.transactionId
       ))).then(result => {
-        const result_obj = new DealService_getDeal_result({success: result});
-        output.writeMessageBegin("getDeal", Thrift.MessageType.REPLY, seqid);
+        const result_obj = new TransactionService_getTransaction_result({success: result});
+        output.writeMessageBegin("getTransaction", Thrift.MessageType.REPLY, seqid);
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       }).catch(err => {
         let result;
         if (err instanceof common_ttypes.NotFound) {
-          result = new DealService_getDeal_result(err);
-          output.writeMessageBegin("getDeal", Thrift.MessageType.REPLY, seqid);
+          result = new TransactionService_getTransaction_result(err);
+          output.writeMessageBegin("getTransaction", Thrift.MessageType.REPLY, seqid);
         } else {
           result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-          output.writeMessageBegin("getDeal", Thrift.MessageType.EXCEPTION, seqid);
+          output.writeMessageBegin("getTransaction", Thrift.MessageType.EXCEPTION, seqid);
         }
         result[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       });
     } else {
-      this._handler.getDeal(args.rc, args.dealId, (err, result) => {
+      this._handler.getTransaction(args.rc, args.transactionId, (err, result) => {
         let result_obj;
         if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound) {
-          result_obj = new DealService_getDeal_result((err !== null || typeof err === 'undefined') ? err : {success: result});
-          output.writeMessageBegin("getDeal", Thrift.MessageType.REPLY, seqid);
+          result_obj = new TransactionService_getTransaction_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("getTransaction", Thrift.MessageType.REPLY, seqid);
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-          output.writeMessageBegin("getDeal", Thrift.MessageType.EXCEPTION, seqid);
+          output.writeMessageBegin("getTransaction", Thrift.MessageType.EXCEPTION, seqid);
         }
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
@@ -1031,38 +1031,38 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
       });
     }
   }
-  process_listDeals (seqid, input, output) {
-    const args = new DealService_listDeals_args();
+  process_listTransactions (seqid, input, output) {
+    const args = new TransactionService_listTransactions_args();
     args[Symbol.for("read")](input);
     input.readMessageEnd();
-    if (this._handler.listDeals.length === 3) {
-      new Promise((resolve) => resolve(this._handler.listDeals.bind(this._handler)(
+    if (this._handler.listTransactions.length === 3) {
+      new Promise((resolve) => resolve(this._handler.listTransactions.bind(this._handler)(
         args.rc,
         args.filter,
         args.page
       ))).then(result => {
-        const result_obj = new DealService_listDeals_result({success: result});
-        output.writeMessageBegin("listDeals", Thrift.MessageType.REPLY, seqid);
+        const result_obj = new TransactionService_listTransactions_result({success: result});
+        output.writeMessageBegin("listTransactions", Thrift.MessageType.REPLY, seqid);
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       }).catch(err => {
         let result;
         result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-        output.writeMessageBegin("listDeals", Thrift.MessageType.EXCEPTION, seqid);
+        output.writeMessageBegin("listTransactions", Thrift.MessageType.EXCEPTION, seqid);
         result[Symbol.for("write")](output);
         output.writeMessageEnd();
         output.flush();
       });
     } else {
-      this._handler.listDeals(args.rc, args.filter, args.page, (err, result) => {
+      this._handler.listTransactions(args.rc, args.filter, args.page, (err, result) => {
         let result_obj;
         if ((err === null || typeof err === 'undefined')) {
-          result_obj = new DealService_listDeals_result((err !== null || typeof err === 'undefined') ? err : {success: result});
-          output.writeMessageBegin("listDeals", Thrift.MessageType.REPLY, seqid);
+          result_obj = new TransactionService_listTransactions_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listTransactions", Thrift.MessageType.REPLY, seqid);
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
-          output.writeMessageBegin("listDeals", Thrift.MessageType.EXCEPTION, seqid);
+          output.writeMessageBegin("listTransactions", Thrift.MessageType.EXCEPTION, seqid);
         }
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
@@ -1071,7 +1071,7 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
     }
   }
   process_completeMilestone (seqid, input, output) {
-    const args = new DealService_completeMilestone_args();
+    const args = new TransactionService_completeMilestone_args();
     args[Symbol.for("read")](input);
     input.readMessageEnd();
     if (this._handler.completeMilestone.length === 2) {
@@ -1079,7 +1079,7 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
         args.rc,
         args.req
       ))).then(result => {
-        const result_obj = new DealService_completeMilestone_result({success: result});
+        const result_obj = new TransactionService_completeMilestone_result({success: result});
         output.writeMessageBegin("completeMilestone", Thrift.MessageType.REPLY, seqid);
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();
@@ -1087,7 +1087,7 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
       }).catch(err => {
         let result;
         if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
-          result = new DealService_completeMilestone_result(err);
+          result = new TransactionService_completeMilestone_result(err);
           output.writeMessageBegin("completeMilestone", Thrift.MessageType.REPLY, seqid);
         } else {
           result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
@@ -1101,7 +1101,7 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
       this._handler.completeMilestone(args.rc, args.req, (err, result) => {
         let result_obj;
         if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
-          result_obj = new DealService_completeMilestone_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          result_obj = new TransactionService_completeMilestone_result((err !== null || typeof err === 'undefined') ? err : {success: result});
           output.writeMessageBegin("completeMilestone", Thrift.MessageType.REPLY, seqid);
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
@@ -1114,4 +1114,4 @@ const DealServiceProcessor = class DealServiceProcessor extends HealthServicePro
     }
   }
 };
-exports.Processor = DealServiceProcessor;
+exports.Processor = TransactionServiceProcessor;

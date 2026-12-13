@@ -1,4 +1,4 @@
-// Command backoffice-go serves AgentOpsService (Thrift over HTTP).
+// Command backoffice-go serves BackofficeService (Thrift over HTTP).
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 
 	"brokerflow/backoffice-go/internal/handler"
 	"brokerflow/backoffice-go/migrations"
-	"brokerflow/contracts/gen/agentops"
+	"brokerflow/contracts/gen/backoffice"
 	"brokerflow/platform/observability"
 )
 
@@ -56,6 +56,6 @@ func run(port int, version string, log *slog.Logger) error {
 		Logger:  log,
 		Ready:   func(ctx context.Context) error { return pool.Ping(ctx) },
 	}
-	opts.Processor = agentops.NewAgentOpsServiceProcessor(handler.New(opts))
+	opts.Processor = backoffice.NewBackofficeServiceProcessor(handler.New(opts))
 	return observability.Run(ctx, *opts)
 }

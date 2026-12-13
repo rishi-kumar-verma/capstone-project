@@ -8,14 +8,14 @@ import (
 )
 
 var (
-	ErrMilestoneNotFound = errors.New("milestone not found")
-	ErrDependenciesOpen  = errors.New("milestone dependencies are not complete")
-	ErrDealNotActive     = errors.New("deal is not active")
+	ErrMilestoneNotFound    = errors.New("milestone not found")
+	ErrDependenciesOpen     = errors.New("milestone dependencies are not complete")
+	ErrTransactionNotActive = errors.New("transaction is not active")
 )
 
 // CompleteMilestone marks a milestone done. It is idempotent: completing a done milestone returns changed=false.
-// Completing the Closing milestone closes the deal.
-func CompleteMilestone(d *Deal, milestoneID, by, evidence string, now time.Time) (changed bool, err error) {
+// Completing the Closing milestone closes the transaction.
+func CompleteMilestone(d *Transaction, milestoneID, by, evidence string, now time.Time) (changed bool, err error) {
 	idx := -1
 	for i := range d.Milestones {
 		if d.Milestones[i].ID == milestoneID {
@@ -31,7 +31,7 @@ func CompleteMilestone(d *Deal, milestoneID, by, evidence string, now time.Time)
 		return false, nil
 	}
 	if d.Status != Active {
-		return false, ErrDealNotActive
+		return false, ErrTransactionNotActive
 	}
 	if err := CanComplete(*target, d.Milestones); err != nil {
 		return false, err

@@ -43,7 +43,7 @@ func TestBuildMilestones_StandardTemplate(t *testing.T) {
 	}
 }
 
-func TestBuildMilestones_ClampsDueDatesToDealWindow(t *testing.T) {
+func TestBuildMilestones_ClampsDueDatesToTransactionWindow(t *testing.T) {
 	accepted, closing := date(t, "2027-03-01"), date(t, "2027-03-15")
 	got := BuildMilestones(accepted, closing)
 

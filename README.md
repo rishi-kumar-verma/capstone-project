@@ -5,7 +5,7 @@ commission payout. It is a polyglot monorepo: five domain services in **Go, Pyth
 Thrift contracts, a Koa gateway and BFF, a React web app, and a **Podman** runtime. There is no Java.
 
 This first pass delivers the full skeleton plus one working vertical slice. A transaction coordinator
-opens a deal. The Deal Orchestrator builds its six-milestone timeline, and the web app tracks each
+opens a transaction. The Transaction Service builds its six-milestone timeline, and the web app tracks each
 milestone's health (on track, at risk, overdue, complete) until closing.
 
 ## Quick start
@@ -34,11 +34,11 @@ browser ──► bff (Koa, :8080) ──► gateway (Koa, :8081, /api/v3) ─�
 
 | Service | Language | Port | Schema | First pass |
 |---|---|---|---|---|
-| `services/transaction-go` | Go | 9101 | `deal` | Deals, parties, milestone template, health rules, transitions |
+| `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions |
 | `services/compliance-python-legacy` | Python | 9102 | `compliance` | Health + `documents` table |
 | `services/partner-python` | Python | 9103 | `partner` | Health + `partner_tasks` table |
 | `services/commission-node` | Node.js (TS) | 9104 | `commission` | Health + `commission_plans` table |
-| `services/backoffice-go` | Go | 9105 | `agentops` | Health + `agents` table |
+| `services/backoffice-go` | Go | 9105 | `backoffice` | Health + `agents` table |
 
 The design is in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md).
 The SRS edits are in [docs/srs-changes.md](docs/srs-changes.md).

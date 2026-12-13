@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { milestone, sampleDeal } from "../test-utils";
+import { milestone, sampleTransaction } from "../test-utils";
 import { Timeline } from "./Timeline";
 
 function rowFor(title: string) {
@@ -10,7 +10,7 @@ function rowFor(title: string) {
 
 describe("Timeline", () => {
   it("shows all six milestones in order with due dates and health", () => {
-    render(<Timeline milestones={sampleDeal().milestones} canComplete onComplete={vi.fn()} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete onComplete={vi.fn()} />);
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(6);
     expect(within(items[0]!).getByRole("heading")).toHaveTextContent("Earnest money deposit");
@@ -20,14 +20,14 @@ describe("Timeline", () => {
   });
 
   it("shows completion details for done milestones", () => {
-    render(<Timeline milestones={sampleDeal().milestones} canComplete onComplete={vi.fn()} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete onComplete={vi.fn()} />);
     const row = rowFor("Earnest money deposit");
     expect(within(row).getByText(/Receipt #44/)).toBeInTheDocument();
     expect(within(row).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("disables Mark done while dependencies are open and says why", () => {
-    render(<Timeline milestones={sampleDeal().milestones} canComplete onComplete={vi.fn()} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete onComplete={vi.fn()} />);
     const button = within(rowFor("Financing approval")).getByRole("button", { name: /mark done/i });
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription("Waiting on Appraisal");
@@ -36,7 +36,7 @@ describe("Timeline", () => {
 
   it("asks for optional evidence, then completes", async () => {
     const onComplete = vi.fn(async () => undefined);
-    render(<Timeline milestones={sampleDeal().milestones} canComplete evidence onComplete={onComplete} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete evidence onComplete={onComplete} />);
     const row = rowFor("Home inspection");
     await userEvent.click(within(row).getByRole("button", { name: /mark done/i }));
     await userEvent.type(within(row).getByLabelText(/evidence/i), "Report uploaded");
@@ -46,7 +46,7 @@ describe("Timeline", () => {
 
   it("can cancel the evidence step", async () => {
     const onComplete = vi.fn();
-    render(<Timeline milestones={sampleDeal().milestones} canComplete evidence onComplete={onComplete} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete evidence onComplete={onComplete} />);
     const row = rowFor("Home inspection");
     await userEvent.click(within(row).getByRole("button", { name: /mark done/i }));
     await userEvent.click(within(row).getByRole("button", { name: /cancel/i }));
@@ -62,7 +62,7 @@ describe("Timeline", () => {
   });
 
   it("hides actions for read-only viewers", () => {
-    render(<Timeline milestones={sampleDeal().milestones} canComplete={false} onComplete={vi.fn()} />);
+    render(<Timeline milestones={sampleTransaction().milestones} canComplete={false} onComplete={vi.fn()} />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

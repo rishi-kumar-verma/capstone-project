@@ -26,7 +26,7 @@ func Health(m Milestone, all []Milestone, today time.Time) HealthValue {
 	return OnTrack
 }
 
-// Summarize counts milestone outcomes for a deal.
+// Summarize counts milestone outcomes for a transaction.
 func Summarize(all []Milestone, today time.Time) Summary {
 	s := Summary{Total: len(all)}
 	for _, m := range all {

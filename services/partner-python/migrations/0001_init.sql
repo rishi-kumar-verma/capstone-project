@@ -1,7 +1,7 @@
--- PartnerTask record: third-party work assigned for a deal, with SLA and idempotent callbacks.
+-- PartnerTask record: third-party work assigned for a transaction, with SLA and idempotent callbacks.
 CREATE TABLE partner_tasks (
     id              uuid PRIMARY KEY,
-    deal_id         uuid        NOT NULL,
+    transaction_id         uuid        NOT NULL,
     partner         text        NOT NULL,
     kind            text        NOT NULL,
     status          text        NOT NULL DEFAULT 'assigned',

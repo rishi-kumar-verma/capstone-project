@@ -40,15 +40,15 @@ beforeAll(async () => {
       ctx.body = { error: { code: "unauthorized", message: "Invalid username or password" } };
     }
   });
-  router.get("/api/v3/deals", (ctx) => {
+  router.get("/api/v3/transactions", (ctx) => {
     ctx.set("X-Experiments", "timeline-layout=compact");
     ctx.body = { items: [], page: { page: 1, pageSize: 20, total: 0 } };
   });
-  router.post("/api/v3/deals", (ctx) => {
+  router.post("/api/v3/transactions", (ctx) => {
     ctx.status = 201;
     ctx.body = { id: "d-new" };
   });
-  router.get("/api/v3/deals/:id", (ctx) => {
+  router.get("/api/v3/transactions/:id", (ctx) => {
     ctx.set("X-Experiments", "timeline-layout=control");
     if (ctx.params.id === "missing") {
       ctx.status = 404;
@@ -95,7 +95,7 @@ describe("sessions", () => {
 
     const session = await a.get("/bff/session");
     expect(session.body.user.role).toBe("coordinator");
-    expect(session.body.flags.dealTimeline).toBe(true);
+    expect(session.body.flags.transactionTimeline).toBe(true);
   });
 
   it("passes gateway login failures through", async () => {
@@ -108,7 +108,7 @@ describe("sessions", () => {
     const { a } = await loggedIn();
     expect((await a.post("/bff/logout").send({})).status).toBe(204);
     expect((await a.get("/bff/session")).status).toBe(401);
-    expect((await a.get("/bff/api/deals")).status).toBe(401);
+    expect((await a.get("/bff/api/transactions")).status).toBe(401);
   });
 
   it("requires JSON for state-changing requests (CSRF guard)", async () => {
@@ -119,7 +119,7 @@ describe("sessions", () => {
 
 describe("api proxy", () => {
   it("rejects anonymous calls", async () => {
-    const res = await agent().get("/bff/api/deals");
+    const res = await agent().get("/bff/api/transactions");
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe("unauthorized");
   });
@@ -127,16 +127,16 @@ describe("api proxy", () => {
   it("forwards with the bearer token, query string, request id and experiments", async () => {
     const { a } = await loggedIn();
     seen.length = 0;
-    const res = await a.get("/bff/api/deals?status=active&q=oak").set("X-Request-Id", "rid-1");
+    const res = await a.get("/bff/api/transactions?status=active&q=oak").set("X-Request-Id", "rid-1");
     expect(res.status).toBe(200);
     expect(res.headers["x-experiments"]).toBe("timeline-layout=compact");
-    expect(seen[0]).toMatchObject({ auth: `Bearer ${TOKEN}`, requestId: "rid-1", url: "/api/v3/deals?status=active&q=oak" });
+    expect(seen[0]).toMatchObject({ auth: `Bearer ${TOKEN}`, requestId: "rid-1", url: "/api/v3/transactions?status=active&q=oak" });
   });
 
   it("forwards bodies and idempotency keys on POST", async () => {
     const { a } = await loggedIn();
     seen.length = 0;
-    const res = await a.post("/bff/api/deals").set("Idempotency-Key", "k-1").send({ office: "Downtown" });
+    const res = await a.post("/bff/api/transactions").set("Idempotency-Key", "k-1").send({ office: "Downtown" });
     expect(res.status).toBe(201);
     expect(seen[0]).toMatchObject({ idempotencyKey: "k-1", body: { office: "Downtown" } });
   });
@@ -151,26 +151,26 @@ describe("api proxy", () => {
     const config = makeConfig();
     const { a } = await loggedIn(config);
     config.gatewayUrl = "http://127.0.0.1:1";
-    const res = await a.get("/bff/api/deals");
+    const res = await a.get("/bff/api/transactions");
     expect(res.status).toBe(502);
     expect(res.body.error.code).toBe("gateway_unavailable");
   });
 });
 
 describe("composition and flags", () => {
-  it("composes the deal view with flags and experiments", async () => {
+  it("composes the transaction view with flags and experiments", async () => {
     const { a } = await loggedIn();
-    const res = await a.get("/bff/views/deal/d-1");
+    const res = await a.get("/bff/views/transaction/d-1");
     expect(res.status).toBe(200);
-    expect(res.body.deal.id).toBe("d-1");
+    expect(res.body.transaction.id).toBe("d-1");
     expect(res.body.flags.milestoneEvidence).toBe(true);
     expect(res.body.experiments).toEqual({ "timeline-layout": "control" });
-    expect((await a.get("/bff/views/deal/missing")).status).toBe(404);
+    expect((await a.get("/bff/views/transaction/missing")).status).toBe(404);
   });
 
   it("merges FLAGS_JSON over flags.json", async () => {
     const res = await agent(makeConfig({ FLAGS_JSON: '{"systemStatusPage":false,"beta":true}' })).get("/bff/flags");
-    expect(res.body).toMatchObject({ dealTimeline: true, systemStatusPage: false, beta: true });
+    expect(res.body).toMatchObject({ transactionTimeline: true, systemStatusPage: false, beta: true });
   });
 });
 
@@ -183,7 +183,7 @@ describe("static web app", () => {
     const a = agent(makeConfig({ WEB_DIST: dist }));
 
     expect((await a.get("/assets/app.js")).text).toContain("console.log");
-    const page = await a.get("/deals/123").set("Accept", "text/html");
+    const page = await a.get("/transactions/123").set("Accept", "text/html");
     expect(page.status).toBe(200);
     expect(page.text).toContain("id=root");
     const unknownApi = await a.get("/bff/nope");

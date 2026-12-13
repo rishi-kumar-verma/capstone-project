@@ -18,7 +18,7 @@ from thrift.transport import TTransport
 all_structs = []
 
 
-class DealStatus(object):
+class TransactionStatus(object):
     ACTIVE = 1
     CLOSED = 2
     CANCELLED = 3
@@ -412,7 +412,7 @@ class Milestone(object):
         return not (self == other)
 
 
-class DealSummary(object):
+class TransactionSummary(object):
     """
     Attributes:
      - total
@@ -475,7 +475,7 @@ class DealSummary(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('DealSummary')
+            oprot.writeStructBegin('TransactionSummary')
             if self.total is not None:
                 oprot.writeFieldBegin('total', TType.I32, 1)
                 oprot.writeI32(self.total)
@@ -512,7 +512,7 @@ class DealSummary(object):
         return not (self == other)
 
 
-class Deal(object):
+class Transaction(object):
     """
     Attributes:
      - id
@@ -614,7 +614,7 @@ class Deal(object):
                         iprot.skip(ftype)
                 elif fid == 10:
                     if ftype == TType.STRUCT:
-                        self.summary = DealSummary()
+                        self.summary = TransactionSummary()
                         self.summary.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -637,7 +637,7 @@ class Deal(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('Deal')
+            oprot.writeStructBegin('Transaction')
             if self.id is not None:
                 oprot.writeFieldBegin('id', TType.STRING, 1)
                 oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
@@ -708,7 +708,7 @@ class Deal(object):
         return not (self == other)
 
 
-class CreateDealRequest(object):
+class CreateTransactionRequest(object):
     """
     Attributes:
      - propertyAddress
@@ -784,7 +784,7 @@ class CreateDealRequest(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('CreateDealRequest')
+            oprot.writeStructBegin('CreateTransactionRequest')
             if self.propertyAddress is not None:
                 oprot.writeFieldBegin('propertyAddress', TType.STRING, 1)
                 oprot.writeString(self.propertyAddress.encode('utf-8') if sys.version_info[0] == 2 else self.propertyAddress)
@@ -828,7 +828,7 @@ class CreateDealRequest(object):
         return not (self == other)
 
 
-class DealFilter(object):
+class TransactionFilter(object):
     """
     Attributes:
      - status
@@ -877,7 +877,7 @@ class DealFilter(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('DealFilter')
+            oprot.writeStructBegin('TransactionFilter')
             if self.status is not None:
                 oprot.writeFieldBegin('status', TType.I32, 1)
                 oprot.writeI32(self.status)
@@ -906,7 +906,7 @@ class DealFilter(object):
         return not (self == other)
 
 
-class DealPage(object):
+class TransactionPage(object):
     """
     Attributes:
      - items
@@ -936,7 +936,7 @@ class DealPage(object):
                         self.items = []
                         (_etype31, _size28) = iprot.readListBegin()
                         for _i32 in range(_size28):
-                            _elem33 = Deal()
+                            _elem33 = Transaction()
                             _elem33.read(iprot)
                             self.items.append(_elem33)
                         iprot.readListEnd()
@@ -962,7 +962,7 @@ class DealPage(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('DealPage')
+            oprot.writeStructBegin('TransactionPage')
             if self.items is not None:
                 oprot.writeFieldBegin('items', TType.LIST, 1)
                 oprot.writeListBegin(TType.STRUCT, len(self.items))
@@ -997,7 +997,7 @@ class DealPage(object):
 class CompleteMilestoneRequest(object):
     """
     Attributes:
-     - dealId
+     - transactionId
      - milestoneId
      - evidence
 
@@ -1005,8 +1005,8 @@ class CompleteMilestoneRequest(object):
     thrift_spec = None
 
 
-    def __init__(self, dealId = None, milestoneId = None, evidence = None,):
-        self.dealId = dealId
+    def __init__(self, transactionId = None, milestoneId = None, evidence = None,):
+        self.transactionId = transactionId
         self.milestoneId = milestoneId
         self.evidence = evidence
 
@@ -1023,7 +1023,7 @@ class CompleteMilestoneRequest(object):
                     break
                 if fid == 1:
                     if ftype == TType.STRING:
-                        self.dealId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
                     else:
                         iprot.skip(ftype)
                 elif fid == 2:
@@ -1051,9 +1051,9 @@ class CompleteMilestoneRequest(object):
         oprot.increment_recursion_depth()
         try:
             oprot.writeStructBegin('CompleteMilestoneRequest')
-            if self.dealId is not None:
-                oprot.writeFieldBegin('dealId', TType.STRING, 1)
-                oprot.writeString(self.dealId.encode('utf-8') if sys.version_info[0] == 2 else self.dealId)
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
                 oprot.writeFieldEnd()
             if self.milestoneId is not None:
                 oprot.writeFieldBegin('milestoneId', TType.STRING, 2)
@@ -1104,16 +1104,16 @@ Milestone.thrift_spec = (
     (10, TType.STRING, 'completedAt', 'UTF8', None, ),  # 10
     (11, TType.STRING, 'completedBy', 'UTF8', None, ),  # 11
 )
-all_structs.append(DealSummary)
-DealSummary.thrift_spec = (
+all_structs.append(TransactionSummary)
+TransactionSummary.thrift_spec = (
     None,  # 0
     (1, TType.I32, 'total', None, None, ),  # 1
     (2, TType.I32, 'done', None, None, ),  # 2
     (3, TType.I32, 'atRisk', None, None, ),  # 3
     (4, TType.I32, 'overdue', None, None, ),  # 4
 )
-all_structs.append(Deal)
-Deal.thrift_spec = (
+all_structs.append(Transaction)
+Transaction.thrift_spec = (
     None,  # 0
     (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
     (2, TType.STRING, 'propertyAddress', 'UTF8', None, ),  # 2
@@ -1124,11 +1124,11 @@ Deal.thrift_spec = (
     (7, TType.I32, 'status', None, None, ),  # 7
     (8, TType.LIST, 'parties', (TType.STRUCT, [Party, None], False), None, ),  # 8
     (9, TType.LIST, 'milestones', (TType.STRUCT, [Milestone, None], False), None, ),  # 9
-    (10, TType.STRUCT, 'summary', [DealSummary, None], None, ),  # 10
+    (10, TType.STRUCT, 'summary', [TransactionSummary, None], None, ),  # 10
     (11, TType.STRING, 'createdAt', 'UTF8', None, ),  # 11
 )
-all_structs.append(CreateDealRequest)
-CreateDealRequest.thrift_spec = (
+all_structs.append(CreateTransactionRequest)
+CreateTransactionRequest.thrift_spec = (
     None,  # 0
     (1, TType.STRING, 'propertyAddress', 'UTF8', None, ),  # 1
     (2, TType.STRING, 'office', 'UTF8', None, ),  # 2
@@ -1136,22 +1136,22 @@ CreateDealRequest.thrift_spec = (
     (4, TType.STRING, 'closingDate', 'UTF8', None, ),  # 4
     (5, TType.LIST, 'parties', (TType.STRUCT, [Party, None], False), None, ),  # 5
 )
-all_structs.append(DealFilter)
-DealFilter.thrift_spec = (
+all_structs.append(TransactionFilter)
+TransactionFilter.thrift_spec = (
     None,  # 0
     (1, TType.I32, 'status', None, None, ),  # 1
     (2, TType.STRING, 'query', 'UTF8', None, ),  # 2
 )
-all_structs.append(DealPage)
-DealPage.thrift_spec = (
+all_structs.append(TransactionPage)
+TransactionPage.thrift_spec = (
     None,  # 0
-    (1, TType.LIST, 'items', (TType.STRUCT, [Deal, None], False), None, ),  # 1
+    (1, TType.LIST, 'items', (TType.STRUCT, [Transaction, None], False), None, ),  # 1
     (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
 )
 all_structs.append(CompleteMilestoneRequest)
 CompleteMilestoneRequest.thrift_spec = (
     None,  # 0
-    (1, TType.STRING, 'dealId', 'UTF8', None, ),  # 1
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
     (2, TType.STRING, 'milestoneId', 'UTF8', None, ),  # 2
     (3, TType.STRING, 'evidence', 'UTF8', None, ),  # 3
 )

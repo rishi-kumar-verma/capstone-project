@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { AppRoutes } from "./App";
 import { SessionProvider } from "./session";
-import { coordinator, finance, flags, mockFetch, renderAt, sampleDeal } from "./test-utils";
+import { coordinator, finance, flags, mockFetch, renderAt, sampleTransaction } from "./test-utils";
 
-const dealsPage = { items: [sampleDeal()], page: { page: 1, pageSize: 20, total: 1 } };
+const transactionsPage = { items: [sampleTransaction()], page: { page: 1, pageSize: 20, total: 1 } };
 
 function renderApp(path: string) {
   return renderAt(
@@ -27,9 +27,9 @@ describe("App", () => {
         signedIn = true;
         return { body: { user: coordinator } };
       },
-      "GET /bff/api/deals": { body: dealsPage },
+      "GET /bff/api/transactions": { body: transactionsPage },
     });
-    renderApp("/deals");
+    renderApp("/transactions");
     await userEvent.type(await screen.findByLabelText("Username"), "coordinator");
     await userEvent.type(screen.getByLabelText("Password"), "wrong");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -38,39 +38,39 @@ describe("App", () => {
     await userEvent.clear(screen.getByLabelText("Password"));
     await userEvent.type(screen.getByLabelText("Password"), "right");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "Deals" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
   });
 
-  it("shows New deal only to coordinators", async () => {
-    mockFetch({ "GET /bff/session": { body: { user: finance, flags } }, "GET /bff/api/deals": { body: dealsPage } });
-    renderApp("/deals");
+  it("shows New transaction only to coordinators", async () => {
+    mockFetch({ "GET /bff/session": { body: { user: finance, flags } }, "GET /bff/api/transactions": { body: transactionsPage } });
+    renderApp("/transactions");
     const nav = await screen.findByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "Deals" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /new deal/i })).not.toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Transactions" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /new transaction/i })).not.toBeInTheDocument();
     expect(screen.getByText("Avery Finance")).toBeInTheDocument();
   });
 
-  it("lets coordinators reach the new deal form, and blocks others", async () => {
-    mockFetch({ "GET /bff/session": { body: { user: coordinator, flags } }, "GET /bff/api/deals": { body: dealsPage } });
-    renderApp("/deals");
+  it("lets coordinators reach the new transaction form, and blocks others", async () => {
+    mockFetch({ "GET /bff/session": { body: { user: coordinator, flags } }, "GET /bff/api/transactions": { body: transactionsPage } });
+    renderApp("/transactions");
     const nav = await screen.findByRole("navigation", { name: "Main" });
-    await userEvent.click(within(nav).getByRole("link", { name: "New deal" }));
-    expect(await screen.findByRole("heading", { name: "New deal" })).toBeInTheDocument();
+    await userEvent.click(within(nav).getByRole("link", { name: "New transaction" }));
+    expect(await screen.findByRole("heading", { name: "New transaction" })).toBeInTheDocument();
   });
 
-  it("explains when a role cannot create deals", async () => {
+  it("explains when a role cannot create transactions", async () => {
     mockFetch({ "GET /bff/session": { body: { user: finance, flags } } });
-    renderApp("/deals/new");
+    renderApp("/transactions/new");
     expect(await screen.findByText(/only transaction coordinators/i)).toBeInTheDocument();
   });
 
   it("hides the System page when its flag is off", async () => {
     mockFetch({
       "GET /bff/session": { body: { user: finance, flags: { ...flags, systemStatusPage: false } } },
-      "GET /bff/api/deals": { body: dealsPage },
+      "GET /bff/api/transactions": { body: transactionsPage },
     });
     renderApp("/system");
-    expect(await screen.findByRole("heading", { name: "Deals" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "System" })).not.toBeInTheDocument();
   });
 
@@ -78,13 +78,13 @@ describe("App", () => {
     let signedIn = true;
     mockFetch({
       "GET /bff/session": () => (signedIn ? { body: { user: coordinator, flags } } : { status: 401, body: {} }),
-      "GET /bff/api/deals": { body: dealsPage },
+      "GET /bff/api/transactions": { body: transactionsPage },
       "POST /bff/logout": () => {
         signedIn = false;
         return { status: 204 };
       },
     });
-    renderApp("/deals");
+    renderApp("/transactions");
     await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
     expect(await screen.findByLabelText("Username")).toBeInTheDocument();
   });

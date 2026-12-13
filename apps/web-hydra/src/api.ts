@@ -28,14 +28,14 @@ export interface Milestone {
   completedBy?: string;
 }
 
-export interface DealSummary {
+export interface TransactionSummary {
   total: number;
   done: number;
   atRisk: number;
   overdue: number;
 }
 
-export interface Deal {
+export interface Transaction {
   id: string;
   propertyAddress: string;
   office: string;
@@ -45,7 +45,7 @@ export interface Deal {
   status: string;
   parties: Party[];
   milestones: Milestone[];
-  summary: DealSummary;
+  summary: TransactionSummary;
   createdAt: string;
 }
 
@@ -55,18 +55,18 @@ export interface PageInfo {
   total: number;
 }
 
-export interface DealList {
-  items: Deal[];
+export interface TransactionList {
+  items: Transaction[];
   page: PageInfo;
 }
 
-export interface DealView {
-  deal: Deal;
+export interface TransactionView {
+  transaction: Transaction;
   flags: Flags;
   experiments: Record<string, string>;
 }
 
-export interface NewDeal {
+export interface NewTransaction {
   propertyAddress: string;
   office: string;
   acceptedDate: string;
@@ -155,7 +155,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return data as T;
 }
 
-export interface DealQuery {
+export interface TransactionQuery {
   q?: string;
   status?: string;
   page?: number;
@@ -167,20 +167,20 @@ export const api = {
   login: (username: string, password: string) =>
     request<{ user: User }>("/bff/login", { method: "POST", body: { username, password } }),
   logout: () => request<void>("/bff/logout", { method: "POST", body: {} }),
-  listDeals: ({ q, status, page = 1, pageSize = 20 }: DealQuery) => {
+  listTransactions: ({ q, status, page = 1, pageSize = 20 }: TransactionQuery) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (status) params.set("status", status);
     params.set("page", String(page));
     params.set("pageSize", String(pageSize));
-    return request<DealList>(`/bff/api/deals?${params}`);
+    return request<TransactionList>(`/bff/api/transactions?${params}`);
   },
-  createDeal: (deal: NewDeal, idempotencyKey: string) =>
-    request<Deal>("/bff/api/deals", { method: "POST", body: deal, idempotencyKey }),
-  dealView: (id: string) => request<DealView>(`/bff/views/deal/${encodeURIComponent(id)}`),
-  completeMilestone: (dealId: string, milestoneId: string, evidence?: string) =>
-    request<Deal>(
-      `/bff/api/deals/${encodeURIComponent(dealId)}/milestones/${encodeURIComponent(milestoneId)}/complete`,
+  createTransaction: (transaction: NewTransaction, idempotencyKey: string) =>
+    request<Transaction>("/bff/api/transactions", { method: "POST", body: transaction, idempotencyKey }),
+  transactionView: (id: string) => request<TransactionView>(`/bff/views/transaction/${encodeURIComponent(id)}`),
+  completeMilestone: (transactionId: string, milestoneId: string, evidence?: string) =>
+    request<Transaction>(
+      `/bff/api/transactions/${encodeURIComponent(transactionId)}/milestones/${encodeURIComponent(milestoneId)}/complete`,
       { method: "POST", body: evidence ? { evidence } : {} },
     ),
   systemHealth: () => request<SystemHealth>("/bff/api/system/health"),

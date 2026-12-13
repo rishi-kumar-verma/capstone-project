@@ -10,7 +10,7 @@ import { errorMiddleware } from "./errors.js";
 import { authenticate } from "./middleware/auth.js";
 import { experimentsMiddleware } from "./middleware/experiments.js";
 import { loginRoute } from "./routes/auth.js";
-import { dealRoutes } from "./routes/deals.js";
+import { transactionRoutes } from "./routes/transactions.js";
 import { systemRoutes } from "./routes/system.js";
 
 export interface AppDeps {
@@ -37,9 +37,9 @@ export function createApp({ config, clients, logger }: AppDeps): Koa {
   api.get("/me", (ctx) => {
     ctx.body = { user: ctx.state.user as User, experiments: ctx.state.experiments ?? {} };
   });
-  const deals = dealRoutes(clients);
+  const transactions = transactionRoutes(clients);
   const system = systemRoutes(clients, config.version);
-  api.use(deals.routes(), deals.allowedMethods());
+  api.use(transactions.routes(), transactions.allowedMethods());
   api.use(system.routes(), system.allowedMethods());
 
   for (const router of [probes, login, api]) {

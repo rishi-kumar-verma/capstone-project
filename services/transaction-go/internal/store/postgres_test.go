@@ -23,7 +23,7 @@ func TestPostgresStore(t *testing.T) {
 	}
 	ctx := context.Background()
 	runStoreContract(t, func(t *testing.T) Store {
-		schema := fmt.Sprintf("deal_test_%d", time.Now().UnixNano())
+		schema := fmt.Sprintf("transaction_test_%d", time.Now().UnixNano())
 		admin, err := pgxpool.New(ctx, base)
 		if err != nil {
 			t.Fatal(err)

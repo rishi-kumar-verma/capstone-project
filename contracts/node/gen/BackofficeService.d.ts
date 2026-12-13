@@ -12,7 +12,7 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
-import ttypes = require('./agentops_types');
+import ttypes = require('./backoffice_types');
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {

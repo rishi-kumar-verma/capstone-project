@@ -32,7 +32,7 @@ var standardTemplate = []templateRow{
 // OwnerRoleCoordinator owns every milestone of the standard template.
 const OwnerRoleCoordinator = "coordinator"
 
-// BuildMilestones applies the standard template to a deal window, clamping due dates to [accepted, closing].
+// BuildMilestones applies the standard template to a transaction window, clamping due dates to [accepted, closing].
 func BuildMilestones(accepted, closing time.Time) []MilestoneSpec {
 	accepted, closing = DateOnly(accepted), DateOnly(closing)
 	specs := make([]MilestoneSpec, 0, len(standardTemplate))

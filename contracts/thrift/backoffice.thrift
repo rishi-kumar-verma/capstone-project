@@ -4,8 +4,8 @@
 
 include "common.thrift"
 
-namespace go agentops
-namespace py brokerflow_contracts.agentops
+namespace go backoffice
+namespace py brokerflow_contracts.backoffice
 
-service AgentOpsService extends common.HealthService {
+service BackofficeService extends common.HealthService {
 }

@@ -21,7 +21,7 @@ all_structs = []
 
 
 class Iface(brokerflow_contracts.common.HealthService.Iface):
-    def createDeal(self, rc, req):
+    def createTransaction(self, rc, req):
         """
         rc.requestId doubles as the idempotency key.
 
@@ -32,16 +32,16 @@ class Iface(brokerflow_contracts.common.HealthService.Iface):
         """
         pass
 
-    def getDeal(self, rc, dealId):
+    def getTransaction(self, rc, transactionId):
         """
         Parameters:
          - rc
-         - dealId
+         - transactionId
 
         """
         pass
 
-    def listDeals(self, rc, filter, page):
+    def listTransactions(self, rc, filter, page):
         """
         Parameters:
          - rc
@@ -65,7 +65,7 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
     def __init__(self, iprot, oprot=None):
         brokerflow_contracts.common.HealthService.Client.__init__(self, iprot, oprot)
 
-    def createDeal(self, rc, req):
+    def createTransaction(self, rc, req):
         """
         rc.requestId doubles as the idempotency key.
 
@@ -74,19 +74,19 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
          - req
 
         """
-        self.send_createDeal(rc, req)
-        return self.recv_createDeal()
+        self.send_createTransaction(rc, req)
+        return self.recv_createTransaction()
 
-    def send_createDeal(self, rc, req):
-        self._oprot.writeMessageBegin('createDeal', TMessageType.CALL, self._seqid)
-        args = createDeal_args()
+    def send_createTransaction(self, rc, req):
+        self._oprot.writeMessageBegin('createTransaction', TMessageType.CALL, self._seqid)
+        args = createTransaction_args()
         args.rc = rc
         args.req = req
         args.write(self._oprot)
         self._oprot.writeMessageEnd()
         self._oprot.trans.flush()
 
-    def recv_createDeal(self):
+    def recv_createTransaction(self):
         iprot = self._iprot
         (fname, mtype, rseqid) = iprot.readMessageBegin()
         if mtype == TMessageType.EXCEPTION:
@@ -94,7 +94,7 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             x.read(iprot)
             iprot.readMessageEnd()
             raise x
-        result = createDeal_result()
+        result = createTransaction_result()
         result.read(iprot)
         iprot.readMessageEnd()
         if result.success is not None:
@@ -103,28 +103,28 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             raise result.invalid
         if result.conflict is not None:
             raise result.conflict
-        raise TApplicationException(TApplicationException.MISSING_RESULT, "createDeal failed: unknown result")
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "createTransaction failed: unknown result")
 
-    def getDeal(self, rc, dealId):
+    def getTransaction(self, rc, transactionId):
         """
         Parameters:
          - rc
-         - dealId
+         - transactionId
 
         """
-        self.send_getDeal(rc, dealId)
-        return self.recv_getDeal()
+        self.send_getTransaction(rc, transactionId)
+        return self.recv_getTransaction()
 
-    def send_getDeal(self, rc, dealId):
-        self._oprot.writeMessageBegin('getDeal', TMessageType.CALL, self._seqid)
-        args = getDeal_args()
+    def send_getTransaction(self, rc, transactionId):
+        self._oprot.writeMessageBegin('getTransaction', TMessageType.CALL, self._seqid)
+        args = getTransaction_args()
         args.rc = rc
-        args.dealId = dealId
+        args.transactionId = transactionId
         args.write(self._oprot)
         self._oprot.writeMessageEnd()
         self._oprot.trans.flush()
 
-    def recv_getDeal(self):
+    def recv_getTransaction(self):
         iprot = self._iprot
         (fname, mtype, rseqid) = iprot.readMessageBegin()
         if mtype == TMessageType.EXCEPTION:
@@ -132,16 +132,16 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             x.read(iprot)
             iprot.readMessageEnd()
             raise x
-        result = getDeal_result()
+        result = getTransaction_result()
         result.read(iprot)
         iprot.readMessageEnd()
         if result.success is not None:
             return result.success
         if result.notFound is not None:
             raise result.notFound
-        raise TApplicationException(TApplicationException.MISSING_RESULT, "getDeal failed: unknown result")
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "getTransaction failed: unknown result")
 
-    def listDeals(self, rc, filter, page):
+    def listTransactions(self, rc, filter, page):
         """
         Parameters:
          - rc
@@ -149,12 +149,12 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
          - page
 
         """
-        self.send_listDeals(rc, filter, page)
-        return self.recv_listDeals()
+        self.send_listTransactions(rc, filter, page)
+        return self.recv_listTransactions()
 
-    def send_listDeals(self, rc, filter, page):
-        self._oprot.writeMessageBegin('listDeals', TMessageType.CALL, self._seqid)
-        args = listDeals_args()
+    def send_listTransactions(self, rc, filter, page):
+        self._oprot.writeMessageBegin('listTransactions', TMessageType.CALL, self._seqid)
+        args = listTransactions_args()
         args.rc = rc
         args.filter = filter
         args.page = page
@@ -162,7 +162,7 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
         self._oprot.writeMessageEnd()
         self._oprot.trans.flush()
 
-    def recv_listDeals(self):
+    def recv_listTransactions(self):
         iprot = self._iprot
         (fname, mtype, rseqid) = iprot.readMessageBegin()
         if mtype == TMessageType.EXCEPTION:
@@ -170,12 +170,12 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             x.read(iprot)
             iprot.readMessageEnd()
             raise x
-        result = listDeals_result()
+        result = listTransactions_result()
         result.read(iprot)
         iprot.readMessageEnd()
         if result.success is not None:
             return result.success
-        raise TApplicationException(TApplicationException.MISSING_RESULT, "listDeals failed: unknown result")
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "listTransactions failed: unknown result")
 
     def completeMilestone(self, rc, req):
         """
@@ -219,9 +219,9 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
 class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TProcessor):
     def __init__(self, handler):
         brokerflow_contracts.common.HealthService.Processor.__init__(self, handler)
-        self._processMap["createDeal"] = Processor.process_createDeal
-        self._processMap["getDeal"] = Processor.process_getDeal
-        self._processMap["listDeals"] = Processor.process_listDeals
+        self._processMap["createTransaction"] = Processor.process_createTransaction
+        self._processMap["getTransaction"] = Processor.process_getTransaction
+        self._processMap["listTransactions"] = Processor.process_listTransactions
         self._processMap["completeMilestone"] = Processor.process_completeMilestone
         self._on_message_begin = None
 
@@ -245,13 +245,13 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             self._processMap[name](self, seqid, iprot, oprot)
         return True
 
-    def process_createDeal(self, seqid, iprot, oprot):
-        args = createDeal_args()
+    def process_createTransaction(self, seqid, iprot, oprot):
+        args = createTransaction_args()
         args.read(iprot)
         iprot.readMessageEnd()
-        result = createDeal_result()
+        result = createTransaction_result()
         try:
-            result.success = self._handler.createDeal(args.rc, args.req)
+            result.success = self._handler.createTransaction(args.rc, args.req)
             msg_type = TMessageType.REPLY
         except TTransport.TTransportException:
             raise
@@ -269,18 +269,18 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             logging.exception('Unexpected exception in handler')
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
-        oprot.writeMessageBegin("createDeal", msg_type, seqid)
+        oprot.writeMessageBegin("createTransaction", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
 
-    def process_getDeal(self, seqid, iprot, oprot):
-        args = getDeal_args()
+    def process_getTransaction(self, seqid, iprot, oprot):
+        args = getTransaction_args()
         args.read(iprot)
         iprot.readMessageEnd()
-        result = getDeal_result()
+        result = getTransaction_result()
         try:
-            result.success = self._handler.getDeal(args.rc, args.dealId)
+            result.success = self._handler.getTransaction(args.rc, args.transactionId)
             msg_type = TMessageType.REPLY
         except TTransport.TTransportException:
             raise
@@ -295,18 +295,18 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             logging.exception('Unexpected exception in handler')
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
-        oprot.writeMessageBegin("getDeal", msg_type, seqid)
+        oprot.writeMessageBegin("getTransaction", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
 
-    def process_listDeals(self, seqid, iprot, oprot):
-        args = listDeals_args()
+    def process_listTransactions(self, seqid, iprot, oprot):
+        args = listTransactions_args()
         args.read(iprot)
         iprot.readMessageEnd()
-        result = listDeals_result()
+        result = listTransactions_result()
         try:
-            result.success = self._handler.listDeals(args.rc, args.filter, args.page)
+            result.success = self._handler.listTransactions(args.rc, args.filter, args.page)
             msg_type = TMessageType.REPLY
         except TTransport.TTransportException:
             raise
@@ -318,7 +318,7 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             logging.exception('Unexpected exception in handler')
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
-        oprot.writeMessageBegin("listDeals", msg_type, seqid)
+        oprot.writeMessageBegin("listTransactions", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
@@ -355,7 +355,7 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
 # HELPER FUNCTIONS AND STRUCTURES
 
 
-class createDeal_args(object):
+class createTransaction_args(object):
     """
     Attributes:
      - rc
@@ -388,7 +388,7 @@ class createDeal_args(object):
                         iprot.skip(ftype)
                 elif fid == 2:
                     if ftype == TType.STRUCT:
-                        self.req = CreateDealRequest()
+                        self.req = CreateTransactionRequest()
                         self.req.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -406,7 +406,7 @@ class createDeal_args(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('createDeal_args')
+            oprot.writeStructBegin('createTransaction_args')
             if self.rc is not None:
                 oprot.writeFieldBegin('rc', TType.STRUCT, 1)
                 self.rc.write(oprot)
@@ -433,15 +433,15 @@ class createDeal_args(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(createDeal_args)
-createDeal_args.thrift_spec = (
+all_structs.append(createTransaction_args)
+createTransaction_args.thrift_spec = (
     None,  # 0
     (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
-    (2, TType.STRUCT, 'req', [CreateDealRequest, None], None, ),  # 2
+    (2, TType.STRUCT, 'req', [CreateTransactionRequest, None], None, ),  # 2
 )
 
 
-class createDeal_result(object):
+class createTransaction_result(object):
     """
     Attributes:
      - success
@@ -470,7 +470,7 @@ class createDeal_result(object):
                     break
                 if fid == 0:
                     if ftype == TType.STRUCT:
-                        self.success = Deal()
+                        self.success = Transaction()
                         self.success.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -498,7 +498,7 @@ class createDeal_result(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('createDeal_result')
+            oprot.writeStructBegin('createTransaction_result')
             if self.success is not None:
                 oprot.writeFieldBegin('success', TType.STRUCT, 0)
                 self.success.write(oprot)
@@ -529,27 +529,27 @@ class createDeal_result(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(createDeal_result)
-createDeal_result.thrift_spec = (
-    (0, TType.STRUCT, 'success', [Deal, None], None, ),  # 0
+all_structs.append(createTransaction_result)
+createTransaction_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Transaction, None], None, ),  # 0
     (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
     (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
 )
 
 
-class getDeal_args(object):
+class getTransaction_args(object):
     """
     Attributes:
      - rc
-     - dealId
+     - transactionId
 
     """
     thrift_spec = None
 
 
-    def __init__(self, rc = None, dealId = None,):
+    def __init__(self, rc = None, transactionId = None,):
         self.rc = rc
-        self.dealId = dealId
+        self.transactionId = transactionId
 
     def read(self, iprot):
         if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
@@ -570,7 +570,7 @@ class getDeal_args(object):
                         iprot.skip(ftype)
                 elif fid == 2:
                     if ftype == TType.STRING:
-                        self.dealId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
                     else:
                         iprot.skip(ftype)
                 else:
@@ -587,14 +587,14 @@ class getDeal_args(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('getDeal_args')
+            oprot.writeStructBegin('getTransaction_args')
             if self.rc is not None:
                 oprot.writeFieldBegin('rc', TType.STRUCT, 1)
                 self.rc.write(oprot)
                 oprot.writeFieldEnd()
-            if self.dealId is not None:
-                oprot.writeFieldBegin('dealId', TType.STRING, 2)
-                oprot.writeString(self.dealId.encode('utf-8') if sys.version_info[0] == 2 else self.dealId)
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
                 oprot.writeFieldEnd()
             oprot.writeFieldStop()
             oprot.writeStructEnd()
@@ -614,15 +614,15 @@ class getDeal_args(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(getDeal_args)
-getDeal_args.thrift_spec = (
+all_structs.append(getTransaction_args)
+getTransaction_args.thrift_spec = (
     None,  # 0
     (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
-    (2, TType.STRING, 'dealId', 'UTF8', None, ),  # 2
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
 )
 
 
-class getDeal_result(object):
+class getTransaction_result(object):
     """
     Attributes:
      - success
@@ -649,7 +649,7 @@ class getDeal_result(object):
                     break
                 if fid == 0:
                     if ftype == TType.STRUCT:
-                        self.success = Deal()
+                        self.success = Transaction()
                         self.success.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -672,7 +672,7 @@ class getDeal_result(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('getDeal_result')
+            oprot.writeStructBegin('getTransaction_result')
             if self.success is not None:
                 oprot.writeFieldBegin('success', TType.STRUCT, 0)
                 self.success.write(oprot)
@@ -699,14 +699,14 @@ class getDeal_result(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(getDeal_result)
-getDeal_result.thrift_spec = (
-    (0, TType.STRUCT, 'success', [Deal, None], None, ),  # 0
+all_structs.append(getTransaction_result)
+getTransaction_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Transaction, None], None, ),  # 0
     (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
 )
 
 
-class listDeals_args(object):
+class listTransactions_args(object):
     """
     Attributes:
      - rc
@@ -741,7 +741,7 @@ class listDeals_args(object):
                         iprot.skip(ftype)
                 elif fid == 2:
                     if ftype == TType.STRUCT:
-                        self.filter = DealFilter()
+                        self.filter = TransactionFilter()
                         self.filter.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -765,7 +765,7 @@ class listDeals_args(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('listDeals_args')
+            oprot.writeStructBegin('listTransactions_args')
             if self.rc is not None:
                 oprot.writeFieldBegin('rc', TType.STRUCT, 1)
                 self.rc.write(oprot)
@@ -796,16 +796,16 @@ class listDeals_args(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(listDeals_args)
-listDeals_args.thrift_spec = (
+all_structs.append(listTransactions_args)
+listTransactions_args.thrift_spec = (
     None,  # 0
     (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
-    (2, TType.STRUCT, 'filter', [DealFilter, None], None, ),  # 2
+    (2, TType.STRUCT, 'filter', [TransactionFilter, None], None, ),  # 2
     (3, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageRequest, None], None, ),  # 3
 )
 
 
-class listDeals_result(object):
+class listTransactions_result(object):
     """
     Attributes:
      - success
@@ -830,7 +830,7 @@ class listDeals_result(object):
                     break
                 if fid == 0:
                     if ftype == TType.STRUCT:
-                        self.success = DealPage()
+                        self.success = TransactionPage()
                         self.success.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -848,7 +848,7 @@ class listDeals_result(object):
             return
         oprot.increment_recursion_depth()
         try:
-            oprot.writeStructBegin('listDeals_result')
+            oprot.writeStructBegin('listTransactions_result')
             if self.success is not None:
                 oprot.writeFieldBegin('success', TType.STRUCT, 0)
                 self.success.write(oprot)
@@ -871,9 +871,9 @@ class listDeals_result(object):
 
     def __ne__(self, other):
         return not (self == other)
-all_structs.append(listDeals_result)
-listDeals_result.thrift_spec = (
-    (0, TType.STRUCT, 'success', [DealPage, None], None, ),  # 0
+all_structs.append(listTransactions_result)
+listTransactions_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [TransactionPage, None], None, ),  # 0
 )
 
 
@@ -992,7 +992,7 @@ class completeMilestone_result(object):
                     break
                 if fid == 0:
                     if ftype == TType.STRUCT:
-                        self.success = Deal()
+                        self.success = Transaction()
                         self.success.read(iprot)
                     else:
                         iprot.skip(ftype)
@@ -1053,7 +1053,7 @@ class completeMilestone_result(object):
         return not (self == other)
 all_structs.append(completeMilestone_result)
 completeMilestone_result.thrift_spec = (
-    (0, TType.STRUCT, 'success', [Deal, None], None, ),  # 0
+    (0, TType.STRUCT, 'success', [Transaction, None], None, ),  # 0
     (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
     (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
 )

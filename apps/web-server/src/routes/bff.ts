@@ -60,14 +60,14 @@ export function bffRoutes(config: BffConfig): Router {
     ctx.body = { user, flags: config.flags };
   });
 
-  // Composition: one call for the deal page (deal + flags + experiment assignments).
-  router.get("/views/deal/:id", async (ctx) => {
+  // Composition: one call for the transaction page (transaction + flags + experiment assignments).
+  router.get("/views/transaction/:id", async (ctx) => {
     if (!session(ctx).token) return unauthorized(ctx);
-    const res = await forUser(ctx, config, `/api/v3/deals/${encodeURIComponent(ctx.params.id!)}`);
+    const res = await forUser(ctx, config, `/api/v3/transactions/${encodeURIComponent(ctx.params.id!)}`);
     ctx.status = res.status;
     ctx.body =
       res.status === 200
-        ? { deal: res.body, flags: config.flags, experiments: parseExperiments(res.headers.get("x-experiments")) }
+        ? { transaction: res.body, flags: config.flags, experiments: parseExperiments(res.headers.get("x-experiments")) }
         : res.body;
   });
 

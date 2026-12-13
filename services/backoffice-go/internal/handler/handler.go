@@ -1,11 +1,11 @@
-// Package handler implements the generated AgentOpsService Thrift interface.
-// First pass: health only. Business operations are added to contracts/thrift/agentops.thrift first.
+// Package handler implements the generated BackofficeService Thrift interface.
+// First pass: health only. Business operations are added to contracts/thrift/backoffice.thrift first.
 package handler
 
 import (
 	"context"
 
-	"brokerflow/contracts/gen/agentops"
+	"brokerflow/contracts/gen/backoffice"
 	"brokerflow/contracts/gen/common"
 	"brokerflow/platform/observability"
 )
@@ -14,7 +14,7 @@ type Handler struct {
 	opts *observability.Options
 }
 
-var _ agentops.AgentOpsService = (*Handler)(nil)
+var _ backoffice.BackofficeService = (*Handler)(nil)
 
 func New(opts *observability.Options) *Handler { return &Handler{opts: opts} }
 

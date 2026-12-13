@@ -1,7 +1,7 @@
 -- Document record (SRS 2.2): compliance-controlled file metadata.
 CREATE TABLE documents (
     id            uuid PRIMARY KEY,
-    deal_id       uuid        NOT NULL,
+    transaction_id       uuid        NOT NULL,
     type          text        NOT NULL,
     version       integer     NOT NULL DEFAULT 1,
     signer        text,
@@ -9,5 +9,5 @@ CREATE TABLE documents (
     checksum      text,
     storage_ref   text,
     created_at    timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (deal_id, type, version)
+    UNIQUE (transaction_id, type, version)
 );

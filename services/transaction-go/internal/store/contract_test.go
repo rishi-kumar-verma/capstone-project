@@ -15,10 +15,10 @@ import (
 func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	ctx := context.Background()
 
-	newDeal := func(address, office string, created time.Time) domain.Deal {
+	newTransaction := func(address, office string, created time.Time) domain.Transaction {
 		accepted, _ := domain.ParseDate("2027-01-04")
 		closing, _ := domain.ParseDate("2027-02-15")
-		d := domain.Deal{
+		d := domain.Transaction{
 			ID: uuid.NewString(), PropertyAddress: address, Office: office, CoordinatorID: "coord-1",
 			Accepted: accepted, Closing: closing, Status: domain.Active, CreatedAt: created.UTC().Truncate(time.Microsecond),
 			Parties: []domain.Party{
@@ -37,12 +37,12 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 
 	t.Run("create and get round-trip", func(t *testing.T) {
 		s := newStore(t)
-		in := newDeal("1 Main St", "Downtown", time.Now())
-		created, existed, err := s.CreateDeal(ctx, in, "req-1")
+		in := newTransaction("1 Main St", "Downtown", time.Now())
+		created, existed, err := s.CreateTransaction(ctx, in, "req-1")
 		if err != nil || existed {
 			t.Fatalf("create: existed=%v err=%v", existed, err)
 		}
-		got, err := s.GetDeal(ctx, created.ID)
+		got, err := s.GetTransaction(ctx, created.ID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -57,13 +57,13 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		}
 	})
 
-	t.Run("same request id returns the original deal", func(t *testing.T) {
+	t.Run("same request id returns the original transaction", func(t *testing.T) {
 		s := newStore(t)
-		first, _, err := s.CreateDeal(ctx, newDeal("2 Main St", "Downtown", time.Now()), "req-dup")
+		first, _, err := s.CreateTransaction(ctx, newTransaction("2 Main St", "Downtown", time.Now()), "req-dup")
 		if err != nil {
 			t.Fatal(err)
 		}
-		second, existed, err := s.CreateDeal(ctx, newDeal("other", "other", time.Now()), "req-dup")
+		second, existed, err := s.CreateTransaction(ctx, newTransaction("other", "other", time.Now()), "req-dup")
 		if err != nil || !existed || second.ID != first.ID {
 			t.Errorf("idempotency: existed=%v id=%s want %s err=%v", existed, second.ID, first.ID, err)
 		}
@@ -72,8 +72,8 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	t.Run("unknown or malformed id is not found", func(t *testing.T) {
 		s := newStore(t)
 		for _, id := range []string{uuid.NewString(), "not-a-uuid"} {
-			if _, err := s.GetDeal(ctx, id); !errors.Is(err, ErrNotFound) {
-				t.Errorf("GetDeal(%q) err = %v", id, err)
+			if _, err := s.GetTransaction(ctx, id); !errors.Is(err, ErrNotFound) {
+				t.Errorf("GetTransaction(%q) err = %v", id, err)
 			}
 		}
 	})
@@ -82,34 +82,34 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		s := newStore(t)
 		base := time.Now().Add(-time.Hour)
 		for i, addr := range []string{"10 Oak Ave", "11 Oak Ave", "12 Pine Rd"} {
-			if _, _, err := s.CreateDeal(ctx, newDeal(addr, "Uptown", base.Add(time.Duration(i)*time.Minute)), ""); err != nil {
+			if _, _, err := s.CreateTransaction(ctx, newTransaction(addr, "Uptown", base.Add(time.Duration(i)*time.Minute)), ""); err != nil {
 				t.Fatal(err)
 			}
 		}
-		items, total, err := s.ListDeals(ctx, Filter{Query: "oak"}, 1, 1)
+		items, total, err := s.ListTransactions(ctx, Filter{Query: "oak"}, 1, 1)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if total != 2 || len(items) != 1 || items[0].PropertyAddress != "11 Oak Ave" {
 			t.Errorf("page 1: total=%d items=%v", total, items)
 		}
-		items, _, _ = s.ListDeals(ctx, Filter{Query: "oak"}, 2, 1)
+		items, _, _ = s.ListTransactions(ctx, Filter{Query: "oak"}, 2, 1)
 		if len(items) != 1 || items[0].PropertyAddress != "10 Oak Ave" {
 			t.Errorf("page 2: %v", items)
 		}
-		if _, total, _ := s.ListDeals(ctx, Filter{Status: domain.Closed}, 1, 10); total != 0 {
+		if _, total, _ := s.ListTransactions(ctx, Filter{Status: domain.Closed}, 1, 10); total != 0 {
 			t.Errorf("closed total = %d", total)
 		}
 	})
 
-	t.Run("update persists milestone completion and deal status", func(t *testing.T) {
+	t.Run("update persists milestone completion and transaction status", func(t *testing.T) {
 		s := newStore(t)
-		created, _, err := s.CreateDeal(ctx, newDeal("3 Main St", "Downtown", time.Now()), "")
+		created, _, err := s.CreateTransaction(ctx, newTransaction("3 Main St", "Downtown", time.Now()), "")
 		if err != nil {
 			t.Fatal(err)
 		}
 		now := time.Now().UTC().Truncate(time.Microsecond)
-		_, err = s.UpdateDeal(ctx, created.ID, func(d *domain.Deal) (bool, error) {
+		_, err = s.UpdateTransaction(ctx, created.ID, func(d *domain.Transaction) (bool, error) {
 			d.Status = domain.Closed
 			d.Milestones[0].Status = domain.Done
 			d.Milestones[0].CompletedAt = &now
@@ -120,7 +120,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, _ := s.GetDeal(ctx, created.ID)
+		got, _ := s.GetTransaction(ctx, created.ID)
 		m := got.Milestones[0]
 		if got.Status != domain.Closed || m.Status != domain.Done || m.CompletedBy != "coord-1" ||
 			m.Evidence != "receipt" || m.CompletedAt == nil || !m.CompletedAt.Equal(now) {
@@ -130,20 +130,20 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 
 	t.Run("update propagates errors without saving", func(t *testing.T) {
 		s := newStore(t)
-		created, _, _ := s.CreateDeal(ctx, newDeal("4 Main St", "Downtown", time.Now()), "")
+		created, _, _ := s.CreateTransaction(ctx, newTransaction("4 Main St", "Downtown", time.Now()), "")
 		boom := errors.New("boom")
-		_, err := s.UpdateDeal(ctx, created.ID, func(d *domain.Deal) (bool, error) {
+		_, err := s.UpdateTransaction(ctx, created.ID, func(d *domain.Transaction) (bool, error) {
 			d.Status = domain.Cancelled
 			return true, boom
 		})
 		if !errors.Is(err, boom) {
 			t.Errorf("err = %v", err)
 		}
-		if got, _ := s.GetDeal(ctx, created.ID); got.Status != domain.Active {
+		if got, _ := s.GetTransaction(ctx, created.ID); got.Status != domain.Active {
 			t.Errorf("status changed despite error: %v", got.Status)
 		}
-		if _, err := s.UpdateDeal(ctx, uuid.NewString(), func(*domain.Deal) (bool, error) { return false, nil }); !errors.Is(err, ErrNotFound) {
-			t.Errorf("missing deal err = %v", err)
+		if _, err := s.UpdateTransaction(ctx, uuid.NewString(), func(*domain.Transaction) (bool, error) { return false, nil }); !errors.Is(err, ErrNotFound) {
+			t.Errorf("missing transaction err = %v", err)
 		}
 	})
 }

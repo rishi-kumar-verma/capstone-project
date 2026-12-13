@@ -16,7 +16,7 @@ Cypress.Commands.add("login", (username: string) => {
     cy.get("#username").type(username);
     cy.get("#password").type(String(password), { log: false });
     cy.contains("button", "Sign in").click();
-    cy.contains("h1", "Deals").should("be.visible");
+    cy.contains("h1", "Transactions").should("be.visible");
   });
 });
 

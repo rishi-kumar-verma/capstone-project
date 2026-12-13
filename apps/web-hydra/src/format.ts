@@ -26,7 +26,7 @@ export const PARTY_ROLES: Record<string, string> = {
   lender: "Lender",
 };
 
-export const DEAL_STATUSES: Record<string, string> = {
+export const TRANSACTION_STATUSES: Record<string, string> = {
   active: "Active",
   closed: "Closed",
   cancelled: "Cancelled",

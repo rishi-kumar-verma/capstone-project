@@ -1,4 +1,4 @@
-// Package domain holds the Deal Orchestrator business rules: the milestone template,
+// Package domain holds the Transaction Service business rules: the milestone template,
 // deadline/health rules (SRS FR-DL-06) and status transitions. It has no I/O.
 package domain
 
@@ -7,12 +7,12 @@ import (
 	"time"
 )
 
-// Enum values match the Thrift enums in contracts/thrift/deal.thrift.
+// Enum values match the Thrift enums in contracts/thrift/transaction.thrift.
 
-type DealStatus int
+type TransactionStatus int
 
 const (
-	Active DealStatus = iota + 1
+	Active TransactionStatus = iota + 1
 	Closed
 	Cancelled
 )
@@ -90,14 +90,14 @@ type Milestone struct {
 	CompletedBy string
 }
 
-type Deal struct {
+type Transaction struct {
 	ID              string
 	PropertyAddress string
 	Office          string
 	CoordinatorID   string
 	Accepted        time.Time
 	Closing         time.Time
-	Status          DealStatus
+	Status          TransactionStatus
 	Parties         []Party
 	Milestones      []Milestone
 	CreatedAt       time.Time

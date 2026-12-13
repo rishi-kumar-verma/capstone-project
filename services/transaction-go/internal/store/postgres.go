@@ -15,7 +15,7 @@ import (
 	"brokerflow/transaction-go/internal/domain"
 )
 
-// Postgres stores deals in the service's own schema (selected by the role's search_path).
+// Postgres stores transactions in the service's own schema (selected by the role's search_path).
 type Postgres struct {
 	pool *pgxpool.Pool
 }
@@ -24,18 +24,18 @@ func NewPostgres(pool *pgxpool.Pool) *Postgres { return &Postgres{pool: pool} }
 
 const uniqueViolation = "23505"
 
-func (p *Postgres) CreateDeal(ctx context.Context, d domain.Deal, requestID string) (domain.Deal, bool, error) {
+func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, requestID string) (domain.Transaction, bool, error) {
 	if requestID != "" {
 		existing, err := p.getByRequest(ctx, requestID)
 		if err == nil {
 			return existing, true, nil
 		}
 		if !errors.Is(err, ErrNotFound) {
-			return domain.Deal{}, false, err
+			return domain.Transaction{}, false, err
 		}
 	}
 	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `INSERT INTO deals
+		_, err := tx.Exec(ctx, `INSERT INTO transactions
 			(id, request_id, property_address, office, coordinator_id, accepted_date, closing_date, status, created_at)
 			VALUES ($1, NULLIF($2, ''), $3, $4, $5, $6, $7, $8, $9)`,
 			d.ID, requestID, d.PropertyAddress, d.Office, d.CoordinatorID, d.Accepted, d.Closing, int16(d.Status), d.CreatedAt)
@@ -43,7 +43,7 @@ func (p *Postgres) CreateDeal(ctx context.Context, d domain.Deal, requestID stri
 			return err
 		}
 		for i, party := range d.Parties {
-			if _, err := tx.Exec(ctx, `INSERT INTO parties (deal_id, position, role, name, email, organization)
+			if _, err := tx.Exec(ctx, `INSERT INTO parties (transaction_id, position, role, name, email, organization)
 				VALUES ($1, $2, $3, $4, NULLIF($5, ''), NULLIF($6, ''))`,
 				d.ID, i, int16(party.Role), party.Name, party.Email, party.Organization); err != nil {
 				return err
@@ -51,7 +51,7 @@ func (p *Postgres) CreateDeal(ctx context.Context, d domain.Deal, requestID stri
 		}
 		for _, m := range d.Milestones {
 			if _, err := tx.Exec(ctx, `INSERT INTO milestones
-				(id, deal_id, type, title, due_date, owner_role, status, depends_on, evidence, completed_at, completed_by)
+				(id, transaction_id, type, title, due_date, owner_role, status, depends_on, evidence, completed_at, completed_by)
 				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, NULLIF($11, ''))`,
 				m.ID, d.ID, int16(m.Type), m.Title, m.Due, m.OwnerRole, int16(m.Status), toInt16s(m.DependsOn),
 				m.Evidence, m.CompletedAt, m.CompletedBy); err != nil {
@@ -67,29 +67,29 @@ func (p *Postgres) CreateDeal(ctx context.Context, d domain.Deal, requestID stri
 		return existing, true, getErr
 	}
 	if err != nil {
-		return domain.Deal{}, false, fmt.Errorf("insert deal: %w", err)
+		return domain.Transaction{}, false, fmt.Errorf("insert transaction: %w", err)
 	}
-	created, err := p.GetDeal(ctx, d.ID)
+	created, err := p.GetTransaction(ctx, d.ID)
 	return created, false, err
 }
 
-func (p *Postgres) getByRequest(ctx context.Context, requestID string) (domain.Deal, error) {
+func (p *Postgres) getByRequest(ctx context.Context, requestID string) (domain.Transaction, error) {
 	var id string
-	err := p.pool.QueryRow(ctx, `SELECT id::text FROM deals WHERE request_id = $1`, requestID).Scan(&id)
+	err := p.pool.QueryRow(ctx, `SELECT id::text FROM transactions WHERE request_id = $1`, requestID).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.Deal{}, ErrNotFound
+		return domain.Transaction{}, ErrNotFound
 	}
 	if err != nil {
-		return domain.Deal{}, err
+		return domain.Transaction{}, err
 	}
-	return p.GetDeal(ctx, id)
+	return p.GetTransaction(ctx, id)
 }
 
-func (p *Postgres) GetDeal(ctx context.Context, id string) (domain.Deal, error) {
-	return getDeal(ctx, p.pool, id, false)
+func (p *Postgres) GetTransaction(ctx context.Context, id string) (domain.Transaction, error) {
+	return getTransaction(ctx, p.pool, id, false)
 }
 
-func (p *Postgres) ListDeals(ctx context.Context, f Filter, page, size int) ([]domain.Deal, int, error) {
+func (p *Postgres) ListTransactions(ctx context.Context, f Filter, page, size int) ([]domain.Transaction, int, error) {
 	where, args := []string{"TRUE"}, []any{}
 	if f.Status != 0 {
 		args = append(args, int16(f.Status))
@@ -102,35 +102,35 @@ func (p *Postgres) ListDeals(ctx context.Context, f Filter, page, size int) ([]d
 	cond := strings.Join(where, " AND ")
 
 	var total int
-	if err := p.pool.QueryRow(ctx, "SELECT count(*) FROM deals WHERE "+cond, args...).Scan(&total); err != nil {
-		return nil, 0, fmt.Errorf("count deals: %w", err)
+	if err := p.pool.QueryRow(ctx, "SELECT count(*) FROM transactions WHERE "+cond, args...).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("count transactions: %w", err)
 	}
 	args = append(args, size, (page-1)*size)
 	rows, err := p.pool.Query(ctx, fmt.Sprintf(
-		"SELECT id::text FROM deals WHERE %s ORDER BY created_at DESC, id LIMIT $%d OFFSET $%d",
+		"SELECT id::text FROM transactions WHERE %s ORDER BY created_at DESC, id LIMIT $%d OFFSET $%d",
 		cond, len(args)-1, len(args)), args...)
 	if err != nil {
-		return nil, 0, fmt.Errorf("list deals: %w", err)
+		return nil, 0, fmt.Errorf("list transactions: %w", err)
 	}
 	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	if err != nil {
 		return nil, 0, err
 	}
-	deals := make([]domain.Deal, 0, len(ids))
+	transactions := make([]domain.Transaction, 0, len(ids))
 	for _, id := range ids {
-		d, err := p.GetDeal(ctx, id)
+		d, err := p.GetTransaction(ctx, id)
 		if err != nil {
 			return nil, 0, err
 		}
-		deals = append(deals, d)
+		transactions = append(transactions, d)
 	}
-	return deals, total, nil
+	return transactions, total, nil
 }
 
-func (p *Postgres) UpdateDeal(ctx context.Context, id string, fn func(*domain.Deal) (bool, error)) (domain.Deal, error) {
-	var result domain.Deal
+func (p *Postgres) UpdateTransaction(ctx context.Context, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
+	var result domain.Transaction
 	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
-		d, err := getDeal(ctx, tx, id, true)
+		d, err := getTransaction(ctx, tx, id, true)
 		if err != nil {
 			return err
 		}
@@ -142,7 +142,7 @@ func (p *Postgres) UpdateDeal(ctx context.Context, id string, fn func(*domain.De
 		if !changed {
 			return nil
 		}
-		if _, err := tx.Exec(ctx, `UPDATE deals SET status = $2, updated_at = now() WHERE id = $1`,
+		if _, err := tx.Exec(ctx, `UPDATE transactions SET status = $2, updated_at = now() WHERE id = $1`,
 			d.ID, int16(d.Status)); err != nil {
 			return err
 		}
@@ -163,31 +163,31 @@ type querier interface {
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 }
 
-func getDeal(ctx context.Context, q querier, id string, forUpdate bool) (domain.Deal, error) {
+func getTransaction(ctx context.Context, q querier, id string, forUpdate bool) (domain.Transaction, error) {
 	if uuid.Validate(id) != nil {
-		return domain.Deal{}, ErrNotFound
+		return domain.Transaction{}, ErrNotFound
 	}
 	lock := ""
 	if forUpdate {
 		lock = " FOR UPDATE"
 	}
-	var d domain.Deal
+	var d domain.Transaction
 	var status int16
 	err := q.QueryRow(ctx, `SELECT id::text, property_address, office, coordinator_id, accepted_date, closing_date,
-		status, created_at FROM deals WHERE id = $1`+lock, id).
+		status, created_at FROM transactions WHERE id = $1`+lock, id).
 		Scan(&d.ID, &d.PropertyAddress, &d.Office, &d.CoordinatorID, &d.Accepted, &d.Closing, &status, &d.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.Deal{}, ErrNotFound
+		return domain.Transaction{}, ErrNotFound
 	}
 	if err != nil {
-		return domain.Deal{}, fmt.Errorf("get deal: %w", err)
+		return domain.Transaction{}, fmt.Errorf("get transaction: %w", err)
 	}
-	d.Status = domain.DealStatus(status)
+	d.Status = domain.TransactionStatus(status)
 
 	rows, err := q.Query(ctx, `SELECT role, name, coalesce(email, ''), coalesce(organization, '')
-		FROM parties WHERE deal_id = $1 ORDER BY position`, id)
+		FROM parties WHERE transaction_id = $1 ORDER BY position`, id)
 	if err != nil {
-		return domain.Deal{}, fmt.Errorf("get parties: %w", err)
+		return domain.Transaction{}, fmt.Errorf("get parties: %w", err)
 	}
 	d.Parties, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Party, error) {
 		var p domain.Party
@@ -197,14 +197,14 @@ func getDeal(ctx context.Context, q querier, id string, forUpdate bool) (domain.
 		return p, err
 	})
 	if err != nil {
-		return domain.Deal{}, err
+		return domain.Transaction{}, err
 	}
 
 	rows, err = q.Query(ctx, `SELECT id::text, type, title, due_date, owner_role, status, depends_on,
 		coalesce(evidence, ''), completed_at, coalesce(completed_by, '')
-		FROM milestones WHERE deal_id = $1 ORDER BY type`, id)
+		FROM milestones WHERE transaction_id = $1 ORDER BY type`, id)
 	if err != nil {
-		return domain.Deal{}, fmt.Errorf("get milestones: %w", err)
+		return domain.Transaction{}, fmt.Errorf("get milestones: %w", err)
 	}
 	d.Milestones, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Milestone, error) {
 		var m domain.Milestone

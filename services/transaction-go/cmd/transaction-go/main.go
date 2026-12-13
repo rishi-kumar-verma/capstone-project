@@ -1,4 +1,4 @@
-// Command transaction-go serves DealService (Thrift over HTTP).
+// Command transaction-go serves TransactionService (Thrift over HTTP).
 package main
 
 import (
@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	"brokerflow/contracts/gen/deal"
+	"brokerflow/contracts/gen/transaction"
 	"brokerflow/platform/observability"
 	"brokerflow/transaction-go/internal/handler"
 	"brokerflow/transaction-go/internal/store"
@@ -57,6 +57,6 @@ func run(port int, version string, log *slog.Logger) error {
 		Logger:  log,
 		Ready:   func(ctx context.Context) error { return pool.Ping(ctx) },
 	}
-	opts.Processor = deal.NewDealServiceProcessor(handler.New(store.NewPostgres(pool), opts, time.Now, log))
+	opts.Processor = transaction.NewTransactionServiceProcessor(handler.New(store.NewPostgres(pool), opts, time.Now, log))
 	return observability.Run(ctx, *opts)
 }

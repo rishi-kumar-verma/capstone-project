@@ -1,12 +1,12 @@
-// Deal Orchestrator (Go): transaction lifecycle, milestone templates, deadline rules, status transitions.
-// Owned records: Transaction (Deal), Milestone, Party.
+// Transaction Service (Go): transaction lifecycle, milestone templates, deadline rules, status transitions.
+// Owned records: Transaction, Milestone, Party.
 
 include "common.thrift"
 
-namespace go deal
-namespace py brokerflow_contracts.deal
+namespace go transaction
+namespace py brokerflow_contracts.transaction
 
-enum DealStatus {
+enum TransactionStatus {
   ACTIVE = 1
   CLOSED = 2
   CANCELLED = 3
@@ -63,28 +63,28 @@ struct Milestone {
   11: optional string completedBy
 }
 
-struct DealSummary {
+struct TransactionSummary {
   1: i32 total
   2: i32 done
   3: i32 atRisk
   4: i32 overdue
 }
 
-struct Deal {
+struct Transaction {
   1: string id
   2: string propertyAddress
   3: string office
   4: string coordinatorId
   5: common.ISODate acceptedDate
   6: common.ISODate closingDate
-  7: DealStatus status
+  7: TransactionStatus status
   8: list<Party> parties
   9: list<Milestone> milestones
-  10: DealSummary summary
+  10: TransactionSummary summary
   11: string createdAt
 }
 
-struct CreateDealRequest {
+struct CreateTransactionRequest {
   1: string propertyAddress
   2: string office
   3: common.ISODate acceptedDate
@@ -92,32 +92,32 @@ struct CreateDealRequest {
   5: list<Party> parties
 }
 
-struct DealFilter {
-  1: optional DealStatus status
+struct TransactionFilter {
+  1: optional TransactionStatus status
   2: optional string query
 }
 
-struct DealPage {
-  1: list<Deal> items
+struct TransactionPage {
+  1: list<Transaction> items
   2: common.PageInfo page
 }
 
 struct CompleteMilestoneRequest {
-  1: string dealId
+  1: string transactionId
   2: string milestoneId
   3: optional string evidence
 }
 
-service DealService extends common.HealthService {
+service TransactionService extends common.HealthService {
   /** rc.requestId doubles as the idempotency key. */
-  Deal createDeal(1: common.RequestContext rc, 2: CreateDealRequest req)
+  Transaction createTransaction(1: common.RequestContext rc, 2: CreateTransactionRequest req)
     throws (1: common.ValidationError invalid, 2: common.Conflict conflict)
 
-  Deal getDeal(1: common.RequestContext rc, 2: string dealId)
+  Transaction getTransaction(1: common.RequestContext rc, 2: string transactionId)
     throws (1: common.NotFound notFound)
 
-  DealPage listDeals(1: common.RequestContext rc, 2: DealFilter filter, 3: common.PageRequest page)
+  TransactionPage listTransactions(1: common.RequestContext rc, 2: TransactionFilter filter, 3: common.PageRequest page)
 
-  Deal completeMilestone(1: common.RequestContext rc, 2: CompleteMilestoneRequest req)
+  Transaction completeMilestone(1: common.RequestContext rc, 2: CompleteMilestoneRequest req)
     throws (1: common.NotFound notFound, 2: common.Conflict conflict)
 }

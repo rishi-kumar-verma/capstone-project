@@ -3,7 +3,7 @@ apiVersion: brokerflow.platform/v1
 kind: ServiceDescriptor
 metadata:
   name: transaction-go
-  owner: deals
+  owner: transactions
   tier: domain
   description: Transaction lifecycle, milestone templates, deadline rules and status transitions.
 spec:
@@ -12,15 +12,15 @@ spec:
   port: 9101
   protocol: thrift-http
   thrift:
-    service: DealService
-    idl: contracts/thrift/deal.thrift
+    service: TransactionService
+    idl: contracts/thrift/transaction.thrift
     path: /thrift
   health:
     liveness: /healthz
     readiness: /readyz
   datastore:
     kind: postgres
-    schema: deal
+    schema: transactions
   env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
   secrets: [DATABASE_URL]
   resources:

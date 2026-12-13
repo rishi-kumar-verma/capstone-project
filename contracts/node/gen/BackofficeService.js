@@ -15,10 +15,10 @@ const common_ttypes = require('./common_types.js');
 const HealthService = require('./HealthService.js');
 const HealthServiceClient = HealthService.Client;
 const HealthServiceProcessor = HealthService.Processor;
-const ttypes = require('./agentops_types');
+const ttypes = require('./backoffice_types');
 //HELPER FUNCTIONS AND STRUCTURES
 
-const AgentOpsServiceClient = class AgentOpsServiceClient extends HealthServiceClient {
+const BackofficeServiceClient = class BackofficeServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
     this.output = output;
@@ -29,8 +29,8 @@ const AgentOpsServiceClient = class AgentOpsServiceClient extends HealthServiceC
   seqid () { return this._seqid; }
   new_seqid () { return this._seqid += 1; }
 };
-exports.Client = AgentOpsServiceClient;
-const AgentOpsServiceProcessor = class AgentOpsServiceProcessor extends HealthServiceProcessor {
+exports.Client = BackofficeServiceClient;
+const BackofficeServiceProcessor = class BackofficeServiceProcessor extends HealthServiceProcessor {
   constructor(handler) {
     super(handler);
     this._handler = handler;
@@ -50,4 +50,4 @@ const AgentOpsServiceProcessor = class AgentOpsServiceProcessor extends HealthSe
     }
   }
 };
-exports.Processor = AgentOpsServiceProcessor;
+exports.Processor = BackofficeServiceProcessor;

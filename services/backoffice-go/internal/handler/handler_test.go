@@ -7,14 +7,14 @@ import (
 
 	"github.com/apache/thrift/lib/go/thrift"
 
-	"brokerflow/contracts/gen/agentops"
+	"brokerflow/contracts/gen/backoffice"
 	"brokerflow/contracts/gen/common"
 	"brokerflow/platform/observability"
 )
 
 func TestHealthRoundTrip(t *testing.T) {
 	opts := &observability.Options{Name: "backoffice-go", Version: "test"}
-	opts.Processor = agentops.NewAgentOpsServiceProcessor(New(opts))
+	opts.Processor = backoffice.NewBackofficeServiceProcessor(New(opts))
 	srv := httptest.NewServer(observability.NewHandler(*opts))
 	defer srv.Close()
 
@@ -22,7 +22,7 @@ func TestHealthRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	client := agentops.NewAgentOpsServiceClientFactory(trans, thrift.NewTBinaryProtocolFactoryConf(nil))
+	client := backoffice.NewBackofficeServiceClientFactory(trans, thrift.NewTBinaryProtocolFactoryConf(nil))
 	got, err := client.Health(context.Background())
 	if err != nil {
 		t.Fatal(err)

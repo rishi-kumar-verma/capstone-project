@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
-import type { Deal, Milestone } from "./api";
+import type { Transaction, Milestone } from "./api";
 
 export interface MockResponse {
   status?: number;
@@ -56,7 +56,7 @@ export function milestone(type: string, over: Partial<Milestone> = {}): Mileston
   };
 }
 
-export function sampleDeal(over: Partial<Deal> = {}): Deal {
+export function sampleTransaction(over: Partial<Transaction> = {}): Transaction {
   return {
     id: "d-1",
     propertyAddress: "12 Harbour St",
@@ -88,4 +88,4 @@ export function sampleDeal(over: Partial<Deal> = {}): Deal {
 
 export const coordinator = { id: "u-coordinator", username: "coordinator", name: "Casey Coordinator", role: "coordinator" };
 export const finance = { id: "u-finance", username: "finance", name: "Avery Finance", role: "finance" };
-export const flags = { dealTimeline: true, systemStatusPage: true, milestoneEvidence: true };
+export const flags = { transactionTimeline: true, systemStatusPage: true, milestoneEvidence: true };

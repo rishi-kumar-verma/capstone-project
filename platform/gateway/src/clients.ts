@@ -1,10 +1,10 @@
 import {
-  AgentOpsService,
+  BackofficeService,
   CommissionService,
   common,
   ComplianceService,
-  deal,
-  DealService,
+  transaction,
+  TransactionService,
   PartnerService,
 } from "@brokerflow/contracts";
 import { callThrift, type ServiceModule } from "@brokerflow/observability";
@@ -12,19 +12,19 @@ import type { GatewayConfig, ServiceName } from "./config.js";
 
 type RequestContext = InstanceType<typeof common.RequestContext>;
 type HealthStatus = InstanceType<typeof common.HealthStatus>;
-type Deal = InstanceType<typeof deal.Deal>;
+type Transaction = InstanceType<typeof transaction.Transaction>;
 
 /** The calls the gateway makes; tests replace them with fakes. */
 export interface ServiceClients {
-  deal: {
-    createDeal(rc: RequestContext, req: InstanceType<typeof deal.CreateDealRequest>): Promise<Deal>;
-    getDeal(rc: RequestContext, dealId: string): Promise<Deal>;
-    listDeals(
+  transaction: {
+    createTransaction(rc: RequestContext, req: InstanceType<typeof transaction.CreateTransactionRequest>): Promise<Transaction>;
+    getTransaction(rc: RequestContext, transactionId: string): Promise<Transaction>;
+    listTransactions(
       rc: RequestContext,
-      filter: InstanceType<typeof deal.DealFilter>,
+      filter: InstanceType<typeof transaction.TransactionFilter>,
       page: InstanceType<typeof common.PageRequest>,
-    ): Promise<InstanceType<typeof deal.DealPage>>;
-    completeMilestone(rc: RequestContext, req: InstanceType<typeof deal.CompleteMilestoneRequest>): Promise<Deal>;
+    ): Promise<InstanceType<typeof transaction.TransactionPage>>;
+    completeMilestone(rc: RequestContext, req: InstanceType<typeof transaction.CompleteMilestoneRequest>): Promise<Transaction>;
   };
   health(service: ServiceName): Promise<HealthStatus>;
 }
@@ -32,27 +32,27 @@ export interface ServiceClients {
 type HealthClient = { health(): Promise<HealthStatus> };
 
 const MODULES: Record<ServiceName, ServiceModule<HealthClient>> = {
-  "transaction-go": DealService as never,
+  "transaction-go": TransactionService as never,
   "compliance-python-legacy": ComplianceService as never,
   "partner-python": PartnerService as never,
   "commission-node": CommissionService as never,
-  "backoffice-go": AgentOpsService as never,
+  "backoffice-go": BackofficeService as never,
 };
 
-type DealClient = InstanceType<typeof DealService.Client>;
+type TransactionClient = InstanceType<typeof TransactionService.Client>;
 
 export function createThriftClients(config: GatewayConfig): ServiceClients {
-  const dealUrl = config.serviceUrls["transaction-go"];
+  const transactionUrl = config.serviceUrls["transaction-go"];
   const options = (rc: RequestContext) => ({ timeoutMs: config.timeoutMs, requestId: rc.requestId });
-  const onDeal = <T>(rc: RequestContext, call: (c: DealClient) => Promise<T>) =>
-    callThrift(DealService as ServiceModule<DealClient>, dealUrl, call, options(rc));
+  const onTransaction = <T>(rc: RequestContext, call: (c: TransactionClient) => Promise<T>) =>
+    callThrift(TransactionService as ServiceModule<TransactionClient>, transactionUrl, call, options(rc));
 
   return {
-    deal: {
-      createDeal: (rc, req) => onDeal(rc, (c) => c.createDeal(rc, req)),
-      getDeal: (rc, id) => onDeal(rc, (c) => c.getDeal(rc, id)),
-      listDeals: (rc, filter, page) => onDeal(rc, (c) => c.listDeals(rc, filter, page)),
-      completeMilestone: (rc, req) => onDeal(rc, (c) => c.completeMilestone(rc, req)),
+    transaction: {
+      createTransaction: (rc, req) => onTransaction(rc, (c) => c.createTransaction(rc, req)),
+      getTransaction: (rc, id) => onTransaction(rc, (c) => c.getTransaction(rc, id)),
+      listTransactions: (rc, filter, page) => onTransaction(rc, (c) => c.listTransactions(rc, filter, page)),
+      completeMilestone: (rc, req) => onTransaction(rc, (c) => c.completeMilestone(rc, req)),
     },
     health: (service) =>
       callThrift(MODULES[service], config.serviceUrls[service], (c) => c.health(), {

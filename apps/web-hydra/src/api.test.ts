@@ -4,8 +4,8 @@ import { mockFetch } from "./test-utils";
 
 describe("api", () => {
   it("sends JSON with the idempotency key and returns the body", async () => {
-    const fetch = mockFetch({ "POST /bff/api/deals": { status: 201, body: { id: "d-9" } } });
-    const created = await api.createDeal(
+    const fetch = mockFetch({ "POST /bff/api/transactions": { status: 201, body: { id: "d-9" } } });
+    const created = await api.createTransaction(
       { propertyAddress: "1 A St", office: "X", acceptedDate: "2027-01-01", closingDate: "2027-02-01", parties: [] },
       "key-1",
     );
@@ -18,12 +18,12 @@ describe("api", () => {
 
   it("turns error envelopes into ApiError with fields", async () => {
     mockFetch({
-      "GET /bff/views/deal/d-1": {
+      "GET /bff/views/transaction/d-1": {
         status: 400,
         body: { error: { code: "validation_failed", message: "bad", fields: [{ field: "office", message: "is required" }] }, requestId: "r1" },
       },
     });
-    const err = await api.dealView("d-1").catch((e: unknown) => e);
+    const err = await api.transactionView("d-1").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 400, code: "validation_failed", requestId: "r1", fields: [{ field: "office" }] });
   });
@@ -35,9 +35,9 @@ describe("api", () => {
   });
 
   it("builds list queries", async () => {
-    const fetch = mockFetch({ "GET /bff/api/deals": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } });
-    await api.listDeals({ q: "oak", status: "active", page: 2 });
-    expect(String(fetch.mock.calls[0]![0])).toBe("/bff/api/deals?q=oak&status=active&page=2&pageSize=20");
+    const fetch = mockFetch({ "GET /bff/api/transactions": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } });
+    await api.listTransactions({ q: "oak", status: "active", page: 2 });
+    expect(String(fetch.mock.calls[0]![0])).toBe("/bff/api/transactions?q=oak&status=active&page=2&pageSize=20");
   });
 });
 

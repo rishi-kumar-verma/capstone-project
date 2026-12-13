@@ -5,15 +5,15 @@ import { findDescriptors, validateAll, validateDescriptor } from "./validate-des
 const valid = {
   apiVersion: "brokerflow.platform/v1",
   kind: "ServiceDescriptor",
-  metadata: { name: "transaction-go", owner: "deals", tier: "domain" },
+  metadata: { name: "transaction-go", owner: "transactions", tier: "domain" },
   spec: {
     image: "brokerflow/transaction-go",
     language: "go",
     port: 9101,
     protocol: "thrift-http",
-    thrift: { service: "DealService", idl: "contracts/thrift/deal.thrift" },
+    thrift: { service: "TransactionService", idl: "contracts/thrift/transaction.thrift" },
     health: { liveness: "/healthz", readiness: "/readyz" },
-    datastore: { kind: "postgres", schema: "deal" },
+    datastore: { kind: "postgres", schema: "transactions" },
     env: ["DATABASE_URL"],
     secrets: ["DATABASE_URL"],
     resources: { cpu: "250m", memory: "256Mi" },

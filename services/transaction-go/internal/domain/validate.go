@@ -6,13 +6,13 @@ import (
 	"time"
 )
 
-// MinDealLengthDays is the minimum gap between accepted and closing dates.
-const MinDealLengthDays = 14
+// MinTransactionLengthDays is the minimum gap between accepted and closing dates.
+const MinTransactionLengthDays = 14
 
 const maxAddressLength = 200
 
-// NewDealInput is the unvalidated create request.
-type NewDealInput struct {
+// NewTransactionInput is the unvalidated create request.
+type NewTransactionInput struct {
 	PropertyAddress string
 	Office          string
 	AcceptedDate    string
@@ -20,8 +20,8 @@ type NewDealInput struct {
 	Parties         []Party
 }
 
-// NewDeal is a validated create request.
-type NewDeal struct {
+// NewTransaction is a validated create request.
+type NewTransaction struct {
 	PropertyAddress string
 	Office          string
 	Accepted        time.Time
@@ -29,12 +29,12 @@ type NewDeal struct {
 	Parties         []Party
 }
 
-// ValidateNewDeal checks a create request and returns it parsed, or the list of field errors.
-func ValidateNewDeal(in NewDealInput) (NewDeal, []FieldError) {
+// ValidateNewTransaction checks a create request and returns it parsed, or the list of field errors.
+func ValidateNewTransaction(in NewTransactionInput) (NewTransaction, []FieldError) {
 	var errs []FieldError
 	add := func(field, msg string) { errs = append(errs, FieldError{Field: field, Message: msg}) }
 
-	out := NewDeal{
+	out := NewTransaction{
 		PropertyAddress: strings.TrimSpace(in.PropertyAddress),
 		Office:          strings.TrimSpace(in.Office),
 	}
@@ -56,8 +56,8 @@ func ValidateNewDeal(in NewDealInput) (NewDeal, []FieldError) {
 	if errC != nil {
 		add("closingDate", "must be a date in YYYY-MM-DD format")
 	}
-	if errA == nil && errC == nil && closing.Before(accepted.AddDate(0, 0, MinDealLengthDays)) {
-		add("closingDate", fmt.Sprintf("must be at least %d days after acceptedDate", MinDealLengthDays))
+	if errA == nil && errC == nil && closing.Before(accepted.AddDate(0, 0, MinTransactionLengthDays)) {
+		add("closingDate", fmt.Sprintf("must be at least %d days after acceptedDate", MinTransactionLengthDays))
 	}
 	out.Accepted, out.Closing = accepted, closing
 

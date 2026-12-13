@@ -711,7 +711,7 @@ code {
   border-color: var(--color-border);
 }
 
-/* ---------- Deal page ---------- */
+/* ---------- Transaction page ---------- */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -732,7 +732,7 @@ code {
   font-weight: 600;
 }
 
-.deal-layout {
+.transaction-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr);
   gap: var(--space-4);
@@ -971,7 +971,7 @@ code {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .deal-layout {
+  .transaction-layout {
     grid-template-columns: 1fr;
   }
 

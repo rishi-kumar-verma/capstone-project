@@ -11,23 +11,23 @@ import (
 
 // Memory is an in-process Store for tests.
 type Memory struct {
-	mu        sync.Mutex
-	deals     map[string]domain.Deal
-	order     []string
-	byRequest map[string]string
+	mu           sync.Mutex
+	transactions map[string]domain.Transaction
+	order        []string
+	byRequest    map[string]string
 }
 
 func NewMemory() *Memory {
-	return &Memory{deals: map[string]domain.Deal{}, byRequest: map[string]string{}}
+	return &Memory{transactions: map[string]domain.Transaction{}, byRequest: map[string]string{}}
 }
 
-func (m *Memory) CreateDeal(_ context.Context, d domain.Deal, requestID string) (domain.Deal, bool, error) {
+func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requestID string) (domain.Transaction, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if id, ok := m.byRequest[requestID]; ok && requestID != "" {
-		return clone(m.deals[id]), true, nil
+		return clone(m.transactions[id]), true, nil
 	}
-	m.deals[d.ID] = clone(d)
+	m.transactions[d.ID] = clone(d)
 	m.order = append(m.order, d.ID)
 	if requestID != "" {
 		m.byRequest[requestID] = d.ID
@@ -35,22 +35,22 @@ func (m *Memory) CreateDeal(_ context.Context, d domain.Deal, requestID string) 
 	return clone(d), false, nil
 }
 
-func (m *Memory) GetDeal(_ context.Context, id string) (domain.Deal, error) {
+func (m *Memory) GetTransaction(_ context.Context, id string) (domain.Transaction, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	d, ok := m.deals[id]
+	d, ok := m.transactions[id]
 	if !ok {
-		return domain.Deal{}, ErrNotFound
+		return domain.Transaction{}, ErrNotFound
 	}
 	return clone(d), nil
 }
 
-func (m *Memory) ListDeals(_ context.Context, f Filter, page, size int) ([]domain.Deal, int, error) {
+func (m *Memory) ListTransactions(_ context.Context, f Filter, page, size int) ([]domain.Transaction, int, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	var matched []domain.Deal
+	var matched []domain.Transaction
 	for i := len(m.order) - 1; i >= 0; i-- {
-		d := m.deals[m.order[i]]
+		d := m.transactions[m.order[i]]
 		if matches(d, f) {
 			matched = append(matched, clone(d))
 		}
@@ -60,25 +60,25 @@ func (m *Memory) ListDeals(_ context.Context, f Filter, page, size int) ([]domai
 	return matched[start:end], len(matched), nil
 }
 
-func (m *Memory) UpdateDeal(_ context.Context, id string, fn func(*domain.Deal) (bool, error)) (domain.Deal, error) {
+func (m *Memory) UpdateTransaction(_ context.Context, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	d, ok := m.deals[id]
+	d, ok := m.transactions[id]
 	if !ok {
-		return domain.Deal{}, ErrNotFound
+		return domain.Transaction{}, ErrNotFound
 	}
 	d = clone(d)
 	changed, err := fn(&d)
 	if err != nil {
-		return domain.Deal{}, err
+		return domain.Transaction{}, err
 	}
 	if changed {
-		m.deals[id] = clone(d)
+		m.transactions[id] = clone(d)
 	}
 	return d, nil
 }
 
-func matches(d domain.Deal, f Filter) bool {
+func matches(d domain.Transaction, f Filter) bool {
 	if f.Status != 0 && d.Status != f.Status {
 		return false
 	}
@@ -88,7 +88,7 @@ func matches(d domain.Deal, f Filter) bool {
 		strings.Contains(strings.ToLower(d.Office), q)
 }
 
-func clone(d domain.Deal) domain.Deal {
+func clone(d domain.Transaction) domain.Transaction {
 	d.Parties = slices.Clone(d.Parties)
 	d.Milestones = slices.Clone(d.Milestones)
 	for i := range d.Milestones {

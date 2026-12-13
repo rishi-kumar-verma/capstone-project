@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { common, deal } from "@brokerflow/contracts";
+import { common, transaction } from "@brokerflow/contracts";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import type { ServiceClients } from "./clients.js";
@@ -12,42 +12,42 @@ export const config = loadConfig({
   EXPERIMENTS_JSON: JSON.stringify([{ name: "timeline-layout", variants: ["control", "compact"] }]),
 });
 
-export function sampleDeal(): InstanceType<typeof deal.Deal> {
-  return new deal.Deal({
+export function sampleTransaction(): InstanceType<typeof transaction.Transaction> {
+  return new transaction.Transaction({
     id: "d-1",
     propertyAddress: "12 Harbour St",
     office: "Downtown",
     coordinatorId: "u-coordinator",
     acceptedDate: "2027-01-04",
     closingDate: "2027-02-15",
-    status: deal.DealStatus.ACTIVE,
-    parties: [new deal.Party({ role: deal.PartyRole.BUYER, name: "Alex", email: "alex@example.com" })],
+    status: transaction.TransactionStatus.ACTIVE,
+    parties: [new transaction.Party({ role: transaction.PartyRole.BUYER, name: "Alex", email: "alex@example.com" })],
     milestones: [
-      new deal.Milestone({
+      new transaction.Milestone({
         id: "m-1",
-        type: deal.MilestoneType.FINANCING,
+        type: transaction.MilestoneType.FINANCING,
         title: "Financing approval",
         dueDate: "2027-02-05",
         ownerRole: "coordinator",
-        status: deal.MilestoneStatus.PENDING,
-        health: deal.MilestoneHealth.AT_RISK,
-        dependsOn: [deal.MilestoneType.APPRAISAL],
+        status: transaction.MilestoneStatus.PENDING,
+        health: transaction.MilestoneHealth.AT_RISK,
+        dependsOn: [transaction.MilestoneType.APPRAISAL],
       }),
     ],
-    summary: new deal.DealSummary({ total: 1, done: 0, atRisk: 1, overdue: 0 }),
+    summary: new transaction.TransactionSummary({ total: 1, done: 0, atRisk: 1, overdue: 0 }),
     createdAt: "2027-01-04T10:00:00Z",
   });
 }
 
-export function fakeClients(): ServiceClients & { deal: { [K in keyof ServiceClients["deal"]]: ReturnType<typeof vi.fn> } } {
+export function fakeClients(): ServiceClients & { transaction: { [K in keyof ServiceClients["transaction"]]: ReturnType<typeof vi.fn> } } {
   return {
-    deal: {
-      createDeal: vi.fn(async () => sampleDeal()),
-      getDeal: vi.fn(async () => sampleDeal()),
-      listDeals: vi.fn(
-        async () => new deal.DealPage({ items: [sampleDeal()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+    transaction: {
+      createTransaction: vi.fn(async () => sampleTransaction()),
+      getTransaction: vi.fn(async () => sampleTransaction()),
+      listTransactions: vi.fn(
+        async () => new transaction.TransactionPage({ items: [sampleTransaction()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
-      completeMilestone: vi.fn(async () => sampleDeal()),
+      completeMilestone: vi.fn(async () => sampleTransaction()),
     },
     health: vi.fn(
       async (name: string) =>

@@ -2,8 +2,8 @@ package domain
 
 import "testing"
 
-func validInput() NewDealInput {
-	return NewDealInput{
+func validInput() NewTransactionInput {
+	return NewTransactionInput{
 		PropertyAddress: "12 Harbour St, Springfield",
 		Office:          "Downtown",
 		AcceptedDate:    "2027-01-04",
@@ -23,40 +23,40 @@ func fieldsOf(errs []FieldError) map[string]string {
 	return m
 }
 
-func TestValidateNewDeal_Valid(t *testing.T) {
-	deal, errs := ValidateNewDeal(validInput())
+func TestValidateNewTransaction_Valid(t *testing.T) {
+	transaction, errs := ValidateNewTransaction(validInput())
 	if len(errs) != 0 {
 		t.Fatalf("unexpected errors: %v", errs)
 	}
-	if FormatDate(deal.Accepted) != "2027-01-04" || FormatDate(deal.Closing) != "2027-02-15" {
-		t.Errorf("dates not parsed: %v %v", deal.Accepted, deal.Closing)
+	if FormatDate(transaction.Accepted) != "2027-01-04" || FormatDate(transaction.Closing) != "2027-02-15" {
+		t.Errorf("dates not parsed: %v %v", transaction.Accepted, transaction.Closing)
 	}
-	if deal.PropertyAddress != "12 Harbour St, Springfield" {
-		t.Errorf("address = %q", deal.PropertyAddress)
+	if transaction.PropertyAddress != "12 Harbour St, Springfield" {
+		t.Errorf("address = %q", transaction.PropertyAddress)
 	}
 }
 
-func TestValidateNewDeal_Errors(t *testing.T) {
+func TestValidateNewTransaction_Errors(t *testing.T) {
 	cases := []struct {
 		name   string
-		mutate func(*NewDealInput)
+		mutate func(*NewTransactionInput)
 		field  string
 	}{
-		{"blank address", func(in *NewDealInput) { in.PropertyAddress = "  " }, "propertyAddress"},
-		{"blank office", func(in *NewDealInput) { in.Office = "" }, "office"},
-		{"bad accepted date", func(in *NewDealInput) { in.AcceptedDate = "04/01/2027" }, "acceptedDate"},
-		{"bad closing date", func(in *NewDealInput) { in.ClosingDate = "soon" }, "closingDate"},
-		{"closing too early", func(in *NewDealInput) { in.ClosingDate = "2027-01-17" }, "closingDate"},
-		{"no buyer", func(in *NewDealInput) { in.Parties = in.Parties[1:] }, "parties"},
-		{"no seller", func(in *NewDealInput) { in.Parties = in.Parties[:1] }, "parties"},
-		{"party without name", func(in *NewDealInput) { in.Parties[1].Name = "" }, "parties[1].name"},
-		{"party bad email", func(in *NewDealInput) { in.Parties[0].Email = "not-an-email" }, "parties[0].email"},
+		{"blank address", func(in *NewTransactionInput) { in.PropertyAddress = "  " }, "propertyAddress"},
+		{"blank office", func(in *NewTransactionInput) { in.Office = "" }, "office"},
+		{"bad accepted date", func(in *NewTransactionInput) { in.AcceptedDate = "04/01/2027" }, "acceptedDate"},
+		{"bad closing date", func(in *NewTransactionInput) { in.ClosingDate = "soon" }, "closingDate"},
+		{"closing too early", func(in *NewTransactionInput) { in.ClosingDate = "2027-01-17" }, "closingDate"},
+		{"no buyer", func(in *NewTransactionInput) { in.Parties = in.Parties[1:] }, "parties"},
+		{"no seller", func(in *NewTransactionInput) { in.Parties = in.Parties[:1] }, "parties"},
+		{"party without name", func(in *NewTransactionInput) { in.Parties[1].Name = "" }, "parties[1].name"},
+		{"party bad email", func(in *NewTransactionInput) { in.Parties[0].Email = "not-an-email" }, "parties[0].email"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			in := validInput()
 			tc.mutate(&in)
-			_, errs := ValidateNewDeal(in)
+			_, errs := ValidateNewTransaction(in)
 			if _, ok := fieldsOf(errs)[tc.field]; !ok {
 				t.Errorf("expected error on %q, got %v", tc.field, errs)
 			}
@@ -64,10 +64,10 @@ func TestValidateNewDeal_Errors(t *testing.T) {
 	}
 }
 
-func TestValidateNewDeal_ExactlyFourteenDaysIsAllowed(t *testing.T) {
+func TestValidateNewTransaction_ExactlyFourteenDaysIsAllowed(t *testing.T) {
 	in := validInput()
 	in.ClosingDate = "2027-01-18"
-	if _, errs := ValidateNewDeal(in); len(errs) != 0 {
-		t.Errorf("14-day deal rejected: %v", errs)
+	if _, errs := ValidateNewTransaction(in); len(errs) != 0 {
+		t.Errorf("14-day transaction rejected: %v", errs)
 	}
 }

@@ -1,4 +1,4 @@
-import { common, deal } from "@brokerflow/contracts";
+import { common, transaction } from "@brokerflow/contracts";
 import { ApiError, type FieldErrorDto } from "../errors.js";
 
 type ThriftEnum = Record<string | number, string | number>;
@@ -43,7 +43,7 @@ export interface MilestoneDto {
   completedBy?: string;
 }
 
-export interface DealDto {
+export interface TransactionDto {
   id: string;
   propertyAddress: string;
   office: string;
@@ -61,7 +61,7 @@ function optional<T extends object>(obj: T): T {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== null && v !== undefined)) as T;
 }
 
-export function toDealDto(d: InstanceType<typeof deal.Deal>): DealDto {
+export function toTransactionDto(d: InstanceType<typeof transaction.Transaction>): TransactionDto {
   return {
     id: d.id,
     propertyAddress: d.propertyAddress,
@@ -69,10 +69,10 @@ export function toDealDto(d: InstanceType<typeof deal.Deal>): DealDto {
     coordinatorId: d.coordinatorId,
     acceptedDate: d.acceptedDate,
     closingDate: d.closingDate,
-    status: enumName(deal.DealStatus as never, d.status),
+    status: enumName(transaction.TransactionStatus as never, d.status),
     parties: (d.parties ?? []).map((p) =>
       optional({
-        role: enumName(deal.PartyRole as never, p.role),
+        role: enumName(transaction.PartyRole as never, p.role),
         name: p.name,
         email: p.email,
         organization: p.organization,
@@ -81,13 +81,13 @@ export function toDealDto(d: InstanceType<typeof deal.Deal>): DealDto {
     milestones: (d.milestones ?? []).map((m) =>
       optional({
         id: m.id,
-        type: enumName(deal.MilestoneType as never, m.type),
+        type: enumName(transaction.MilestoneType as never, m.type),
         title: m.title,
         dueDate: m.dueDate,
         ownerRole: m.ownerRole,
-        status: enumName(deal.MilestoneStatus as never, m.status),
-        health: enumName(deal.MilestoneHealth as never, m.health),
-        dependsOn: (m.dependsOn ?? []).map((t) => enumName(deal.MilestoneType as never, t)),
+        status: enumName(transaction.MilestoneStatus as never, m.status),
+        health: enumName(transaction.MilestoneHealth as never, m.health),
+        dependsOn: (m.dependsOn ?? []).map((t) => enumName(transaction.MilestoneType as never, t)),
         evidence: m.evidence,
         completedAt: m.completedAt,
         completedBy: m.completedBy,
@@ -108,7 +108,7 @@ function str(value: unknown): string {
 }
 
 /** Checks the JSON shape (types, enum names). Business rules are the service's job. */
-export function parseCreateDeal(body: unknown): InstanceType<typeof deal.CreateDealRequest> {
+export function parseCreateTransaction(body: unknown): InstanceType<typeof transaction.CreateTransactionRequest> {
   const fields: FieldErrorDto[] = [];
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const rawParties = Array.isArray(b.parties) ? b.parties : [];
@@ -116,11 +116,11 @@ export function parseCreateDeal(body: unknown): InstanceType<typeof deal.CreateD
 
   const parties = rawParties.map((raw, i) => {
     const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-    const role = enumValue(deal.PartyRole as never, p.role);
+    const role = enumValue(transaction.PartyRole as never, p.role);
     if (role === undefined) {
-      fields.push({ field: `parties[${i}].role`, message: `must be one of ${enumNames(deal.PartyRole as never)}` });
+      fields.push({ field: `parties[${i}].role`, message: `must be one of ${enumNames(transaction.PartyRole as never)}` });
     }
-    return new deal.Party(
+    return new transaction.Party(
       optional({
         role: role ?? 0,
         name: str(p.name),
@@ -131,7 +131,7 @@ export function parseCreateDeal(body: unknown): InstanceType<typeof deal.CreateD
   });
 
   if (fields.length > 0) throw new ApiError(400, "validation_failed", "Request body is invalid", fields);
-  return new deal.CreateDealRequest({
+  return new transaction.CreateTransactionRequest({
     propertyAddress: str(b.propertyAddress),
     office: str(b.office),
     acceptedDate: str(b.acceptedDate),
@@ -140,13 +140,13 @@ export function parseCreateDeal(body: unknown): InstanceType<typeof deal.CreateD
   });
 }
 
-export function parseDealFilter(query: Record<string, unknown>): InstanceType<typeof deal.DealFilter> {
-  const filter = new deal.DealFilter();
+export function parseTransactionFilter(query: Record<string, unknown>): InstanceType<typeof transaction.TransactionFilter> {
+  const filter = new transaction.TransactionFilter();
   if (query.status) {
-    const status = enumValue(deal.DealStatus as never, query.status);
+    const status = enumValue(transaction.TransactionStatus as never, query.status);
     if (status === undefined) {
       throw new ApiError(400, "validation_failed", "Query is invalid", [
-        { field: "status", message: `must be one of ${enumNames(deal.DealStatus as never)}` },
+        { field: "status", message: `must be one of ${enumNames(transaction.TransactionStatus as never)}` },
       ]);
     }
     filter.status = status;

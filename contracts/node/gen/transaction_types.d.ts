@@ -11,7 +11,7 @@ import common_ttypes = require('./common_types.js');
 
 
 
-declare enum DealStatus {
+declare enum TransactionStatus {
   ACTIVE = 1,
   CLOSED = 2,
   CANCELLED = 3,
@@ -74,7 +74,7 @@ declare class Milestone {
       constructor(args?: { id: string; type: MilestoneType; title: string; dueDate: string; ownerRole: string; status: MilestoneStatus; health: MilestoneHealth; dependsOn: MilestoneType[]; evidence?: string; completedAt?: string; completedBy?: string; });
   }
 
-declare class DealSummary {
+declare class TransactionSummary {
     public total: number;
     public done: number;
     public atRisk: number;
@@ -83,23 +83,23 @@ declare class DealSummary {
       constructor(args?: { total: number; done: number; atRisk: number; overdue: number; });
   }
 
-declare class Deal {
+declare class Transaction {
     public id: string;
     public propertyAddress: string;
     public office: string;
     public coordinatorId: string;
     public acceptedDate: string;
     public closingDate: string;
-    public status: DealStatus;
+    public status: TransactionStatus;
     public parties: Party[];
     public milestones: Milestone[];
-    public summary: DealSummary;
+    public summary: TransactionSummary;
     public createdAt: string;
 
-      constructor(args?: { id: string; propertyAddress: string; office: string; coordinatorId: string; acceptedDate: string; closingDate: string; status: DealStatus; parties: Party[]; milestones: Milestone[]; summary: DealSummary; createdAt: string; });
+      constructor(args?: { id: string; propertyAddress: string; office: string; coordinatorId: string; acceptedDate: string; closingDate: string; status: TransactionStatus; parties: Party[]; milestones: Milestone[]; summary: TransactionSummary; createdAt: string; });
   }
 
-declare class CreateDealRequest {
+declare class CreateTransactionRequest {
     public propertyAddress: string;
     public office: string;
     public acceptedDate: string;
@@ -109,24 +109,24 @@ declare class CreateDealRequest {
       constructor(args?: { propertyAddress: string; office: string; acceptedDate: string; closingDate: string; parties: Party[]; });
   }
 
-declare class DealFilter {
-    public status?: DealStatus;
+declare class TransactionFilter {
+    public status?: TransactionStatus;
     public query?: string;
 
-      constructor(args?: { status?: DealStatus; query?: string; });
+      constructor(args?: { status?: TransactionStatus; query?: string; });
   }
 
-declare class DealPage {
-    public items: Deal[];
+declare class TransactionPage {
+    public items: Transaction[];
     public page: common_ttypes.PageInfo;
 
-      constructor(args?: { items: Deal[]; page: common_ttypes.PageInfo; });
+      constructor(args?: { items: Transaction[]; page: common_ttypes.PageInfo; });
   }
 
 declare class CompleteMilestoneRequest {
-    public dealId: string;
+    public transactionId: string;
     public milestoneId: string;
     public evidence?: string;
 
-      constructor(args?: { dealId: string; milestoneId: string; evidence?: string; });
+      constructor(args?: { transactionId: string; milestoneId: string; evidence?: string; });
   }
