@@ -22,7 +22,6 @@
   },
   "devDependencies": {
     "@types/koa": "^3.0.6",
-    "@types/koa__router": "^15.0.0",
     "@types/node": "^22.19.0",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",

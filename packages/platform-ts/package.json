@@ -28,7 +28,6 @@
   },
   "devDependencies": {
     "@types/koa": "^3.0.6",
-    "@types/koa__router": "^15.0.0",
     "@types/node": "^22.19.0",
     "@types/pg": "^8.23.1",
     "@types/thrift": "^0.10.17",
