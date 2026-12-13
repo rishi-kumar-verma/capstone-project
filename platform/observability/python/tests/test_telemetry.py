@@ -3,8 +3,8 @@ import json
 import logging
 
 import pytest
+from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-from starlette.testclient import TestClient
 
 from brokerflow_contracts.common import HealthService
 from brokerflow_observability import create_app, health_status

@@ -1,7 +1,7 @@
 import logging
 
 import pytest
-from starlette.testclient import TestClient
+from fastapi.testclient import TestClient
 
 from brokerflow_contracts.common import HealthService
 from brokerflow_contracts.common.ttypes import HealthState

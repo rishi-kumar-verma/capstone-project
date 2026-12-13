@@ -33,3 +33,20 @@ def postgres_url() -> Iterator[str]:
         POSTGRES_IMAGE, username="postgres", password="test", dbname="brokerflow", driver=None
     ) as container:
         yield container.get_connection_url()
+
+
+def service_database_url(admin_url: str, role: str, password: str = "test") -> str:
+    """Creates a login role with a schema of the same name, as the stack's init.sh does, and
+    returns a URL that connects as that role (its search_path selects the schema)."""
+    import psycopg
+    from psycopg import sql
+
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        name = sql.Identifier(role)
+        conn.execute(
+            sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(name, sql.Literal(password))
+        )
+        conn.execute(sql.SQL("CREATE SCHEMA {} AUTHORIZATION {}").format(name, name))
+        conn.execute(sql.SQL("ALTER ROLE {} SET search_path = {}").format(name, name))
+        info = conn.info
+        return f"postgresql://{role}:{password}@{info.host}:{info.port}/{info.dbname}"

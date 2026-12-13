@@ -1,13 +1,13 @@
 """Implements the generated PartnerService Thrift interface.
 
-First pass: health only. Business operations are added to
+Phase 1: health only. Business operations are added to
 contracts/thrift/partner.thrift first, then regenerated.
 """
 
 import os
 
 from brokerflow_observability import health_status
-from partner_coordination import SERVICE_NAME
+from partner_service import SERVICE_NAME
 
 
 class Handler:

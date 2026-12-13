@@ -60,7 +60,8 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
 
 
 def create_app(name: str, version: str, processor, ready: ReadyCheck | None = None) -> FastAPI:
-    """HTTP surface of every service (FastAPI): POST /thrift, GET /healthz, GET /readyz."""
+    """HTTP surface of every Python service (FastAPI): POST /thrift, GET /healthz, GET /readyz,
+    and the OpenAPI document at /docs and /openapi.json."""
 
     def process(body: bytes) -> bytes:
         in_buffer = TTransport.TMemoryBuffer(body)
@@ -76,29 +77,32 @@ def create_app(name: str, version: str, processor, ready: ReadyCheck | None = No
         result = await run_in_threadpool(process, body)
         return Response(result, media_type="application/x-thrift")
 
-    async def healthz(_: Request) -> JSONResponse:
-        return JSONResponse({"status": "ok"})
+    # /thrift carries binary Thrift, so it is a plain route left out of the OpenAPI document.
+    # REST routes added with FastAPI's decorators appear at /docs and /openapi.json.
+    app = FastAPI(
+        title=name,
+        version=version,
+        redoc_url=None,
+        routes=[Route("/thrift", thrift_endpoint, methods=["POST"])],
+    )
 
-    async def readyz(_: Request) -> JSONResponse:
+    @app.get("/healthz", tags=["probes"], summary="The process is up")
+    async def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get(
+        "/readyz",
+        tags=["probes"],
+        summary="Dependencies are reachable",
+        responses={503: {"description": "A dependency is down"}},
+    )
+    async def readyz():
         if ready is not None:
             try:
                 await run_in_threadpool(ready)
             except Exception as exc:  # noqa: BLE001
                 return JSONResponse({"status": "unavailable", "error": str(exc)}, status_code=503)
-        return JSONResponse({"status": "ready"})
+        return {"status": "ready"}
 
-    # Internal Thrift services: no OpenAPI docs.
-    app = FastAPI(
-        title=name,
-        version=version,
-        openapi_url=None,
-        docs_url=None,
-        redoc_url=None,
-        routes=[
-            Route("/thrift", thrift_endpoint, methods=["POST"]),
-            Route("/healthz", healthz, methods=["GET"]),
-            Route("/readyz", readyz, methods=["GET"]),
-        ],
-    )
     app.add_middleware(RequestIdMiddleware)
     return app

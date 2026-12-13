@@ -89,7 +89,6 @@ dependencies = [
     { name = "opentelemetry-instrumentation-system-metrics" },
     { name = "opentelemetry-sdk" },
     { name = "psycopg", extra = ["binary"] },
-    { name = "starlette" },
     { name = "uvicorn" },
     { name = "yoyo-migrations" },
 ]
@@ -105,7 +104,6 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-system-metrics", specifier = ">=0.51b0" },
     { name = "opentelemetry-sdk", specifier = ">=1.30" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
-    { name = "starlette", specifier = ">=0.46" },
     { name = "uvicorn", specifier = ">=0.34" },
     { name = "yoyo-migrations", specifier = ">=9.0" },
 ]

@@ -27,5 +27,5 @@ select = ["E", "F", "I", "B", "UP"]
 known-first-party = [
   "brokerflow_contracts",
   "brokerflow_observability",
-  "partner_coordination",
+  "partner_service",
 ]
