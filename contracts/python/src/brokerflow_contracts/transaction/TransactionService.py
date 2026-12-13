@@ -60,6 +60,14 @@ class Iface(brokerflow_contracts.common.HealthService.Iface):
         """
         pass
 
+    def getStats(self, rc):
+        """
+        Parameters:
+         - rc
+
+        """
+        pass
+
 
 class Client(brokerflow_contracts.common.HealthService.Client, Iface):
     def __init__(self, iprot, oprot=None):
@@ -215,6 +223,38 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             raise result.conflict
         raise TApplicationException(TApplicationException.MISSING_RESULT, "completeMilestone failed: unknown result")
 
+    def getStats(self, rc):
+        """
+        Parameters:
+         - rc
+
+        """
+        self.send_getStats(rc)
+        return self.recv_getStats()
+
+    def send_getStats(self, rc):
+        self._oprot.writeMessageBegin('getStats', TMessageType.CALL, self._seqid)
+        args = getStats_args()
+        args.rc = rc
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_getStats(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = getStats_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "getStats failed: unknown result")
+
 
 class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TProcessor):
     def __init__(self, handler):
@@ -223,6 +263,7 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
         self._processMap["getTransaction"] = Processor.process_getTransaction
         self._processMap["listTransactions"] = Processor.process_listTransactions
         self._processMap["completeMilestone"] = Processor.process_completeMilestone
+        self._processMap["getStats"] = Processor.process_getStats
         self._on_message_begin = None
 
     def on_message_begin(self, func):
@@ -348,6 +389,29 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
         oprot.writeMessageBegin("completeMilestone", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_getStats(self, seqid, iprot, oprot):
+        args = getStats_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = getStats_result()
+        try:
+            result.success = self._handler.getStats(args.rc)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("getStats", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
@@ -1056,6 +1120,151 @@ completeMilestone_result.thrift_spec = (
     (0, TType.STRUCT, 'success', [Transaction, None], None, ),  # 0
     (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
     (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class getStats_args(object):
+    """
+    Attributes:
+     - rc
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None,):
+        self.rc = rc
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getStats_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getStats_args)
+getStats_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+)
+
+
+class getStats_result(object):
+    """
+    Attributes:
+     - success
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None,):
+        self.success = success
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = TransactionStats()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getStats_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getStats_result)
+getStats_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [TransactionStats, None], None, ),  # 0
 )
 fix_spec(all_structs)
 del all_structs

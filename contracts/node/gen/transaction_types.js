@@ -1069,6 +1069,129 @@ const TransactionPage = module.exports.TransactionPage = class {
   }
 
 };
+const TransactionStats = module.exports.TransactionStats = class {
+  constructor(args) {
+    this.byStatus = null;
+    this.milestonesByHealth = null;
+    if (args) {
+      if (args.byStatus !== undefined && args.byStatus !== null) {
+        this.byStatus = Thrift.copyMap(args.byStatus, [null]);
+      }
+      if (args.milestonesByHealth !== undefined && args.milestonesByHealth !== null) {
+        this.milestonesByHealth = Thrift.copyMap(args.milestonesByHealth, [null]);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.MAP) {
+            this.byStatus = {};
+            const _rtmp326 = input.readMapBegin();
+            const _size25 = _rtmp326.size || 0;
+            for (let _i27 = 0; _i27 < _size25; ++_i27) {
+              let key28 = null;
+              let val29 = null;
+              key28 = input.readI32();
+              val29 = input.readI32();
+              if (key28 === "__proto__") {
+                Object.defineProperty(this.byStatus, key28, {
+                  value: val29, writable: true, enumerable: true, configurable: true
+                });
+              } else {
+                this.byStatus[key28] = val29;
+              }
+            }
+            input.readMapEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.MAP) {
+            this.milestonesByHealth = {};
+            const _rtmp331 = input.readMapBegin();
+            const _size30 = _rtmp331.size || 0;
+            for (let _i32 = 0; _i32 < _size30; ++_i32) {
+              let key33 = null;
+              let val34 = null;
+              key33 = input.readI32();
+              val34 = input.readI32();
+              if (key33 === "__proto__") {
+                Object.defineProperty(this.milestonesByHealth, key33, {
+                  value: val34, writable: true, enumerable: true, configurable: true
+                });
+              } else {
+                this.milestonesByHealth[key33] = val34;
+              }
+            }
+            input.readMapEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionStats');
+      if (this.byStatus !== null && this.byStatus !== undefined) {
+        output.writeFieldBegin('byStatus', Thrift.Type.MAP, 1);
+        output.writeMapBegin(Thrift.Type.I32, Thrift.Type.I32, Thrift.objectLength(this.byStatus));
+        for (let kiter35 in this.byStatus) {
+          if (this.byStatus.hasOwnProperty(kiter35)) {
+            let viter36 = this.byStatus[kiter35];
+            output.writeI32(kiter35);
+            output.writeI32(viter36);
+          }
+        }
+        output.writeMapEnd();
+        output.writeFieldEnd();
+      }
+      if (this.milestonesByHealth !== null && this.milestonesByHealth !== undefined) {
+        output.writeFieldBegin('milestonesByHealth', Thrift.Type.MAP, 2);
+        output.writeMapBegin(Thrift.Type.I32, Thrift.Type.I32, Thrift.objectLength(this.milestonesByHealth));
+        for (let kiter37 in this.milestonesByHealth) {
+          if (this.milestonesByHealth.hasOwnProperty(kiter37)) {
+            let viter38 = this.milestonesByHealth[kiter37];
+            output.writeI32(kiter37);
+            output.writeI32(viter38);
+          }
+        }
+        output.writeMapEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const CompleteMilestoneRequest = module.exports.CompleteMilestoneRequest = class {
   constructor(args) {
     this.transactionId = null;

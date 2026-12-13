@@ -129,15 +129,22 @@ type ISODate string
 func ISODatePtr(v ISODate) *ISODate { return new(v) }
 
 // Caller identity, set by the gateway on every business call.
+// Fields 4-6 are optional, so callers that predate them stay wire-compatible.
 //
 // Attributes:
 //   - RequestId
 //   - UserId
 //   - Role
+//   - CorrelationId: End-to-end correlation id (X-Correlation-Id), for logs and traces.
+//   - Email
+//   - Scope: "all" (default) or "own": only records where the caller is a party, matched by email.
 type RequestContext struct {
-	RequestId string `thrift:"requestId,1,required" db:"requestId" json:"requestId"`
-	UserId    string `thrift:"userId,2,required" db:"userId" json:"userId"`
-	Role      string `thrift:"role,3,required" db:"role" json:"role"`
+	RequestId     string  `thrift:"requestId,1,required" db:"requestId" json:"requestId"`
+	UserId        string  `thrift:"userId,2,required" db:"userId" json:"userId"`
+	Role          string  `thrift:"role,3,required" db:"role" json:"role"`
+	CorrelationId *string `thrift:"correlationId,4" db:"correlationId" json:"correlationId,omitempty"`
+	Email         *string `thrift:"email,5" db:"email" json:"email,omitempty"`
+	Scope         *string `thrift:"scope,6" db:"scope" json:"scope,omitempty"`
 }
 
 func NewRequestContext() *RequestContext {
@@ -154,6 +161,45 @@ func (p *RequestContext) GetUserId() string {
 
 func (p *RequestContext) GetRole() string {
 	return p.Role
+}
+
+var RequestContext_CorrelationId_DEFAULT string
+
+func (p *RequestContext) GetCorrelationId() string {
+	if !p.IsSetCorrelationId() {
+		return RequestContext_CorrelationId_DEFAULT
+	}
+	return *p.CorrelationId
+}
+
+var RequestContext_Email_DEFAULT string
+
+func (p *RequestContext) GetEmail() string {
+	if !p.IsSetEmail() {
+		return RequestContext_Email_DEFAULT
+	}
+	return *p.Email
+}
+
+var RequestContext_Scope_DEFAULT string
+
+func (p *RequestContext) GetScope() string {
+	if !p.IsSetScope() {
+		return RequestContext_Scope_DEFAULT
+	}
+	return *p.Scope
+}
+
+func (p *RequestContext) IsSetCorrelationId() bool {
+	return p.CorrelationId != nil
+}
+
+func (p *RequestContext) IsSetEmail() bool {
+	return p.Email != nil
+}
+
+func (p *RequestContext) IsSetScope() bool {
+	return p.Scope != nil
 }
 
 func (p *RequestContext) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -210,6 +256,36 @@ func (p *RequestContext) Read(ctx context.Context, iprot thrift.TProtocol) error
 					return err
 				}
 			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
 		default:
 			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
 				return err
@@ -261,6 +337,33 @@ func (p *RequestContext) ReadField3(ctx context.Context, iprot thrift.TProtocol)
 	return nil
 }
 
+func (p *RequestContext) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.CorrelationId = &v
+	}
+	return nil
+}
+
+func (p *RequestContext) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.Email = &v
+	}
+	return nil
+}
+
+func (p *RequestContext) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.Scope = &v
+	}
+	return nil
+}
+
 func (p *RequestContext) Write(ctx context.Context, oprot thrift.TProtocol) error {
 	ctx, err := thrift.CheckRecursionDepth(ctx)
 	if err != nil {
@@ -278,6 +381,15 @@ func (p *RequestContext) Write(ctx context.Context, oprot thrift.TProtocol) erro
 			return err
 		}
 		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
 			return err
 		}
 	}
@@ -329,6 +441,51 @@ func (p *RequestContext) writeField3(ctx context.Context, oprot thrift.TProtocol
 	return err
 }
 
+func (p *RequestContext) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetCorrelationId() {
+		if err := oprot.WriteFieldBegin(ctx, "correlationId", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:correlationId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.CorrelationId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.correlationId (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:correlationId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *RequestContext) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetEmail() {
+		if err := oprot.WriteFieldBegin(ctx, "email", thrift.STRING, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:email: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Email)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.email (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:email: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *RequestContext) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetScope() {
+		if err := oprot.WriteFieldBegin(ctx, "scope", thrift.STRING, 6); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:scope: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Scope)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.scope (6) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 6:scope: ", p), err)
+		}
+	}
+	return err
+}
+
 func (p *RequestContext) Equals(other *RequestContext) bool {
 	if p == other {
 		return true
@@ -343,6 +500,30 @@ func (p *RequestContext) Equals(other *RequestContext) bool {
 	}
 	if p.Role != other.Role {
 		return false
+	}
+	if p.CorrelationId != other.CorrelationId {
+		if p.CorrelationId == nil || other.CorrelationId == nil {
+			return false
+		}
+		if *p.CorrelationId != *other.CorrelationId {
+			return false
+		}
+	}
+	if p.Email != other.Email {
+		if p.Email == nil || other.Email == nil {
+			return false
+		}
+		if *p.Email != *other.Email {
+			return false
+		}
+	}
+	if p.Scope != other.Scope {
+		if p.Scope == nil || other.Scope == nil {
+			return false
+		}
+		if *p.Scope != *other.Scope {
+			return false
+		}
 	}
 	return true
 }

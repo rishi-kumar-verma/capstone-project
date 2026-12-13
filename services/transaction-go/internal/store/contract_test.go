@@ -42,7 +42,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		if err != nil || existed {
 			t.Fatalf("create: existed=%v err=%v", existed, err)
 		}
-		got, err := s.GetTransaction(ctx, created.ID)
+		got, err := s.GetTransaction(ctx, All, created.ID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +72,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	t.Run("unknown or malformed id is not found", func(t *testing.T) {
 		s := newStore(t)
 		for _, id := range []string{uuid.NewString(), "not-a-uuid"} {
-			if _, err := s.GetTransaction(ctx, id); !errors.Is(err, ErrNotFound) {
+			if _, err := s.GetTransaction(ctx, All, id); !errors.Is(err, ErrNotFound) {
 				t.Errorf("GetTransaction(%q) err = %v", id, err)
 			}
 		}
@@ -86,18 +86,18 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 				t.Fatal(err)
 			}
 		}
-		items, total, err := s.ListTransactions(ctx, Filter{Query: "oak"}, 1, 1)
+		items, total, err := s.ListTransactions(ctx, All, Filter{Query: "oak"}, 1, 1)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if total != 2 || len(items) != 1 || items[0].PropertyAddress != "11 Oak Ave" {
 			t.Errorf("page 1: total=%d items=%v", total, items)
 		}
-		items, _, _ = s.ListTransactions(ctx, Filter{Query: "oak"}, 2, 1)
+		items, _, _ = s.ListTransactions(ctx, All, Filter{Query: "oak"}, 2, 1)
 		if len(items) != 1 || items[0].PropertyAddress != "10 Oak Ave" {
 			t.Errorf("page 2: %v", items)
 		}
-		if _, total, _ := s.ListTransactions(ctx, Filter{Status: domain.Closed}, 1, 10); total != 0 {
+		if _, total, _ := s.ListTransactions(ctx, All, Filter{Status: domain.Closed}, 1, 10); total != 0 {
 			t.Errorf("closed total = %d", total)
 		}
 	})
@@ -109,7 +109,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 			t.Fatal(err)
 		}
 		now := time.Now().UTC().Truncate(time.Microsecond)
-		_, err = s.UpdateTransaction(ctx, created.ID, func(d *domain.Transaction) (bool, error) {
+		_, err = s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (bool, error) {
 			d.Status = domain.Closed
 			d.Milestones[0].Status = domain.Done
 			d.Milestones[0].CompletedAt = &now
@@ -120,7 +120,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, _ := s.GetTransaction(ctx, created.ID)
+		got, _ := s.GetTransaction(ctx, All, created.ID)
 		m := got.Milestones[0]
 		if got.Status != domain.Closed || m.Status != domain.Done || m.CompletedBy != "coord-1" ||
 			m.Evidence != "receipt" || m.CompletedAt == nil || !m.CompletedAt.Equal(now) {
@@ -128,21 +128,103 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		}
 	})
 
+	withAgent := func(address, agentEmail string, status domain.TransactionStatus) domain.Transaction {
+		d := newTransaction(address, "Uptown", time.Now())
+		d.Status = status
+		d.Parties = append(d.Parties, domain.Party{Role: domain.BuyerAgent, Name: "Agent", Email: agentEmail})
+		return d
+	}
+
+	t.Run("own scope sees only transactions where the caller is an agent", func(t *testing.T) {
+		s := newStore(t)
+		mine, _, err := s.CreateTransaction(ctx, withAgent("5 Mine St", "agent@brokerflow.example", domain.Active), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		other, _, err := s.CreateTransaction(ctx, withAgent("6 Other St", "someone@else.example", domain.Active), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		// A party who is not an agent does not count: the buyer in newTransaction has alex@example.com.
+		own := Scope{Own: true, Email: "Agent@BrokerFlow.example"}
+
+		items, total, err := s.ListTransactions(ctx, own, Filter{}, 1, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if total != 1 || len(items) != 1 || items[0].ID != mine.ID {
+			t.Fatalf("own list: total=%d items=%v", total, items)
+		}
+		if _, err := s.GetTransaction(ctx, own, mine.ID); err != nil {
+			t.Errorf("own get of mine: %v", err)
+		}
+		// Not "forbidden": a record outside the scope is reported as missing, so its existence is not revealed.
+		if _, err := s.GetTransaction(ctx, own, other.ID); !errors.Is(err, ErrNotFound) {
+			t.Errorf("own get of other: err = %v", err)
+		}
+		called := false
+		_, err = s.UpdateTransaction(ctx, own, other.ID, func(*domain.Transaction) (bool, error) { called = true; return false, nil })
+		if !errors.Is(err, ErrNotFound) || called {
+			t.Errorf("own update of other: err=%v called=%v", err, called)
+		}
+		if _, total, _ := s.ListTransactions(ctx, Scope{Own: true, Email: "alex@example.com"}, Filter{}, 1, 20); total != 0 {
+			t.Errorf("a non-agent party must not match: total=%d", total)
+		}
+		if _, total, _ := s.ListTransactions(ctx, Scope{Own: true}, Filter{}, 1, 20); total != 0 {
+			t.Errorf("own scope without an email must match nothing: total=%d", total)
+		}
+		if _, total, _ := s.ListTransactions(ctx, All, Filter{}, 1, 20); total != 2 {
+			t.Errorf("all scope: total=%d", total)
+		}
+	})
+
+	t.Run("stats count statuses and active milestone health within the scope", func(t *testing.T) {
+		s := newStore(t)
+		today := time.Date(2027, 1, 6, 12, 0, 0, 0, time.UTC) // earnest money (due 2027-01-07) is at risk
+		for _, d := range []domain.Transaction{
+			withAgent("7 Stat St", "agent@brokerflow.example", domain.Active),
+			withAgent("8 Stat St", "agent@brokerflow.example", domain.Closed),
+			withAgent("9 Stat St", "someone@else.example", domain.Active),
+		} {
+			if _, _, err := s.CreateTransaction(ctx, d, ""); err != nil {
+				t.Fatal(err)
+			}
+		}
+		all, err := s.Stats(ctx, All, today)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if all.ByStatus[domain.Active] != 2 || all.ByStatus[domain.Closed] != 1 || all.ByStatus[domain.Cancelled] != 0 {
+			t.Errorf("all ByStatus = %v", all.ByStatus)
+		}
+		// Two active transactions with six milestones each: one at risk and five on track per transaction.
+		if all.ByHealth[domain.AtRisk] != 2 || all.ByHealth[domain.OnTrack] != 10 || all.ByHealth[domain.Overdue] != 0 {
+			t.Errorf("all ByHealth = %v", all.ByHealth)
+		}
+		own, err := s.Stats(ctx, Scope{Own: true, Email: "agent@brokerflow.example"}, today)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if own.ByStatus[domain.Active] != 1 || own.ByStatus[domain.Closed] != 1 || own.ByHealth[domain.AtRisk] != 1 || own.ByHealth[domain.OnTrack] != 5 {
+			t.Errorf("own stats = %+v", own)
+		}
+	})
+
 	t.Run("update propagates errors without saving", func(t *testing.T) {
 		s := newStore(t)
 		created, _, _ := s.CreateTransaction(ctx, newTransaction("4 Main St", "Downtown", time.Now()), "")
 		boom := errors.New("boom")
-		_, err := s.UpdateTransaction(ctx, created.ID, func(d *domain.Transaction) (bool, error) {
+		_, err := s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (bool, error) {
 			d.Status = domain.Cancelled
 			return true, boom
 		})
 		if !errors.Is(err, boom) {
 			t.Errorf("err = %v", err)
 		}
-		if got, _ := s.GetTransaction(ctx, created.ID); got.Status != domain.Active {
+		if got, _ := s.GetTransaction(ctx, All, created.ID); got.Status != domain.Active {
 			t.Errorf("status changed despite error: %v", got.Status)
 		}
-		if _, err := s.UpdateTransaction(ctx, uuid.NewString(), func(*domain.Transaction) (bool, error) { return false, nil }); !errors.Is(err, ErrNotFound) {
+		if _, err := s.UpdateTransaction(ctx, All, uuid.NewString(), func(*domain.Transaction) (bool, error) { return false, nil }); !errors.Is(err, ErrNotFound) {
 			t.Errorf("missing transaction err = %v", err)
 		}
 	})

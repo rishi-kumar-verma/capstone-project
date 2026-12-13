@@ -24,6 +24,9 @@ const RequestContext = module.exports.RequestContext = class {
     this.requestId = null;
     this.userId = null;
     this.role = null;
+    this.correlationId = null;
+    this.email = null;
+    this.scope = null;
     if (args) {
       if (args.requestId !== undefined && args.requestId !== null) {
         this.requestId = args.requestId;
@@ -39,6 +42,15 @@ const RequestContext = module.exports.RequestContext = class {
         this.role = args.role;
       } else {
         throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field role is unset!');
+      }
+      if (args.correlationId !== undefined && args.correlationId !== null) {
+        this.correlationId = args.correlationId;
+      }
+      if (args.email !== undefined && args.email !== null) {
+        this.email = args.email;
+      }
+      if (args.scope !== undefined && args.scope !== null) {
+        this.scope = args.scope;
       }
     }
   }
@@ -76,6 +88,27 @@ const RequestContext = module.exports.RequestContext = class {
             input.skip(ftype);
           }
           break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.correlationId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRING) {
+            this.email = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.scope = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
           default:
             input.skip(ftype);
         }
@@ -105,6 +138,21 @@ const RequestContext = module.exports.RequestContext = class {
       if (this.role !== null && this.role !== undefined) {
         output.writeFieldBegin('role', Thrift.Type.STRING, 3);
         output.writeString(this.role);
+        output.writeFieldEnd();
+      }
+      if (this.correlationId !== null && this.correlationId !== undefined) {
+        output.writeFieldBegin('correlationId', Thrift.Type.STRING, 4);
+        output.writeString(this.correlationId);
+        output.writeFieldEnd();
+      }
+      if (this.email !== null && this.email !== undefined) {
+        output.writeFieldBegin('email', Thrift.Type.STRING, 5);
+        output.writeString(this.email);
+        output.writeFieldEnd();
+      }
+      if (this.scope !== null && this.scope !== undefined) {
+        output.writeFieldBegin('scope', Thrift.Type.STRING, 6);
+        output.writeString(this.scope);
         output.writeFieldEnd();
       }
       output.writeFieldStop();

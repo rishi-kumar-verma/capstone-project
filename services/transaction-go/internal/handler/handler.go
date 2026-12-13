@@ -76,14 +76,19 @@ func (h *Handler) CreateTransaction(ctx context.Context, rc *common.RequestConte
 	if err != nil {
 		return nil, h.internal(ctx, "create transaction", err)
 	}
+	if existed && !scopeOf(rc).Allows(created) {
+		// The idempotency key belongs to a transaction this caller may not read: never hand it back.
+		return nil, &common.Conflict{Message: "request id already used"}
+	}
 	if !existed {
-		h.log.InfoContext(ctx, "transaction created", slog.String("transaction_id", created.ID), slog.String("request_id", requestID(rc)))
+		h.log.InfoContext(ctx, "transaction created", slog.String("transaction_id", created.ID),
+			slog.String("request_id", requestID(rc)), slog.String("correlation_id", rc.GetCorrelationId()))
 	}
 	return toThriftTransaction(created, now), nil
 }
 
-func (h *Handler) GetTransaction(ctx context.Context, _ *common.RequestContext, transactionID string) (*transaction.Transaction, error) {
-	d, err := h.store.GetTransaction(ctx, transactionID)
+func (h *Handler) GetTransaction(ctx context.Context, rc *common.RequestContext, transactionID string) (*transaction.Transaction, error) {
+	d, err := h.store.GetTransaction(ctx, scopeOf(rc), transactionID)
 	if errors.Is(err, store.ErrNotFound) {
 		return nil, &common.NotFound{Message: "transaction " + transactionID + " not found"}
 	}
@@ -93,7 +98,7 @@ func (h *Handler) GetTransaction(ctx context.Context, _ *common.RequestContext, 
 	return toThriftTransaction(d, h.now()), nil
 }
 
-func (h *Handler) ListTransactions(ctx context.Context, _ *common.RequestContext, filter *transaction.TransactionFilter, page *common.PageRequest) (*transaction.TransactionPage, error) {
+func (h *Handler) ListTransactions(ctx context.Context, rc *common.RequestContext, filter *transaction.TransactionFilter, page *common.PageRequest) (*transaction.TransactionPage, error) {
 	f := store.Filter{}
 	if filter != nil {
 		if filter.Status != nil {
@@ -110,7 +115,7 @@ func (h *Handler) ListTransactions(ctx context.Context, _ *common.RequestContext
 	p = max(p, 1)
 	size = min(max(size, 1), maxPageSize)
 
-	items, total, err := h.store.ListTransactions(ctx, f, p, size)
+	items, total, err := h.store.ListTransactions(ctx, scopeOf(rc), f, p, size)
 	if err != nil {
 		return nil, h.internal(ctx, "list transactions", err)
 	}
@@ -126,7 +131,9 @@ func (h *Handler) ListTransactions(ctx context.Context, _ *common.RequestContext
 }
 
 func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestContext, req *transaction.CompleteMilestoneRequest) (*transaction.Transaction, error) {
-	if req == nil {
+	scope := scopeOf(rc)
+	if req == nil || scope.Own {
+		// Completing milestones needs milestone:complete, which no role holds at "own" scope.
 		return nil, &common.NotFound{Message: "milestone not found"}
 	}
 	evidence := ""
@@ -134,7 +141,7 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 		evidence = *req.Evidence
 	}
 	now := h.now()
-	updated, err := h.store.UpdateTransaction(ctx, req.TransactionId, func(d *domain.Transaction) (bool, error) {
+	updated, err := h.store.UpdateTransaction(ctx, scope, req.TransactionId, func(d *domain.Transaction) (bool, error) {
 		return domain.CompleteMilestone(d, req.MilestoneId, userID(rc), evidence, now)
 	})
 	switch {
@@ -148,6 +155,38 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 		return nil, h.internal(ctx, "complete milestone", err)
 	}
 	return toThriftTransaction(updated, now), nil
+}
+
+func (h *Handler) GetStats(ctx context.Context, rc *common.RequestContext) (*transaction.TransactionStats, error) {
+	stats, err := h.store.Stats(ctx, scopeOf(rc), h.now())
+	if err != nil {
+		return nil, h.internal(ctx, "get stats", err)
+	}
+	out := &transaction.TransactionStats{
+		ByStatus:           make(map[transaction.TransactionStatus]int32, len(stats.ByStatus)),
+		MilestonesByHealth: make(map[transaction.MilestoneHealth]int32, len(stats.ByHealth)),
+	}
+	for status, n := range stats.ByStatus {
+		out.ByStatus[transaction.TransactionStatus(status)] = int32(n)
+	}
+	for health, n := range stats.ByHealth {
+		out.MilestonesByHealth[transaction.MilestoneHealth(health)] = int32(n)
+	}
+	return out, nil
+}
+
+// scopeOf reads the caller's resource scope from the request context. The gateway sets it from the
+// permission matrix. Absent or "all" is unrestricted; any other value fails closed to "own".
+func scopeOf(rc *common.RequestContext) store.Scope {
+	if rc == nil {
+		return store.All
+	}
+	switch rc.GetScope() {
+	case "", "all":
+		return store.All
+	default:
+		return store.Scope{Own: true, Email: rc.GetEmail()}
+	}
 }
 
 // internal logs the cause and returns an error Thrift reports as an application exception,

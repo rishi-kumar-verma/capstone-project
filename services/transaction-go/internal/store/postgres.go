@@ -69,7 +69,7 @@ func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, 
 	if err != nil {
 		return domain.Transaction{}, false, fmt.Errorf("insert transaction: %w", err)
 	}
-	created, err := p.GetTransaction(ctx, d.ID)
+	created, err := p.GetTransaction(ctx, All, d.ID)
 	return created, false, err
 }
 
@@ -82,15 +82,31 @@ func (p *Postgres) getByRequest(ctx context.Context, requestID string) (domain.T
 	if err != nil {
 		return domain.Transaction{}, err
 	}
-	return p.GetTransaction(ctx, id)
+	return p.GetTransaction(ctx, All, id)
 }
 
-func (p *Postgres) GetTransaction(ctx context.Context, id string) (domain.Transaction, error) {
-	return getTransaction(ctx, p.pool, id, false)
+func (p *Postgres) GetTransaction(ctx context.Context, scope Scope, id string) (domain.Transaction, error) {
+	return getTransaction(ctx, p.pool, scope, id, false)
 }
 
-func (p *Postgres) ListTransactions(ctx context.Context, f Filter, page, size int) ([]domain.Transaction, int, error) {
-	where, args := []string{"TRUE"}, []any{}
+// scopeCondition is the SQL form of Scope.Allows for a query over "transactions t".
+// It appends its parameter to args and returns the condition.
+func scopeCondition(scope Scope, args *[]any) string {
+	if !scope.Own {
+		return "TRUE"
+	}
+	email := strings.TrimSpace(scope.Email)
+	if email == "" {
+		return "FALSE"
+	}
+	*args = append(*args, email)
+	return fmt.Sprintf(`EXISTS (SELECT 1 FROM parties p WHERE p.transaction_id = t.id
+		AND p.role IN (%d, %d) AND lower(trim(p.email)) = lower($%d))`, domain.BuyerAgent, domain.ListingAgent, len(*args))
+}
+
+func (p *Postgres) ListTransactions(ctx context.Context, scope Scope, f Filter, page, size int) ([]domain.Transaction, int, error) {
+	args := []any{}
+	where := []string{scopeCondition(scope, &args)}
 	if f.Status != 0 {
 		args = append(args, int16(f.Status))
 		where = append(where, fmt.Sprintf("status = $%d", len(args)))
@@ -102,12 +118,12 @@ func (p *Postgres) ListTransactions(ctx context.Context, f Filter, page, size in
 	cond := strings.Join(where, " AND ")
 
 	var total int
-	if err := p.pool.QueryRow(ctx, "SELECT count(*) FROM transactions WHERE "+cond, args...).Scan(&total); err != nil {
+	if err := p.pool.QueryRow(ctx, "SELECT count(*) FROM transactions t WHERE "+cond, args...).Scan(&total); err != nil {
 		return nil, 0, fmt.Errorf("count transactions: %w", err)
 	}
 	args = append(args, size, (page-1)*size)
 	rows, err := p.pool.Query(ctx, fmt.Sprintf(
-		"SELECT id::text FROM transactions WHERE %s ORDER BY created_at DESC, id LIMIT $%d OFFSET $%d",
+		"SELECT t.id::text FROM transactions t WHERE %s ORDER BY t.created_at DESC, t.id LIMIT $%d OFFSET $%d",
 		cond, len(args)-1, len(args)), args...)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list transactions: %w", err)
@@ -118,7 +134,7 @@ func (p *Postgres) ListTransactions(ctx context.Context, f Filter, page, size in
 	}
 	transactions := make([]domain.Transaction, 0, len(ids))
 	for _, id := range ids {
-		d, err := p.GetTransaction(ctx, id)
+		d, err := p.GetTransaction(ctx, All, id) // already filtered by scope above
 		if err != nil {
 			return nil, 0, err
 		}
@@ -127,10 +143,10 @@ func (p *Postgres) ListTransactions(ctx context.Context, f Filter, page, size in
 	return transactions, total, nil
 }
 
-func (p *Postgres) UpdateTransaction(ctx context.Context, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
+func (p *Postgres) UpdateTransaction(ctx context.Context, scope Scope, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
 	var result domain.Transaction
 	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
-		d, err := getTransaction(ctx, tx, id, true)
+		d, err := getTransaction(ctx, tx, scope, id, true)
 		if err != nil {
 			return err
 		}
@@ -158,12 +174,65 @@ func (p *Postgres) UpdateTransaction(ctx context.Context, id string, fn func(*do
 	return result, err
 }
 
+// Stats loads only what the counts need: every visible transaction's status, plus the
+// milestones of the visible ACTIVE ones, then applies the domain rules.
+func (p *Postgres) Stats(ctx context.Context, scope Scope, today time.Time) (domain.Stats, error) {
+	args := []any{}
+	cond := scopeCondition(scope, &args)
+	rows, err := p.pool.Query(ctx, "SELECT t.id::text, t.status FROM transactions t WHERE "+cond, args...)
+	if err != nil {
+		return domain.Stats{}, fmt.Errorf("stats transactions: %w", err)
+	}
+	transactions, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Transaction, error) {
+		var d domain.Transaction
+		var status int16
+		err := row.Scan(&d.ID, &status)
+		d.Status = domain.TransactionStatus(status)
+		return d, err
+	})
+	if err != nil {
+		return domain.Stats{}, err
+	}
+	index := make(map[string]int, len(transactions))
+	for i, d := range transactions {
+		index[d.ID] = i
+	}
+	args = append(args, int16(domain.Active))
+	rows, err = p.pool.Query(ctx, fmt.Sprintf(`SELECT m.transaction_id::text, m.type, m.due_date, m.status, m.depends_on
+		FROM milestones m JOIN transactions t ON t.id = m.transaction_id
+		WHERE t.status = $%d AND %s ORDER BY m.transaction_id, m.type`, len(args), cond), args...)
+	if err != nil {
+		return domain.Stats{}, fmt.Errorf("stats milestones: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var transactionID string
+		var m domain.Milestone
+		var typ, st int16
+		var deps []int16
+		if err := rows.Scan(&transactionID, &typ, &m.Due, &st, &deps); err != nil {
+			return domain.Stats{}, err
+		}
+		m.Type, m.Status = domain.MilestoneType(typ), domain.MilestoneStatus(st)
+		for _, dep := range deps {
+			m.DependsOn = append(m.DependsOn, domain.MilestoneType(dep))
+		}
+		if i, ok := index[transactionID]; ok {
+			transactions[i].Milestones = append(transactions[i].Milestones, m)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return domain.Stats{}, err
+	}
+	return domain.ComputeStats(transactions, today), nil
+}
+
 type querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 }
 
-func getTransaction(ctx context.Context, q querier, id string, forUpdate bool) (domain.Transaction, error) {
+func getTransaction(ctx context.Context, q querier, scope Scope, id string, forUpdate bool) (domain.Transaction, error) {
 	if uuid.Validate(id) != nil {
 		return domain.Transaction{}, ErrNotFound
 	}
@@ -218,7 +287,13 @@ func getTransaction(ctx context.Context, q querier, id string, forUpdate bool) (
 		}
 		return m, err
 	})
-	return d, err
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+	if !scope.Allows(d) {
+		return domain.Transaction{}, ErrNotFound
+	}
+	return d, nil
 }
 
 func toInt16s(types []domain.MilestoneType) []int16 {

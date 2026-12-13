@@ -25,6 +25,7 @@ import Transaction = ttypes.Transaction
 import CreateTransactionRequest = ttypes.CreateTransactionRequest
 import TransactionFilter = ttypes.TransactionFilter
 import TransactionPage = ttypes.TransactionPage
+import TransactionStats = ttypes.TransactionStats
 import CompleteMilestoneRequest = ttypes.CompleteMilestoneRequest
 import HealthService = require('./HealthService.js');
 
@@ -52,6 +53,10 @@ declare class Client extends HealthService.Client {
     completeMilestone(rc: common_ttypes.RequestContext, req: CompleteMilestoneRequest): Promise<Transaction>;
 
     completeMilestone(rc: common_ttypes.RequestContext, req: CompleteMilestoneRequest, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Transaction)=>void): void;
+
+    getStats(rc: common_ttypes.RequestContext): Promise<TransactionStats>;
+
+    getStats(rc: common_ttypes.RequestContext, callback: (error: void, response: TransactionStats)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
@@ -61,4 +66,5 @@ declare class Processor extends HealthService.Processor {
     process_getTransaction(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_listTransactions(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_completeMilestone(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getStats(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

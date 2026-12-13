@@ -192,3 +192,113 @@ func TestListTransactions(t *testing.T) {
 		t.Errorf("clamped paging = %+v err=%v", page.Page, err)
 	}
 }
+
+// agentRC is an agent's context with own scope, as the gateway sends it.
+func agentRC(requestID, email string) *common.RequestContext {
+	own := "own"
+	correlation := "corr-" + requestID
+	return &common.RequestContext{
+		RequestId: requestID, UserId: "u-agent", Role: "agent",
+		Email: &email, Scope: &own, CorrelationId: &correlation,
+	}
+}
+
+// requestWithAgent is validRequest plus a buyer's agent with the given email.
+func requestWithAgent(address, agentEmail string) *transaction.CreateTransactionRequest {
+	req := validRequest()
+	req.PropertyAddress = address
+	req.Parties = append(req.Parties, &transaction.Party{Role: transaction.PartyRole_BUYER_AGENT, Name: "Riley Agent", Email: &agentEmail})
+	return req
+}
+
+func TestOwnScope(t *testing.T) {
+	ctx := context.Background()
+	c := newClient(t)
+	mine, err := c.CreateTransaction(ctx, agentRC("own-1", "agent@brokerflow.example"), requestWithAgent("1 Mine St", "agent@brokerflow.example"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := c.CreateTransaction(ctx, rc("own-2"), requestWithAgent("2 Other St", "someone@else.example"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent := agentRC("own-read", "Agent@BrokerFlow.example")
+
+	page, err := c.ListTransactions(ctx, agent, nil, nil)
+	if err != nil || page.Page.Total != 1 || page.Items[0].ID != mine.ID {
+		t.Fatalf("own list = %+v err=%v", page, err)
+	}
+	if _, err := c.GetTransaction(ctx, agent, mine.ID); err != nil {
+		t.Errorf("own get of mine: %v", err)
+	}
+	var nf *common.NotFound
+	if _, err := c.GetTransaction(ctx, agent, other.ID); !errors.As(err, &nf) {
+		t.Errorf("own get of other: err = %T %v, want NotFound", err, err)
+	}
+	// Agents hold no milestone:complete; an own-scope call is refused even on their own transaction.
+	_, err = c.CompleteMilestone(ctx, agent, &transaction.CompleteMilestoneRequest{TransactionId: mine.ID, MilestoneId: mine.Milestones[0].ID})
+	if !errors.As(err, &nf) {
+		t.Errorf("own complete: err = %T %v, want NotFound", err, err)
+	}
+	// Own scope without an email sees nothing.
+	own := "own"
+	page, err = c.ListTransactions(ctx, &common.RequestContext{RequestId: "x", UserId: "u", Role: "agent", Scope: &own}, nil, nil)
+	if err != nil || page.Page.Total != 0 {
+		t.Errorf("own scope without email: %+v err=%v", page.Page, err)
+	}
+	// An unknown scope value fails closed.
+	odd := "everything"
+	page, err = c.ListTransactions(ctx, &common.RequestContext{RequestId: "y", UserId: "u", Role: "agent", Scope: &odd}, nil, nil)
+	if err != nil || page.Page.Total != 0 {
+		t.Errorf("unknown scope: %+v err=%v", page.Page, err)
+	}
+	// An all-scope caller (no scope field) sees both.
+	if page, _ := c.ListTransactions(ctx, rc("all"), nil, nil); page.Page.Total != 2 {
+		t.Errorf("all scope total = %d", page.Page.Total)
+	}
+}
+
+func TestCreateTransaction_ReplayOutsideScopeIsAConflict(t *testing.T) {
+	ctx := context.Background()
+	c := newClient(t)
+	if _, err := c.CreateTransaction(ctx, rc("shared-key"), requestWithAgent("3 Key St", "someone@else.example")); err != nil {
+		t.Fatal(err)
+	}
+	// An agent reusing someone else's idempotency key must not receive that transaction.
+	_, err := c.CreateTransaction(ctx, agentRC("shared-key", "agent@brokerflow.example"), requestWithAgent("4 Key St", "agent@brokerflow.example"))
+	var conflict *common.Conflict
+	if !errors.As(err, &conflict) {
+		t.Fatalf("err = %T %v, want Conflict", err, err)
+	}
+}
+
+func TestGetStats(t *testing.T) {
+	ctx := context.Background()
+	c := newClient(t)
+	for i, email := range []string{"agent@brokerflow.example", "someone@else.example"} {
+		if _, err := c.CreateTransaction(ctx, rc(string(rune('s'+i))), requestWithAgent("5 Stats St", email)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all, err := c.GetStats(ctx, rc("stats-all"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if all.ByStatus[transaction.TransactionStatus_ACTIVE] != 2 || all.ByStatus[transaction.TransactionStatus_CLOSED] != 0 {
+		t.Errorf("all ByStatus = %v", all.ByStatus)
+	}
+	// "today" is 2027-01-06: earnest money (due 2027-01-07) is at risk, the other five are on track.
+	if all.MilestonesByHealth[transaction.MilestoneHealth_AT_RISK] != 2 || all.MilestonesByHealth[transaction.MilestoneHealth_ON_TRACK] != 10 {
+		t.Errorf("all MilestonesByHealth = %v", all.MilestonesByHealth)
+	}
+	if len(all.ByStatus) != 3 || len(all.MilestonesByHealth) != 4 {
+		t.Errorf("every key should be present: %v %v", all.ByStatus, all.MilestonesByHealth)
+	}
+	own, err := c.GetStats(ctx, agentRC("stats-own", "agent@brokerflow.example"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if own.ByStatus[transaction.TransactionStatus_ACTIVE] != 1 || own.MilestonesByHealth[transaction.MilestoneHealth_AT_RISK] != 1 {
+		t.Errorf("own stats = %+v", own)
+	}
+}

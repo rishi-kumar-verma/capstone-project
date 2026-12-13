@@ -3175,6 +3175,270 @@ func (p *TransactionPage) Validate() error {
 	return nil
 }
 
+// Dashboard counts, limited to what the caller may read.
+//
+// Attributes:
+//   - ByStatus
+//   - MilestonesByHealth: Milestones of ACTIVE transactions only, health computed as of today.
+type TransactionStats struct {
+	ByStatus           map[TransactionStatus]int32 `thrift:"byStatus,1" db:"byStatus" json:"byStatus"`
+	MilestonesByHealth map[MilestoneHealth]int32   `thrift:"milestonesByHealth,2" db:"milestonesByHealth" json:"milestonesByHealth"`
+}
+
+func NewTransactionStats() *TransactionStats {
+	return &TransactionStats{}
+}
+
+func (p *TransactionStats) GetByStatus() map[TransactionStatus]int32 {
+	return p.ByStatus
+}
+
+func (p *TransactionStats) GetMilestonesByHealth() map[MilestoneHealth]int32 {
+	return p.MilestonesByHealth
+}
+
+func (p *TransactionStats) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.MAP {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.MAP {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *TransactionStats) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	_, _, size, err := iprot.ReadMapBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading map begin: ", err)
+	}
+	tMap := make(map[TransactionStatus]int32, thrift.PreallocSize(size))
+	p.ByStatus = tMap
+	for i := 0; i < size; i++ {
+		var _key10 TransactionStatus
+		if v, err := iprot.ReadI32(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			temp := TransactionStatus(v)
+			_key10 = temp
+		}
+		var _val11 int32
+		if v, err := iprot.ReadI32(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			_val11 = v
+		}
+		p.ByStatus[_key10] = _val11
+	}
+	if err := iprot.ReadMapEnd(ctx); err != nil {
+		return thrift.PrependError("error reading map end: ", err)
+	}
+	return nil
+}
+
+func (p *TransactionStats) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	_, _, size, err := iprot.ReadMapBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading map begin: ", err)
+	}
+	tMap := make(map[MilestoneHealth]int32, thrift.PreallocSize(size))
+	p.MilestonesByHealth = tMap
+	for i := 0; i < size; i++ {
+		var _key12 MilestoneHealth
+		if v, err := iprot.ReadI32(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			temp := MilestoneHealth(v)
+			_key12 = temp
+		}
+		var _val13 int32
+		if v, err := iprot.ReadI32(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			_val13 = v
+		}
+		p.MilestonesByHealth[_key12] = _val13
+	}
+	if err := iprot.ReadMapEnd(ctx); err != nil {
+		return thrift.PrependError("error reading map end: ", err)
+	}
+	return nil
+}
+
+func (p *TransactionStats) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "TransactionStats"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *TransactionStats) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "byStatus", thrift.MAP, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:byStatus: ", p), err)
+	}
+	if err := oprot.WriteMapBegin(ctx, thrift.I32, thrift.I32, len(p.ByStatus)); err != nil {
+		return thrift.PrependError("error writing map begin: ", err)
+	}
+	for k, v := range p.ByStatus {
+		if err := oprot.WriteI32(ctx, int32(k)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+		}
+	}
+	if err := oprot.WriteMapEnd(ctx); err != nil {
+		return thrift.PrependError("error writing map end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:byStatus: ", p), err)
+	}
+	return err
+}
+
+func (p *TransactionStats) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "milestonesByHealth", thrift.MAP, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:milestonesByHealth: ", p), err)
+	}
+	if err := oprot.WriteMapBegin(ctx, thrift.I32, thrift.I32, len(p.MilestonesByHealth)); err != nil {
+		return thrift.PrependError("error writing map begin: ", err)
+	}
+	for k, v := range p.MilestonesByHealth {
+		if err := oprot.WriteI32(ctx, int32(k)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+		}
+	}
+	if err := oprot.WriteMapEnd(ctx); err != nil {
+		return thrift.PrependError("error writing map end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:milestonesByHealth: ", p), err)
+	}
+	return err
+}
+
+func (p *TransactionStats) Equals(other *TransactionStats) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if len(p.ByStatus) != len(other.ByStatus) {
+		return false
+	}
+	for k, _tgt := range p.ByStatus {
+		_src14, ok := other.ByStatus[k]
+		if !ok {
+			return false
+		}
+		if _tgt != _src14 {
+			return false
+		}
+	}
+	if len(p.MilestonesByHealth) != len(other.MilestonesByHealth) {
+		return false
+	}
+	for k, _tgt := range p.MilestonesByHealth {
+		_src15, ok := other.MilestonesByHealth[k]
+		if !ok {
+			return false
+		}
+		if _tgt != _src15 {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *TransactionStats) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("TransactionStats(%+v)", *p)
+}
+
+func (p *TransactionStats) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*transaction.TransactionStats",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*TransactionStats)(nil)
+
+func (p *TransactionStats) Validate() error {
+	return nil
+}
+
 // Attributes:
 //   - TransactionId
 //   - MilestoneId
@@ -3438,6 +3702,9 @@ type TransactionService interface {
 	//   - Rc
 	//   - Req
 	CompleteMilestone(ctx context.Context, rc *common.RequestContext, req *CompleteMilestoneRequest) (_r *Transaction, _err error)
+	// Parameters:
+	//   - Rc
+	GetStats(ctx context.Context, rc *common.RequestContext) (_r *TransactionStats, _err error)
 }
 
 type TransactionServiceClient struct {
@@ -3464,25 +3731,25 @@ func NewTransactionServiceClient(c thrift.TClient) *TransactionServiceClient {
 //   - Rc
 //   - Req
 func (p *TransactionServiceClient) CreateTransaction(ctx context.Context, rc *common.RequestContext, req *CreateTransactionRequest) (_r *Transaction, _err error) {
-	var _args10 TransactionServiceCreateTransactionArgs
-	_args10.Rc = rc
-	_args10.Req = req
-	var _result12 TransactionServiceCreateTransactionResult
-	var _meta11 thrift.ResponseMeta
-	_meta11, _err = p.Client_().Call(ctx, "createTransaction", &_args10, &_result12)
-	p.SetLastResponseMeta_(_meta11)
+	var _args16 TransactionServiceCreateTransactionArgs
+	_args16.Rc = rc
+	_args16.Req = req
+	var _result18 TransactionServiceCreateTransactionResult
+	var _meta17 thrift.ResponseMeta
+	_meta17, _err = p.Client_().Call(ctx, "createTransaction", &_args16, &_result18)
+	p.SetLastResponseMeta_(_meta17)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result12.Invalid != nil:
-		return _r, _result12.Invalid
-	case _result12.Conflict != nil:
-		return _r, _result12.Conflict
+	case _result18.Invalid != nil:
+		return _r, _result18.Invalid
+	case _result18.Conflict != nil:
+		return _r, _result18.Conflict
 	}
 
-	if _ret13 := _result12.GetSuccess(); _ret13 != nil {
-		return _ret13, nil
+	if _ret19 := _result18.GetSuccess(); _ret19 != nil {
+		return _ret19, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "createTransaction failed: unknown result")
 }
@@ -3491,23 +3758,23 @@ func (p *TransactionServiceClient) CreateTransaction(ctx context.Context, rc *co
 //   - Rc
 //   - TransactionId
 func (p *TransactionServiceClient) GetTransaction(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Transaction, _err error) {
-	var _args14 TransactionServiceGetTransactionArgs
-	_args14.Rc = rc
-	_args14.TransactionId = transactionId
-	var _result16 TransactionServiceGetTransactionResult
-	var _meta15 thrift.ResponseMeta
-	_meta15, _err = p.Client_().Call(ctx, "getTransaction", &_args14, &_result16)
-	p.SetLastResponseMeta_(_meta15)
+	var _args20 TransactionServiceGetTransactionArgs
+	_args20.Rc = rc
+	_args20.TransactionId = transactionId
+	var _result22 TransactionServiceGetTransactionResult
+	var _meta21 thrift.ResponseMeta
+	_meta21, _err = p.Client_().Call(ctx, "getTransaction", &_args20, &_result22)
+	p.SetLastResponseMeta_(_meta21)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result16.NotFound != nil:
-		return _r, _result16.NotFound
+	case _result22.NotFound != nil:
+		return _r, _result22.NotFound
 	}
 
-	if _ret17 := _result16.GetSuccess(); _ret17 != nil {
-		return _ret17, nil
+	if _ret23 := _result22.GetSuccess(); _ret23 != nil {
+		return _ret23, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getTransaction failed: unknown result")
 }
@@ -3517,19 +3784,19 @@ func (p *TransactionServiceClient) GetTransaction(ctx context.Context, rc *commo
 //   - Filter
 //   - Page
 func (p *TransactionServiceClient) ListTransactions(ctx context.Context, rc *common.RequestContext, filter *TransactionFilter, page *common.PageRequest) (_r *TransactionPage, _err error) {
-	var _args18 TransactionServiceListTransactionsArgs
-	_args18.Rc = rc
-	_args18.Filter = filter
-	_args18.Page = page
-	var _result20 TransactionServiceListTransactionsResult
-	var _meta19 thrift.ResponseMeta
-	_meta19, _err = p.Client_().Call(ctx, "listTransactions", &_args18, &_result20)
-	p.SetLastResponseMeta_(_meta19)
+	var _args24 TransactionServiceListTransactionsArgs
+	_args24.Rc = rc
+	_args24.Filter = filter
+	_args24.Page = page
+	var _result26 TransactionServiceListTransactionsResult
+	var _meta25 thrift.ResponseMeta
+	_meta25, _err = p.Client_().Call(ctx, "listTransactions", &_args24, &_result26)
+	p.SetLastResponseMeta_(_meta25)
 	if _err != nil {
 		return
 	}
-	if _ret21 := _result20.GetSuccess(); _ret21 != nil {
-		return _ret21, nil
+	if _ret27 := _result26.GetSuccess(); _ret27 != nil {
+		return _ret27, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listTransactions failed: unknown result")
 }
@@ -3538,27 +3805,45 @@ func (p *TransactionServiceClient) ListTransactions(ctx context.Context, rc *com
 //   - Rc
 //   - Req
 func (p *TransactionServiceClient) CompleteMilestone(ctx context.Context, rc *common.RequestContext, req *CompleteMilestoneRequest) (_r *Transaction, _err error) {
-	var _args22 TransactionServiceCompleteMilestoneArgs
-	_args22.Rc = rc
-	_args22.Req = req
-	var _result24 TransactionServiceCompleteMilestoneResult
-	var _meta23 thrift.ResponseMeta
-	_meta23, _err = p.Client_().Call(ctx, "completeMilestone", &_args22, &_result24)
-	p.SetLastResponseMeta_(_meta23)
+	var _args28 TransactionServiceCompleteMilestoneArgs
+	_args28.Rc = rc
+	_args28.Req = req
+	var _result30 TransactionServiceCompleteMilestoneResult
+	var _meta29 thrift.ResponseMeta
+	_meta29, _err = p.Client_().Call(ctx, "completeMilestone", &_args28, &_result30)
+	p.SetLastResponseMeta_(_meta29)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result24.NotFound != nil:
-		return _r, _result24.NotFound
-	case _result24.Conflict != nil:
-		return _r, _result24.Conflict
+	case _result30.NotFound != nil:
+		return _r, _result30.NotFound
+	case _result30.Conflict != nil:
+		return _r, _result30.Conflict
 	}
 
-	if _ret25 := _result24.GetSuccess(); _ret25 != nil {
-		return _ret25, nil
+	if _ret31 := _result30.GetSuccess(); _ret31 != nil {
+		return _ret31, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "completeMilestone failed: unknown result")
+}
+
+// Parameters:
+//   - Rc
+func (p *TransactionServiceClient) GetStats(ctx context.Context, rc *common.RequestContext) (_r *TransactionStats, _err error) {
+	var _args32 TransactionServiceGetStatsArgs
+	_args32.Rc = rc
+	var _result34 TransactionServiceGetStatsResult
+	var _meta33 thrift.ResponseMeta
+	_meta33, _err = p.Client_().Call(ctx, "getStats", &_args32, &_result34)
+	p.SetLastResponseMeta_(_meta33)
+	if _err != nil {
+		return
+	}
+	if _ret35 := _result34.GetSuccess(); _ret35 != nil {
+		return _ret35, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getStats failed: unknown result")
 }
 
 type TransactionServiceProcessor struct {
@@ -3566,12 +3851,13 @@ type TransactionServiceProcessor struct {
 }
 
 func NewTransactionServiceProcessor(handler TransactionService) *TransactionServiceProcessor {
-	self26 := &TransactionServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	self26.AddToProcessorMap("createTransaction", &transactionServiceProcessorCreateTransaction{handler: handler})
-	self26.AddToProcessorMap("getTransaction", &transactionServiceProcessorGetTransaction{handler: handler})
-	self26.AddToProcessorMap("listTransactions", &transactionServiceProcessorListTransactions{handler: handler})
-	self26.AddToProcessorMap("completeMilestone", &transactionServiceProcessorCompleteMilestone{handler: handler})
-	return self26
+	self36 := &TransactionServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self36.AddToProcessorMap("createTransaction", &transactionServiceProcessorCreateTransaction{handler: handler})
+	self36.AddToProcessorMap("getTransaction", &transactionServiceProcessorGetTransaction{handler: handler})
+	self36.AddToProcessorMap("listTransactions", &transactionServiceProcessorListTransactions{handler: handler})
+	self36.AddToProcessorMap("completeMilestone", &transactionServiceProcessorCompleteMilestone{handler: handler})
+	self36.AddToProcessorMap("getStats", &transactionServiceProcessorGetStats{handler: handler})
+	return self36
 }
 
 type transactionServiceProcessorCreateTransaction struct {
@@ -3579,7 +3865,7 @@ type transactionServiceProcessorCreateTransaction struct {
 }
 
 func (p *transactionServiceProcessorCreateTransaction) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err27 thrift.TException
+	var _write_err37 thrift.TException
 	args := TransactionServiceCreateTransactionArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -3642,22 +3928,22 @@ func (p *transactionServiceProcessorCreateTransaction) Process(ctx context.Conte
 					}
 				}
 			}
-			_exc28 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing createTransaction: "+err2.Error())
+			_exc38 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing createTransaction: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "createTransaction", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err27 = thrift.WrapTException(err2)
+				_write_err37 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc28.Write(ctx, oprot); _write_err27 == nil && err2 != nil {
-				_write_err27 = thrift.WrapTException(err2)
+			if err2 := _exc38.Write(ctx, oprot); _write_err37 == nil && err2 != nil {
+				_write_err37 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err27 == nil && err2 != nil {
-				_write_err27 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err37 == nil && err2 != nil {
+				_write_err37 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err27 == nil && err2 != nil {
-				_write_err27 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err37 == nil && err2 != nil {
+				_write_err37 = thrift.WrapTException(err2)
 			}
-			if _write_err27 != nil {
+			if _write_err37 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err27,
+					WriteError:    _write_err37,
 					EndpointError: err,
 				}
 			}
@@ -3668,20 +3954,20 @@ func (p *transactionServiceProcessorCreateTransaction) Process(ctx context.Conte
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "createTransaction", thrift.REPLY, seqId); err2 != nil {
-		_write_err27 = thrift.WrapTException(err2)
+		_write_err37 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err27 == nil && err2 != nil {
-		_write_err27 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err37 == nil && err2 != nil {
+		_write_err37 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err27 == nil && err2 != nil {
-		_write_err27 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err37 == nil && err2 != nil {
+		_write_err37 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err27 == nil && err2 != nil {
-		_write_err27 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err37 == nil && err2 != nil {
+		_write_err37 = thrift.WrapTException(err2)
 	}
-	if _write_err27 != nil {
+	if _write_err37 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err27,
+			WriteError:    _write_err37,
 			EndpointError: err,
 		}
 	}
@@ -3693,7 +3979,7 @@ type transactionServiceProcessorGetTransaction struct {
 }
 
 func (p *transactionServiceProcessorGetTransaction) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err29 thrift.TException
+	var _write_err39 thrift.TException
 	args := TransactionServiceGetTransactionArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -3754,22 +4040,22 @@ func (p *transactionServiceProcessorGetTransaction) Process(ctx context.Context,
 					}
 				}
 			}
-			_exc30 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getTransaction: "+err2.Error())
+			_exc40 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getTransaction: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "getTransaction", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err29 = thrift.WrapTException(err2)
+				_write_err39 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc30.Write(ctx, oprot); _write_err29 == nil && err2 != nil {
-				_write_err29 = thrift.WrapTException(err2)
+			if err2 := _exc40.Write(ctx, oprot); _write_err39 == nil && err2 != nil {
+				_write_err39 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err29 == nil && err2 != nil {
-				_write_err29 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err39 == nil && err2 != nil {
+				_write_err39 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err29 == nil && err2 != nil {
-				_write_err29 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err39 == nil && err2 != nil {
+				_write_err39 = thrift.WrapTException(err2)
 			}
-			if _write_err29 != nil {
+			if _write_err39 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err29,
+					WriteError:    _write_err39,
 					EndpointError: err,
 				}
 			}
@@ -3780,20 +4066,20 @@ func (p *transactionServiceProcessorGetTransaction) Process(ctx context.Context,
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "getTransaction", thrift.REPLY, seqId); err2 != nil {
-		_write_err29 = thrift.WrapTException(err2)
+		_write_err39 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err29 == nil && err2 != nil {
-		_write_err29 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err39 == nil && err2 != nil {
+		_write_err39 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err29 == nil && err2 != nil {
-		_write_err29 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err39 == nil && err2 != nil {
+		_write_err39 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err29 == nil && err2 != nil {
-		_write_err29 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err39 == nil && err2 != nil {
+		_write_err39 = thrift.WrapTException(err2)
 	}
-	if _write_err29 != nil {
+	if _write_err39 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err29,
+			WriteError:    _write_err39,
 			EndpointError: err,
 		}
 	}
@@ -3805,7 +4091,7 @@ type transactionServiceProcessorListTransactions struct {
 }
 
 func (p *transactionServiceProcessorListTransactions) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err31 thrift.TException
+	var _write_err41 thrift.TException
 	args := TransactionServiceListTransactionsArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -3862,22 +4148,22 @@ func (p *transactionServiceProcessorListTransactions) Process(ctx context.Contex
 				}
 			}
 		}
-		_exc32 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listTransactions: "+err2.Error())
+		_exc42 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listTransactions: "+err2.Error())
 		if err2 := oprot.WriteMessageBegin(ctx, "listTransactions", thrift.EXCEPTION, seqId); err2 != nil {
-			_write_err31 = thrift.WrapTException(err2)
+			_write_err41 = thrift.WrapTException(err2)
 		}
-		if err2 := _exc32.Write(ctx, oprot); _write_err31 == nil && err2 != nil {
-			_write_err31 = thrift.WrapTException(err2)
+		if err2 := _exc42.Write(ctx, oprot); _write_err41 == nil && err2 != nil {
+			_write_err41 = thrift.WrapTException(err2)
 		}
-		if err2 := oprot.WriteMessageEnd(ctx); _write_err31 == nil && err2 != nil {
-			_write_err31 = thrift.WrapTException(err2)
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err41 == nil && err2 != nil {
+			_write_err41 = thrift.WrapTException(err2)
 		}
-		if err2 := oprot.Flush(ctx); _write_err31 == nil && err2 != nil {
-			_write_err31 = thrift.WrapTException(err2)
+		if err2 := oprot.Flush(ctx); _write_err41 == nil && err2 != nil {
+			_write_err41 = thrift.WrapTException(err2)
 		}
-		if _write_err31 != nil {
+		if _write_err41 != nil {
 			return false, &thrift.ProcessorError{
-				WriteError:    _write_err31,
+				WriteError:    _write_err41,
 				EndpointError: err,
 			}
 		}
@@ -3887,20 +4173,20 @@ func (p *transactionServiceProcessorListTransactions) Process(ctx context.Contex
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "listTransactions", thrift.REPLY, seqId); err2 != nil {
-		_write_err31 = thrift.WrapTException(err2)
+		_write_err41 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err31 == nil && err2 != nil {
-		_write_err31 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err41 == nil && err2 != nil {
+		_write_err41 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err31 == nil && err2 != nil {
-		_write_err31 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err41 == nil && err2 != nil {
+		_write_err41 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err31 == nil && err2 != nil {
-		_write_err31 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err41 == nil && err2 != nil {
+		_write_err41 = thrift.WrapTException(err2)
 	}
-	if _write_err31 != nil {
+	if _write_err41 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err31,
+			WriteError:    _write_err41,
 			EndpointError: err,
 		}
 	}
@@ -3912,7 +4198,7 @@ type transactionServiceProcessorCompleteMilestone struct {
 }
 
 func (p *transactionServiceProcessorCompleteMilestone) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err33 thrift.TException
+	var _write_err43 thrift.TException
 	args := TransactionServiceCompleteMilestoneArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -3975,22 +4261,22 @@ func (p *transactionServiceProcessorCompleteMilestone) Process(ctx context.Conte
 					}
 				}
 			}
-			_exc34 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing completeMilestone: "+err2.Error())
+			_exc44 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing completeMilestone: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "completeMilestone", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err33 = thrift.WrapTException(err2)
+				_write_err43 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc34.Write(ctx, oprot); _write_err33 == nil && err2 != nil {
-				_write_err33 = thrift.WrapTException(err2)
+			if err2 := _exc44.Write(ctx, oprot); _write_err43 == nil && err2 != nil {
+				_write_err43 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err33 == nil && err2 != nil {
-				_write_err33 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err43 == nil && err2 != nil {
+				_write_err43 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err33 == nil && err2 != nil {
-				_write_err33 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err43 == nil && err2 != nil {
+				_write_err43 = thrift.WrapTException(err2)
 			}
-			if _write_err33 != nil {
+			if _write_err43 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err33,
+					WriteError:    _write_err43,
 					EndpointError: err,
 				}
 			}
@@ -4001,20 +4287,127 @@ func (p *transactionServiceProcessorCompleteMilestone) Process(ctx context.Conte
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "completeMilestone", thrift.REPLY, seqId); err2 != nil {
-		_write_err33 = thrift.WrapTException(err2)
+		_write_err43 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err33 == nil && err2 != nil {
-		_write_err33 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err43 == nil && err2 != nil {
+		_write_err43 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err33 == nil && err2 != nil {
-		_write_err33 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err43 == nil && err2 != nil {
+		_write_err43 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err33 == nil && err2 != nil {
-		_write_err33 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err43 == nil && err2 != nil {
+		_write_err43 = thrift.WrapTException(err2)
 	}
-	if _write_err33 != nil {
+	if _write_err43 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err33,
+			WriteError:    _write_err43,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type transactionServiceProcessorGetStats struct {
+	handler TransactionService
+}
+
+func (p *transactionServiceProcessorGetStats) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err45 thrift.TException
+	args := TransactionServiceGetStatsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "getStats", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := TransactionServiceGetStatsResult{}
+	if retval, err2 := p.handler.GetStats(ctx, args.Rc); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		if errors.Is(err2, thrift.ErrAbandonRequest) {
+			return false, &thrift.ProcessorError{
+				WriteError:    thrift.WrapTException(err2),
+				EndpointError: err,
+			}
+		}
+		if errors.Is(err2, context.Canceled) {
+			if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err3),
+					EndpointError: err,
+				}
+			}
+		}
+		_exc46 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getStats: "+err2.Error())
+		if err2 := oprot.WriteMessageBegin(ctx, "getStats", thrift.EXCEPTION, seqId); err2 != nil {
+			_write_err45 = thrift.WrapTException(err2)
+		}
+		if err2 := _exc46.Write(ctx, oprot); _write_err45 == nil && err2 != nil {
+			_write_err45 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err45 == nil && err2 != nil {
+			_write_err45 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.Flush(ctx); _write_err45 == nil && err2 != nil {
+			_write_err45 = thrift.WrapTException(err2)
+		}
+		if _write_err45 != nil {
+			return false, &thrift.ProcessorError{
+				WriteError:    _write_err45,
+				EndpointError: err,
+			}
+		}
+		return true, err
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "getStats", thrift.REPLY, seqId); err2 != nil {
+		_write_err45 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err45 == nil && err2 != nil {
+		_write_err45 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err45 == nil && err2 != nil {
+		_write_err45 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err45 == nil && err2 != nil {
+		_write_err45 = thrift.WrapTException(err2)
+	}
+	if _write_err45 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err45,
 			EndpointError: err,
 		}
 	}
@@ -5581,3 +5974,267 @@ func (p *TransactionServiceCompleteMilestoneResult) LogValue() slog.Value {
 }
 
 var _ slog.LogValuer = (*TransactionServiceCompleteMilestoneResult)(nil)
+
+// Attributes:
+//   - Rc
+type TransactionServiceGetStatsArgs struct {
+	Rc *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+}
+
+func NewTransactionServiceGetStatsArgs() *TransactionServiceGetStatsArgs {
+	return &TransactionServiceGetStatsArgs{}
+}
+
+var TransactionServiceGetStatsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *TransactionServiceGetStatsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return TransactionServiceGetStatsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *TransactionServiceGetStatsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *TransactionServiceGetStatsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getStats_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *TransactionServiceGetStatsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("TransactionServiceGetStatsArgs(%+v)", *p)
+}
+
+func (p *TransactionServiceGetStatsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*transaction.TransactionServiceGetStatsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*TransactionServiceGetStatsArgs)(nil)
+
+// Attributes:
+//   - Success
+type TransactionServiceGetStatsResult struct {
+	Success *TransactionStats `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewTransactionServiceGetStatsResult() *TransactionServiceGetStatsResult {
+	return &TransactionServiceGetStatsResult{}
+}
+
+var TransactionServiceGetStatsResult_Success_DEFAULT *TransactionStats
+
+func (p *TransactionServiceGetStatsResult) GetSuccess() *TransactionStats {
+	if !p.IsSetSuccess() {
+		return TransactionServiceGetStatsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *TransactionServiceGetStatsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *TransactionServiceGetStatsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &TransactionStats{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getStats_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *TransactionServiceGetStatsResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *TransactionServiceGetStatsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("TransactionServiceGetStatsResult(%+v)", *p)
+}
+
+func (p *TransactionServiceGetStatsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*transaction.TransactionServiceGetStatsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*TransactionServiceGetStatsResult)(nil)

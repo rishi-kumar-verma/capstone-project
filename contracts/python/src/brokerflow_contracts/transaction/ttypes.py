@@ -994,6 +994,106 @@ class TransactionPage(object):
         return not (self == other)
 
 
+class TransactionStats(object):
+    """
+    Dashboard counts, limited to what the caller may read.
+
+    Attributes:
+     - byStatus
+     - milestonesByHealth: Milestones of ACTIVE transactions only, health computed as of today.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, byStatus = None, milestonesByHealth = None,):
+        self.byStatus = byStatus
+        self.milestonesByHealth = milestonesByHealth
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.MAP:
+                        self.byStatus = {}
+                        (_ktype36, _vtype37, _size35) = iprot.readMapBegin()
+                        for _i39 in range(_size35):
+                            _key40 = iprot.readI32()
+                            _val41 = iprot.readI32()
+                            self.byStatus[_key40] = _val41
+                        iprot.readMapEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.MAP:
+                        self.milestonesByHealth = {}
+                        (_ktype43, _vtype44, _size42) = iprot.readMapBegin()
+                        for _i46 in range(_size42):
+                            _key47 = iprot.readI32()
+                            _val48 = iprot.readI32()
+                            self.milestonesByHealth[_key47] = _val48
+                        iprot.readMapEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('TransactionStats')
+            if self.byStatus is not None:
+                oprot.writeFieldBegin('byStatus', TType.MAP, 1)
+                oprot.writeMapBegin(TType.I32, TType.I32, len(self.byStatus))
+                for kiter49, viter50 in self.byStatus.items():
+                    oprot.writeI32(kiter49)
+                    oprot.writeI32(viter50)
+                oprot.writeMapEnd()
+                oprot.writeFieldEnd()
+            if self.milestonesByHealth is not None:
+                oprot.writeFieldBegin('milestonesByHealth', TType.MAP, 2)
+                oprot.writeMapBegin(TType.I32, TType.I32, len(self.milestonesByHealth))
+                for kiter51, viter52 in self.milestonesByHealth.items():
+                    oprot.writeI32(kiter51)
+                    oprot.writeI32(viter52)
+                oprot.writeMapEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
 class CompleteMilestoneRequest(object):
     """
     Attributes:
@@ -1147,6 +1247,12 @@ TransactionPage.thrift_spec = (
     None,  # 0
     (1, TType.LIST, 'items', (TType.STRUCT, [Transaction, None], False), None, ),  # 1
     (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
+all_structs.append(TransactionStats)
+TransactionStats.thrift_spec = (
+    None,  # 0
+    (1, TType.MAP, 'byStatus', (TType.I32, None, TType.I32, None, False), None, ),  # 1
+    (2, TType.MAP, 'milestonesByHealth', (TType.I32, None, TType.I32, None, False), None, ),  # 2
 )
 all_structs.append(CompleteMilestoneRequest)
 CompleteMilestoneRequest.thrift_spec = (

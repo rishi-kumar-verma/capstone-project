@@ -38,20 +38,27 @@ class HealthState(object):
 class RequestContext(object):
     """
     Caller identity, set by the gateway on every business call.
+    Fields 4-6 are optional, so callers that predate them stay wire-compatible.
 
     Attributes:
      - requestId
      - userId
      - role
+     - correlationId: End-to-end correlation id (X-Correlation-Id), for logs and traces.
+     - email
+     - scope: "all" (default) or "own": only records where the caller is a party, matched by email.
 
     """
     thrift_spec = None
 
 
-    def __init__(self, requestId = None, userId = None, role = None,):
+    def __init__(self, requestId = None, userId = None, role = None, correlationId = None, email = None, scope = None,):
         self.requestId = requestId
         self.userId = userId
         self.role = role
+        self.correlationId = correlationId
+        self.email = email
+        self.scope = scope
 
     def read(self, iprot):
         if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
@@ -77,6 +84,21 @@ class RequestContext(object):
                 elif fid == 3:
                     if ftype == TType.STRING:
                         self.role = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.correlationId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.email = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.scope = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
                     else:
                         iprot.skip(ftype)
                 else:
@@ -105,6 +127,18 @@ class RequestContext(object):
             if self.role is not None:
                 oprot.writeFieldBegin('role', TType.STRING, 3)
                 oprot.writeString(self.role.encode('utf-8') if sys.version_info[0] == 2 else self.role)
+                oprot.writeFieldEnd()
+            if self.correlationId is not None:
+                oprot.writeFieldBegin('correlationId', TType.STRING, 4)
+                oprot.writeString(self.correlationId.encode('utf-8') if sys.version_info[0] == 2 else self.correlationId)
+                oprot.writeFieldEnd()
+            if self.email is not None:
+                oprot.writeFieldBegin('email', TType.STRING, 5)
+                oprot.writeString(self.email.encode('utf-8') if sys.version_info[0] == 2 else self.email)
+                oprot.writeFieldEnd()
+            if self.scope is not None:
+                oprot.writeFieldBegin('scope', TType.STRING, 6)
+                oprot.writeString(self.scope.encode('utf-8') if sys.version_info[0] == 2 else self.scope)
                 oprot.writeFieldEnd()
             oprot.writeFieldStop()
             oprot.writeStructEnd()
@@ -842,6 +876,9 @@ RequestContext.thrift_spec = (
     (1, TType.STRING, 'requestId', 'UTF8', None, ),  # 1
     (2, TType.STRING, 'userId', 'UTF8', None, ),  # 2
     (3, TType.STRING, 'role', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'correlationId', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'email', 'UTF8', None, ),  # 5
+    (6, TType.STRING, 'scope', 'UTF8', None, ),  # 6
 )
 all_structs.append(PageRequest)
 PageRequest.thrift_spec = (

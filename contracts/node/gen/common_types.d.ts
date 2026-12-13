@@ -17,13 +17,17 @@ declare enum HealthState {
 
 /**
  * Caller identity, set by the gateway on every business call.
+ * Fields 4-6 are optional, so callers that predate them stay wire-compatible.
  */
 declare class RequestContext {
     public requestId: string;
     public userId: string;
     public role: string;
+    public correlationId?: string;
+    public email?: string;
+    public scope?: string;
 
-      constructor(args?: { requestId: string; userId: string; role: string; });
+      constructor(args?: { requestId: string; userId: string; role: string; correlationId?: string; email?: string; scope?: string; });
   }
 
 declare class PageRequest {

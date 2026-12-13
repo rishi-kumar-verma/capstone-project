@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"brokerflow/transaction-go/internal/domain"
 )
@@ -35,23 +36,23 @@ func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requ
 	return clone(d), false, nil
 }
 
-func (m *Memory) GetTransaction(_ context.Context, id string) (domain.Transaction, error) {
+func (m *Memory) GetTransaction(_ context.Context, scope Scope, id string) (domain.Transaction, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.transactions[id]
-	if !ok {
+	if !ok || !scope.Allows(d) {
 		return domain.Transaction{}, ErrNotFound
 	}
 	return clone(d), nil
 }
 
-func (m *Memory) ListTransactions(_ context.Context, f Filter, page, size int) ([]domain.Transaction, int, error) {
+func (m *Memory) ListTransactions(_ context.Context, scope Scope, f Filter, page, size int) ([]domain.Transaction, int, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var matched []domain.Transaction
 	for i := len(m.order) - 1; i >= 0; i-- {
 		d := m.transactions[m.order[i]]
-		if matches(d, f) {
+		if scope.Allows(d) && matches(d, f) {
 			matched = append(matched, clone(d))
 		}
 	}
@@ -60,11 +61,11 @@ func (m *Memory) ListTransactions(_ context.Context, f Filter, page, size int) (
 	return matched[start:end], len(matched), nil
 }
 
-func (m *Memory) UpdateTransaction(_ context.Context, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
+func (m *Memory) UpdateTransaction(_ context.Context, scope Scope, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.transactions[id]
-	if !ok {
+	if !ok || !scope.Allows(d) {
 		return domain.Transaction{}, ErrNotFound
 	}
 	d = clone(d)
@@ -76,6 +77,18 @@ func (m *Memory) UpdateTransaction(_ context.Context, id string, fn func(*domain
 		m.transactions[id] = clone(d)
 	}
 	return d, nil
+}
+
+func (m *Memory) Stats(_ context.Context, scope Scope, today time.Time) (domain.Stats, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var visible []domain.Transaction
+	for _, d := range m.transactions {
+		if scope.Allows(d) {
+			visible = append(visible, d)
+		}
+	}
+	return domain.ComputeStats(visible, today), nil
 }
 
 func matches(d domain.Transaction, f Filter) bool {

@@ -102,6 +102,13 @@ struct TransactionPage {
   2: common.PageInfo page
 }
 
+/** Dashboard counts, limited to what the caller may read. */
+struct TransactionStats {
+  1: map<TransactionStatus, i32> byStatus
+  /** Milestones of ACTIVE transactions only, health computed as of today. */
+  2: map<MilestoneHealth, i32> milestonesByHealth
+}
+
 struct CompleteMilestoneRequest {
   1: string transactionId
   2: string milestoneId
@@ -120,4 +127,6 @@ service TransactionService extends common.HealthService {
 
   Transaction completeMilestone(1: common.RequestContext rc, 2: CompleteMilestoneRequest req)
     throws (1: common.NotFound notFound, 2: common.Conflict conflict)
+
+  TransactionStats getStats(1: common.RequestContext rc)
 }

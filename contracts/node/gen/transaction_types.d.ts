@@ -123,6 +123,16 @@ declare class TransactionPage {
       constructor(args?: { items: Transaction[]; page: common_ttypes.PageInfo; });
   }
 
+/**
+ * Dashboard counts, limited to what the caller may read.
+ */
+declare class TransactionStats {
+    public byStatus: { [k: number /*TransactionStatus*/]: number; };
+    public milestonesByHealth: { [k: number /*MilestoneHealth*/]: number; };
+
+      constructor(args?: { byStatus: { [k: number /*TransactionStatus*/]: number; }; milestonesByHealth: { [k: number /*MilestoneHealth*/]: number; }; });
+  }
+
 declare class CompleteMilestoneRequest {
     public transactionId: string;
     public milestoneId: string;

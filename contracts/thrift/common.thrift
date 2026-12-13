@@ -7,11 +7,19 @@ namespace py brokerflow_contracts.common
 /** Calendar date, ISO-8601 `YYYY-MM-DD`. */
 typedef string ISODate
 
-/** Caller identity, set by the gateway on every business call. */
+/**
+ * Caller identity, set by the gateway on every business call.
+ * Fields 4-6 are optional, so callers that predate them stay wire-compatible.
+ */
 struct RequestContext {
   1: required string requestId
   2: required string userId
   3: required string role
+  /** End-to-end correlation id (X-Correlation-Id), for logs and traces. */
+  4: optional string correlationId
+  5: optional string email
+  /** "all" (default) or "own": only records where the caller is a party, matched by email. */
+  6: optional string scope
 }
 
 struct PageRequest {
