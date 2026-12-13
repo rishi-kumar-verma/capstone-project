@@ -113,6 +113,10 @@ jobs:
           npm ci
           npx cypress install
 
+      # The API tests run on the runner and import workspace packages from their dist/ folders.
+      - name: Build the packages the test suites import
+        run: npx turbo run build --filter="@brokerflow/tests-integration^..." --filter="@brokerflow/tests-cypress^..."
+
       - name: Podman and Buildah
         run: |
           command -v buildah >/dev/null || (sudo apt-get update && sudo apt-get install -y buildah)
