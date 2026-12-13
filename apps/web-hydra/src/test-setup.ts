@@ -19,4 +19,5 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   useSession.setState(useSession.getInitialState(), true);
+  localStorage.clear();
 });

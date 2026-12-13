@@ -1,20 +1,26 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { User } from "../api";
 import { admin, agent, coordinator, finance, flags, renderAt, signIn } from "../test-utils";
 import { Layout } from "./Layout";
 
-function navLinks(user: User, flagOverrides: Record<string, boolean> = {}) {
+function renderLayout(user: User, flagOverrides: Record<string, boolean> = {}) {
   signIn(user, { flags: { ...flags, ...flagOverrides } });
-  renderAt(
+  return renderAt(
     <Routes>
       <Route element={<Layout />}>
         <Route path="/transactions" element={<p>page</p>} />
+        <Route path="*" element={<p>other page</p>} />
       </Route>
     </Routes>,
     "/transactions",
   );
+}
+
+function navLinks(user: User, flagOverrides: Record<string, boolean> = {}) {
+  renderLayout(user, flagOverrides);
   const nav = screen.getByRole("navigation", { name: "Main" });
   return within(nav)
     .getAllByRole("link")
@@ -49,3 +55,89 @@ describe("Layout navigation", () => {
     expect(screen.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main");
   });
 });
+
+describe("Layout sidebar", () => {
+  const sidebar = () => document.getElementById("app-sidebar") as HTMLElement;
+
+  it("puts the main navigation and the signed-in user in the sidebar", () => {
+    renderLayout(coordinator);
+    const side = within(sidebar());
+    expect(side.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(side.getByText("Casey Coordinator")).toBeInTheDocument();
+    expect(side.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
+  it("collapses to icons, keeps every link named, and remembers the choice", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderLayout(coordinator);
+    expect(sidebar()).toHaveAttribute("data-collapsed", "false");
+
+    await user.click(screen.getByRole("button", { name: "Collapse navigation" }));
+
+    expect(sidebar()).toHaveAttribute("data-collapsed", "true");
+    const toggle = screen.getByRole("button", { name: "Expand navigation" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls", "app-sidebar");
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: "Dashboard" })).toHaveAttribute("title", "Dashboard");
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+
+    unmount();
+    renderLayout(coordinator);
+    expect(sidebar()).toHaveAttribute("data-collapsed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Expand navigation" }));
+    expect(sidebar()).toHaveAttribute("data-collapsed", "false");
+    expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("works without storage", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("storage disabled");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage disabled");
+    });
+    const user = userEvent.setup();
+    renderLayout(coordinator);
+    expect(sidebar()).toHaveAttribute("data-collapsed", "false");
+    // Collapsing still works for this page view; it just isn't remembered.
+    await user.click(screen.getByRole("button", { name: "Collapse navigation" }));
+    expect(sidebar()).toHaveAttribute("data-collapsed", "true");
+  });
+
+  it("opens as a menu on small screens and closes with Escape, the close button or a link", async () => {
+    const user = userEvent.setup();
+    renderLayout(coordinator);
+    const menu = screen.getByRole("button", { name: "Open navigation menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(sidebar()).toHaveAttribute("data-open", "false");
+
+    await user.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(sidebar()).toHaveAttribute("data-open", "true");
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: "Transactions" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(sidebar()).toHaveAttribute("data-open", "false");
+    expect(menu).toHaveFocus();
+
+    await user.click(menu);
+    await user.click(screen.getByRole("button", { name: "Close navigation menu" }));
+    expect(sidebar()).toHaveAttribute("data-open", "false");
+
+    await user.click(menu);
+    await user.click(within(nav).getByRole("link", { name: "Dashboard" }));
+    expect(sidebar()).toHaveAttribute("data-open", "false");
+  });
+
+  it("closes the menu when the backdrop is clicked", async () => {
+    const user = userEvent.setup();
+    renderLayout(coordinator);
+    await user.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    await user.click(screen.getByTestId("sidebar-backdrop"));
+    expect(sidebar()).toHaveAttribute("data-open", "false");
+  });
+});
+

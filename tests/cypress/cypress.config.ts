@@ -20,6 +20,9 @@ export default defineConfig({
     video: false,
     screenshotOnRunFailure: true,
     defaultCommandTimeout: 8000,
+    // A desktop screen: the sidebar is always shown from 1024px (navigation.cy.ts checks phones).
+    viewportWidth: 1280,
+    viewportHeight: 800,
   },
   env: {
     DEMO_USER_PASSWORD: demoPassword(),
