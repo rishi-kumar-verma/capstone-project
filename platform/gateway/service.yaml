@@ -34,7 +34,10 @@ spec:
     - OTEL_EXPORTER_OTLP_ENDPOINT
     - OTEL_SERVICE_NAME
     - OTEL_SEMCONV_STABILITY_OPT_IN
-  secrets: [JWT_SECRET, DEMO_USER_PASSWORD]
+  datastore:
+    redis:
+      purpose: refresh-token families (rotation and reuse detection)
+  secrets: [JWT_SECRET, DEMO_USER_PASSWORD, REDIS_URL]
   dependsOn: [transaction-go, compliance-node, partner-python, commission-node, backoffice-go, property-go]
   resources:
     cpu: 250m

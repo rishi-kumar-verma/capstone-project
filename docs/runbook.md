@@ -118,6 +118,23 @@ Requests keep one `X-Correlation-Id` from the browser to the database. It appear
 `correlation_id` and on server spans as `brokerflow.correlation_id`, so in Jaeger: service
 `web-server`, tag `brokerflow.correlation_id=<id>`.
 
+## Tests that start containers (Testcontainers)
+
+`npm test` starts throwaway Postgres, Redis and MinIO containers for the database, session and storage
+tests, so the Podman machine must be running. To skip them, set `SKIP_CONTAINER_TESTS=true`; the
+coverage gates then leave out the files only those tests reach. CI always runs them.
+
+On Windows and macOS, Testcontainers talks to the Podman machine through the Docker-compatible API
+(on Windows the `docker_engine` named pipe, which Podman's machine serves). Ryuk, Testcontainers'
+reaper, needs Docker's bridge network, which rootless Podman lacks, so the kits turn it off unless
+`TESTCONTAINERS_RYUK_DISABLED` is set (CI sets it to `false`). Each helper removes its container when
+the test ends; a run that is killed can leave some behind:
+
+```sh
+podman ps -a --filter label=org.testcontainers=true    # leftovers from killed test runs
+podman rm -f -v <id>                                   # remove one, with its anonymous volumes
+```
+
 ## Troubleshooting
 
 | Symptom | Fix |

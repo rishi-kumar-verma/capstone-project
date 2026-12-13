@@ -1,3 +1,5 @@
+> **Superseded** by [the realignment design](2026-12-13-brokerflow-nexus-realignment-design.md) (requirements doc realignment, 2026-12-13). Kept as history.
+
 # BrokerFlow Nexus — Monorepo & Podman Design
 
 - **Date:** 2026-12-13

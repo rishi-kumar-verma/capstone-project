@@ -21,6 +21,8 @@ spec:
   datastore:
     kind: postgres
     schema: compliance
+    objectStorage:
+      bucket: brokerflow-documents
   env:
     - PORT
     - DATABASE_URL

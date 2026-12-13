@@ -31,7 +31,10 @@ spec:
     - OTEL_EXPORTER_OTLP_ENDPOINT
     - OTEL_SERVICE_NAME
     - OTEL_SEMCONV_STABILITY_OPT_IN
-  secrets: [SESSION_SECRET]
+  datastore:
+    redis:
+      purpose: server-side sessions
+  secrets: [SESSION_SECRET, REDIS_URL]
   dependsOn: [gateway]
   resources:
     cpu: 250m
