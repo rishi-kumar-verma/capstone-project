@@ -82,6 +82,18 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
   });
 
+  it("loads the dashboard on demand", async () => {
+    mockFetch({
+      "GET /bff/session": { body: sessionView(finance) },
+      "GET /bff/api/transactions/stats": {
+        body: { byStatus: { active: 1, closed: 0, cancelled: 0 }, milestonesByHealth: { on_track: 5, at_risk: 0, overdue: 0, complete: 1 } },
+      },
+    });
+    renderApp("/dashboard");
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(await screen.findByRole("figure", { name: "Milestones by health" })).toBeInTheDocument();
+  });
+
   it("shows a not-found page inside the app", async () => {
     mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
     renderApp("/nowhere");

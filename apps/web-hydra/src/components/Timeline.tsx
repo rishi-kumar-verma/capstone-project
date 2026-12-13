@@ -16,7 +16,7 @@ export interface TimelineProps {
 
 const MARKERS: Record<string, string> = {
   complete: "bg-success-700 border-success-700",
-  at_risk: "bg-white border-warning-800",
+  at_risk: "bg-white border-warning-500",
   overdue: "bg-white border-danger-700",
   on_track: "bg-white border-accent-700",
 };

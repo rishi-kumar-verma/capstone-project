@@ -9,10 +9,14 @@ const LABELS: Record<Health, string> = {
   complete: "Complete",
 };
 
-/** Badge colours; the dashboard's health chart uses the same colours. */
+/**
+ * Mark colours (badge icons, timeline markers, the dashboard's health bars), checked with the dataviz
+ * palette validator against white: at-risk is amber, not brown, so it stays distinct from overdue red
+ * for protan and deutan readers. Text in badges keeps darker shades for 4.5:1 contrast.
+ */
 export const HEALTH_COLORS: Record<Health, string> = {
   on_track: "#0369a1",
-  at_risk: "#92400e",
+  at_risk: "#d97706",
   overdue: "#b91c1c",
   complete: "#166534",
 };
@@ -65,7 +69,9 @@ export function HealthBadge({ health }: { health: string }) {
   const style = STYLES[health as Health] ?? "bg-subtle text-muted border-line";
   return (
     <span data-health={health} className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${style}`}>
-      <Icon health={health} />
+      <span className="inline-flex" style={{ color: HEALTH_COLORS[health as Health] }}>
+        <Icon health={health} />
+      </span>
       <span>{healthLabel(health)}</span>
     </span>
   );

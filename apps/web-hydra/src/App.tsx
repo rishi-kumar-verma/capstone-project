@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { setUnauthorizedHandler, type Permission } from "./api";
 import { Layout } from "./components/Layout";
@@ -9,6 +9,9 @@ import { SystemPage } from "./pages/SystemPage";
 import { TransactionPage } from "./pages/TransactionPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 import { useSession } from "./store/session";
+
+// The charts library is large; only people who open the dashboard download it.
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 
 /** Loads the session once, and forgets it whenever the BFF answers 401. */
 export function SessionLoader() {
@@ -67,6 +70,14 @@ export function AppRoutes() {
       >
         <Route index element={<Navigate to="/transactions" replace />} />
         <Route path="/transactions" element={<TransactionsPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <Suspense fallback={<p className="text-muted">Loading dashboard…</p>}>
+              <DashboardPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/transactions/new"
           element={
