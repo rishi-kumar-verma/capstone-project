@@ -6,7 +6,10 @@ import { ButtonLink, Card, Chip, EmptyState, noticeClass, PageHeader } from "../
 import { formatDate, PARTY_ROLES, plural, TRANSACTION_STATUSES } from "../format";
 import { useSession } from "../store/session";
 
-function attention(overdue: number, atRisk: number): string {
+/** What needs attention. Only an active transaction can: a closed or cancelled one has nothing left to do. */
+function attention(transaction: TransactionView["transaction"]): string {
+  if (transaction.status !== "active") return `None, transaction ${transaction.status}`;
+  const { overdue, atRisk } = transaction.summary;
   if (overdue + atRisk === 0) return "On track";
   return [overdue ? `${overdue} overdue` : "", atRisk ? `${atRisk} at risk` : ""].filter(Boolean).join(", ");
 }
@@ -50,7 +53,7 @@ export function TransactionPage() {
     ["Offer accepted", formatDate(transaction.acceptedDate)],
     ["Closing", formatDate(transaction.closingDate)],
     ["Progress", `${transaction.summary.done} of ${transaction.summary.total} done`],
-    ["Attention", attention(transaction.summary.overdue, transaction.summary.atRisk)],
+    ["Attention", attention(transaction)],
   ];
 
   async function complete(milestoneId: string, evidence?: string) {

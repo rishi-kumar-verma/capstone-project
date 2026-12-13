@@ -27,6 +27,19 @@ describe("TransactionPage", () => {
     expect(screen.getByRole("list", { name: "Milestones" })).toHaveAttribute("data-layout", "compact");
   });
 
+  it.each([
+    ["active", "1 at risk"],
+    ["closed", "None, transaction closed"],
+    ["cancelled", "None, transaction cancelled"],
+  ] as const)("says what needs attention on a %s transaction", async (status, expected) => {
+    // The sample still has an at-risk milestone: only an active transaction needs anyone's attention.
+    const transaction = sampleTransaction({ status, summary: { total: 6, done: 1, atRisk: 1, overdue: 0 } });
+    mockFetch({ "GET /bff/views/transaction/d-1": { body: { ...view, transaction } } });
+    renderPage();
+    const label = await screen.findByText("Attention", { selector: "dt" });
+    expect(label.nextElementSibling).toHaveTextContent(expected);
+  });
+
   it("marks a milestone done and shows the updated transaction", async () => {
     const updated = sampleTransaction({
       milestones: sampleTransaction().milestones.map((m) =>
