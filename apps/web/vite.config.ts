@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // In dev the BFF runs separately; it owns the session cookie and talks to the gateway.
-    proxy: { "/bff": "http://localhost:8080" },
+    proxy: { "/bff": "http://127.0.0.1:8080" },
   },
   build: { sourcemap: true },
   test: {

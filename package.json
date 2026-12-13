@@ -9,13 +9,18 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "test:tools": "node --test \"tools/*.test.mjs\"",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "codegen": "node tools/codegen.mjs",
     "validate:descriptors": "node tools/validate-descriptors.mjs",
-    "stack:up": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build",
+    "stack:up": "node tools/make-env.mjs && podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build --wait --wait-timeout 420",
     "stack:down": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env down",
-    "stack:logs": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env logs -f"
+    "stack:logs": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env logs -f",
+    "stack:env": "node tools/make-env.mjs",
+    "stack:up:datadog": "node tools/make-env.mjs && podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env --profile datadog up -d --build --wait --wait-timeout 420",
+    "stack:ps": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env ps",
+    "stack:reset": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env down --volumes"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
