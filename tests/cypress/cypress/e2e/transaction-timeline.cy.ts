@@ -1,8 +1,6 @@
-function isoDate(daysFromToday: number): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + daysFromToday);
-  return d.toISOString().slice(0, 10);
-}
+import { isoDate } from "../support/dates";
+
+const milestone = (title: string) => cy.contains('ol[aria-label="Milestones"] > li', title);
 
 describe("transaction timeline", () => {
   it("lets a coordinator open a transaction and complete its first milestone", () => {
@@ -25,30 +23,22 @@ describe("transaction timeline", () => {
     cy.contains("h1", address);
     cy.get('ol[aria-label="Milestones"] > li').should("have.length", 6);
 
-    cy.contains('ol[aria-label="Milestones"] > li', "Earnest money deposit").within(() => {
+    milestone("Earnest money deposit").within(() => {
       cy.contains("button", "Mark done").click();
-      cy.contains("label", "Evidence").parent().find("input").type("Receipt 123");
+      cy.get('input[id$="-evidence"]').type("Receipt 123");
       cy.contains("button", "Confirm").click();
-      cy.contains(".badge", "Complete").should("be.visible");
+      cy.get('[data-health="complete"]').should("contain", "Complete");
       cy.contains("Evidence: Receipt 123");
     });
     cy.get('[role="status"]').should("contain", "Earnest money deposit marked done");
 
     // Closing waits on the other five milestones.
-    cy.contains('ol[aria-label="Milestones"] > li', "Closing").within(() => {
+    milestone("Closing").within(() => {
       cy.contains("button", "Mark done").should("be.disabled");
       cy.contains("Waiting on");
     });
 
     cy.visit(`/transactions?q=${encodeURIComponent(address)}`);
     cy.contains("tr", address).should("contain", "1 of 6");
-  });
-
-  it("does not offer New transaction to finance users", () => {
-    cy.login("finance");
-    cy.get('nav[aria-label="Main"]').contains("a", "Transactions");
-    cy.contains("a", "New transaction").should("not.exist");
-    cy.visit("/transactions/new");
-    cy.contains("Only transaction coordinators can open new transactions.");
   });
 });

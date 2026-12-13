@@ -4,6 +4,8 @@ declare global {
     interface Chainable {
       /** Signs in through the login form as one of the demo users. */
       login(username: string): Chainable<void>;
+      /** Signs out with the Sign out button and waits for the login form. */
+      logout(): Chainable<void>;
     }
   }
 }
@@ -18,6 +20,13 @@ Cypress.Commands.add("login", (username: string) => {
     cy.contains("button", "Sign in").click();
     cy.contains("h1", "Transactions").should("be.visible");
   });
+});
+
+// Signing out through the app (not cy.clearCookies): a request still in flight could set the
+// rolling session cookie again after the cookies were cleared.
+Cypress.Commands.add("logout", () => {
+  cy.contains("button", "Sign out").click();
+  cy.get("#username").should("be.visible");
 });
 
 export {};
