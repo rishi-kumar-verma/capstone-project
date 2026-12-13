@@ -65,7 +65,7 @@ export function loadConfig(env: Env = process.env): GatewayConfig {
 
   return {
     port: int(env, "PORT", 8081),
-    version: env.DD_VERSION ?? "dev",
+    version: env.SERVICE_VERSION ?? "dev",
     appEnv,
     jwtSecret,
     demoPassword,

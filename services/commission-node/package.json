@@ -11,7 +11,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch --import @brokerflow/observability/register src/main.ts",
+    "start": "node --import @brokerflow/observability/register dist/main.js",
     "lint": "eslint src && tsc --noEmit",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },

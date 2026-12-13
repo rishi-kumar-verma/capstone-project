@@ -22,10 +22,10 @@ func main() {
 	port := observability.EnvInt("PORT", 9101)
 	observability.RunHealthcheckIfRequested(port)
 
-	version := observability.EnvString("DD_VERSION", "dev")
+	version := observability.EnvString("SERVICE_VERSION", "dev")
 	log := observability.NewLogger(serviceName, version)
-	stopTracing := observability.StartTracing(serviceName, version)
-	defer stopTracing()
+	stopTelemetry := observability.StartTelemetry(context.Background(), serviceName, version)
+	defer stopTelemetry()
 
 	if err := run(port, version, log); err != nil {
 		log.Error("service stopped", slog.String("error", err.Error()))

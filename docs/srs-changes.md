@@ -33,7 +33,7 @@ Add:
 |---|---|
 | Services | Go + Python + Node.js |
 | Runtime | Podman (podman compose). The same compose file also runs under `docker compose`. |
-| Observability | Datadog-first instrumentation (unchanged) |
+| Observability | OpenTelemetry to Jaeger, Prometheus and Grafana (requirements doc; replaced the first pass's Datadog) |
 
 ## 3.2 Service Decomposition
 

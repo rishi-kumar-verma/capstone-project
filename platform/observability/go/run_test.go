@@ -64,18 +64,6 @@ func TestRunReportsListenError(t *testing.T) {
 	}
 }
 
-func TestTracingDisabledByDefault(t *testing.T) {
-	t.Setenv("DD_TRACE_ENABLED", "")
-	if TracingEnabled() {
-		t.Fatal("tracing should be off")
-	}
-	StartTracing("probe", "test")()
-	h := http.NewServeMux()
-	if traceHTTP("probe", h) != http.Handler(h) {
-		t.Error("traceHTTP should not wrap when tracing is off")
-	}
-}
-
 func TestLoggerLevels(t *testing.T) {
 	for _, level := range []string{"debug", "warn", "error", ""} {
 		t.Setenv("LOG_LEVEL", level)

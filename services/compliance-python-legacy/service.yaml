@@ -21,7 +21,7 @@ spec:
   datastore:
     kind: postgres
     schema: compliance
-  env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
+  env: [PORT, DATABASE_URL, APP_ENV, SERVICE_VERSION, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME, OTEL_SEMCONV_STABILITY_OPT_IN]
   secrets: [DATABASE_URL]
   resources:
     cpu: 250m

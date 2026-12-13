@@ -87,16 +87,14 @@ migrations at startup.
 If you change any `*_DB_PASSWORD` in `.env` after the first start, run `npm run stack:reset`; the
 roles are only created on an empty volume.
 
-## Datadog
+## Telemetry
 
-Tracing is wired into every service but off by default. To send traces:
-
-1. Set `DD_API_KEY` (and `DD_SITE` if you are not on `datadoghq.com`) in `deploy/podman/.env`.
-2. Set `DD_TRACE_ENABLED=true`.
-3. `npm run stack:up:datadog`, which adds the `datadog-agent` container (profile `datadog`).
-
-Services are tagged with `DD_SERVICE`, `DD_ENV` and `DD_VERSION`. Collecting container logs in the
-agent requires mounting the Podman socket into it and is not set up here.
+Every service, the gateway and the web server use OpenTelemetry. It is off until
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set; then traces and metrics go out over OTLP/HTTP, and every
+JSON log line written inside a span carries its `trace_id` and `span_id`. Each process is named by
+`OTEL_SERVICE_NAME` and tagged with `SERVICE_VERSION` and `APP_ENV`. Requests keep one
+`X-Correlation-Id` from the browser to the database; it appears in logs as `correlation_id` and on
+server spans as `brokerflow.correlation_id`.
 
 ## Troubleshooting
 

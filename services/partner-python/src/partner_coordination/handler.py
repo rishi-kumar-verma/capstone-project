@@ -13,7 +13,7 @@ from partner_coordination import SERVICE_NAME
 class Handler:
     def __init__(self, ready=None) -> None:
         self._ready = ready
-        self._version = os.environ.get("DD_VERSION", "dev")
+        self._version = os.environ.get("SERVICE_VERSION", "dev")
 
     def health(self):
         return health_status(SERVICE_NAME, self._version, self._ready)

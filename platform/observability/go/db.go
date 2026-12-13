@@ -7,15 +7,22 @@ import (
 	"io/fs"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver for migrations
 	"github.com/pressly/goose/v3"
 )
 
-// OpenDB connects a pgx pool. Put `?search_path=<schema>` in the URL so each service works in its own schema.
+// OpenDB connects a pgx pool, traced with OpenTelemetry. Put `?search_path=<schema>` in the URL so each
+// service works in its own schema.
 func OpenDB(ctx context.Context, url string) (*pgxpool.Pool, error) {
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, fmt.Errorf("open database: %w", err)
+	}
+	cfg.ConnConfig.Tracer = otelpgx.NewTracer()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}

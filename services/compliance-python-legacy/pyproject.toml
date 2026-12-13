@@ -5,9 +5,6 @@ description = "Compliance & Documents (Python): checklist rules, document metada
 requires-python = ">=3.12"
 dependencies = ["brokerflow-observability", "brokerflow-contracts"]
 
-[project.optional-dependencies]
-datadog = ["brokerflow-observability[datadog]"]
-
 [project.scripts]
 compliance-python-legacy = "compliance_documents.main:main"
 

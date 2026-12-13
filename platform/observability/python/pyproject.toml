@@ -1,7 +1,7 @@
 [project]
 name = "brokerflow-observability"
 version = "0.1.0"
-description = "Shared Python service bootstrap: Thrift-over-HTTP app, health, logging, tracing, Postgres."
+description = "Shared Python service bootstrap: Thrift-over-HTTP app on FastAPI, health, logging, OpenTelemetry, Postgres."
 requires-python = ">=3.12"
 dependencies = [
   "brokerflow-contracts",
@@ -9,10 +9,14 @@ dependencies = [
   "uvicorn>=0.34",
   "psycopg[binary]>=3.2",
   "yoyo-migrations>=9.0",
+  "fastapi>=0.120",
+  "opentelemetry-api>=1.30",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-http>=1.30",
+  "opentelemetry-instrumentation-fastapi>=0.51b0",
+  "opentelemetry-instrumentation-psycopg>=0.51b0",
+  "opentelemetry-instrumentation-system-metrics>=0.51b0",
 ]
-
-[project.optional-dependencies]
-datadog = ["ddtrace>=3.0"]
 
 [tool.uv.sources]
 brokerflow-contracts = { workspace = true }

@@ -9,7 +9,7 @@ COPY platform/observability/python platform/observability/python
 COPY services/compliance-python-legacy services/compliance-python-legacy
 COPY services/partner-python services/partner-python
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-editable --package partner-python --extra datadog
+    uv sync --frozen --no-dev --no-editable --package partner-python
 
 FROM docker.io/library/python:3.12-slim-trixie
 # A named account: yoyo-migrations records the OS user that applied each migration.

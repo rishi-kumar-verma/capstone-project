@@ -18,7 +18,9 @@ spec:
     - PORT
     - JWT_SECRET
     - DEMO_USER_PASSWORD
-    - TOKEN_TTL_SECONDS
+    - ACCESS_TOKEN_TTL
+    - REFRESH_TOKEN_TTL
+    - REDIS_URL
     - SERVICE_TIMEOUT_MS
     - EXPERIMENTS_JSON
     - TRANSACTION_GO_URL
@@ -26,11 +28,11 @@ spec:
     - PARTNER_PYTHON_URL
     - COMMISSION_NODE_URL
     - BACKOFFICE_GO_URL
-    - DD_SERVICE
-    - DD_ENV
-    - DD_VERSION
-    - DD_TRACE_ENABLED
-    - DD_AGENT_HOST
+    - APP_ENV
+    - SERVICE_VERSION
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    - OTEL_SERVICE_NAME
+    - OTEL_SEMCONV_STABILITY_OPT_IN
   secrets: [JWT_SECRET, DEMO_USER_PASSWORD]
   dependsOn: [transaction-go, compliance-python-legacy, partner-python, commission-node, backoffice-go]
   resources:

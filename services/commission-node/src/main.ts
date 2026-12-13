@@ -1,4 +1,3 @@
-import "@brokerflow/observability/tracing";
 import { fileURLToPath } from "node:url";
 import { CommissionService } from "@brokerflow/contracts";
 import {
@@ -14,7 +13,7 @@ import {
 } from "@brokerflow/observability";
 import { createHandler, SERVICE_NAME } from "./handler.js";
 
-const version = envString("DD_VERSION", "dev");
+const version = envString("SERVICE_VERSION", "dev");
 const logger = createLogger(SERVICE_NAME, version);
 const databaseUrl = requireEnv("DATABASE_URL");
 

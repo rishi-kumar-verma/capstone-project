@@ -17,18 +17,20 @@ spec:
   env:
     - PORT
     - SESSION_SECRET
-    - SESSION_TTL_MS
+    - SESSION_IDLE_MS
+    - SESSION_ABSOLUTE_MS
+    - REDIS_URL
     - COOKIE_SECURE
     - GATEWAY_URL
     - GATEWAY_TIMEOUT_MS
     - FLAGS_FILE
     - FLAGS_JSON
     - WEB_DIST
-    - DD_SERVICE
-    - DD_ENV
-    - DD_VERSION
-    - DD_TRACE_ENABLED
-    - DD_AGENT_HOST
+    - APP_ENV
+    - SERVICE_VERSION
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    - OTEL_SERVICE_NAME
+    - OTEL_SEMCONV_STABILITY_OPT_IN
   secrets: [SESSION_SECRET]
   dependsOn: [gateway]
   resources:

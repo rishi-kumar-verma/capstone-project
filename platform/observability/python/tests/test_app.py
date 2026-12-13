@@ -9,7 +9,6 @@ from brokerflow_observability import create_app, env_int, env_str, health_status
 from brokerflow_observability.db import _yoyo_url
 from brokerflow_observability.log import JsonFormatter, request_id_var
 from brokerflow_observability.testing import thrift_call
-from brokerflow_observability.trace import start_tracing
 
 
 def failing() -> None:
@@ -76,8 +75,3 @@ def test_json_formatter_includes_request_id():
 def test_yoyo_url_uses_psycopg_driver():
     assert _yoyo_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert _yoyo_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
-
-
-def test_tracing_off_by_default(monkeypatch):
-    monkeypatch.delenv("DD_TRACE_ENABLED", raising=False)
-    assert start_tracing() is False

@@ -4,6 +4,7 @@ import Router from "@koa/router";
 import Koa from "koa";
 import type { Logger } from "./log.js";
 import type { ReadyCheck } from "./health.js";
+import { shutdownTelemetry } from "./telemetry.js";
 import { thriftMiddleware, type ThriftProcessor } from "./thrift-server.js";
 
 export function newRequestId(): string {
@@ -69,7 +70,9 @@ export function listen(app: Koa, port: number, logger?: Logger, onClose?: () => 
   const server = app.listen(port, () => logger?.info({ port }, "listening"));
   const shutdown = () => {
     server.close(() => {
-      void (onClose?.() ?? Promise.resolve()).finally(() => process.exit(0));
+      void (onClose?.() ?? Promise.resolve())
+        .then(shutdownTelemetry)
+        .finally(() => process.exit(0));
     });
   };
   process.once("SIGTERM", shutdown);

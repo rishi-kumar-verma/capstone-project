@@ -41,7 +41,7 @@ export function loadConfig(env: Env = process.env): BffConfig {
   if (appEnv === "production" && !env.REDIS_URL) throw new Error("REDIS_URL must be set in production");
   return {
     port: Number.parseInt(env.PORT ?? "8080", 10),
-    version: env.DD_VERSION ?? "dev",
+    version: env.SERVICE_VERSION ?? "dev",
     gatewayUrl: (env.GATEWAY_URL ?? "http://gateway:8081").replace(/\/$/, ""),
     gatewayTimeoutMs: Number.parseInt(env.GATEWAY_TIMEOUT_MS ?? "10000", 10),
     appEnv,

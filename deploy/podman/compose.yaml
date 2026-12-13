@@ -4,12 +4,12 @@
 #   BFF_PORT 8080 (web app), GATEWAY_PORT 8081 (APIv3), POSTGRES_PORT 55432.
 name: brokerflow
 
-x-datadog-env: &datadog-env
-  DD_ENV: ${DD_ENV:-local}
-  DD_VERSION: ${BROKERFLOW_VERSION:-0.1.0}
-  DD_TRACE_ENABLED: ${DD_TRACE_ENABLED:-false}
-  DD_AGENT_HOST: datadog-agent
-  DD_LOGS_INJECTION: "true"
+# OpenTelemetry: off while OTEL_EXPORTER_OTLP_ENDPOINT is empty.
+x-telemetry-env: &telemetry-env
+  APP_ENV: ${APP_ENV:-development}
+  SERVICE_VERSION: ${BROKERFLOW_VERSION:-0.1.0}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
 
 x-domain-service: &domain-service
   restart: unless-stopped
@@ -56,8 +56,8 @@ services:
       dockerfile: services/transaction-go/Containerfile
     image: localhost/brokerflow/transaction-go:${BROKERFLOW_VERSION:-0.1.0}
     environment:
-      <<: *datadog-env
-      DD_SERVICE: transaction-go
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: transaction-go
       DATABASE_URL: postgresql://transactions:${TRANSACTIONS_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -70,8 +70,8 @@ services:
       dockerfile: services/compliance-python-legacy/Containerfile
     image: localhost/brokerflow/compliance-python-legacy:${BROKERFLOW_VERSION:-0.1.0}
     environment:
-      <<: *datadog-env
-      DD_SERVICE: compliance-python-legacy
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: compliance-python-legacy
       DATABASE_URL: postgresql://compliance:${COMPLIANCE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -84,8 +84,8 @@ services:
       dockerfile: services/partner-python/Containerfile
     image: localhost/brokerflow/partner-python:${BROKERFLOW_VERSION:-0.1.0}
     environment:
-      <<: *datadog-env
-      DD_SERVICE: partner-python
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: partner-python
       DATABASE_URL: postgresql://partner:${PARTNER_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -98,8 +98,8 @@ services:
       dockerfile: services/commission-node/Containerfile
     image: localhost/brokerflow/commission-node:${BROKERFLOW_VERSION:-0.1.0}
     environment:
-      <<: *datadog-env
-      DD_SERVICE: commission-node
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: commission-node
       DATABASE_URL: postgresql://commission:${COMMISSION_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -112,8 +112,8 @@ services:
       dockerfile: services/backoffice-go/Containerfile
     image: localhost/brokerflow/backoffice-go:${BROKERFLOW_VERSION:-0.1.0}
     environment:
-      <<: *datadog-env
-      DD_SERVICE: backoffice-go
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: backoffice-go
       DATABASE_URL: postgresql://backoffice:${BACKOFFICE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -126,8 +126,8 @@ services:
     image: localhost/brokerflow/gateway:${BROKERFLOW_VERSION:-0.1.0}
     restart: unless-stopped
     environment:
-      <<: *datadog-env
-      DD_SERVICE: gateway
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: gateway
       JWT_SECRET: ${JWT_SECRET:?run npm run stack:env first}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?run npm run stack:env first}
     ports:
@@ -154,8 +154,8 @@ services:
     image: localhost/brokerflow/web-server:${BROKERFLOW_VERSION:-0.1.0}
     restart: unless-stopped
     environment:
-      <<: *datadog-env
-      DD_SERVICE: web-server
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: web-server
       SESSION_SECRET: ${SESSION_SECRET:?run npm run stack:env first}
       GATEWAY_URL: http://gateway:8081
       COOKIE_SECURE: "false"
@@ -167,19 +167,6 @@ services:
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-
-  datadog-agent:
-    image: gcr.io/datadoghq/agent:7
-    profiles: ["datadog"]
-    restart: unless-stopped
-    environment:
-      DD_API_KEY: ${DD_API_KEY:-}
-      DD_SITE: ${DD_SITE:-datadoghq.com}
-      DD_ENV: ${DD_ENV:-local}
-      DD_HOSTNAME: brokerflow-local
-      DD_APM_ENABLED: "true"
-      DD_APM_NON_LOCAL_TRAFFIC: "true"
-      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
 
 volumes:
   pgdata:

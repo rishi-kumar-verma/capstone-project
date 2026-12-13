@@ -1,26 +1,23 @@
 """Entrypoint: migrate the schema, then serve PartnerService (Thrift over HTTP) with uvicorn."""
 
-from brokerflow_observability import start_tracing
+import os
+from pathlib import Path
 
-start_tracing()  # must run before the web stack is imported
+import uvicorn
 
-import os  # noqa: E402
-from pathlib import Path  # noqa: E402
-
-import uvicorn  # noqa: E402
-
-from brokerflow_contracts.partner import PartnerService  # noqa: E402
-from brokerflow_observability import (  # noqa: E402
+from brokerflow_contracts.partner import PartnerService
+from brokerflow_observability import (
     check_database,
     configure_logging,
     create_app,
     env_int,
     env_str,
     migrate,
+    start_telemetry,
     wait_for_database,
 )
-from partner_coordination import SERVICE_NAME  # noqa: E402
-from partner_coordination.handler import Handler  # noqa: E402
+from partner_coordination import SERVICE_NAME
+from partner_coordination.handler import Handler
 
 DEFAULT_MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 
@@ -29,11 +26,14 @@ def build_app(database_url: str | None):
     """Build the ASGI app. Without a database URL the service always reports ready."""
     ready = (lambda: check_database(database_url)) if database_url else None
     processor = PartnerService.Processor(Handler(ready))
-    return create_app(SERVICE_NAME, env_str("DD_VERSION", "dev"), processor, ready)
+    version = env_str("SERVICE_VERSION", "dev")
+    app = create_app(SERVICE_NAME, version, processor, ready)
+    start_telemetry(app, SERVICE_NAME, version)  # no-op unless OTEL_EXPORTER_OTLP_ENDPOINT is set
+    return app
 
 
 def main() -> None:
-    configure_logging(SERVICE_NAME, env_str("DD_VERSION", "dev"))
+    configure_logging(SERVICE_NAME, env_str("SERVICE_VERSION", "dev"))
     database_url = os.environ["DATABASE_URL"]
     wait_for_database(database_url)
     migrate(database_url, Path(env_str("MIGRATIONS_DIR", str(DEFAULT_MIGRATIONS))))

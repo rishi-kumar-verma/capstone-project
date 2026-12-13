@@ -49,7 +49,7 @@ The SRS edits are in [docs/srs-changes.md](docs/srs-changes.md).
 |---|---|
 | `contracts/thrift/` | Thrift IDL, the source of truth for service contracts |
 | `packages/contracts-{go,py,ts}` | Generated Thrift code (`npm run codegen`; committed, checked for drift in CI) |
-| `packages/platform-{go,py,ts}` | Shared service plumbing: Thrift-over-HTTP server, probes, JSON logs, Datadog tracing, DB and migrations |
+| `packages/platform-{go,py,ts}` | Shared service plumbing: Thrift-over-HTTP server, probes, JSON logs, OpenTelemetry, DB and migrations |
 | `services/*` | The five domain services, each with `migrations/`, `Containerfile` and `service.yaml` |
 | `platform/gateway` | APIv3 gateway |
 | `apps/web-server` | Web BFF, which also serves the built web app |

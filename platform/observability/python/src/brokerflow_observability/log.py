@@ -4,18 +4,24 @@ import os
 import sys
 from contextvars import ContextVar
 
+from opentelemetry import trace
+
 request_id_var: ContextVar[str] = ContextVar("request_id", default="")
+correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="")
 
 
 class JsonFormatter(logging.Formatter):
-    """One JSON object per line, tagged with Datadog unified service tags."""
+    """One JSON object per line, tagged with the service, version and environment.
+
+    Lines logged inside a span carry its trace_id and span_id, so logs and traces link up.
+    """
 
     def __init__(self, service: str, version: str) -> None:
         super().__init__()
         self._static = {
             "service": service,
             "version": version,
-            "env": os.environ.get("DD_ENV", "local"),
+            "env": os.environ.get("APP_ENV", "development"),
         }
 
     def format(self, record: logging.LogRecord) -> str:
@@ -29,10 +35,13 @@ class JsonFormatter(logging.Formatter):
         request_id = request_id_var.get()
         if request_id:
             payload["request_id"] = request_id
-        for key in ("dd.trace_id", "dd.span_id"):
-            value = getattr(record, key, None)
-            if value:
-                payload[key] = value
+        correlation_id = correlation_id_var.get()
+        if correlation_id:
+            payload["correlation_id"] = correlation_id
+        span_context = trace.get_current_span().get_span_context()
+        if span_context.is_valid:
+            payload["trace_id"] = format(span_context.trace_id, "032x")
+            payload["span_id"] = format(span_context.span_id, "016x")
         if record.exc_info:
             payload["error"] = self.formatException(record.exc_info)
         return json.dumps(payload)

@@ -13,6 +13,9 @@ import (
 	"time"
 
 	"github.com/apache/thrift/lib/go/thrift"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 
 	"brokerflow/contracts/gen/common"
 )
@@ -50,7 +53,12 @@ func NewHandler(opts Options) http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
 	})
-	return traceHTTP(opts.Name, withRequestID(logger, mux))
+	// Server spans and HTTP metrics come from otelhttp (a no-op until StartTelemetry installs providers).
+	// Probes are left out: they would drown the traces.
+	return otelhttp.NewHandler(withRequestID(logger, mux), opts.Name,
+		otelhttp.WithFilter(func(r *http.Request) bool { return r.URL.Path != "/healthz" && r.URL.Path != "/readyz" }),
+		otelhttp.WithSpanNameFormatter(func(_ string, r *http.Request) string { return r.Method + " " + r.URL.Path }),
+	)
 }
 
 // Health builds the HealthStatus returned by every service's Thrift health() call.
@@ -126,11 +134,15 @@ func withRequestID(logger *slog.Logger, next http.Handler) http.Handler {
 			id = newID()
 		}
 		w.Header().Set("X-Request-Id", id)
+		ctx := WithRequestID(r.Context(), id)
+		if correlation := r.Header.Get("X-Correlation-Id"); correlation != "" {
+			ctx = WithCorrelationID(ctx, correlation)
+			trace.SpanFromContext(ctx).SetAttributes(attribute.String("brokerflow.correlation_id", correlation))
+		}
 		start := time.Now()
-		next.ServeHTTP(w, r.WithContext(WithRequestID(r.Context(), id)))
+		next.ServeHTTP(w, r.WithContext(ctx))
 		if r.URL.Path != "/healthz" {
-			logger.Info("request",
-				slog.String("request_id", id),
+			logger.InfoContext(ctx, "request",
 				slog.String("method", r.Method),
 				slog.String("path", r.URL.Path),
 				slog.Duration("duration", time.Since(start)),

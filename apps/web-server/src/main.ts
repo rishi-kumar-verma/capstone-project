@@ -1,4 +1,3 @@
-import "@brokerflow/observability/tracing";
 import { Redis } from "ioredis";
 import { createLogger, listen } from "@brokerflow/observability";
 import { createApp } from "./app.js";

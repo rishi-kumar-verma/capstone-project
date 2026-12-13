@@ -1,4 +1,5 @@
-// Package platform is the shared bootstrap for BrokerFlow Go services.
+// Package observability is the shared bootstrap for BrokerFlow Go services: HTTP surface, logs,
+// OpenTelemetry, Postgres.
 package observability
 
 import (
