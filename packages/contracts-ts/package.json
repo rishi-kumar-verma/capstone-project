@@ -5,12 +5,18 @@
   "description": "Generated Node/TypeScript Thrift code for BrokerFlow Nexus (DO NOT EDIT gen/).",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "gen"],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "gen"
+  ],
   "scripts": {
     "build": "node -e \"require('./index.js')\""
   },
   "dependencies": {
+    "@types/node-int64": "^0.4.32",
     "@types/thrift": "^0.10.17",
+    "node-int64": "^0.4.0",
     "thrift": "0.25.0"
   }
 }
