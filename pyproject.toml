@@ -11,7 +11,7 @@ members = [
 dev = [
   "pytest>=8.3",
   "pytest-cov>=6.0",
-  "httpx>=0.28",
+  "httpx2",
   "ruff>=0.9",
 ]
 
@@ -22,3 +22,11 @@ extend-exclude = ["packages/contracts-py/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "brokerflow_contracts",
+  "brokerflow_platform",
+  "compliance_documents",
+  "partner_coordination",
+]
