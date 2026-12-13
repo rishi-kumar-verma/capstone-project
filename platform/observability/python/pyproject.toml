@@ -25,5 +25,9 @@ build-backend = "hatchling.build"
 packages = ["src/brokerflow_observability"]
 
 [tool.pytest.ini_options]
-addopts = "--cov=brokerflow_observability --cov-report=term-missing --cov-fail-under=70"
+addopts = "--cov=brokerflow_observability --cov-report=term-missing --cov-fail-under=80"
 testpaths = ["tests"]
+
+[tool.coverage.run]
+# Test-only helpers are not product code.
+omit = ["*/brokerflow_observability/containers.py"]

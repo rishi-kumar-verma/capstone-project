@@ -23,5 +23,5 @@ build-backend = "hatchling.build"
 packages = ["src/partner_coordination"]
 
 [tool.pytest.ini_options]
-addopts = "--cov=partner_coordination --cov-report=term-missing --cov-fail-under=70"
+addopts = "--cov=partner_coordination --cov-report=term-missing --cov-fail-under=80"
 testpaths = ["tests"]

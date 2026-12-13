@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -13,6 +12,7 @@ import (
 	"time"
 
 	"brokerflow/contracts/gen/common"
+	"brokerflow/platform/observability/testsupport"
 )
 
 func freePort(t *testing.T) int {
@@ -106,10 +106,7 @@ func TestDBHelpersFailFastOnUnreachableDatabase(t *testing.T) {
 }
 
 func TestDBHelpersAgainstPostgres(t *testing.T) {
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL not set")
-	}
+	url := testsupport.PostgresURL(t)
 	ctx := context.Background()
 	if err := WaitForDB(ctx, url, 10*time.Second); err != nil {
 		t.Fatal(err)

@@ -7,14 +7,26 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./tracing": { "types": "./dist/tracing.d.ts", "default": "./dist/tracing.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tracing": {
+      "types": "./dist/tracing.d.ts",
+      "default": "./dist/tracing.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src && tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
     "@brokerflow/contracts": "*",
@@ -27,11 +39,12 @@
     "thrift": "0.25.0"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/redis": "^12.2.2",
     "@types/koa": "^3.0.6",
     "@types/node": "^22.19.0",
     "@types/pg": "^8.23.1",
     "@types/thrift": "^0.10.17",
-    "@vitest/coverage-v8": "^5.1.2",
-    "vitest": "^5.1.2"
+    "testcontainers": "^12.2.2"
   }
 }

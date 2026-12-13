@@ -19,7 +19,11 @@
         "coverage/**"
       ],
       "env": [
-        "TEST_DATABASE_URL"
+        "SKIP_CONTAINER_TESTS"
+      ],
+      "passThroughEnv": [
+        "DOCKER_HOST",
+        "TESTCONTAINERS_*"
       ]
     },
     "lint": {

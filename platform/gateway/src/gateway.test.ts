@@ -1,5 +1,5 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@jest/globals";
 import { common, transaction } from "@brokerflow/contracts";
 import { ThriftCallError } from "@brokerflow/observability";
 import { makeApp, PASSWORD } from "./test-helpers.js";
@@ -42,7 +42,7 @@ describe("auth", () => {
     const { app } = makeApp();
     const res = await request(app).post("/api/v3/auth/login").send(body);
     expect(res.status).toBe(status);
-    expect(res.body.error.code).toBeTypeOf("string");
+    expect(typeof res.body.error.code).toBe("string");
   });
 
   it("requires a valid bearer token", async () => {
@@ -75,7 +75,7 @@ describe("transactions", () => {
     const [rc, req] = clients.transaction.createTransaction.mock.calls[0]!;
     expect(rc).toMatchObject({ requestId: "key-123", userId: "u-coordinator", role: "coordinator" });
     expect(req.parties[0]).toMatchObject({ role: transaction.PartyRole.BUYER, name: "Alex", email: "alex@example.com" });
-    expect(req.parties[1].role).toBe(transaction.PartyRole.SELLER);
+    expect(req.parties[1]?.role).toBe(transaction.PartyRole.SELLER);
     expect(res.body).toMatchObject({
       id: "d-1",
       status: "active",
@@ -176,7 +176,7 @@ describe("edge concerns", () => {
 
   it("reports service health and marks failures as down", async () => {
     const { app, clients } = makeApp();
-    (clients.health as ReturnType<typeof import("vitest").vi.fn>).mockImplementation(async (name: string) => {
+    clients.health.mockImplementation(async (name: string) => {
       if (name === "partner-python") throw new ThriftCallError("transport", "refused");
       return new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} });
     });

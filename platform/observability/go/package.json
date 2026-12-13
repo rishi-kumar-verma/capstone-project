@@ -6,6 +6,6 @@
   "scripts": {
     "build": "go build ./...",
     "lint": "go vet ./... && node ../../../tools/gofmt-check.mjs",
-    "test": "go test -coverprofile=coverage.out ./... && node ../../../tools/go-coverage-gate.mjs coverage.out 70"
+    "test": "go test -coverprofile=coverage.out ./... && node ../../../tools/go-coverage-gate.mjs coverage.out 80 --integration db.go"
   }
 }

@@ -4,23 +4,20 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"brokerflow/platform/observability"
+	"brokerflow/platform/observability/testsupport"
 	"brokerflow/transaction-go/migrations"
 )
 
-// TestPostgresStore runs the store contract against a real database.
-// Set TEST_DATABASE_URL (any role allowed to create schemas); each run uses a throwaway schema.
+// TestPostgresStore runs the store contract against Postgres 16 in a Testcontainers container.
+// Each subtest uses a throwaway schema in the same container.
 func TestPostgresStore(t *testing.T) {
-	base := os.Getenv("TEST_DATABASE_URL")
-	if base == "" {
-		t.Skip("TEST_DATABASE_URL not set")
-	}
+	base := testsupport.PostgresURL(t)
 	ctx := context.Background()
 	runStoreContract(t, func(t *testing.T) Store {
 		schema := fmt.Sprintf("transaction_test_%d", time.Now().UnixNano())

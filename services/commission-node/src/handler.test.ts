@@ -1,12 +1,14 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it } from "@jest/globals";
 import { CommissionService, common } from "@brokerflow/contracts";
 import { callThrift, createServiceApp } from "@brokerflow/observability";
 import { createHandler } from "./handler.js";
 
 let server: Server | undefined;
-afterEach(() => server?.close());
+afterEach(() => {
+  server?.close();
+});
 
 type Client = InstanceType<typeof CommissionService.Client>;
 

@@ -1,10 +1,10 @@
-import os
 import uuid
 
 import psycopg
 import pytest
 
 from brokerflow_observability import check_database, migrate, wait_for_database
+from brokerflow_observability.containers import containers_disabled, postgres_url
 
 UNREACHABLE = "postgresql://nobody:nothing@127.0.0.1:1/none"
 
@@ -19,9 +19,15 @@ def test_wait_for_database_gives_up_after_timeout():
         wait_for_database(UNREACHABLE, timeout_seconds=0)
 
 
-@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL not set")
-def test_migrate_applies_sql_files_once(tmp_path):
-    url = os.environ["TEST_DATABASE_URL"]
+@pytest.fixture(scope="module")
+def database_url():
+    with postgres_url() as url:
+        yield url
+
+
+@pytest.mark.skipif(containers_disabled, reason="SKIP_CONTAINER_TESTS=true")
+def test_migrate_applies_sql_files_once(tmp_path, database_url):
+    url = database_url
     schema = f"platform_py_{uuid.uuid4().hex[:8]}"
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(f"CREATE SCHEMA {schema}")

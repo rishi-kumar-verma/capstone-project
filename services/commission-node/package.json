@@ -5,12 +5,15 @@
   "description": "Commission & Payout (Node.js): commission plans, split/cap/deduction engine, approvals, payout instruction mock.",
   "type": "module",
   "main": "dist/main.js",
-  "files": ["dist", "migrations"],
+  "files": [
+    "dist",
+    "migrations"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx watch src/main.ts",
     "lint": "eslint src && tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
     "@brokerflow/contracts": "*",
@@ -18,8 +21,6 @@
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
-    "@vitest/coverage-v8": "^5.1.2",
-    "tsx": "^4.23.16",
-    "vitest": "^5.1.2"
+    "tsx": "^4.23.16"
   }
 }

@@ -21,19 +21,11 @@ jobs:
   checks:
     name: lint, contracts, tests
     runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_PASSWORD: test
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s --health-timeout 3s --health-retries 20
     env:
-      # Integration tests create and drop their own throwaway schemas.
-      TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres?sslmode=disable
       GOTOOLCHAIN: local
+      # Database and Redis tests start their own Postgres 16 / Redis 7 with Testcontainers on the
+      # runner's Docker. Docker has the bridge network Ryuk needs, so the reaper stays on here.
+      TESTCONTAINERS_RYUK_DISABLED: "false"
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +62,7 @@ jobs:
           npm run validate:descriptors
           npm run test:tools
 
-      - name: Unit and integration tests (70% line coverage gate)
+      - name: Unit and integration tests (80% overall, 90% critical logic)
         run: npm run test
 
       - name: Build

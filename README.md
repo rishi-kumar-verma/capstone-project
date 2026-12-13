@@ -73,8 +73,11 @@ The SRS edits are in [docs/srs-changes.md](docs/srs-changes.md).
 | `npm run stack:ps` / `stack:logs` | Container health / follow logs |
 | `npm run e2e` -w @brokerflow/tests-cypress | Cypress against http://127.0.0.1:8080 (run `npm exec -w @brokerflow/tests-cypress -- cypress install` once) |
 
-Integration tests need a Postgres. Set `TEST_DATABASE_URL` to an admin connection string. The tests
-create and drop their own schemas. Without it, those tests are skipped.
+Database and Redis tests start their own Postgres 16 and Redis 7 containers with Testcontainers, so
+the Podman machine must be running (`podman machine start`). To skip them, set
+`SKIP_CONTAINER_TESTS=true`; the coverage gates then leave out the files only those tests reach.
+CI always runs them. Gates: 80% line coverage per package, 90% for critical logic
+(`platform/security`, `services/transaction-go/internal/domain`).
 
 Local toolchain for running tests outside containers: Go 1.27, Python 3.12 with uv 0.13, Node.js 22.
 Run `uv sync --all-packages` once for the Python workspace.

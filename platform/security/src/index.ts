@@ -12,4 +12,5 @@ export {
   type Scope,
 } from "./permissions.js";
 export { MemoryRefreshStore, type RefreshRecord, type RefreshStore } from "./refresh-store.js";
+export { RedisRefreshStore } from "./redis-refresh-store.js";
 export { InvalidRefreshToken, RefreshTokenReuse, RefreshTokens } from "./refresh-tokens.js";

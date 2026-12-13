@@ -7,7 +7,7 @@ import { bodyParser } from "@koa/bodyparser";
 import Router from "@koa/router";
 import Koa from "koa";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { createApp } from "./app.js";
 import { loadConfig, type BffConfig } from "./config.js";
 import { MemorySessionStore } from "./session.js";
@@ -67,7 +67,7 @@ beforeAll(async () => {
   gatewayUrl = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`;
 });
 
-afterAll(() => gateway.close());
+afterAll(() => new Promise<void>((resolve) => gateway.close(() => resolve())));
 
 function makeConfig(overrides: Record<string, string> = {}): BffConfig {
   return loadConfig({ SESSION_SECRET: "s".repeat(40), GATEWAY_URL: gatewayUrl, ...overrides });

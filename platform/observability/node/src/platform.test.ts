@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "@jest/globals";
 import { common, HealthService } from "@brokerflow/contracts";
 import { createServiceApp, callThrift, healthStatus, ThriftCallError, envInt, envString, requireEnv } from "./index.js";
 

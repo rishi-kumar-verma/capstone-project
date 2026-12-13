@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { jest } from "@jest/globals";
 import { common, transaction } from "@brokerflow/contracts";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
@@ -39,17 +39,17 @@ export function sampleTransaction(): InstanceType<typeof transaction.Transaction
   });
 }
 
-export function fakeClients(): ServiceClients & { transaction: { [K in keyof ServiceClients["transaction"]]: ReturnType<typeof vi.fn> } } {
+export function fakeClients(): { transaction: jest.Mocked<ServiceClients["transaction"]>; health: jest.MockedFunction<ServiceClients["health"]> } {
   return {
     transaction: {
-      createTransaction: vi.fn(async () => sampleTransaction()),
-      getTransaction: vi.fn(async () => sampleTransaction()),
-      listTransactions: vi.fn(
+      createTransaction: jest.fn(async () => sampleTransaction()),
+      getTransaction: jest.fn(async () => sampleTransaction()),
+      listTransactions: jest.fn(
         async () => new transaction.TransactionPage({ items: [sampleTransaction()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
-      completeMilestone: vi.fn(async () => sampleTransaction()),
+      completeMilestone: jest.fn(async () => sampleTransaction()),
     },
-    health: vi.fn(
+    health: jest.fn(
       async (name: string) =>
         new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),
     ),

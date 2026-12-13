@@ -5,12 +5,15 @@
   "description": "Web BFF (Node + Koa): static assets, server-side sessions, view composition, feature flags, APIv3 client.",
   "type": "module",
   "main": "dist/main.js",
-  "files": ["dist", "flags.json"],
+  "files": [
+    "dist",
+    "flags.json"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx watch src/main.ts",
     "lint": "eslint src && tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
     "@brokerflow/observability": "*",
@@ -25,9 +28,7 @@
     "@types/koa-send": "^4.1.6",
     "@types/node": "^22.19.0",
     "@types/supertest": "^7.2.1",
-    "@vitest/coverage-v8": "^5.1.2",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.16",
-    "vitest": "^5.1.2"
+    "tsx": "^4.23.16"
   }
 }
