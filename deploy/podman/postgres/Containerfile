@@ -1,4 +1,8 @@
 # Postgres 16 with the BrokerFlow bootstrap baked in (no bind mount, so it works the
 # same from Windows, macOS and Linux hosts).
 FROM docker.io/library/postgres:16.16-alpine
-COPY init.sh /docker-entrypoint-initdb.d/10-brokerflow.sh
+# Run as postgres from the start: the entrypoint then never needs gosu to drop root, so remove it
+# (its Go runtime carries a critical crypto/tls CVE).
+RUN rm -f /usr/local/bin/gosu
+COPY --chown=postgres:postgres init.sh /docker-entrypoint-initdb.d/10-brokerflow.sh
+USER postgres

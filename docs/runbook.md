@@ -30,8 +30,15 @@ to start while any of them is still set, and name the variables. `npm run env:ge
 with random values instead, and never overwrites an existing file.
 
 The first `up` pulls the base images and builds everything, which takes several minutes; later builds
-use the cache. `npm run stack:up` does the same as `podman compose up -d --build --wait` with a
-10-minute limit, rebuilding whatever changed.
+use the cache.
+
+Measured on 2026-12-13 from a fresh clone (Windows 11, Podman machine with 4 CPUs and 6 GB, the stack's
+own images removed; base images such as `node:22` and the build caches were already present):
+`podman compose up -d --wait` 8 min 16 s, `npm install` 3 min 19 s, `npm run dev` ready in 32 s,
+about 12 minutes in all. A machine that has never pulled the base images needs a few minutes more.
+
+`npm run stack:up` does the same as `podman compose up -d --build --wait` with a 10-minute limit,
+rebuilding whatever changed.
 
 ## URLs
 
