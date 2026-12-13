@@ -152,7 +152,7 @@ jobs:
         run: npm run test:integration
 
       - name: Contract conformance
-        run: $COMPOSE --profile tests run --rm --no-build contract-tests
+        run: $COMPOSE --profile tests run --rm --pull never contract-tests
 
       - name: Cypress
         run: npm run e2e -w @brokerflow/tests-cypress
