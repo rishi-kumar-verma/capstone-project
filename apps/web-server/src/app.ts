@@ -1,27 +1,32 @@
 import { bodyParser } from "@koa/bodyparser";
 import Koa from "koa";
 import session from "koa-session";
-import { probeRoutes, requestIdMiddleware, type Logger } from "@brokerflow/observability";
+import { correlationMiddleware, probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
 import type { BffConfig } from "./config.js";
-import { GatewayUnavailableError } from "./gateway-client.js";
+import { GatewayUnavailableError, TokenRefresher } from "./gateway-client.js";
 import { bffRoutes } from "./routes/bff.js";
-import type { MemorySessionStore } from "./session.js";
+import type { SessionData, SessionStore } from "./session.js";
 import { staticWebApp } from "./static.js";
 
 export interface BffDeps {
   config: BffConfig;
-  sessions: MemorySessionStore;
+  sessions: SessionStore;
   logger?: Logger;
+  /** Readiness check for /readyz (Redis). */
+  ready?: ReadyCheck;
+  /** Clock in epoch milliseconds, for tests. */
+  now?: () => number;
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-export function createApp({ config, sessions, logger }: BffDeps): Koa {
+export function createApp({ config, sessions, logger, ready, now = Date.now }: BffDeps): Koa {
   const app = new Koa();
   app.keys = config.sessionKeys;
   app.proxy = true;
 
   app.use(requestIdMiddleware(logger));
+  app.use(correlationMiddleware());
   app.use(async (ctx, next) => {
     try {
       await next();
@@ -31,7 +36,7 @@ export function createApp({ config, sessions, logger }: BffDeps): Koa {
       }
     } catch (err) {
       const unavailable = err instanceof GatewayUnavailableError;
-      if (!unavailable) logger?.error({ err, request_id: ctx.state.requestId }, "bff request failed");
+      if (!unavailable) logger?.error({ err, request_id: ctx.state.requestId }, "web-server request failed");
       ctx.status = unavailable ? 502 : 500;
       ctx.body = {
         error: unavailable
@@ -54,22 +59,29 @@ export function createApp({ config, sessions, logger }: BffDeps): Koa {
     session(
       {
         key: "bf.sid",
-        maxAge: config.sessionTtlMs,
+        // Idle timeout: each request renews it (rolling).
+        maxAge: config.sessionIdleMs,
+        rolling: true,
         httpOnly: true,
         sameSite: "strict",
         secure: config.secureCookies,
         signed: true,
-        rolling: true,
         store: sessions,
       },
       app,
     ),
   );
+  // Absolute limit: a session ends this long after sign-in, however active it is.
+  app.use(async (ctx, next) => {
+    const current = ctx.session as unknown as Partial<SessionData> | null;
+    if (current?.createdAt && now() - current.createdAt >= config.sessionAbsoluteMs) ctx.session = null;
+    await next();
+  });
   app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "100kb" }));
   app.use(staticWebApp(config.webDist));
 
-  const probes = probeRoutes();
-  const bff = bffRoutes(config);
+  const probes = probeRoutes(ready);
+  const bff = bffRoutes({ config, refresher: new TokenRefresher(now), now });
   app.use(probes.routes());
   app.use(bff.routes()).use(bff.allowedMethods());
   return app;

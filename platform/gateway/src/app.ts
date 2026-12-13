@@ -1,7 +1,7 @@
 import { bodyParser } from "@koa/bodyparser";
 import Router from "@koa/router";
 import Koa from "koa";
-import { probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
+import { correlationMiddleware, probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
 import { AccessTokens, MemoryRefreshStore, RefreshTokens, type RefreshStore } from "@brokerflow/security";
 import { createAudit } from "./audit.js";
 import { DEMO_USERS, UserDirectory } from "./auth/users.js";
@@ -9,7 +9,6 @@ import type { ServiceClients } from "./clients.js";
 import type { GatewayConfig } from "./config.js";
 import { errorMiddleware } from "./errors.js";
 import { authenticate } from "./middleware/auth.js";
-import { correlationMiddleware } from "./middleware/correlation.js";
 import { experimentsMiddleware } from "./middleware/experiments.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";

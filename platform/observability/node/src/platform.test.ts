@@ -2,7 +2,9 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterEach, describe, expect, it } from "@jest/globals";
 import { common, HealthService } from "@brokerflow/contracts";
-import { createServiceApp, callThrift, healthStatus, ThriftCallError, envInt, envString, requireEnv } from "./index.js";
+import Koa from "koa";
+import request from "supertest";
+import { correlationMiddleware, createServiceApp, callThrift, healthStatus, ThriftCallError, envInt, envString, requireEnv } from "./index.js";
 
 const servers: Server[] = [];
 afterEach(() => {
@@ -82,5 +84,27 @@ describe("config helpers", () => {
     expect(envInt("BF_BAD", 1)).toBe(1);
     expect(requireEnv("BF_STR")).toBe("x");
     expect(() => requireEnv("BF_MISSING")).toThrow(/BF_MISSING/);
+  });
+});
+
+describe("correlationMiddleware", () => {
+  const app = () => {
+    const koa = new Koa();
+    koa.use(correlationMiddleware());
+    koa.use((ctx) => {
+      ctx.body = { id: ctx.state.correlationId };
+    });
+    return koa.callback();
+  };
+
+  it("keeps a safe incoming id", async () => {
+    const res = await request(app()).get("/").set("X-Correlation-Id", "web-1.a_b");
+    expect(res.headers["x-correlation-id"]).toBe("web-1.a_b");
+    expect(res.body.id).toBe("web-1.a_b");
+  });
+
+  it.each(["has space", "x".repeat(101), ""])("replaces %j with a UUID", async (header) => {
+    const res = await request(app()).get("/").set("X-Correlation-Id", header);
+    expect(res.headers["x-correlation-id"]).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

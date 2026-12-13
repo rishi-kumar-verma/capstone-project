@@ -2,7 +2,7 @@
   "name": "@brokerflow/web-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Web BFF (Node + Koa): static assets, server-side sessions, view composition, feature flags, APIv3 client.",
+  "description": "Web server (Node + Koa): static assets, Redis sessions with transparent token refresh, view composition, feature flags.",
   "type": "module",
   "main": "dist/main.js",
   "files": [
@@ -16,9 +16,12 @@
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
+    "@brokerflow/api-contracts": "*",
     "@brokerflow/observability": "*",
+    "@brokerflow/security": "*",
     "@koa/bodyparser": "^6.1.0",
     "@koa/router": "^15.7.1",
+    "ioredis": "^6.1.1",
     "koa": "^3.3.0",
     "koa-send": "^5.0.1",
     "koa-session": "^7.0.2"

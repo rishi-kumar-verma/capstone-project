@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { assertNoDevSecrets } from "@brokerflow/security";
 import { fileURLToPath } from "node:url";
 
 export type Flags = Record<string, boolean>;
@@ -8,8 +9,15 @@ export interface BffConfig {
   version: string;
   gatewayUrl: string;
   gatewayTimeoutMs: number;
+  /** "production" turns on the dev-secret guard and requires Redis. */
+  appEnv: string;
   sessionKeys: string[];
-  sessionTtlMs: number;
+  /** Sessions end after this long without a request (rolling). */
+  sessionIdleMs: number;
+  /** Sessions end this long after sign-in, whatever the activity. */
+  sessionAbsoluteMs: number;
+  /** Sessions live here; without it they are kept in memory (development only). */
+  redisUrl?: string;
   secureCookies: boolean;
   webDist?: string;
   flags: Flags;
@@ -28,13 +36,19 @@ function loadFlags(env: Env): Flags {
 export function loadConfig(env: Env = process.env): BffConfig {
   const secret = env.SESSION_SECRET ?? "";
   if (secret.length < 32) throw new Error("SESSION_SECRET must be set to at least 32 characters");
+  assertNoDevSecrets(env, ["SESSION_SECRET"]);
+  const appEnv = env.APP_ENV ?? "development";
+  if (appEnv === "production" && !env.REDIS_URL) throw new Error("REDIS_URL must be set in production");
   return {
     port: Number.parseInt(env.PORT ?? "8080", 10),
     version: env.DD_VERSION ?? "dev",
     gatewayUrl: (env.GATEWAY_URL ?? "http://gateway:8081").replace(/\/$/, ""),
     gatewayTimeoutMs: Number.parseInt(env.GATEWAY_TIMEOUT_MS ?? "10000", 10),
+    appEnv,
     sessionKeys: [secret],
-    sessionTtlMs: Number.parseInt(env.SESSION_TTL_MS ?? String(8 * 60 * 60 * 1000), 10),
+    sessionIdleMs: Number.parseInt(env.SESSION_IDLE_MS ?? String(30 * 60 * 1000), 10),
+    sessionAbsoluteMs: Number.parseInt(env.SESSION_ABSOLUTE_MS ?? String(8 * 60 * 60 * 1000), 10),
+    redisUrl: env.REDIS_URL || undefined,
     secureCookies: env.COOKIE_SECURE === "true",
     webDist: env.WEB_DIST,
     flags: loadFlags(env),

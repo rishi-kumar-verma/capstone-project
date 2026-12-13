@@ -1,8 +1,13 @@
+import type { Context } from "koa";
+import { LoginResponse } from "@brokerflow/api-contracts";
+import type { SessionData } from "./session.js";
+
 export interface GatewayRequest {
   method?: string;
   body?: unknown;
   token?: string;
   requestId?: string;
+  correlationId?: string;
   idempotencyKey?: string;
 }
 
@@ -14,17 +19,13 @@ export interface GatewayResponse {
 
 export class GatewayUnavailableError extends Error {}
 
-/** APIv3 client used by the BFF. Returns the gateway's status and JSON body as-is. */
-export async function callGateway(
-  baseUrl: string,
-  path: string,
-  req: GatewayRequest,
-  timeoutMs: number,
-): Promise<GatewayResponse> {
+/** APIv3 client used by the web server. Returns the gateway's status and JSON body as-is. */
+export async function callGateway(baseUrl: string, path: string, req: GatewayRequest, timeoutMs: number): Promise<GatewayResponse> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (req.body !== undefined) headers["Content-Type"] = "application/json";
   if (req.token) headers.Authorization = `Bearer ${req.token}`;
   if (req.requestId) headers["X-Request-Id"] = req.requestId;
+  if (req.correlationId) headers["X-Correlation-Id"] = req.correlationId;
   if (req.idempotencyKey) headers["Idempotency-Key"] = req.idempotencyKey;
 
   let res: Response;
@@ -59,4 +60,87 @@ export function parseExperiments(header: string | null): Record<string, string> 
       .map((pair) => pair.split("="))
       .filter((parts): parts is [string, string] => parts.length === 2 && !!parts[0] && !!parts[1]),
   );
+}
+
+/** A gateway login or refresh response as session data. */
+export function toSession(body: LoginResponse, now: number, createdAt = now): SessionData {
+  const { permissions, ...user } = body.user;
+  return {
+    accessToken: body.accessToken,
+    refreshToken: body.refreshToken,
+    accessExpiresAt: now + body.expiresIn * 1000,
+    user,
+    permissions,
+    createdAt,
+  };
+}
+
+/** Refresh this long before the access token expires. */
+export const REFRESH_EARLY_MS = 60_000;
+/** How long a refresh result is shared with other requests that started with the same token. */
+const SHARE_MS = 30_000;
+
+type GatewayCall = (path: string, req: GatewayRequest) => Promise<GatewayResponse>;
+
+/**
+ * Refreshes tokens at the gateway. Refresh tokens rotate and a reused one revokes the session, so
+ * concurrent requests from one browser must not each refresh: requests presenting the same refresh
+ * token share one call, and its result for a short while afterwards.
+ */
+export class TokenRefresher {
+  private readonly recent = new Map<string, { at: number; result: Promise<LoginResponse | undefined> }>();
+
+  constructor(private readonly now: () => number) {}
+
+  refresh(refreshToken: string, call: GatewayCall): Promise<LoginResponse | undefined> {
+    const now = this.now();
+    for (const [token, entry] of this.recent) if (now - entry.at > SHARE_MS) this.recent.delete(token);
+    const shared = this.recent.get(refreshToken);
+    if (shared) return shared.result;
+    const result = call("/api/v3/auth/refresh", { method: "POST", body: { refreshToken } }).then((res) => {
+      const parsed = res.status === 200 ? LoginResponse.safeParse(res.body) : undefined;
+      return parsed?.success ? parsed.data : undefined;
+    });
+    this.recent.set(refreshToken, { at: now, result });
+    return result;
+  }
+}
+
+/**
+ * Runs a gateway call with a valid access token:
+ *   - refreshes first when the token expires within a minute;
+ *   - on a 401, refreshes once and retries;
+ *   - when a refresh fails, ends the session and returns undefined (the caller answers 401).
+ */
+export async function withFreshToken(
+  ctx: Context,
+  deps: { refresher: TokenRefresher; now: () => number; call: GatewayCall },
+  run: (accessToken: string) => Promise<GatewayResponse>,
+): Promise<GatewayResponse | undefined> {
+  const current = () => ctx.session as unknown as SessionData | null;
+  const refresh = async (): Promise<boolean> => {
+    const session = current();
+    const tokens = session && (await deps.refresher.refresh(session.refreshToken, deps.call));
+    if (!session || !tokens) {
+      ctx.session = null;
+      return false;
+    }
+    ctx.session = toSession(tokens, deps.now(), session.createdAt) as never;
+    return true;
+  };
+
+  const session = current();
+  if (!session?.accessToken) return undefined;
+  if (session.accessExpiresAt - deps.now() < REFRESH_EARLY_MS && !(await refresh())) return undefined;
+
+  let res = await run(current()!.accessToken);
+  if (res.status === 401) {
+    if (!(await refresh())) return undefined;
+    res = await run(current()!.accessToken);
+    if (res.status === 401) {
+      ctx.session = null;
+      return undefined;
+    }
+  }
+  return res;
 }
