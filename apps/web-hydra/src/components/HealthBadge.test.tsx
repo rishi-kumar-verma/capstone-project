@@ -12,6 +12,6 @@ describe("HealthBadge", () => {
   ])("labels %s as %s (text, not colour alone)", (health, label) => {
     render(<HealthBadge health={health} />);
     const badge = screen.getByText(label);
-    expect(badge.closest(".badge")).toHaveClass(`badge--${health}`);
+    expect(badge.closest("[data-health]")).toHaveAttribute("data-health", health);
   });
 });

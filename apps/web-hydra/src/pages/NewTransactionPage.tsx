@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, ApiError, errorMessage, type FieldError } from "../api";
+import { api, ApiError, errorMessage, type CreateTransactionInput, type FieldError } from "../api";
 import { PARTY_ROLES } from "../format";
 
 interface PartyDraft {
@@ -85,7 +85,7 @@ export function NewTransactionPage() {
           propertyAddress: values.propertyAddress.trim(),
           office: values.office.trim(),
           parties: parties.map((p) => ({
-            role: p.role,
+            role: p.role as CreateTransactionInput["parties"][number]["role"],
             name: p.name.trim(),
             email: p.email.trim() || undefined,
             organization: p.organization.trim() || undefined,

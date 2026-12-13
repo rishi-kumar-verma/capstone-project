@@ -1,19 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { SessionContext } from "../session";
-import { coordinator, flags, mockFetch, renderAt, sampleTransaction } from "../test-utils";
+import { coordinator, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
 import { TransactionsPage } from "./TransactionsPage";
 
-const session = { user: coordinator, flags, loading: false, login: async () => undefined, logout: async () => undefined };
-
 function renderPage(path = "/transactions") {
-  return renderAt(
-    <SessionContext.Provider value={session}>
-      <TransactionsPage />
-    </SessionContext.Provider>,
-    path,
-  );
+  signIn(coordinator);
+  return renderAt(<TransactionsPage />, path);
 }
 
 describe("TransactionsPage", () => {

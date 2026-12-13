@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
-import { api, errorMessage, type TransactionList } from "../api";
+import { api, errorMessage, type TransactionPage } from "../api";
 import { TRANSACTION_STATUSES, formatDate } from "../format";
-import { useSession } from "../session";
+import { useSession } from "../store/session";
 
 export function TransactionsPage() {
-  const { user } = useSession();
+  const canCreate = useSession((s) => s.permissions["transaction:create"] !== undefined);
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const status = params.get("status") ?? "";
@@ -13,7 +13,7 @@ export function TransactionsPage() {
 
   const [draftQ, setDraftQ] = useState(q);
   const [draftStatus, setDraftStatus] = useState(status);
-  const [data, setData] = useState<TransactionList>();
+  const [data, setData] = useState<TransactionPage>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
 
@@ -55,7 +55,7 @@ export function TransactionsPage() {
           <h1>Transactions</h1>
           <p className="muted">Every accepted offer and where it stands.</p>
         </div>
-        {user?.role === "coordinator" && (
+        {canCreate && (
           <Link to="/transactions/new" className="btn btn--primary">
             New transaction
           </Link>

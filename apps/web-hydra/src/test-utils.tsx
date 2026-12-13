@@ -2,7 +2,8 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
-import type { Transaction, Milestone } from "./api";
+import type { Milestone, Permissions, SessionView, Transaction, User } from "./api";
+import { useSession } from "./store/session";
 
 export interface MockResponse {
   status?: number;
@@ -33,6 +34,38 @@ export function renderAt(ui: ReactElement, path = "/") {
   return render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
 }
 
+// Mirrors platform/security/src/permissions.json for the roles the tests use.
+const PERMISSIONS: Record<string, Permissions> = {
+  coordinator: { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all" },
+  finance: { "transaction:read": "all" },
+  agent: { "transaction:read": "own", "transaction:create": "own" },
+  admin: { "transaction:read": "all", "system:health": "all" },
+};
+
+const person = (username: string, name: string, role: User["role"]): User => ({
+  id: `u-${username}`,
+  username,
+  name,
+  email: `${username}@brokerflow.example`,
+  role,
+});
+
+export const coordinator = person("coordinator", "Casey Coordinator", "coordinator");
+export const finance = person("finance", "Avery Finance", "finance");
+export const agent = person("agent", "Riley Agent", "agent");
+export const admin = person("admin", "Quinn Admin", "admin");
+export const flags = { transactionTimeline: true, systemStatusPage: true, milestoneEvidence: true };
+
+/** GET /bff/session body for a user. */
+export function sessionView(user: User, overrides: Partial<SessionView> = {}): SessionView {
+  return { user, permissions: PERMISSIONS[user.role] ?? {}, flags, experiments: {}, ...overrides };
+}
+
+/** Puts the session store in the signed-in state, as if GET /bff/session had answered. */
+export function signIn(user: User, overrides: Partial<SessionView> = {}) {
+  useSession.setState({ ...sessionView(user, overrides), status: "signed-in" });
+}
+
 const TITLES: Record<string, string> = {
   earnest_money: "Earnest money deposit",
   inspection: "Home inspection",
@@ -42,7 +75,7 @@ const TITLES: Record<string, string> = {
   closing: "Closing",
 };
 
-export function milestone(type: string, over: Partial<Milestone> = {}): Milestone {
+export function milestone(type: Milestone["type"], over: Partial<Milestone> = {}): Milestone {
   return {
     id: `m-${type}`,
     type,
@@ -70,7 +103,14 @@ export function sampleTransaction(over: Partial<Transaction> = {}): Transaction 
       { role: "seller", name: "Sam Seller" },
     ],
     milestones: [
-      milestone("earnest_money", { dueDate: "2027-01-07", status: "done", health: "complete", completedAt: "2027-01-06T10:00:00Z", completedBy: "u-coordinator", evidence: "Receipt #44" }),
+      milestone("earnest_money", {
+        dueDate: "2027-01-07",
+        status: "done",
+        health: "complete",
+        completedAt: "2027-01-06T10:00:00Z",
+        completedBy: "u-coordinator",
+        evidence: "Receipt #44",
+      }),
       milestone("inspection", { dueDate: "2027-01-14" }),
       milestone("appraisal", { dueDate: "2027-01-25", health: "at_risk" }),
       milestone("financing", { dueDate: "2027-02-05", dependsOn: ["appraisal"] }),
@@ -85,7 +125,3 @@ export function sampleTransaction(over: Partial<Transaction> = {}): Transaction 
     ...over,
   };
 }
-
-export const coordinator = { id: "u-coordinator", username: "coordinator", name: "Casey Coordinator", role: "coordinator" };
-export const finance = { id: "u-finance", username: "finance", name: "Avery Finance", role: "finance" };
-export const flags = { transactionTimeline: true, systemStatusPage: true, milestoneEvidence: true };

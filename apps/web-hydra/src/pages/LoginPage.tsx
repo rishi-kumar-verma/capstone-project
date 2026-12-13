@@ -2,10 +2,12 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router";
 import { errorMessage } from "../api";
 import { Logo } from "../components/Logo";
-import { useSession } from "../session";
+import { Button, inputClass, labelClass, noticeClass } from "../components/ui";
+import { useSession } from "../store/session";
 
 export function LoginPage() {
-  const { user, login } = useSession();
+  const status = useSession((s) => s.status);
+  const login = useSession((s) => s.login);
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/transactions";
   const [username, setUsername] = useState("");
@@ -13,7 +15,7 @@ export function LoginPage() {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to={from} replace />;
+  if (status === "signed-in") return <Navigate to={from} replace />;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -28,25 +30,28 @@ export function LoginPage() {
   }
 
   return (
-    <main className="login" id="main">
-      <div className="login__card">
-        <div className="login__brand">
+    <main id="main" className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm rounded-xl border border-line bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-6 flex items-center gap-3">
           <Logo size={36} />
           <div>
-            <h1>BrokerFlow Nexus</h1>
-            <p className="muted">Transaction coordination for brokerages</p>
+            <h1 className="text-xl font-bold">BrokerFlow Nexus</h1>
+            <p className="text-sm text-muted">Transaction coordination for brokerages</p>
           </div>
         </div>
-        <form onSubmit={onSubmit} className="stack" noValidate>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
           {error && (
-            <p role="alert" className="notice notice--error">
+            <p role="alert" className={noticeClass("danger")}>
               {error}
             </p>
           )}
-          <div className="field">
-            <label htmlFor="username">Username</label>
+          <div>
+            <label htmlFor="username" className={labelClass}>
+              Username
+            </label>
             <input
               id="username"
+              className={inputClass()}
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -54,24 +59,28 @@ export function LoginPage() {
               autoFocus
             />
           </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
+          <div>
+            <label htmlFor="password" className={labelClass}>
+              Password
+            </label>
             <input
               id="password"
               type="password"
+              className={inputClass()}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          <Button type="submit" variant="primary" className="w-full" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
-          </button>
+          </Button>
         </form>
-        <p className="login__hint">
-          Demo accounts: <code>coordinator</code>, <code>compliance</code>, <code>finance</code>, <code>office</code>.
-          The password is <code>DEMO_USER_PASSWORD</code> in <code>deploy/podman/.env</code>.
+        <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+          Demo accounts: <code>coordinator</code>, <code>agent</code>, <code>compliance</code>, <code>finance</code>,{" "}
+          <code>office</code>, <code>broker</code>, <code>admin</code>. They share the password set as{" "}
+          <code>DEMO_USER_PASSWORD</code> in your <code>.env</code>.
         </p>
       </div>
     </main>

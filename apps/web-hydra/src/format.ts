@@ -12,6 +12,9 @@ const ROLE_LABELS: Record<string, string> = {
   compliance: "Compliance reviewer",
   finance: "Finance",
   office_manager: "Office manager",
+  managing_broker: "Managing broker",
+  agent: "Agent",
+  admin: "Administrator",
 };
 
 export function roleLabel(role: string): string {

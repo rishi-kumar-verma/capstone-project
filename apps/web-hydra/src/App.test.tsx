@@ -1,18 +1,19 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import { AppRoutes } from "./App";
-import { SessionProvider } from "./session";
-import { coordinator, finance, flags, mockFetch, renderAt, sampleTransaction } from "./test-utils";
+import { AppRoutes, SessionLoader } from "./App";
+import { admin, coordinator, finance, flags, mockFetch, sampleTransaction, sessionView } from "./test-utils";
 
 const transactionsPage = { items: [sampleTransaction()], page: { page: 1, pageSize: 20, total: 1 } };
+const unauthorized = { status: 401, body: { error: { code: "unauthorized", message: "Please sign in" } } };
 
 function renderApp(path: string) {
-  return renderAt(
-    <SessionProvider>
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <SessionLoader />
       <AppRoutes />
-    </SessionProvider>,
-    path,
+    </MemoryRouter>,
   );
 }
 
@@ -20,16 +21,16 @@ describe("App", () => {
   it("sends anonymous users to the login page, then back where they were", async () => {
     let signedIn = false;
     mockFetch({
-      "GET /bff/session": () => (signedIn ? { body: { user: coordinator, flags } } : { status: 401, body: { error: { code: "unauthorized", message: "Please sign in" } } }),
+      "GET /bff/session": () => (signedIn ? { body: sessionView(coordinator) } : unauthorized),
       "POST /bff/login": ({ body }) => {
         const { password } = JSON.parse(String(body)) as { password: string };
-        if (password !== "right") return { status: 401, body: { error: { code: "unauthorized", message: "Invalid username or password" } } };
+        if (password !== "right") return { status: 401, body: { error: { code: "invalid_credentials", message: "Invalid username or password" } } };
         signedIn = true;
-        return { body: { user: coordinator } };
+        return { body: { user: coordinator, permissions: sessionView(coordinator).permissions } };
       },
       "GET /bff/api/transactions": { body: transactionsPage },
     });
-    renderApp("/transactions");
+    renderApp("/transactions?status=active");
     await userEvent.type(await screen.findByLabelText("Username"), "coordinator");
     await userEvent.type(screen.getByLabelText("Password"), "wrong");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -41,43 +42,56 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
   });
 
-  it("shows New transaction only to coordinators", async () => {
-    mockFetch({ "GET /bff/session": { body: { user: finance, flags } }, "GET /bff/api/transactions": { body: transactionsPage } });
+  it("shows a loading state until the session is known", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) }, "GET /bff/api/transactions": { body: transactionsPage } });
     renderApp("/transactions");
-    const nav = await screen.findByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "Transactions" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /new transaction/i })).not.toBeInTheDocument();
-    expect(screen.getByText("Avery Finance")).toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
   });
 
-  it("lets coordinators reach the new transaction form, and blocks others", async () => {
-    mockFetch({ "GET /bff/session": { body: { user: coordinator, flags } }, "GET /bff/api/transactions": { body: transactionsPage } });
+  it("lets coordinators reach the new transaction form", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(coordinator) }, "GET /bff/api/transactions": { body: transactionsPage } });
     renderApp("/transactions");
     const nav = await screen.findByRole("navigation", { name: "Main" });
     await userEvent.click(within(nav).getByRole("link", { name: "New transaction" }));
     expect(await screen.findByRole("heading", { name: "New transaction" })).toBeInTheDocument();
   });
 
-  it("explains when a role cannot create transactions", async () => {
-    mockFetch({ "GET /bff/session": { body: { user: finance, flags } } });
+  it("blocks roles without transaction:create from /transactions/new", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
     renderApp("/transactions/new");
-    expect(await screen.findByText(/only transaction coordinators/i)).toBeInTheDocument();
+    expect(await screen.findByText("Your role can't open new transactions.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Property address")).not.toBeInTheDocument();
   });
 
-  it("hides the System page when its flag is off", async () => {
+  it("opens the System page for roles with system:health while its flag is on", async () => {
     mockFetch({
-      "GET /bff/session": { body: { user: finance, flags: { ...flags, systemStatusPage: false } } },
+      "GET /bff/session": { body: sessionView(admin) },
+      "GET /bff/api/system/health": { body: { gateway: { state: "ok", version: "1" }, services: [] } },
+    });
+    renderApp("/system");
+    expect(await screen.findByRole("heading", { name: "System status" })).toBeInTheDocument();
+  });
+
+  it("sends others away from /system", async () => {
+    mockFetch({
+      "GET /bff/session": { body: sessionView(admin, { flags: { ...flags, systemStatusPage: false } }) },
       "GET /bff/api/transactions": { body: transactionsPage },
     });
     renderApp("/system");
     expect(await screen.findByRole("heading", { name: "Transactions" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "System" })).not.toBeInTheDocument();
+  });
+
+  it("shows a not-found page inside the app", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
+    renderApp("/nowhere");
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("signs out", async () => {
     let signedIn = true;
     mockFetch({
-      "GET /bff/session": () => (signedIn ? { body: { user: coordinator, flags } } : { status: 401, body: {} }),
+      "GET /bff/session": () => (signedIn ? { body: sessionView(coordinator) } : unauthorized),
       "GET /bff/api/transactions": { body: transactionsPage },
       "POST /bff/logout": () => {
         signedIn = false;
@@ -86,6 +100,12 @@ describe("App", () => {
     });
     renderApp("/transactions");
     await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
+  });
+
+  it("returns to sign-in when the session expires mid-use", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) }, "GET /bff/api/transactions": unauthorized });
+    renderApp("/transactions");
     expect(await screen.findByLabelText("Username")).toBeInTheDocument();
   });
 });

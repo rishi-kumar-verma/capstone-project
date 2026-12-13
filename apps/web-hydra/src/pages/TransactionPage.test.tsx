@@ -2,18 +2,15 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
-import { SessionContext } from "../session";
-import { coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction } from "../test-utils";
+import { coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
 import { TransactionPage } from "./TransactionPage";
 
 function renderPage(user = coordinator) {
-  const session = { user, flags, loading: false, login: async () => undefined, logout: async () => undefined };
+  signIn(user);
   return renderAt(
-    <SessionContext.Provider value={session}>
-      <Routes>
-        <Route path="/transactions/:id" element={<TransactionPage />} />
-      </Routes>
-    </SessionContext.Provider>,
+    <Routes>
+      <Route path="/transactions/:id" element={<TransactionPage />} />
+    </Routes>,
     "/transactions/d-1",
   );
 }
@@ -27,7 +24,7 @@ describe("TransactionPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "12 Harbour St" })).toBeInTheDocument();
     expect(screen.getByText("Alex Buyer")).toBeInTheDocument();
     expect(screen.getByText("1 of 6 done")).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Milestones" })).toHaveClass("timeline--compact");
+    expect(screen.getByRole("list", { name: "Milestones" })).toHaveAttribute("data-layout", "compact");
   });
 
   it("marks a milestone done and shows the updated transaction", async () => {

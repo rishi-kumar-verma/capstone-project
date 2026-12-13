@@ -1,94 +1,48 @@
-export interface User {
-  id: string;
-  username?: string;
-  name: string;
-  role: string;
-}
+// The React app talks only to the BFF (same origin, session cookie). Types come from @brokerflow/api-contracts,
+// the schemas the gateway validates with, so the app and the API cannot drift apart.
+import type {
+  CreateTransactionInput,
+  FieldError,
+  LoginResponse,
+  Milestone,
+  Party,
+  Permission,
+  Permissions,
+  Scope,
+  SessionView,
+  SystemHealth,
+  Transaction,
+  TransactionPage,
+  TransactionStats,
+  TransactionStatus,
+  User,
+} from "@brokerflow/api-contracts";
 
-export type Flags = Record<string, boolean>;
+export type {
+  CreateTransactionInput,
+  FieldError,
+  Milestone,
+  Party,
+  Permission,
+  Permissions,
+  Scope,
+  SessionView,
+  SystemHealth,
+  Transaction,
+  TransactionPage,
+  TransactionStats,
+  TransactionStatus,
+  User,
+};
 
-export interface Party {
-  role: string;
-  name: string;
-  email?: string;
-  organization?: string;
-}
+export type Flags = SessionView["flags"];
+export type Experiments = SessionView["experiments"];
 
-export interface Milestone {
-  id: string;
-  type: string;
-  title: string;
-  dueDate: string;
-  ownerRole: string;
-  status: string;
-  health: string;
-  dependsOn: string[];
-  evidence?: string;
-  completedAt?: string;
-  completedBy?: string;
-}
-
-export interface TransactionSummary {
-  total: number;
-  done: number;
-  atRisk: number;
-  overdue: number;
-}
-
-export interface Transaction {
-  id: string;
-  propertyAddress: string;
-  office: string;
-  coordinatorId: string;
-  acceptedDate: string;
-  closingDate: string;
-  status: string;
-  parties: Party[];
-  milestones: Milestone[];
-  summary: TransactionSummary;
-  createdAt: string;
-}
-
-export interface PageInfo {
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
-export interface TransactionList {
-  items: Transaction[];
-  page: PageInfo;
-}
-
+/** GET /bff/views/transaction/:id: the transaction plus what the page needs to render it. */
 export interface TransactionView {
   transaction: Transaction;
   flags: Flags;
-  experiments: Record<string, string>;
-}
-
-export interface NewTransaction {
-  propertyAddress: string;
-  office: string;
-  acceptedDate: string;
-  closingDate: string;
-  parties: Party[];
-}
-
-export interface ServiceHealth {
-  name: string;
-  state: string;
-  version: string | null;
-  checks: Record<string, string>;
-}
-
-export interface SystemHealth {
-  gateway: { state: string; version: string };
-  services: ServiceHealth[];
-}
-
-export interface FieldError {
-  field: string;
-  message: string;
+  experiments: Experiments;
 }
 
 /** A failed BFF call, carrying the `{ error: { code, message, fields } }` envelope. */
@@ -163,9 +117,9 @@ export interface TransactionQuery {
 }
 
 export const api = {
-  session: () => request<{ user: User; flags: Flags }>("/bff/session"),
+  session: () => request<SessionView>("/bff/session"),
   login: (username: string, password: string) =>
-    request<{ user: User }>("/bff/login", { method: "POST", body: { username, password } }),
+    request<Pick<LoginResponse, "user">>("/bff/login", { method: "POST", body: { username, password } }),
   logout: () => request<void>("/bff/logout", { method: "POST", body: {} }),
   listTransactions: ({ q, status, page = 1, pageSize = 20 }: TransactionQuery) => {
     const params = new URLSearchParams();
@@ -173,9 +127,10 @@ export const api = {
     if (status) params.set("status", status);
     params.set("page", String(page));
     params.set("pageSize", String(pageSize));
-    return request<TransactionList>(`/bff/api/transactions?${params}`);
+    return request<TransactionPage>(`/bff/api/transactions?${params}`);
   },
-  createTransaction: (transaction: NewTransaction, idempotencyKey: string) =>
+  stats: () => request<TransactionStats>("/bff/api/transactions/stats"),
+  createTransaction: (transaction: CreateTransactionInput, idempotencyKey: string) =>
     request<Transaction>("/bff/api/transactions", { method: "POST", body: transaction, idempotencyKey }),
   transactionView: (id: string) => request<TransactionView>(`/bff/views/transaction/${encodeURIComponent(id)}`),
   completeMilestone: (transactionId: string, milestoneId: string, evidence?: string) =>

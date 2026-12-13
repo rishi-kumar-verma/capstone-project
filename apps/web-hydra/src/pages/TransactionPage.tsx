@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { api, ApiError, errorMessage, type TransactionView } from "../api";
 import { Timeline } from "../components/Timeline";
-import { TRANSACTION_STATUSES, formatDate, PARTY_ROLES, plural } from "../format";
-import { useSession } from "../session";
+import { ButtonLink, Card, Chip, EmptyState, noticeClass, PageHeader } from "../components/ui";
+import { formatDate, PARTY_ROLES, plural, TRANSACTION_STATUSES } from "../format";
+import { useSession } from "../store/session";
 
 function attention(overdue: number, atRisk: number): string {
   if (overdue + atRisk === 0) return "On track";
@@ -12,7 +13,7 @@ function attention(overdue: number, atRisk: number): string {
 
 export function TransactionPage() {
   const { id = "" } = useParams();
-  const { user } = useSession();
+  const mayComplete = useSession((s) => s.permissions["milestone:complete"] !== undefined);
   const [view, setView] = useState<TransactionView>();
   const [loadError, setLoadError] = useState<Error>();
   const [actionError, setActionError] = useState<string>();
@@ -34,19 +35,23 @@ export function TransactionPage() {
   if (loadError) {
     const notFound = loadError instanceof ApiError && loadError.status === 404;
     return (
-      <div className="empty">
-        <h1>{notFound ? "Transaction not found" : "Could not load this transaction"}</h1>
-        <p className="muted">{notFound ? "It may have been removed, or the link is wrong." : loadError.message}</p>
-        <Link to="/transactions" className="btn btn--secondary">
-          Back to transactions
-        </Link>
-      </div>
+      <EmptyState title={notFound ? "Transaction not found" : "Could not load this transaction"}>
+        <p>{notFound ? "It may have been removed, or the link is wrong." : loadError.message}</p>
+        <ButtonLink to="/transactions">Back to transactions</ButtonLink>
+      </EmptyState>
     );
   }
-  if (!view) return <p className="muted">Loading transaction…</p>;
+  if (!view) return <p className="text-muted">Loading transaction…</p>;
 
   const { transaction, flags, experiments } = view;
-  const canComplete = user?.role === "coordinator" && transaction.status === "active";
+  const canComplete = mayComplete && transaction.status === "active";
+  const facts = [
+    ["Office", transaction.office],
+    ["Offer accepted", formatDate(transaction.acceptedDate)],
+    ["Closing", formatDate(transaction.closingDate)],
+    ["Progress", `${transaction.summary.done} of ${transaction.summary.total} done`],
+    ["Attention", attention(transaction.summary.overdue, transaction.summary.atRisk)],
+  ];
 
   async function complete(milestoneId: string, evidence?: string) {
     setActionError(undefined);
@@ -63,80 +68,72 @@ export function TransactionPage() {
 
   return (
     <>
-      <div className="page__header">
-        <div>
-          <p className="crumbs">
-            <Link to="/transactions">Transactions</Link>
-          </p>
-          <div className="title-row">
-            <h1>{transaction.propertyAddress}</h1>
-            <span className={`chip chip--${transaction.status}`}>{TRANSACTION_STATUSES[transaction.status] ?? transaction.status}</span>
+      <PageHeader
+        back={{ to: "/transactions", label: "Transactions" }}
+        title={
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold leading-tight">{transaction.propertyAddress}</h1>
+            <Chip kind={transaction.status}>{TRANSACTION_STATUSES[transaction.status] ?? transaction.status}</Chip>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      <dl className="facts card">
-        <div>
-          <dt>Office</dt>
-          <dd>{transaction.office}</dd>
-        </div>
-        <div>
-          <dt>Offer accepted</dt>
-          <dd>{formatDate(transaction.acceptedDate)}</dd>
-        </div>
-        <div>
-          <dt>Closing</dt>
-          <dd>{formatDate(transaction.closingDate)}</dd>
-        </div>
-        <div>
-          <dt>Progress</dt>
-          <dd>{`${transaction.summary.done} of ${transaction.summary.total} done`}</dd>
-        </div>
-        <div>
-          <dt>Attention</dt>
-          <dd>{attention(transaction.summary.overdue, transaction.summary.atRisk)}</dd>
-        </div>
-      </dl>
+      <Card className="mb-5">
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
+              <dd className="mt-0.5 text-sm font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
-      <div className="transaction-layout">
-        <section aria-labelledby="milestones-heading" className="card">
-          <div className="section-head">
-            <h2 id="milestones-heading">Milestones</h2>
-            <span className="muted">{plural(transaction.summary.total - transaction.summary.done, "open milestone")}</span>
-          </div>
-          <p role="status" className={notice ? "notice notice--success" : "sr-only"}>
-            {notice}
-          </p>
-          {actionError && (
-            <p role="alert" className="notice notice--error">
-              {actionError}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section aria-labelledby="milestones-heading">
+          <Card>
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 id="milestones-heading" className="text-lg font-semibold">
+                Milestones
+              </h2>
+              <span className="text-sm text-muted">
+                {plural(transaction.summary.total - transaction.summary.done, "open milestone")}
+              </span>
+            </div>
+            <p role="status" className={notice ? `${noticeClass("success")} mb-4` : "sr-only"}>
+              {notice}
             </p>
-          )}
-          <Timeline
-            milestones={transaction.milestones}
-            canComplete={canComplete}
-            evidence={flags.milestoneEvidence === true}
-            compact={experiments["timeline-layout"] === "compact"}
-            onComplete={complete}
-          />
+            {actionError && (
+              <p role="alert" className={`${noticeClass("danger")} mb-4`}>
+                {actionError}
+              </p>
+            )}
+            <Timeline
+              milestones={transaction.milestones}
+              canComplete={canComplete}
+              evidence={flags.milestoneEvidence === true}
+              compact={experiments["timeline-layout"] === "compact"}
+              onComplete={complete}
+            />
+          </Card>
         </section>
 
-        <section aria-labelledby="parties-heading" className="card">
-          <h2 id="parties-heading">Parties</h2>
-          <ul className="parties">
-            {transaction.parties.map((p, i) => (
-              <li key={`${p.role}-${i}`}>
-                <span className="parties__role">{PARTY_ROLES[p.role] ?? p.role}</span>
-                <span className="parties__name">{p.name}</span>
-                {p.organization && <span className="muted">{p.organization}</span>}
-                {p.email && (
-                  <a href={`mailto:${p.email}`} className="parties__email">
-                    {p.email}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="parties-heading">
+          <Card>
+            <h2 id="parties-heading" className="mb-3 text-lg font-semibold">
+              Parties
+            </h2>
+            <ul className="divide-y divide-line">
+              {transaction.parties.map((p, i) => (
+                <li key={`${p.role}-${i}`} className="flex flex-col py-2.5 text-sm first:pt-0 last:pb-0">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted">{PARTY_ROLES[p.role] ?? p.role}</span>
+                  <span className="font-semibold">{p.name}</span>
+                  {p.organization && <span className="text-muted">{p.organization}</span>}
+                  {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+                </li>
+              ))}
+            </ul>
+          </Card>
         </section>
       </div>
     </>
