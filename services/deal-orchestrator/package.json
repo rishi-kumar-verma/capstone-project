@@ -1,0 +1,11 @@
+{
+  "name": "@brokerflow/deal-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deal Orchestrator (Go): transaction lifecycle, milestone templates, deadline rules, status transitions.",
+  "scripts": {
+    "build": "go build -o bin/ ./cmd/...",
+    "lint": "go vet ./...",
+    "test": "go test -coverprofile=coverage.out ./... && node ../../tools/go-coverage-gate.mjs coverage.out 70 --integration postgres.go"
+  }
+}

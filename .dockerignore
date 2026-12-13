@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/bin
+**/coverage
+**/coverage.out
+**/.turbo
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+deploy/podman/.env
+e2e/cypress/screenshots
+e2e/cypress/videos

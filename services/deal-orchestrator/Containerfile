@@ -1,0 +1,20 @@
+# Build context: repository root.  podman build -f services/deal-orchestrator/Containerfile .
+FROM docker.io/library/golang:1.27-bookworm AS build
+ENV CGO_ENABLED=0 GOWORK=off GOTOOLCHAIN=local
+WORKDIR /src
+COPY packages/contracts-go packages/contracts-go
+COPY packages/platform-go packages/platform-go
+COPY services/deal-orchestrator/go.mod services/deal-orchestrator/go.sum services/deal-orchestrator/
+WORKDIR /src/services/deal-orchestrator
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY services/deal-orchestrator .
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    go build -trimpath -ldflags="-s -w" -o /out/service ./cmd/deal-orchestrator
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/service /service
+ENV PORT=9101
+EXPOSE 9101
+USER nonroot
+HEALTHCHECK --interval=10s --timeout=3s --retries=6 CMD ["/service", "healthcheck"]
+ENTRYPOINT ["/service"]
