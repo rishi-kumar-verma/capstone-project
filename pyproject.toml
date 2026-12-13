@@ -3,7 +3,6 @@
 members = [
   "contracts/python",
   "platform/observability/python",
-  "services/compliance-python-legacy",
   "services/partner-python",
 ]
 
@@ -28,6 +27,5 @@ select = ["E", "F", "I", "B", "UP"]
 known-first-party = [
   "brokerflow_contracts",
   "brokerflow_observability",
-  "compliance_documents",
   "partner_coordination",
 ]

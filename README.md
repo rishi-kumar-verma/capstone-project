@@ -35,7 +35,7 @@ browser ──► bff (Koa, :8080) ──► gateway (Koa, :8081, /api/v3) ─�
 | Service | Language | Port | Schema | First pass |
 |---|---|---|---|---|
 | `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions |
-| `services/compliance-python-legacy` | Python | 9102 | `compliance` | Health + `documents` table |
+| `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events |
 | `services/partner-python` | Python | 9103 | `partner` | Health + `partner_tasks` table |
 | `services/commission-node` | Node.js (TS) | 9104 | `commission` | Health + `commission_plans` table |
 | `services/backoffice-go` | Go | 9105 | `backoffice` | Health + `agents` table |

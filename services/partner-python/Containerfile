@@ -6,7 +6,6 @@ COPY pyproject.toml uv.lock ./
 # every workspace member must be present for uv to read the lockfile
 COPY contracts/python contracts/python
 COPY platform/observability/python platform/observability/python
-COPY services/compliance-python-legacy services/compliance-python-legacy
 COPY services/partner-python services/partner-python
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable --package partner-python

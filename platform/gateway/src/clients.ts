@@ -34,7 +34,7 @@ type HealthClient = { health(): Promise<HealthStatus> };
 
 const MODULES: Record<ServiceName, ServiceModule<HealthClient>> = {
   "transaction-go": TransactionService as never,
-  "compliance-python-legacy": ComplianceService as never,
+  "compliance-node": ComplianceService as never,
   "partner-python": PartnerService as never,
   "commission-node": CommissionService as never,
   "backoffice-go": BackofficeService as never,

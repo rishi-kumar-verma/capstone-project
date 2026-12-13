@@ -24,7 +24,7 @@ spec:
     - SERVICE_TIMEOUT_MS
     - EXPERIMENTS_JSON
     - TRANSACTION_GO_URL
-    - COMPLIANCE_PYTHON_LEGACY_URL
+    - COMPLIANCE_NODE_URL
     - PARTNER_PYTHON_URL
     - COMMISSION_NODE_URL
     - BACKOFFICE_GO_URL
@@ -34,7 +34,7 @@ spec:
     - OTEL_SERVICE_NAME
     - OTEL_SEMCONV_STABILITY_OPT_IN
   secrets: [JWT_SECRET, DEMO_USER_PASSWORD]
-  dependsOn: [transaction-go, compliance-python-legacy, partner-python, commission-node, backoffice-go]
+  dependsOn: [transaction-go, compliance-node, partner-python, commission-node, backoffice-go]
   resources:
     cpu: 250m
     memory: 256Mi

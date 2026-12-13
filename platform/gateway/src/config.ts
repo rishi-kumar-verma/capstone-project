@@ -2,7 +2,7 @@ import { assertNoDevSecrets } from "@brokerflow/security";
 
 export const SERVICE_NAMES = [
   "transaction-go",
-  "compliance-python-legacy",
+  "compliance-node",
   "partner-python",
   "commission-node",
   "backoffice-go",
@@ -32,7 +32,7 @@ export interface GatewayConfig {
 
 const DEFAULT_PORTS: Record<ServiceName, number> = {
   "transaction-go": 9101,
-  "compliance-python-legacy": 9102,
+  "compliance-node": 9102,
   "partner-python": 9103,
   "commission-node": 9104,
   "backoffice-go": 9105,

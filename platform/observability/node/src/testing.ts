@@ -37,3 +37,33 @@ export async function startRedis(): Promise<StartedService> {
   const container = await new RedisContainer("docker.io/library/redis:7-alpine").start();
   return { url: container.getConnectionUrl(), stop: async () => void (await container.stop()) };
 }
+
+/** The stack's MinIO image. Bitnami's legacy build runs as a non-root user (uid 1001). */
+export const MINIO_IMAGE = "docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5";
+
+export interface StartedObjectStorage {
+  endPoint: string;
+  port: number;
+  accessKey: string;
+  secretKey: string;
+  stop(): Promise<void>;
+}
+
+/** MinIO with no buckets; tests create the ones they need. */
+export async function startMinio(): Promise<StartedObjectStorage> {
+  const { GenericContainer, Wait } = await import("testcontainers");
+  const accessKey = "test-access-key";
+  const secretKey = "test-secret-key";
+  const container = await new GenericContainer(MINIO_IMAGE)
+    .withEnvironment({ MINIO_ROOT_USER: accessKey, MINIO_ROOT_PASSWORD: secretKey })
+    .withExposedPorts(9000)
+    .withWaitStrategy(Wait.forHttp("/minio/health/ready", 9000))
+    .start();
+  return {
+    endPoint: container.getHost(),
+    port: container.getMappedPort(9000),
+    accessKey,
+    secretKey,
+    stop: async () => void (await container.stop()),
+  };
+}

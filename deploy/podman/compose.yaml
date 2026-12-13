@@ -63,19 +63,42 @@ services:
       <<: *healthcheck-timing
       test: ["CMD", "/service", "healthcheck"]
 
-  compliance-python-legacy:
+  minio:
+    # Bitnami's legacy build: runs as non-root and creates MINIO_DEFAULT_BUCKETS on first start.
+    image: docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: brokerflow
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run npm run stack:env first}
+      MINIO_DEFAULT_BUCKETS: brokerflow-documents
+    volumes:
+      - miniodata:/bitnami/minio/data
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+
+  compliance-node:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/compliance-python-legacy/Containerfile
-    image: localhost/brokerflow/compliance-python-legacy:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/compliance-node/Containerfile
+    image: localhost/brokerflow/compliance-node:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *telemetry-env
-      OTEL_SERVICE_NAME: compliance-python-legacy
+      OTEL_SERVICE_NAME: compliance-node
       DATABASE_URL: postgresql://compliance:${COMPLIANCE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+      MINIO_ENDPOINT: minio
+      MINIO_ACCESS_KEY: brokerflow
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      DOCUMENTS_BUCKET: brokerflow-documents
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     healthcheck:
       <<: *healthcheck-timing
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9102/healthz', timeout=2)"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9102/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
   partner-python:
     <<: *domain-service
@@ -135,7 +158,7 @@ services:
     depends_on:
       transaction-go:
         condition: service_healthy
-      compliance-python-legacy:
+      compliance-node:
         condition: service_started
       partner-python:
         condition: service_started
@@ -170,3 +193,4 @@ services:
 
 volumes:
   pgdata:
+  miniodata:

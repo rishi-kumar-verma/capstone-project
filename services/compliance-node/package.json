@@ -1,0 +1,30 @@
+{
+  "name": "@brokerflow/compliance-node",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compliance & Documents (Node.js): checklist rules, document metadata and versioning in MinIO, review workflow, audit trail, e-sign mock.",
+  "type": "module",
+  "main": "dist/main.js",
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch --import @brokerflow/observability/register src/main.ts",
+    "start": "node --import @brokerflow/observability/register dist/main.js",
+    "lint": "eslint src && tsc --noEmit",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
+  },
+  "dependencies": {
+    "@brokerflow/contracts": "*",
+    "@brokerflow/observability": "*",
+    "minio": "^8.0.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.16"
+  }
+}
