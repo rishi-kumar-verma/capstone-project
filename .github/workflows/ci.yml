@@ -1,0 +1,135 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.27.x"
+  NODE_VERSION: "22"
+  UV_VERSION: "0.13.15"
+
+jobs:
+  checks:
+    name: lint, contracts, tests
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      # Integration tests create and drop their own throwaway schemas.
+      TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres?sslmode=disable
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pnpm install --frozen-lockfile
+          uv sync --all-packages --frozen
+          uv lock --check
+
+      - name: Generated contracts match the IDL
+        run: |
+          pnpm codegen
+          git diff --exit-code -- packages/contracts-go packages/contracts-py packages/contracts-ts \
+            || (echo "::error::Generated code is stale. Run 'pnpm codegen' and commit the result." && exit 1)
+
+      - name: Lint and typecheck
+        run: pnpm lint
+
+      - name: Service descriptors
+        run: |
+          pnpm validate:descriptors
+          pnpm test:tools
+
+      - name: Unit and integration tests (70% line coverage gate)
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  e2e:
+    name: stack + cypress
+    needs: checks
+    runs-on: ubuntu-24.04
+    env:
+      # Docker Compose talks to rootful Podman through its Docker-compatible API.
+      # (Rootless healthchecks need a user systemd session, which hosted runners lack.)
+      DOCKER_HOST: unix:///run/podman/podman.sock
+      DOCKER_BUILDKIT: "0"
+      COMPOSE_BAKE: "false"
+      COMPOSE: docker compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @brokerflow/e2e exec cypress install
+
+      - name: Start Podman API
+        run: |
+          podman --version
+          sudo systemctl start podman.socket
+          sudo chmod 0755 /run/podman
+          sudo chmod 0666 /run/podman/podman.sock
+
+      - name: Start the stack
+        run: |
+          pnpm stack:env
+          $COMPOSE up -d --build --wait --wait-timeout 420
+
+      - name: Cypress
+        run: pnpm --filter @brokerflow/e2e run e2e
+
+      - name: Stack logs
+        if: failure()
+        run: $COMPOSE logs --no-color > stack.log; $COMPOSE ps
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            stack.log
+            e2e/cypress/screenshots
+          if-no-files-found: ignore
+
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down --volumes
