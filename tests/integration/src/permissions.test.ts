@@ -1,0 +1,49 @@
+import { describe, expect, test } from "@jest/globals";
+import permissions from "@brokerflow/security/permissions.json" with { type: "json" };
+import { ROLES, type Role } from "@brokerflow/security";
+import { AGENT_PARTY, gateway, newTransaction, tokenFor, usernameFor } from "./client.js";
+
+const MATRIX = permissions as Record<string, Record<string, string>>;
+
+const ROUTES: { method: "GET" | "POST"; path: string; permission: string; body?: (role: Role) => object }[] = [
+  { method: "GET", path: "/transactions", permission: "transaction:read" },
+  { method: "GET", path: "/transactions/stats", permission: "transaction:read" },
+  { method: "GET", path: "/transactions/00000000-0000-0000-0000-000000000000", permission: "transaction:read" },
+  {
+    method: "POST",
+    path: "/transactions",
+    permission: "transaction:create",
+    body: (role) => newTransaction(role === "agent" ? { parties: [...newTransaction().parties, AGENT_PARTY] } : {}),
+  },
+  {
+    method: "POST",
+    path: "/transactions/00000000-0000-0000-0000-000000000000/milestones/m-1/complete",
+    permission: "milestone:complete",
+    body: () => ({}),
+  },
+  { method: "GET", path: "/system/health", permission: "system:health" },
+];
+
+// Generated from permissions.json, as the gateway's unit test is, but over HTTP against the real stack.
+describe("permission matrix on the running gateway", () => {
+  for (const role of ROLES) {
+    for (const route of ROUTES) {
+      const allowed = role in MATRIX[route.permission]!;
+      test(`${role} ${route.method} ${route.path} → ${allowed ? "allowed" : "403"}`, async () => {
+        const res = await gateway(route.path, {
+          method: route.method,
+          token: await tokenFor(usernameFor(role)),
+          body: route.body?.(role),
+        });
+        if (allowed) {
+          // Allowed means past the permission check: unknown ids still answer 404.
+          expect([401, 403]).not.toContain(res.status);
+          expect(res.status).toBeLessThan(500);
+        } else {
+          expect(res.status).toBe(403);
+          expect(res.body.error.code).toBe("forbidden");
+        }
+      });
+    }
+  }
+});

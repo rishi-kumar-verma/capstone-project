@@ -32,7 +32,8 @@
     "stack:down": "podman compose down",
     "stack:reset": "podman compose down --volumes",
     "stack:logs": "podman compose logs -f",
-    "stack:ps": "podman compose ps"
+    "stack:ps": "podman compose ps",
+    "test:integration": "npm run test:stack -w @brokerflow/tests-integration"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -19,7 +19,10 @@
         "coverage/**"
       ],
       "env": [
-        "SKIP_CONTAINER_TESTS"
+        "SKIP_CONTAINER_TESTS",
+        "STACK_URL",
+        "WEB_URL",
+        "JAEGER_URL"
       ],
       "passThroughEnv": [
         "DOCKER_HOST",
