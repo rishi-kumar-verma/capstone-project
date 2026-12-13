@@ -18,6 +18,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test-setup.ts"],
+    // Form tests type through user-event one keystroke at a time. Alone they take 1-2 s, but CI
+    // runs every package's tests at once on 4 CPUs, where one took 5.7 s and hit the 5 s default.
+    testTimeout: 15_000,
     // Recharts measures its container; jsdom has no layout, so charts get a fixed size in tests.
     css: false,
     coverage: {
