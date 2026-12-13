@@ -42,6 +42,12 @@ describe("permission matrix", () => {
     }
   });
 
+  test("inherited object properties are never a scope", () => {
+    for (const role of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
+      expect(scopeFor(role as never, "transaction:read")).toBeUndefined();
+    }
+  });
+
   test("isRole accepts the seven roles only", () => {
     expect(ROLES).toHaveLength(7);
     expect(isRole("managing_broker")).toBe(true);

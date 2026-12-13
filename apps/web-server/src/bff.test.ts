@@ -1,8 +1,11 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { get as httpGet } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import { SessionView } from "@brokerflow/api-contracts";
+import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { MemorySessionStore } from "./session.js";
 import { browser, makeConfig, PERMISSIONS, signedIn, startFakeGateway, USER, type FakeGateway } from "./test-gateway.js";
@@ -151,6 +154,33 @@ describe("static web app", () => {
     const unknownApi = await a.get("/bff/nope");
     expect(unknownApi.status).toBe(404);
     expect(unknownApi.body.error.code).toBe("not_found");
+  });
+
+  it("never looks outside the web root", async () => {
+    const base = mkdtempSync(join(tmpdir(), "bf-root-"));
+    const dist = join(base, "dist");
+    mkdirSync(dist);
+    writeFileSync(join(dist, "index.html"), "INDEX");
+    writeFileSync(join(base, "secret.txt"), "SECRET");
+    const server = createApp({ config: makeConfig(gw.url, { WEB_DIST: dist }), sessions: new MemorySessionStore() }).listen(0);
+    const { port } = server.address() as AddressInfo;
+    // A raw request: HTTP client libraries would normalise the ".." away.
+    const get = (path: string) =>
+      new Promise<{ status?: number; body: string }>((resolve, reject) => {
+        httpGet({ host: "127.0.0.1", port, path, headers: { Accept: "text/html" } }, (res) => {
+          let body = "";
+          res.on("data", (chunk: Buffer) => (body += chunk.toString()));
+          res.on("end", () => resolve({ status: res.statusCode, body }));
+        }).on("error", reject);
+      });
+    try {
+      const existing = await get("/../secret.txt");
+      expect(existing).toEqual({ status: 200, body: "INDEX" });
+      // Same answer whether or not the file exists: no way to probe the disk outside the root.
+      expect(await get("/../missing.txt")).toEqual(existing);
+    } finally {
+      server.close();
+    }
   });
 
   it("serves probes", async () => {

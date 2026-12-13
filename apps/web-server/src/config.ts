@@ -28,6 +28,7 @@ type Env = Record<string, string | undefined>;
 const DEFAULT_FLAGS_FILE = fileURLToPath(new URL("../flags.json", import.meta.url));
 
 function loadFlags(env: Env): Flags {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- FLAGS_FILE is operator configuration, not request data
   const base = JSON.parse(readFileSync(env.FLAGS_FILE ?? DEFAULT_FLAGS_FILE, "utf8")) as Flags;
   const overrides = env.FLAGS_JSON ? (JSON.parse(env.FLAGS_JSON) as Flags) : {};
   return { ...base, ...overrides };

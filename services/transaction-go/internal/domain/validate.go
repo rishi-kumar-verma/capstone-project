@@ -69,6 +69,9 @@ func ValidateNewTransaction(in NewTransactionInput) (NewTransaction, []FieldErro
 		if p.Name == "" {
 			add(fmt.Sprintf("parties[%d].name", i), "is required")
 		}
+		if !p.Role.Valid() {
+			add(fmt.Sprintf("parties[%d].role", i), "must be a known party role")
+		}
 		if p.Email != "" && !strings.Contains(p.Email, "@") {
 			add(fmt.Sprintf("parties[%d].email", i), "must be an email address")
 		}

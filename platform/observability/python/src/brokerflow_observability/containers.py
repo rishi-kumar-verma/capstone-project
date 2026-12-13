@@ -5,6 +5,7 @@ SKIP_CONTAINER_TESTS=true skips them instead; CI never sets it.
 """
 
 import os
+import secrets
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -30,14 +31,20 @@ def postgres_url() -> Iterator[str]:
     from testcontainers.community.postgres import PostgresContainer
 
     with PostgresContainer(
-        POSTGRES_IMAGE, username="postgres", password="test", dbname="brokerflow", driver=None
+        POSTGRES_IMAGE,
+        username="postgres",
+        password=secrets.token_hex(16),
+        dbname="brokerflow",
+        driver=None,
     ) as container:
         yield container.get_connection_url()
 
 
-def service_database_url(admin_url: str, role: str, password: str = "test") -> str:
+def service_database_url(admin_url: str, role: str, password: str | None = None) -> str:
     """Creates a login role with a schema of the same name, as the stack's init.sh does, and
-    returns a URL that connects as that role (its search_path selects the schema)."""
+    returns a URL that connects as that role (its search_path selects the schema). The password
+    is random unless given."""
+    password = password or secrets.token_hex(16)
     import psycopg
     from psycopg import sql
 

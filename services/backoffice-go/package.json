@@ -5,7 +5,7 @@
   "description": "Agent & Office Ops (Go): agent onboarding, license tracking, office setup, operational reports.",
   "scripts": {
     "build": "go build -o bin/ ./cmd/...",
-    "lint": "go vet ./... && node ../../tools/gofmt-check.mjs",
+    "lint": "go vet ./... && node ../../tools/gofmt-check.mjs && go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet ./...",
     "test": "go test -coverprofile=coverage.out ./... && node ../../tools/go-coverage-gate.mjs coverage.out 80"
   }
 }

@@ -20,7 +20,7 @@ func toNewTransactionInput(req *transaction.CreateTransactionRequest) (domain.Ne
 			continue
 		}
 		in.Parties = append(in.Parties, domain.Party{
-			Role:         domain.PartyRole(p.Role),
+			Role:         domain.PartyRole(enumCode(int64(p.Role))),
 			Name:         p.Name,
 			Email:        deref(p.Email),
 			Organization: deref(p.Organization),
@@ -50,8 +50,8 @@ func toThriftTransaction(d domain.Transaction, now time.Time) *transaction.Trans
 		Parties:         make([]*transaction.Party, 0, len(d.Parties)),
 		Milestones:      make([]*transaction.Milestone, 0, len(d.Milestones)),
 		Summary: &transaction.TransactionSummary{
-			Total: int32(summary.Total), Done: int32(summary.Done),
-			AtRisk: int32(summary.AtRisk), Overdue: int32(summary.Overdue),
+			Total: count32(summary.Total), Done: count32(summary.Done),
+			AtRisk: count32(summary.AtRisk), Overdue: count32(summary.Overdue),
 		},
 		CreatedAt: d.CreatedAt.UTC().Format(time.RFC3339),
 	}

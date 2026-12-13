@@ -102,7 +102,11 @@ func (h *Handler) ListTransactions(ctx context.Context, rc *common.RequestContex
 	f := store.Filter{}
 	if filter != nil {
 		if filter.Status != nil {
-			f.Status = domain.TransactionStatus(*filter.Status)
+			f.Status = domain.TransactionStatus(enumCode(int64(*filter.Status)))
+			if !f.Status.Valid() {
+				// No transaction has an unknown status (and 65537 must not wrap to Active).
+				return &transaction.TransactionPage{Items: []*transaction.Transaction{}, Page: &common.PageInfo{Page: 1, PageSize: 0, Total: 0}}, nil
+			}
 		}
 		if filter.Query != nil {
 			f.Query = *filter.Query
@@ -122,7 +126,7 @@ func (h *Handler) ListTransactions(ctx context.Context, rc *common.RequestContex
 	now := h.now()
 	out := &transaction.TransactionPage{
 		Items: make([]*transaction.Transaction, 0, len(items)),
-		Page:  &common.PageInfo{Page: int32(p), PageSize: int32(size), Total: int32(total)},
+		Page:  &common.PageInfo{Page: count32(p), PageSize: count32(size), Total: count32(total)},
 	}
 	for _, d := range items {
 		out.Items = append(out.Items, toThriftTransaction(d, now))
@@ -167,10 +171,10 @@ func (h *Handler) GetStats(ctx context.Context, rc *common.RequestContext) (*tra
 		MilestonesByHealth: make(map[transaction.MilestoneHealth]int32, len(stats.ByHealth)),
 	}
 	for status, n := range stats.ByStatus {
-		out.ByStatus[transaction.TransactionStatus(status)] = int32(n)
+		out.ByStatus[transaction.TransactionStatus(status)] = count32(n)
 	}
 	for health, n := range stats.ByHealth {
-		out.MilestonesByHealth[transaction.MilestoneHealth(health)] = int32(n)
+		out.MilestonesByHealth[transaction.MilestoneHealth(health)] = count32(n)
 	}
 	return out, nil
 }

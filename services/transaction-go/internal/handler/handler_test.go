@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -300,5 +301,38 @@ func TestGetStats(t *testing.T) {
 	}
 	if own.ByStatus[transaction.TransactionStatus_ACTIVE] != 1 || own.MilestonesByHealth[transaction.MilestoneHealth_AT_RISK] != 1 {
 		t.Errorf("own stats = %+v", own)
+	}
+}
+
+func TestCreateTransaction_UnknownPartyRoles(t *testing.T) {
+	for _, role := range []transaction.PartyRole{99, 65537} { // 65537 would wrap to 1 (buyer) as an int16
+		req := validRequest()
+		req.Parties = append(req.Parties, &transaction.Party{Role: role, Name: "Who"})
+		_, err := newClient(t).CreateTransaction(context.Background(), rc("r-role"), req)
+		var verr *common.ValidationError
+		if !errors.As(err, &verr) || len(verr.Fields) != 1 || verr.Fields[0].Field != "parties[2].role" {
+			t.Errorf("role %d: err = %v, want a parties[2].role field error", role, err)
+		}
+	}
+}
+
+func TestListTransactions_UnknownStatusMatchesNothing(t *testing.T) {
+	client := newClient(t)
+	if _, err := client.CreateTransaction(context.Background(), rc("r-active"), validRequest()); err != nil {
+		t.Fatal(err)
+	}
+	for _, status := range []transaction.TransactionStatus{0, 99, 65537} { // 65537 would wrap to 1 (active) as an int16
+		page, err := client.ListTransactions(context.Background(), rc("r-list"), &transaction.TransactionFilter{Status: &status}, nil)
+		if err != nil || len(page.Items) != 0 || page.Page.Total != 0 {
+			t.Errorf("status %d: page = %+v err = %v, want no transactions", status, page, err)
+		}
+	}
+}
+
+func TestCount32Saturates(t *testing.T) {
+	for in, want := range map[int]int32{-1: 0, 0: 0, 42: 42, math.MaxInt32: math.MaxInt32, math.MaxInt32 + 1: math.MaxInt32} {
+		if got := count32(in); got != want {
+			t.Errorf("count32(%d) = %d, want %d", in, got, want)
+		}
 	}
 }

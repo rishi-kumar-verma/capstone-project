@@ -27,7 +27,9 @@ export function isRole(value: unknown): value is Role {
 
 /** The scope a role holds for a permission, or undefined when the role lacks it. */
 export function scopeFor(role: Role, permission: Permission): Scope | undefined {
-  return table[permission][role];
+  // Own properties only: a role named like an inherited property ("__proto__", "toString") gets nothing.
+  const grants = table[permission];
+  return Object.hasOwn(grants, role) ? grants[role] : undefined;
 }
 
 /** Every permission the role holds, with its scope. */

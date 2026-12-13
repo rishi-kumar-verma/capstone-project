@@ -9,7 +9,9 @@ import (
 
 // Enum values match the Thrift enums in contracts/thrift/transaction.thrift.
 
-type TransactionStatus int
+// The enums are int16: they are stored as smallint codes.
+
+type TransactionStatus int16
 
 const (
 	Active TransactionStatus = iota + 1
@@ -17,7 +19,10 @@ const (
 	Cancelled
 )
 
-type PartyRole int
+// Valid reports whether s is a known status.
+func (s TransactionStatus) Valid() bool { return s >= Active && s <= Cancelled }
+
+type PartyRole int16
 
 const (
 	Buyer PartyRole = iota + 1
@@ -27,7 +32,10 @@ const (
 	Lender
 )
 
-type MilestoneType int
+// Valid reports whether r is a known party role.
+func (r PartyRole) Valid() bool { return r >= Buyer && r <= Lender }
+
+type MilestoneType int16
 
 const (
 	EarnestMoney MilestoneType = iota + 1
@@ -54,7 +62,7 @@ func (t MilestoneType) String() string {
 	return fmt.Sprintf("milestone_type(%d)", int(t))
 }
 
-type MilestoneStatus int
+type MilestoneStatus int16
 
 const (
 	Pending MilestoneStatus = iota + 1

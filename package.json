@@ -22,7 +22,7 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "test:tools": "node --test \"tools/*.test.mjs\"",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && npm run lint:tools",
     "typecheck": "turbo run typecheck",
     "codegen": "node tools/codegen.mjs",
     "validate:descriptors": "node tools/validate-descriptors.mjs",
@@ -35,7 +35,8 @@
     "stack:ps": "podman compose ps",
     "test:integration": "npm run test:stack -w @brokerflow/tests-integration",
     "test:contract:static": "npm test -w @brokerflow/tests-contract",
-    "test:contract": "npm run test:contract:static && podman compose --profile tests run --rm --build contract-tests"
+    "test:contract": "npm run test:contract:static && podman compose --profile tests run --rm --build contract-tests",
+    "lint:tools": "eslint tools *.js tests/integration/run.mjs tests/contract/jest.config.js tests/integration/jest.config.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -44,6 +45,7 @@
     "ajv": "^8.20.0",
     "cross-env": "^10.1.0",
     "eslint": "^10.17.0",
+    "eslint-plugin-security": "^4.2.1",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
     "turbo": "^2.11.14",
