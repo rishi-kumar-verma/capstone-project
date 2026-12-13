@@ -35,6 +35,13 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": [
+        "^build"
+      ]
     }
   },
   "envMode": "loose"

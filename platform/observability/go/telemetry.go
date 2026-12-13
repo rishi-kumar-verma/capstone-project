@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"go.opentelemetry.io/contrib/instrumentation/host"
 	"go.opentelemetry.io/contrib/instrumentation/runtime"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -56,6 +57,10 @@ func StartTelemetry(ctx context.Context, name, version string) (stop func()) {
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
 	if err := runtime.Start(runtime.WithMeterProvider(meterProvider)); err != nil {
 		slog.Warn("runtime metrics not started", slog.String("error", err.Error()))
+	}
+	// Process CPU time (process.cpu.time), as the Node and Python kits report it.
+	if err := host.Start(host.WithMeterProvider(meterProvider)); err != nil {
+		slog.Warn("host metrics not started", slog.String("error", err.Error()))
 	}
 	return func() {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

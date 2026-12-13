@@ -1,0 +1,324 @@
+# BrokerFlow Nexus local stack. From the repository root:
+#   cp .env.example .env          (once; or `npm run env:generate` for random secrets)
+#   podman compose up -d --wait   (or `npm run stack:up`, which also builds)
+# Works with `docker compose` too. Host ports bind to 127.0.0.1 only; change them in .env.
+#
+# Third-party images are pinned to the tags current when this file was written (2026-12-13):
+#   postgres 16.16-alpine (deploy/podman/postgres/Containerfile), redis 7.4.12-alpine,
+#   bitnamilegacy/minio 2025.7.23-debian-12-r5, chainguard/minio-client (digest below),
+#   otel/opentelemetry-collector-contrib 0.167.0, jaegertracing/jaeger 2.23.0,
+#   prom/prometheus v3.17.0, grafana/grafana 13.4.0.
+# MinIO's own images (quay.io/minio/*) no longer allow anonymous pulls, and Chainguard's MinIO server
+# will not start as non-root under rootless Podman, hence Bitnami's archived build (see ADR-006).
+name: brokerflow
+
+# Every application container: OpenTelemetry to the collector, named by service.
+x-telemetry-env: &telemetry-env
+  APP_ENV: ${APP_ENV:-development}
+  SERVICE_VERSION: ${BROKERFLOW_VERSION:-0.2.0}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
+
+x-healthcheck-timing: &healthcheck-timing
+  interval: 10s
+  timeout: 3s
+  retries: 6
+  start_period: 40s
+
+x-node-healthcheck: &node-healthcheck
+  <<: *healthcheck-timing
+  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+x-domain-service: &domain-service
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  # ---- data ----
+
+  postgres:
+    build:
+      context: ./deploy/podman/postgres
+      dockerfile: Containerfile
+    image: localhost/brokerflow/postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: brokerflow
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      TRANSACTIONS_DB_PASSWORD: ${TRANSACTIONS_DB_PASSWORD:?}
+      COMPLIANCE_DB_PASSWORD: ${COMPLIANCE_DB_PASSWORD:?}
+      PROPERTY_DB_PASSWORD: ${PROPERTY_DB_PASSWORD:?}
+      PARTNER_DB_PASSWORD: ${PARTNER_DB_PASSWORD:?}
+      COMMISSION_DB_PASSWORD: ${COMMISSION_DB_PASSWORD:?}
+      BACKOFFICE_DB_PASSWORD: ${BACKOFFICE_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d brokerflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: docker.io/library/redis:7.4.12-alpine
+    restart: unless-stopped
+    # The sh wrapper (which keeps the password out of the command line) bypasses the image's
+    # privilege drop, so run as the image's redis user directly.
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      # redis-cli reads the password from here, so it never appears in the healthcheck command.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command: ["sh", "-c", 'exec redis-server --requirepass "$REDIS_PASSWORD" --appendonly no']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      <<: *healthcheck-timing
+      start_period: 5s
+      test: ["CMD", "redis-cli", "ping"]
+
+  minio:
+    image: docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-brokerflow}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    volumes:
+      - miniodata:/bitnami/minio/data
+    ports:
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    healthcheck:
+      <<: *healthcheck-timing
+      start_period: 10s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+
+  # One-shot: creates the documents bucket, then exits 0.
+  minio-init:
+    image: cgr.dev/chainguard/minio-client@sha256:968e5d0384070b670a1042207aed7f86eece5fb9e0f7cb5cfa81c9decb6b60e3
+    restart: "no"
+    environment:
+      MC_HOST_local: http://${MINIO_ROOT_USER:-brokerflow}:${MINIO_ROOT_PASSWORD:?}@minio:9000
+    command: ["mb", "--ignore-existing", "local/brokerflow-documents"]
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  # ---- observability ----
+
+  otel-collector:
+    image: docker.io/otel/opentelemetry-collector-contrib:0.167.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./deploy/podman/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      jaeger:
+        condition: service_healthy
+    # The image has no shell or HTTP client, so compose cannot probe it; the health_check extension
+    # still answers on :13133 for Kubernetes probes (phase 3).
+
+  jaeger:
+    image: docker.io/jaegertracing/jaeger:2.23.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${JAEGER_PORT:-16686}:16686"
+    healthcheck:
+      <<: *healthcheck-timing
+      start_period: 10s
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:16686/"]
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./deploy/podman/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      <<: *healthcheck-timing
+      start_period: 10s
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+
+  grafana:
+    image: docker.io/grafana/grafana:13.4.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/brokerflow-services.json
+    volumes:
+      - ./deploy/podman/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/podman/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+
+  # ---- domain services ----
+
+  transaction-go:
+    <<: *domain-service
+    build:
+      context: .
+      dockerfile: services/transaction-go/Containerfile
+    image: localhost/brokerflow/transaction-go:${BROKERFLOW_VERSION:-0.2.0}
+    environment:
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: transaction-go
+      DATABASE_URL: postgresql://transactions:${TRANSACTIONS_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "/service", "healthcheck"]
+
+  compliance-node:
+    build:
+      context: .
+      dockerfile: services/compliance-node/Containerfile
+    image: localhost/brokerflow/compliance-node:${BROKERFLOW_VERSION:-0.2.0}
+    restart: unless-stopped
+    environment:
+      <<: *telemetry-env
+      PORT: "9102"
+      OTEL_SERVICE_NAME: compliance-node
+      DATABASE_URL: postgresql://compliance:${COMPLIANCE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+      MINIO_ENDPOINT: minio
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-brokerflow}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?}
+      DOCUMENTS_BUCKET: brokerflow-documents
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck: *node-healthcheck
+
+  property-go:
+    <<: *domain-service
+    build:
+      context: .
+      dockerfile: services/property-go/Containerfile
+    image: localhost/brokerflow/property-go:${BROKERFLOW_VERSION:-0.2.0}
+    environment:
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: property-go
+      DATABASE_URL: postgresql://property:${PROPERTY_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "/service", "healthcheck"]
+
+  partner-python:
+    <<: *domain-service
+    build:
+      context: .
+      dockerfile: services/partner-python/Containerfile
+    image: localhost/brokerflow/partner-python:${BROKERFLOW_VERSION:-0.2.0}
+    environment:
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: partner-python
+      DATABASE_URL: postgresql://partner:${PARTNER_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/healthz', timeout=2)"]
+
+  commission-node:
+    <<: *domain-service
+    build:
+      context: .
+      dockerfile: services/commission-node/Containerfile
+    image: localhost/brokerflow/commission-node:${BROKERFLOW_VERSION:-0.2.0}
+    environment:
+      <<: *telemetry-env
+      PORT: "9104"
+      OTEL_SERVICE_NAME: commission-node
+      DATABASE_URL: postgresql://commission:${COMMISSION_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck: *node-healthcheck
+
+  backoffice-go:
+    <<: *domain-service
+    build:
+      context: .
+      dockerfile: services/backoffice-go/Containerfile
+    image: localhost/brokerflow/backoffice-go:${BROKERFLOW_VERSION:-0.2.0}
+    environment:
+      <<: *telemetry-env
+      OTEL_SERVICE_NAME: backoffice-go
+      DATABASE_URL: postgresql://backoffice:${BACKOFFICE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "/service", "healthcheck"]
+
+  # ---- edge ----
+
+  gateway:
+    build:
+      context: .
+      dockerfile: platform/gateway/Containerfile
+    image: localhost/brokerflow/gateway:${BROKERFLOW_VERSION:-0.2.0}
+    restart: unless-stopped
+    environment:
+      <<: *telemetry-env
+      PORT: "8081"
+      OTEL_SERVICE_NAME: gateway
+      JWT_SECRET: ${JWT_SECRET:?}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8081}:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+      transaction-go:
+        condition: service_healthy
+      compliance-node:
+        condition: service_started
+      property-go:
+        condition: service_started
+      partner-python:
+        condition: service_started
+      commission-node:
+        condition: service_started
+      backoffice-go:
+        condition: service_started
+    healthcheck: *node-healthcheck
+
+  web-server:
+    build:
+      context: .
+      dockerfile: apps/web-server/Containerfile
+    image: localhost/brokerflow/web-server:${BROKERFLOW_VERSION:-0.2.0}
+    restart: unless-stopped
+    environment:
+      <<: *telemetry-env
+      PORT: "8080"
+      OTEL_SERVICE_NAME: web-server
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      GATEWAY_URL: http://gateway:8081
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck: *node-healthcheck
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

@@ -6,7 +6,7 @@ import { pino } from "pino";
 import request from "supertest";
 import { correlationMiddleware } from "./correlation.js";
 import { logMixin } from "./log.js";
-import { startTelemetry, type Telemetry } from "./telemetry.js";
+import { isHealthProbe, startTelemetry, type Telemetry } from "./telemetry.js";
 
 let telemetry: Telemetry | undefined;
 afterEach(async () => {
@@ -95,5 +95,15 @@ describe("correlation id on the server span", () => {
     });
     await request(app.callback()).get("/").set("X-Correlation-Id", "corr-7");
     expect(exporter.getFinishedSpans()[0]?.attributes["brokerflow.correlation_id"]).toBe("corr-7");
+  });
+});
+
+describe("isHealthProbe", () => {
+  it("matches the liveness and readiness paths, with or without a query", () => {
+    expect(isHealthProbe("/healthz")).toBe(true);
+    expect(isHealthProbe("/readyz?verbose=1")).toBe(true);
+    expect(isHealthProbe("/thrift")).toBe(false);
+    expect(isHealthProbe("/healthz/extra")).toBe(false);
+    expect(isHealthProbe(undefined)).toBe(false);
   });
 });

@@ -78,7 +78,7 @@ jobs:
       DOCKER_HOST: unix:///run/podman/podman.sock
       DOCKER_BUILDKIT: "0"
       COMPOSE_BAKE: "false"
-      COMPOSE: docker compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env
+      COMPOSE: docker compose
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,8 +100,8 @@ jobs:
 
       - name: Start the stack
         run: |
-          npm run stack:env
-          $COMPOSE up -d --build --wait --wait-timeout 420
+          cp .env.example .env
+          $COMPOSE up -d --build --wait --wait-timeout 600
 
       - name: Cypress
         run: npm run e2e -w @brokerflow/tests-cypress

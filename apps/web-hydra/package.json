@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1",
     "lint": "eslint src && tsc --noEmit",
     "test": "vitest run --coverage"
   },

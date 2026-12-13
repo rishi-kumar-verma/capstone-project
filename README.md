@@ -14,12 +14,16 @@ Prerequisites: Node.js 22+ (npm 10), Podman 5 with a running machine
 (`podman machine start`) and a compose provider (`podman compose version`).
 
 ```sh
+cp .env.example .env
+podman compose up -d --wait
 npm install
-npm run stack:up          # generates deploy/podman/.env, builds 8 images, starts them, waits until healthy
+npm run dev
 ```
 
-Open http://127.0.0.1:8080 and sign in as `coordinator`. The password is `DEMO_USER_PASSWORD` in
-`deploy/podman/.env`. Other demo users: `compliance`, `finance`, `office`.
+Open http://127.0.0.1:8080 (or the hot-reloading dev server on http://127.0.0.1:5173) and sign in as
+`coordinator`. The password is `DEMO_USER_PASSWORD` in `.env`. Other demo users: `agent`,
+`compliance`, `finance`, `office`, `broker`, `admin`. Grafana is on http://127.0.0.1:3000,
+Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 

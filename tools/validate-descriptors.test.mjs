@@ -59,7 +59,7 @@ describe("validateDescriptor", () => {
 describe("committed descriptors", () => {
   it("finds one per service and app, and all pass", () => {
     const files = findDescriptors();
-    assert.equal(files.length, 7);
+    assert.equal(files.length, 8); // six services, the gateway and the web server
     assert.deepEqual(validateAll(files), []);
   });
 

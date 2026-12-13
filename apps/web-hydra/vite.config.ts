@@ -1,13 +1,18 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
+
+// WEB_PORT is the web server's host port in the repository root's .env (compose.yaml).
+const { WEB_PORT = "8080" } = loadEnv("development", "../..", "WEB_");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    // In dev the BFF runs separately; it owns the session cookie and talks to the gateway.
-    proxy: { "/bff": "http://127.0.0.1:8080" },
+    strictPort: true,
+    // In dev the web server (BFF) runs in the compose stack; it owns the session cookie and talks to the gateway.
+    proxy: { "/bff": `http://127.0.0.1:${WEB_PORT}` },
   },
   build: { sourcemap: true },
   test: {

@@ -43,7 +43,8 @@ function HorizontalBars({ data, unit }: { data: Datum[]; unit: string }) {
         labelStyle={{ color: INK, fontWeight: 600 }}
       />
       {/* <= 24 px bars, rounded at the data end and square at the baseline, value at the tip. */}
-      <Bar dataKey="count" name={unit} barSize={20} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+      {/* minPointSize: Recharts drops zero-length bars and their labels; a 2px stub keeps the "0" label. */}
+      <Bar dataKey="count" name={unit} barSize={20} minPointSize={2} radius={[0, 4, 4, 0]} isAnimationActive={false}>
         {data.map((d) => (
           <Cell key={d.key} fill={d.color} />
         ))}

@@ -17,7 +17,7 @@ create_service_schema() {
   role="$1"
   password="$2"
   if [ -z "$password" ]; then
-    echo "init.sh: the password for role '$role' is empty; set it in deploy/podman/.env" >&2
+    echo "init.sh: the password for role '$role' is empty; set it in .env" >&2
     exit 1
   fi
   psql_admin -v role="$role" -v password="$password" -v db="$POSTGRES_DB" <<'SQL'

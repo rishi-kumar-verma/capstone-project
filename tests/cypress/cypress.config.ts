@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { defineConfig } from "cypress";
 
-/** Reads DEMO_USER_PASSWORD from deploy/podman/.env unless CYPRESS_DEMO_USER_PASSWORD is set. */
+/** Reads DEMO_USER_PASSWORD from the repository root's .env unless CYPRESS_DEMO_USER_PASSWORD is set. */
 function demoPassword(): string | undefined {
   if (process.env.CYPRESS_DEMO_USER_PASSWORD) return process.env.CYPRESS_DEMO_USER_PASSWORD;
-  const envFile = new URL("../../deploy/podman/.env", import.meta.url);
+  const envFile = new URL("../../.env", import.meta.url);
   if (!existsSync(envFile)) return undefined;
   const line = readFileSync(envFile, "utf8")
     .split(/\r?\n/)

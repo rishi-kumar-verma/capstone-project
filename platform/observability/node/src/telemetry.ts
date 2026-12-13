@@ -29,6 +29,12 @@ export interface Telemetry {
 }
 
 const disabled: Telemetry = { enabled: false, shutdown: async () => {} };
+
+const PROBES = new Set(["/healthz", "/readyz"]);
+/** Liveness and readiness probes, polled every few seconds: not traced, as in the Go and Python kits. */
+export function isHealthProbe(url: string | undefined): boolean {
+  return PROBES.has((url ?? "").split("?")[0]!);
+}
 let active: Telemetry = disabled;
 
 /** Starts telemetry when OTEL_EXPORTER_OTLP_ENDPOINT is set (or a test exporter is given). */
@@ -48,7 +54,12 @@ export async function startTelemetry(options: TelemetryOptions = {}): Promise<Te
   if (options.instrumentations !== false) {
     // Loaded only when needed: it pulls in every instrumentation package.
     const { getNodeAutoInstrumentations } = await import("@opentelemetry/auto-instrumentations-node");
-    instrumentations.push(getNodeAutoInstrumentations({ "@opentelemetry/instrumentation-fs": { enabled: false } }));
+    instrumentations.push(
+      getNodeAutoInstrumentations({
+        "@opentelemetry/instrumentation-fs": { enabled: false },
+        "@opentelemetry/instrumentation-http": { ignoreIncomingRequestHook: (req) => isHealthProbe(req.url) },
+      }),
+    );
   }
 
   const sdk = new NodeSDK({

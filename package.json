@@ -26,12 +26,13 @@
     "typecheck": "turbo run typecheck",
     "codegen": "node tools/codegen.mjs",
     "validate:descriptors": "node tools/validate-descriptors.mjs",
-    "stack:up": "node tools/make-env.mjs && podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build --wait --wait-timeout 420",
-    "stack:down": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env down",
-    "stack:logs": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env logs -f",
-    "stack:env": "node tools/make-env.mjs",
-    "stack:ps": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env ps",
-    "stack:reset": "podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env down --volumes"
+    "dev": "turbo run dev --filter=@brokerflow/web-hydra",
+    "env:generate": "node tools/make-env.mjs",
+    "stack:up": "podman compose up -d --build --wait --wait-timeout 600",
+    "stack:down": "podman compose down",
+    "stack:reset": "podman compose down --volumes",
+    "stack:logs": "podman compose logs -f",
+    "stack:ps": "podman compose ps"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
