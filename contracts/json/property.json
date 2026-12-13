@@ -1,0 +1,26 @@
+{
+  "name": "property",
+  "namespaces": {
+    "go": "property",
+    "py": "brokerflow_contracts.property"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "PropertyService",
+      "extends": "common.HealthService",
+      "functions": [
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Regenerates contracts/{go,python,node} from contracts/thrift/*.thrift with the pinned Thrift compiler image.
+// Regenerates contracts/{go,python,node,json} from contracts/thrift/*.thrift with the pinned Thrift compiler image.
+// contracts/json holds each IDL file as JSON (thrift --gen json): the contract tests read it, including at a
+// baseline git ref, so they need no compiler.
 // Usage: npm run codegen            (uses podman, falls back to docker)
 //        CONTAINER_ENGINE=docker npm run codegen
 import { spawnSync } from "node:child_process";
@@ -15,6 +17,7 @@ const targets = {
   go: { dir: "contracts/go/gen", gen: "go:package_prefix=brokerflow/contracts/gen/,skip_remote" },
   py: { dir: "contracts/python/src", clean: "contracts/python/src/brokerflow_contracts", gen: "py" },
   ts: { dir: "contracts/node/gen", gen: "js:node,es6,ts" },
+  json: { dir: "contracts/json", gen: "json" },
 };
 
 const DO_NOT_EDIT = `# Generated code — DO NOT EDIT
@@ -69,4 +72,5 @@ for (const file of globSync(`${targets.py.clean}/**/*-remote`, { cwd: root })) r
 writeFileSync(join(root, targets.go.dir, "README.md"), DO_NOT_EDIT);
 writeFileSync(join(root, targets.py.clean, "README.md"), DO_NOT_EDIT);
 writeFileSync(join(root, targets.ts.dir, "README.md"), DO_NOT_EDIT);
+writeFileSync(join(root, targets.json.dir, "README.md"), DO_NOT_EDIT);
 console.log("Done.");

@@ -1,0 +1,19 @@
+# Build context: repository root. Runs the conformance suite inside the compose network:
+#   podman compose --profile tests run --rm contract-tests
+FROM docker.io/library/node:22-bookworm-slim AS prune
+WORKDIR /repo
+COPY . .
+RUN npx --yes turbo@2.11.14 prune @brokerflow/tests-contract --docker
+
+FROM docker.io/library/node:22-bookworm-slim
+ENV CI=true
+WORKDIR /repo
+COPY --from=prune /repo/out/json/ .
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY --from=prune /repo/out/full/ .
+# Root files the tests need that turbo prune leaves out: compiler and Jest settings, and the IDL as JSON.
+COPY --from=prune /repo/tsconfig.base.json /repo/jest.base.js ./
+COPY --from=prune /repo/contracts/json ./contracts/json
+RUN npx turbo run build --filter=@brokerflow/tests-contract^... && chown -R node:node /repo
+USER node
+CMD ["npm", "run", "test:conformance", "-w", "@brokerflow/tests-contract"]

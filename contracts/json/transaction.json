@@ -1,0 +1,763 @@
+{
+  "name": "transaction",
+  "namespaces": {
+    "go": "transaction",
+    "py": "brokerflow_contracts.transaction"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+    {
+      "name": "TransactionStatus",
+      "members": [
+        {
+          "name": "ACTIVE",
+          "value": 1
+        },
+        {
+          "name": "CLOSED",
+          "value": 2
+        },
+        {
+          "name": "CANCELLED",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "PartyRole",
+      "members": [
+        {
+          "name": "BUYER",
+          "value": 1
+        },
+        {
+          "name": "SELLER",
+          "value": 2
+        },
+        {
+          "name": "BUYER_AGENT",
+          "value": 3
+        },
+        {
+          "name": "LISTING_AGENT",
+          "value": 4
+        },
+        {
+          "name": "LENDER",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "MilestoneType",
+      "members": [
+        {
+          "name": "EARNEST_MONEY",
+          "value": 1
+        },
+        {
+          "name": "INSPECTION",
+          "value": 2
+        },
+        {
+          "name": "APPRAISAL",
+          "value": 3
+        },
+        {
+          "name": "FINANCING",
+          "value": 4
+        },
+        {
+          "name": "FINAL_WALKTHROUGH",
+          "value": 5
+        },
+        {
+          "name": "CLOSING",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "MilestoneStatus",
+      "members": [
+        {
+          "name": "PENDING",
+          "value": 1
+        },
+        {
+          "name": "DONE",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "MilestoneHealth",
+      "doc": "Computed at read time (SRS FR-DL-06).\n",
+      "members": [
+        {
+          "name": "ON_TRACK",
+          "value": 1
+        },
+        {
+          "name": "AT_RISK",
+          "value": 2
+        },
+        {
+          "name": "OVERDUE",
+          "value": 3
+        },
+        {
+          "name": "COMPLETE",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+    {
+      "name": "Party",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "role",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PartyRole"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "name",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "email",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 4,
+          "name": "organization",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Milestone",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "type",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "MilestoneType"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "title",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 4,
+          "name": "dueDate",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 5,
+          "name": "ownerRole",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 6,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "MilestoneStatus"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 7,
+          "name": "health",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "MilestoneHealth"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 8,
+          "name": "dependsOn",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "enum",
+            "elemType": {
+              "typeId": "enum",
+              "class": "MilestoneType"
+            }
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 9,
+          "name": "evidence",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 10,
+          "name": "completedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 11,
+          "name": "completedBy",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "TransactionSummary",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "total",
+          "typeId": "i32",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "done",
+          "typeId": "i32",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "atRisk",
+          "typeId": "i32",
+          "required": "req_out"
+        },
+        {
+          "key": 4,
+          "name": "overdue",
+          "typeId": "i32",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "Transaction",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "propertyAddress",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "office",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 4,
+          "name": "coordinatorId",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 5,
+          "name": "acceptedDate",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 6,
+          "name": "closingDate",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 7,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TransactionStatus"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 8,
+          "name": "parties",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Party"
+            }
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 9,
+          "name": "milestones",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Milestone"
+            }
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 10,
+          "name": "summary",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "TransactionSummary"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 11,
+          "name": "createdAt",
+          "typeId": "string",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "CreateTransactionRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "propertyAddress",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "office",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "acceptedDate",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 4,
+          "name": "closingDate",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 5,
+          "name": "parties",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Party"
+            }
+          },
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "TransactionFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TransactionStatus"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 2,
+          "name": "query",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "TransactionPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Transaction"
+            }
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "TransactionStats",
+      "doc": "Dashboard counts, limited to what the caller may read.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "byStatus",
+          "typeId": "map",
+          "type": {
+            "typeId": "map",
+            "keyTypeId": "enum",
+            "valueTypeId": "i32",
+            "keyType": {
+              "typeId": "enum",
+              "class": "TransactionStatus"
+            }
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "milestonesByHealth",
+          "typeId": "map",
+          "type": {
+            "typeId": "map",
+            "keyTypeId": "enum",
+            "valueTypeId": "i32",
+            "keyType": {
+              "typeId": "enum",
+              "class": "MilestoneHealth"
+            }
+          },
+          "doc": "Milestones of ACTIVE transactions only, health computed as of today.\n",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "CompleteMilestoneRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "milestoneId",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "evidence",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    }
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "TransactionService",
+      "extends": "common.HealthService",
+      "functions": [
+        {
+          "name": "createTransaction",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Transaction"
+          },
+          "oneway": false,
+          "doc": "rc.requestId doubles as the idempotency key.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CreateTransactionRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getTransaction",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Transaction"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listTransactions",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "TransactionPage"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "TransactionFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "completeMilestone",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Transaction"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CompleteMilestoneRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getStats",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "TransactionStats"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        }
+      ]
+    }
+  ]
+}

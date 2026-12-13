@@ -318,6 +318,29 @@ services:
         condition: service_healthy
     healthcheck: *node-healthcheck
 
+  # ---- tests (profile only: podman compose --profile tests run --rm contract-tests) ----
+
+  contract-tests:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: tests/contract/Containerfile
+    image: localhost/brokerflow/contract-tests:${BROKERFLOW_VERSION:-0.2.0}
+    restart: "no"
+    depends_on:
+      transaction-go:
+        condition: service_healthy
+      compliance-node:
+        condition: service_healthy
+      property-go:
+        condition: service_healthy
+      partner-python:
+        condition: service_healthy
+      commission-node:
+        condition: service_healthy
+      backoffice-go:
+        condition: service_healthy
+
 volumes:
   pgdata:
   redisdata:
