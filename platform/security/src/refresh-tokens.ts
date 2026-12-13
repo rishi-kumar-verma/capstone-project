@@ -12,7 +12,8 @@ export class InvalidRefreshToken extends Error {
 }
 
 export class RefreshTokenReuse extends Error {
-  constructor() {
+  /** userId: whose session was revoked, for the audit log. */
+  constructor(readonly userId: string) {
     super("Refresh token reused; the session has been revoked");
     this.name = "RefreshTokenReuse";
   }
@@ -42,15 +43,17 @@ export class RefreshTokens {
     }
     if (!(await this.store.markRotated(hash))) {
       await this.store.revokeFamily(record.familyId);
-      throw new RefreshTokenReuse();
+      throw new RefreshTokenReuse(record.userId);
     }
     return { userId: record.userId, token: await this.mint(record.userId, record.familyId, record.expiresAt) };
   }
 
-  /** Ends the family the token belongs to (sign-out). Unknown tokens are ignored. */
-  async revoke(token: string): Promise<void> {
+  /** Ends the family the token belongs to (sign-out) and returns its user. Unknown tokens are ignored. */
+  async revoke(token: string): Promise<string | undefined> {
     const record = await this.store.get(sha256(token));
-    if (record) await this.store.revokeFamily(record.familyId);
+    if (!record) return undefined;
+    await this.store.revokeFamily(record.familyId);
+    return record.userId;
   }
 
   private async mint(userId: string, familyId: string, expiresAt: number): Promise<string> {

@@ -2,7 +2,8 @@ import Router from "@koa/router";
 import { common } from "@brokerflow/contracts";
 import type { ServiceClients } from "../clients.js";
 import { SERVICE_NAMES } from "../config.js";
-import { ALL_ROLES, requireRole } from "../middleware/auth.js";
+import type { Audit } from "../audit.js";
+import { requirePermission } from "../middleware/auth.js";
 
 const STATE: Record<number, string> = {
   [common.HealthState.OK]: "ok",
@@ -10,9 +11,9 @@ const STATE: Record<number, string> = {
   [common.HealthState.DOWN]: "down",
 };
 
-export function systemRoutes(clients: ServiceClients, gatewayVersion: string): Router {
+export function systemRoutes(clients: ServiceClients, gatewayVersion: string, audit: Audit): Router {
   const router = new Router({ prefix: "/system" });
-  router.get("/health", requireRole(...ALL_ROLES), async (ctx) => {
+  router.get("/health", requirePermission("system:health", audit), async (ctx) => {
     const results = await Promise.allSettled(SERVICE_NAMES.map((name) => clients.health(name)));
     ctx.body = {
       gateway: { state: "ok", version: gatewayVersion },

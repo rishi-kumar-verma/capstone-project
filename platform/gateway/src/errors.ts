@@ -1,4 +1,6 @@
 import type { Middleware } from "koa";
+import type { z } from "zod";
+import { toFieldErrors } from "@brokerflow/api-contracts";
 import { common } from "@brokerflow/contracts";
 import { ThriftCallError, type Logger } from "@brokerflow/observability";
 
@@ -34,7 +36,8 @@ export function toErrorResponse(err: unknown): { status: number; body: ErrorBody
   if (err instanceof common.NotFound) return { status: 404, body: { code: "not_found", message: err.message } };
   if (err instanceof common.Conflict) return { status: 409, body: { code: "conflict", message: err.message } };
   if (err instanceof common.ValidationError) {
-    const fields = (err.fields ?? []).map((f) => ({ field: f.field, message: f.message }));
+    // Services report "parties[1].name"; the API uses dotted paths everywhere ("parties.1.name").
+    const fields = (err.fields ?? []).map((f) => ({ field: f.field.replace(/\[(\d+)\]/g, ".$1"), message: f.message }));
     return { status: 400, body: { code: "validation_failed", message: err.message, fields } };
   }
   if (err instanceof ThriftCallError) {
@@ -67,4 +70,11 @@ export function errorMiddleware(logger?: Logger): Middleware {
       ctx.body = { error: body, requestId: ctx.state.requestId };
     }
   };
+}
+
+/** Parses input with a Zod schema, or throws 400 validation_failed with dotted field paths. */
+export function parseOr400<S extends z.ZodType>(schema: S, input: unknown, message = "Request body is invalid"): z.output<S> {
+  const result = schema.safeParse(input);
+  if (!result.success) throw new ApiError(400, "validation_failed", message, toFieldErrors(result.error));
+  return result.data;
 }

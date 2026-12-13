@@ -2,7 +2,7 @@
   "name": "@brokerflow/gateway",
   "version": "0.1.0",
   "private": true,
-  "description": "APIv3-style edge gateway: HTTP+JSON to Thrift, AuthN/AuthZ, telemetry, experiments.",
+  "description": "Edge gateway: HTTP+JSON to Thrift, authentication, the permission matrix, validation, audit and correlation.",
   "type": "module",
   "main": "dist/main.js",
   "files": [
@@ -15,17 +15,21 @@
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
+    "@brokerflow/api-contracts": "*",
     "@brokerflow/contracts": "*",
     "@brokerflow/observability": "*",
+    "@brokerflow/security": "*",
     "@koa/bodyparser": "^6.1.0",
     "@koa/router": "^15.7.1",
-    "jose": "^6.3.1",
-    "koa": "^3.3.0"
+    "ioredis": "^6.1.1",
+    "koa": "^3.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/koa": "^3.0.6",
     "@types/node": "^22.19.0",
     "@types/supertest": "^7.2.1",
+    "pino": "^10.4.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16"
   }

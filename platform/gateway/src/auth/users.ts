@@ -1,39 +1,45 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { hashPassword, verifyPassword, type TokenUser } from "@brokerflow/security";
 
-export const ROLES = ["coordinator", "compliance", "finance", "office_manager"] as const;
-export type Role = (typeof ROLES)[number];
+export type User = TokenUser;
+export type { Role } from "@brokerflow/security";
 
-export interface User {
-  id: string;
-  username: string;
-  name: string;
-  role: Role;
-}
+const user = (username: string, name: string, role: User["role"]): User => ({
+  id: `u-${username}`,
+  username,
+  name,
+  email: `${username}@brokerflow.example`,
+  role,
+});
 
-/** One demo user per SRS role. They share DEMO_USER_PASSWORD (dev/demo only). */
+/** One demo user per role. They share DEMO_USER_PASSWORD (development and demos only). */
 export const DEMO_USERS: readonly User[] = [
-  { id: "u-coordinator", username: "coordinator", name: "Casey Coordinator", role: "coordinator" },
-  { id: "u-compliance", username: "compliance", name: "Morgan Compliance", role: "compliance" },
-  { id: "u-finance", username: "finance", name: "Avery Finance", role: "finance" },
-  { id: "u-office", username: "office", name: "Jordan Office", role: "office_manager" },
+  user("coordinator", "Casey Coordinator", "coordinator"),
+  user("compliance", "Morgan Compliance", "compliance"),
+  user("finance", "Avery Finance", "finance"),
+  user("office", "Jordan Office", "office_manager"),
+  user("broker", "Taylor Broker", "managing_broker"),
+  user("agent", "Riley Agent", "agent"),
+  user("admin", "Quinn Admin", "admin"),
 ];
 
 export class UserDirectory {
-  private readonly salt = randomBytes(16);
-  private readonly hash: Buffer;
+  private readonly passwordHash: string;
 
   constructor(
     private readonly users: readonly User[],
     password: string,
   ) {
-    this.hash = scryptSync(password, this.salt, 32);
+    this.passwordHash = hashPassword(password);
   }
 
-  /** Returns the user when the password matches; compares hashes in constant time. */
+  /** The user when the password matches. The hash is checked even for unknown users, so timing does not reveal them. */
   authenticate(username: string, password: string): User | undefined {
-    const user = this.users.find((u) => u.username === username);
-    const candidate = scryptSync(password, this.salt, 32);
-    const ok = timingSafeEqual(candidate, this.hash);
-    return user && ok ? user : undefined;
+    const found = this.users.find((u) => u.username === username);
+    const ok = verifyPassword(password, this.passwordHash);
+    return found && ok ? found : undefined;
+  }
+
+  byId(id: string): User | undefined {
+    return this.users.find((u) => u.id === id);
   }
 }

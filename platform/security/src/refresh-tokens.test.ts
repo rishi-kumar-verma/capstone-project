@@ -41,7 +41,7 @@ describe("RefreshTokens", () => {
   test("reusing a rotated token revokes the whole family, including the newest token", async () => {
     const first = await tokens.issue("u-1");
     const second = await tokens.rotate(first);
-    await expect(tokens.rotate(first)).rejects.toBeInstanceOf(RefreshTokenReuse);
+    await expect(tokens.rotate(first)).rejects.toEqual(expect.objectContaining({ name: "RefreshTokenReuse", userId: "u-1" }));
     await expect(tokens.rotate(second.token)).rejects.toBeInstanceOf(InvalidRefreshToken);
   });
 
@@ -66,7 +66,7 @@ describe("RefreshTokens", () => {
   test("revoke ends the family", async () => {
     const first = await tokens.issue("u-1");
     const second = await tokens.rotate(first);
-    await tokens.revoke(second.token);
+    await expect(tokens.revoke(second.token)).resolves.toBe("u-1");
     await expect(tokens.rotate(second.token)).rejects.toBeInstanceOf(InvalidRefreshToken);
   });
 
