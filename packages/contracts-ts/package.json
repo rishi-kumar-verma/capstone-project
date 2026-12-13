@@ -1,0 +1,16 @@
+{
+  "name": "@brokerflow/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated Node/TypeScript Thrift code for BrokerFlow Nexus (DO NOT EDIT gen/).",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "gen"],
+  "scripts": {
+    "build": "node -e \"require('./index.js')\""
+  },
+  "dependencies": {
+    "@types/thrift": "^0.10.17",
+    "thrift": "0.25.0"
+  }
+}

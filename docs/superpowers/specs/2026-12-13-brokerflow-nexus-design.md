@@ -96,7 +96,7 @@ they build both in the `go.work` workspace and inside container builds without a
   the exceptions `NotFound`, `ValidationError` (with field errors), `Conflict`, and
   `service HealthService { HealthStatus health() }`.
 - Each domain service `extends common.HealthService`. Every business method takes `RequestContext`
-  as its first argument; services trust it because only the gateway can reach them.
+  as its first argument (named `rc`; `ctx` collides with Go's context parameter); services trust it because only the gateway can reach them.
 - `pnpm codegen` builds a pinned Thrift compiler image (`tools/thrift/Containerfile`, Apache Thrift
   **0.25.0** built from source) once, then runs it with Podman (falling back to Docker) to generate
   Go, Python and `js:node,es6,ts` code into `packages/contracts-*`.

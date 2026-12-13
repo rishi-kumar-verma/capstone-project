@@ -1,0 +1,9 @@
+{
+  "name": "@brokerflow/contracts-go",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated Go Thrift code for BrokerFlow Nexus (DO NOT EDIT gen/).",
+  "scripts": {
+    "build": "go build ./..."
+  }
+}
