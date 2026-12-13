@@ -19,5 +19,5 @@ ENV PATH=/app/.venv/bin:$PATH MIGRATIONS_DIR=/app/migrations PORT=9103 PYTHONUNB
 EXPOSE 9103
 USER 10001
 HEALTHCHECK --interval=10s --timeout=3s --retries=6 \
-  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/healthz', timeout=2)"]
+  CMD ["python", "-m", "brokerflow_observability.healthcheck"]
 CMD ["partner-python"]

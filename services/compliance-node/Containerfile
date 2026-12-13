@@ -24,5 +24,5 @@ ENV NODE_ENV=production PORT=9102 MIGRATIONS_DIR=/app/services/compliance-node/m
 EXPOSE 9102
 USER node
 HEALTHCHECK --interval=10s --timeout=3s --retries=6 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:9102/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["node", "/app/platform/observability/node/dist/healthcheck.js"]
 CMD ["node", "--import", "@brokerflow/observability/register", "services/compliance-node/dist/main.js"]

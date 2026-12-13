@@ -27,7 +27,9 @@ x-healthcheck-timing: &healthcheck-timing
 
 x-node-healthcheck: &node-healthcheck
   <<: *healthcheck-timing
-  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  # Scripts, not inline code: Podman 4's Docker API splits health-check arguments on spaces
+  # (tools/healthchecks.test.mjs). This one reads the container's PORT.
+  test: ["CMD", "node", "/app/platform/observability/node/dist/healthcheck.js"]
 
 x-domain-service: &domain-service
   restart: unless-stopped
@@ -232,7 +234,7 @@ services:
       DATABASE_URL: postgresql://partner:${PARTNER_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/healthz', timeout=2)"]
+      test: ["CMD", "python", "-m", "brokerflow_observability.healthcheck"]
 
   commission-node:
     <<: *domain-service
