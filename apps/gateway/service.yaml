@@ -1,0 +1,42 @@
+# Platform descriptor (see deploy/platform/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: gateway
+  owner: platform
+  tier: edge
+  description: APIv3 edge. HTTP+JSON to Thrift translation, AuthN/AuthZ, request ids, experiments, telemetry.
+spec:
+  image: brokerflow/gateway
+  language: node
+  port: 8081
+  protocol: http
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  env:
+    - PORT
+    - JWT_SECRET
+    - DEMO_USER_PASSWORD
+    - TOKEN_TTL_SECONDS
+    - SERVICE_TIMEOUT_MS
+    - EXPERIMENTS_JSON
+    - DEAL_ORCHESTRATOR_URL
+    - COMPLIANCE_DOCUMENTS_URL
+    - PARTNER_COORDINATION_URL
+    - COMMISSION_PAYOUT_URL
+    - AGENT_OFFICE_OPS_URL
+    - DD_SERVICE
+    - DD_ENV
+    - DD_VERSION
+    - DD_TRACE_ENABLED
+    - DD_AGENT_HOST
+  secrets: [JWT_SECRET, DEMO_USER_PASSWORD]
+  dependsOn: [deal-orchestrator, compliance-documents, partner-coordination, commission-payout, agent-office-ops]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes:
+    - path: /api/v3
+      public: true
+      description: APIv3 for partners and API testing; the web app reaches it through the BFF.

@@ -1,0 +1,29 @@
+# Platform descriptor (see deploy/platform/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: partner-coordination
+  owner: partners
+  tier: domain
+  description: Partner assignment, callback simulation, SLA monitoring, retries and idempotency.
+spec:
+  image: brokerflow/partner-coordination
+  language: python
+  port: 9103
+  protocol: thrift-http
+  thrift:
+    service: PartnerService
+    idl: idl/partner.thrift
+    path: /thrift
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  datastore:
+    kind: postgres
+    schema: partner
+  env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
+  secrets: [DATABASE_URL]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes: []

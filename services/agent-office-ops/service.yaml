@@ -1,0 +1,29 @@
+# Platform descriptor (see deploy/platform/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: agent-office-ops
+  owner: office-ops
+  tier: domain
+  description: Agent onboarding, license tracking, office setup and operational reports.
+spec:
+  image: brokerflow/agent-office-ops
+  language: go
+  port: 9105
+  protocol: thrift-http
+  thrift:
+    service: AgentOpsService
+    idl: idl/agentops.thrift
+    path: /thrift
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  datastore:
+    kind: postgres
+    schema: agentops
+  env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
+  secrets: [DATABASE_URL]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes: []

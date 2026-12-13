@@ -5,7 +5,7 @@
   "description": "Shared Go service bootstrap: Thrift-over-HTTP server, health, logging, tracing, Postgres.",
   "scripts": {
     "build": "go build ./...",
-    "lint": "go vet ./...",
+    "lint": "go vet ./... && node ../../tools/gofmt-check.mjs",
     "test": "go test -coverprofile=coverage.out ./... && node ../../tools/go-coverage-gate.mjs coverage.out 70"
   }
 }

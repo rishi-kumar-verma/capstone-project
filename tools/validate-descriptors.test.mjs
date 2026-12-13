@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { findDescriptors, validateAll, validateDescriptor } from "./validate-descriptors.mjs";
+
+const valid = {
+  apiVersion: "brokerflow.platform/v1",
+  kind: "ServiceDescriptor",
+  metadata: { name: "deal-orchestrator", owner: "deals", tier: "domain" },
+  spec: {
+    image: "brokerflow/deal-orchestrator",
+    language: "go",
+    port: 9101,
+    protocol: "thrift-http",
+    thrift: { service: "DealService", idl: "idl/deal.thrift" },
+    health: { liveness: "/healthz", readiness: "/readyz" },
+    datastore: { kind: "postgres", schema: "deal" },
+    env: ["DATABASE_URL"],
+    secrets: ["DATABASE_URL"],
+    resources: { cpu: "250m", memory: "256Mi" },
+    routes: [],
+  },
+};
+
+const clone = () => structuredClone(valid);
+
+describe("validateDescriptor", () => {
+  it("accepts a complete descriptor", () => {
+    assert.deepEqual(validateDescriptor(valid), []);
+  });
+
+  it("rejects a descriptor without spec.port", () => {
+    const doc = clone();
+    delete doc.spec.port;
+    assert.match(validateDescriptor(doc).join("\n"), /port/);
+  });
+
+  it("requires thrift details for thrift-http services", () => {
+    const doc = clone();
+    delete doc.spec.thrift;
+    assert.match(validateDescriptor(doc).join("\n"), /thrift/);
+  });
+
+  it("requires secrets to be declared env vars", () => {
+    const doc = clone();
+    doc.spec.secrets = ["JWT_SECRET"];
+    assert.match(validateDescriptor(doc).join("\n"), /JWT_SECRET/);
+  });
+
+  it("rejects unknown fields and bad resource units", () => {
+    const doc = clone();
+    doc.spec.replicas = 3;
+    doc.spec.resources.memory = "256MB";
+    const errors = validateDescriptor(doc).join("\n");
+    assert.match(errors, /replicas/);
+    assert.match(errors, /memory/);
+  });
+});
+
+describe("committed descriptors", () => {
+  it("finds one per service and app, and all pass", () => {
+    const files = findDescriptors();
+    assert.equal(files.length, 7);
+    assert.deepEqual(validateAll(files), []);
+  });
+
+  it("flags duplicate ports and names that do not match the folder", () => {
+    const docs = [
+      { file: "services/a/service.yaml", doc: { ...clone(), metadata: { ...valid.metadata, name: "a" } } },
+      { file: "services/b/service.yaml", doc: { ...clone(), metadata: { ...valid.metadata, name: "not-b" } } },
+    ];
+    const errors = validateAll([], docs).join("\n");
+    assert.match(errors, /port 9101 is also used/);
+    assert.match(errors, /must match its folder/);
+  });
+});
