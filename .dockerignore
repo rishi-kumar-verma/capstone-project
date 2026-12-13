@@ -10,5 +10,5 @@
 **/.pytest_cache
 **/.ruff_cache
 deploy/podman/.env
-e2e/cypress/screenshots
-e2e/cypress/videos
+tests/cypress/cypress/screenshots
+tests/cypress/cypress/videos

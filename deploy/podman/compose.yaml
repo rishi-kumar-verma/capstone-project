@@ -1,5 +1,5 @@
 # BrokerFlow Nexus local stack. Run from the repo root:
-#   pnpm stack:up      (podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build --wait)
+#   npm run stack:up      (podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build --wait)
 # Works with `docker compose` too. Host ports bind to 127.0.0.1 only (override in .env):
 #   BFF_PORT 8080 (web app), GATEWAY_PORT 8081 (APIv3), POSTGRES_PORT 55432.
 name: brokerflow
@@ -33,7 +33,7 @@ services:
     environment:
       POSTGRES_DB: brokerflow
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run pnpm stack:env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run npm run stack:env first}
       DEAL_DB_PASSWORD: ${DEAL_DB_PASSWORD:?}
       COMPLIANCE_DB_PASSWORD: ${COMPLIANCE_DB_PASSWORD:?}
       PARTNER_DB_PASSWORD: ${PARTNER_DB_PASSWORD:?}
@@ -49,71 +49,71 @@ services:
       timeout: 3s
       retries: 20
 
-  deal-orchestrator:
+  transaction-go:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/deal-orchestrator/Containerfile
-    image: localhost/brokerflow/deal-orchestrator:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/transaction-go/Containerfile
+    image: localhost/brokerflow/transaction-go:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *datadog-env
-      DD_SERVICE: deal-orchestrator
+      DD_SERVICE: transaction-go
       DATABASE_URL: postgresql://deal:${DEAL_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "/service", "healthcheck"]
 
-  compliance-documents:
+  compliance-python-legacy:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/compliance-documents/Containerfile
-    image: localhost/brokerflow/compliance-documents:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/compliance-python-legacy/Containerfile
+    image: localhost/brokerflow/compliance-python-legacy:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *datadog-env
-      DD_SERVICE: compliance-documents
+      DD_SERVICE: compliance-python-legacy
       DATABASE_URL: postgresql://compliance:${COMPLIANCE_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9102/healthz', timeout=2)"]
 
-  partner-coordination:
+  partner-python:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/partner-coordination/Containerfile
-    image: localhost/brokerflow/partner-coordination:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/partner-python/Containerfile
+    image: localhost/brokerflow/partner-python:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *datadog-env
-      DD_SERVICE: partner-coordination
+      DD_SERVICE: partner-python
       DATABASE_URL: postgresql://partner:${PARTNER_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/healthz', timeout=2)"]
 
-  commission-payout:
+  commission-node:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/commission-payout/Containerfile
-    image: localhost/brokerflow/commission-payout:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/commission-node/Containerfile
+    image: localhost/brokerflow/commission-node:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *datadog-env
-      DD_SERVICE: commission-payout
+      DD_SERVICE: commission-node
       DATABASE_URL: postgresql://commission:${COMMISSION_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9104/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
-  agent-office-ops:
+  backoffice-go:
     <<: *domain-service
     build:
       context: ../..
-      dockerfile: services/agent-office-ops/Containerfile
-    image: localhost/brokerflow/agent-office-ops:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: services/backoffice-go/Containerfile
+    image: localhost/brokerflow/backoffice-go:${BROKERFLOW_VERSION:-0.1.0}
     environment:
       <<: *datadog-env
-      DD_SERVICE: agent-office-ops
+      DD_SERVICE: backoffice-go
       DATABASE_URL: postgresql://agentops:${AGENTOPS_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
     healthcheck:
       <<: *healthcheck-timing
@@ -122,41 +122,41 @@ services:
   gateway:
     build:
       context: ../..
-      dockerfile: apps/gateway/Containerfile
+      dockerfile: platform/gateway/Containerfile
     image: localhost/brokerflow/gateway:${BROKERFLOW_VERSION:-0.1.0}
     restart: unless-stopped
     environment:
       <<: *datadog-env
       DD_SERVICE: gateway
-      JWT_SECRET: ${JWT_SECRET:?run pnpm stack:env first}
-      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?run pnpm stack:env first}
+      JWT_SECRET: ${JWT_SECRET:?run npm run stack:env first}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?run npm run stack:env first}
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8081}:8081"
     depends_on:
-      deal-orchestrator:
+      transaction-go:
         condition: service_healthy
-      compliance-documents:
+      compliance-python-legacy:
         condition: service_started
-      partner-coordination:
+      partner-python:
         condition: service_started
-      commission-payout:
+      commission-node:
         condition: service_started
-      agent-office-ops:
+      backoffice-go:
         condition: service_started
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
-  bff:
+  web-server:
     build:
       context: ../..
-      dockerfile: apps/bff/Containerfile
-    image: localhost/brokerflow/bff:${BROKERFLOW_VERSION:-0.1.0}
+      dockerfile: apps/web-server/Containerfile
+    image: localhost/brokerflow/web-server:${BROKERFLOW_VERSION:-0.1.0}
     restart: unless-stopped
     environment:
       <<: *datadog-env
-      DD_SERVICE: bff
-      SESSION_SECRET: ${SESSION_SECRET:?run pnpm stack:env first}
+      DD_SERVICE: web-server
+      SESSION_SECRET: ${SESSION_SECRET:?run npm run stack:env first}
       GATEWAY_URL: http://gateway:8081
       COOKIE_SECURE: "false"
     ports:

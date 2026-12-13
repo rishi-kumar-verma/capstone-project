@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brokerflow.local/schemas/service-descriptor.schema.json",
+  "title": "BrokerFlow service descriptor",
+  "description": "Platform-neutral description of one deployable unit. A Nimbus/AppDomain adapter maps it to the real manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "brokerflow.platform/v1" },
+    "kind": { "const": "ServiceDescriptor" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "tier"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+        "owner": { "type": "string", "minLength": 1 },
+        "tier": { "enum": ["web", "edge", "domain"] },
+        "description": { "type": "string" }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "language", "port", "protocol", "health", "env", "resources", "routes"],
+      "properties": {
+        "image": { "type": "string", "pattern": "^[a-z0-9]+([./-][a-z0-9]+)*$" },
+        "language": { "enum": ["go", "python", "node"] },
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+        "protocol": { "enum": ["thrift-http", "http"] },
+        "thrift": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["service", "idl"],
+          "properties": {
+            "service": { "type": "string", "pattern": "^[A-Z][A-Za-z]+$" },
+            "idl": { "type": "string", "pattern": "^contracts/thrift/[a-z]+\\.thrift$" },
+            "path": { "type": "string", "default": "/thrift" }
+          }
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["liveness", "readiness"],
+          "properties": {
+            "liveness": { "type": "string", "pattern": "^/" },
+            "readiness": { "type": "string", "pattern": "^/" }
+          }
+        },
+        "datastore": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "schema"],
+          "properties": {
+            "kind": { "const": "postgres" },
+            "schema": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          }
+        },
+        "env": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+        },
+        "secrets": {
+          "description": "Env vars that hold secrets; each must also be listed in env.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cpu", "memory"],
+          "properties": {
+            "cpu": { "type": "string", "pattern": "^[0-9]+m$" },
+            "memory": { "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" }
+          }
+        },
+        "routes": {
+          "description": "AppDomain-style routes exposed outside the cluster. Only web and edge units declare any.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "public"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^/" },
+              "public": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "protocol": { "const": "thrift-http" } } },
+      "then": { "required": ["thrift", "datastore"] }
+    }
+  }
+}

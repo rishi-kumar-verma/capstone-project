@@ -4,7 +4,7 @@ How to run, check and reset the local stack defined in `deploy/podman/compose.ya
 
 ## Prerequisites
 
-- Node.js 22+ and pnpm 10 (`corepack enable` gives you the pinned pnpm).
+- Node.js 22+ with npm 10.
 - Podman 5 with a running machine. On Windows and macOS:
   `podman machine init` once, then `podman machine start`.
 - A compose provider for `podman compose`: Docker Compose v2+ or `podman-compose`.
@@ -16,13 +16,13 @@ themselves.
 ## First run
 
 ```sh
-pnpm install
-pnpm stack:up
+npm install
+npm run stack:up
 ```
 
-`pnpm stack:up` does two things:
+`npm run stack:up` does two things:
 
-1. `pnpm stack:env` creates `deploy/podman/.env` from `.env.example` and fills every password and
+1. `npm run stack:env` creates `deploy/podman/.env` from `.env.example` and fills every password and
    secret with a random value. An existing `.env` is never changed. The file is git-ignored.
 2. It runs `podman compose ... up -d --build --wait`, which builds eight images, starts them and
    returns once every container reports healthy (or fails after 7 minutes).
@@ -55,22 +55,22 @@ in `deploy/podman/.env`.
 
 | Command | Effect |
 |---|---|
-| `pnpm stack:ps` | Containers and their health |
-| `pnpm stack:logs` | Follow all logs (JSON lines with `request_id`) |
-| `pnpm stack:up` | Rebuild what changed and restart it |
-| `pnpm stack:down` | Stop and remove containers; keeps the database volume |
-| `pnpm stack:reset` | Also deletes the database volume, so Postgres re-runs `init.sh` on next start |
+| `npm run stack:ps` | Containers and their health |
+| `npm run stack:logs` | Follow all logs (JSON lines with `request_id`) |
+| `npm run stack:up` | Rebuild what changed and restart it |
+| `npm run stack:down` | Stop and remove containers; keeps the database volume |
+| `npm run stack:reset` | Also deletes the database volume, so Postgres re-runs `init.sh` on next start |
 
 To rebuild one service only:
 
 ```sh
-podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build deal-orchestrator
+podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build transaction-go
 ```
 
 ## Checking it works
 
 ```sh
-pnpm stack:ps                                   # every container "healthy"
+npm run stack:ps                                   # every container "healthy"
 curl -s http://127.0.0.1:8081/healthz          # {"status":"ok"}
 ```
 
@@ -84,7 +84,7 @@ schema per service (`deal`, `compliance`, `partner`, `commission`, `agentops`). 
 has `search_path` set to it, and `PUBLIC` loses its default rights. Each service runs its own
 migrations at startup.
 
-If you change any `*_DB_PASSWORD` in `.env` after the first start, run `pnpm stack:reset`; the
+If you change any `*_DB_PASSWORD` in `.env` after the first start, run `npm run stack:reset`; the
 roles are only created on an empty volume.
 
 ## Datadog
@@ -93,7 +93,7 @@ Tracing is wired into every service but off by default. To send traces:
 
 1. Set `DD_API_KEY` (and `DD_SITE` if you are not on `datadoghq.com`) in `deploy/podman/.env`.
 2. Set `DD_TRACE_ENABLED=true`.
-3. `pnpm stack:up:datadog`, which adds the `datadog-agent` container (profile `datadog`).
+3. `npm run stack:up:datadog`, which adds the `datadog-agent` container (profile `datadog`).
 
 Services are tagged with `DD_SERVICE`, `DD_ENV` and `DD_VERSION`. Collecting container logs in the
 agent requires mounting the Podman socket into it and is not set up here.
@@ -102,10 +102,10 @@ agent requires mounting the Podman socket into it and is not set up here.
 
 | Symptom | Fix |
 |---|---|
-| `run pnpm stack:env first` | `.env` is missing or a secret is empty. Run `pnpm stack:env`, or fill the value. |
+| `run npm run stack:env first` | `.env` is missing or a secret is empty. Run `npm run stack:env`, or fill the value. |
 | `Cannot connect to Podman` | `podman machine start` |
-| Port 8080, 8081 or 55432 already in use | Set `BFF_PORT`, `GATEWAY_PORT` or `POSTGRES_PORT` in `.env`, then `pnpm stack:up`. |
+| Port 8080, 8081 or 55432 already in use | Set `BFF_PORT`, `GATEWAY_PORT` or `POSTGRES_PORT` in `.env`, then `npm run stack:up`. |
 | The page at `localhost:8080` is some other app | Another program listens on `[::]:8080`. Use http://127.0.0.1:8080 or change `BFF_PORT`. |
 | A service keeps restarting | `podman logs brokerflow-<service>-1`. It waits 60 s for Postgres and exits on failed migrations. |
-| Sign-in fails with the right password | `.env` changed after the gateway started: `pnpm stack:up` again. |
-| `password authentication failed` in service logs | A DB password changed after the first start: `pnpm stack:reset`, then `pnpm stack:up`. |
+| Sign-in fails with the right password | `.env` changed after the gateway started: `npm run stack:up` again. |
+| `password authentication failed` in service logs | A DB password changed after the first start: `npm run stack:reset`, then `npm run stack:up`. |

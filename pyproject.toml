@@ -1,10 +1,10 @@
 # uv workspace root (virtual: not a package itself).
 [tool.uv.workspace]
 members = [
-  "packages/contracts-py",
-  "packages/platform-py",
-  "services/compliance-documents",
-  "services/partner-coordination",
+  "contracts/python",
+  "platform/observability/python",
+  "services/compliance-python-legacy",
+  "services/partner-python",
 ]
 
 [dependency-groups]
@@ -18,7 +18,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["packages/contracts-py/src"]
+extend-exclude = ["contracts/python/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
@@ -26,7 +26,7 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.ruff.lint.isort]
 known-first-party = [
   "brokerflow_contracts",
-  "brokerflow_platform",
+  "brokerflow_observability",
   "compliance_documents",
   "partner_coordination",
 ]

@@ -1,0 +1,29 @@
+# Platform descriptor (see deploy/descriptors/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: commission-node
+  owner: finance
+  tier: domain
+  description: Commission plans, split/cap/deduction engine, approvals, payout instruction mock.
+spec:
+  image: brokerflow/commission-node
+  language: node
+  port: 9104
+  protocol: thrift-http
+  thrift:
+    service: CommissionService
+    idl: contracts/thrift/commission.thrift
+    path: /thrift
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  datastore:
+    kind: postgres
+    schema: commission
+  env: [PORT, DATABASE_URL, DD_SERVICE, DD_ENV, DD_VERSION, DD_TRACE_ENABLED, DD_AGENT_HOST]
+  secrets: [DATABASE_URL]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes: []

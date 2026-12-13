@@ -1,0 +1,24 @@
+# Build context: repository root.  podman build -f services/compliance-python-legacy/Containerfile .
+FROM ghcr.io/astral-sh/uv:0.13.15-python3.12-trixie-slim AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+# every workspace member must be present for uv to read the lockfile
+COPY contracts/python contracts/python
+COPY platform/observability/python platform/observability/python
+COPY services/compliance-python-legacy services/compliance-python-legacy
+COPY services/partner-python services/partner-python
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-editable --package compliance-python-legacy --extra datadog
+
+FROM docker.io/library/python:3.12-slim-trixie
+# A named account: yoyo-migrations records the OS user that applied each migration.
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+COPY --from=build /app/.venv /app/.venv
+COPY services/compliance-python-legacy/migrations /app/migrations
+ENV PATH=/app/.venv/bin:$PATH MIGRATIONS_DIR=/app/migrations PORT=9102 PYTHONUNBUFFERED=1
+EXPOSE 9102
+USER 10001
+HEALTHCHECK --interval=10s --timeout=3s --retries=6 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9102/healthz', timeout=2)"]
+CMD ["compliance-python-legacy"]

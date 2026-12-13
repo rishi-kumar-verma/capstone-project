@@ -1,0 +1,37 @@
+{
+  "name": "@brokerflow/observability",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared Node service bootstrap: Thrift-over-HTTP for Koa, Thrift clients, health, logging, tracing, Postgres.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./tracing": { "types": "./dist/tracing.d.ts", "default": "./dist/tracing.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src && tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@brokerflow/contracts": "*",
+    "@koa/router": "^15.7.1",
+    "dd-trace": "^6.28.0",
+    "koa": "^3.3.0",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "thrift": "0.25.0"
+  },
+  "devDependencies": {
+    "@types/koa": "^3.0.6",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.23.1",
+    "@types/thrift": "^0.10.17",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

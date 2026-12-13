@@ -1,0 +1,32 @@
+{
+  "name": "@brokerflow/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "APIv3-style edge gateway: HTTP+JSON to Thrift, AuthN/AuthZ, telemetry, experiments.",
+  "type": "module",
+  "main": "dist/main.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/main.ts",
+    "lint": "eslint src && tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@brokerflow/contracts": "*",
+    "@brokerflow/observability": "*",
+    "@koa/bodyparser": "^6.1.0",
+    "@koa/router": "^15.7.1",
+    "jose": "^6.3.1",
+    "koa": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/koa": "^3.0.6",
+    "@types/node": "^22.19.0",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

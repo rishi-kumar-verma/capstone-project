@@ -37,11 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          cache: npm
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
@@ -53,29 +52,29 @@ jobs:
 
       - name: Install
         run: |
-          pnpm install --frozen-lockfile
+          npm ci
           uv sync --all-packages --frozen
           uv lock --check
 
       - name: Generated contracts match the IDL
         run: |
-          pnpm codegen
-          git diff --exit-code -- packages/contracts-go packages/contracts-py packages/contracts-ts \
-            || (echo "::error::Generated code is stale. Run 'pnpm codegen' and commit the result." && exit 1)
+          npm run codegen
+          git diff --exit-code -- contracts/go contracts/python contracts/node \
+            || (echo "::error::Generated code is stale. Run 'npm run codegen' and commit the result." && exit 1)
 
       - name: Lint and typecheck
-        run: pnpm lint
+        run: npm run lint
 
       - name: Service descriptors
         run: |
-          pnpm validate:descriptors
-          pnpm test:tools
+          npm run validate:descriptors
+          npm run test:tools
 
       - name: Unit and integration tests (70% line coverage gate)
-        run: pnpm test
+        run: npm run test
 
       - name: Build
-        run: pnpm build
+        run: npm run build
 
   e2e:
     name: stack + cypress
@@ -90,16 +89,15 @@ jobs:
       COMPOSE: docker compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          cache: npm
 
       - name: Install
         run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter @brokerflow/e2e exec cypress install
+          npm ci
+          npm exec -w @brokerflow/tests-cypress -- cypress install
 
       - name: Start Podman API
         run: |
@@ -110,11 +108,11 @@ jobs:
 
       - name: Start the stack
         run: |
-          pnpm stack:env
+          npm run stack:env
           $COMPOSE up -d --build --wait --wait-timeout 420
 
       - name: Cypress
-        run: pnpm --filter @brokerflow/e2e run e2e
+        run: npm run e2e -w @brokerflow/tests-cypress
 
       - name: Stack logs
         if: failure()
@@ -127,7 +125,7 @@ jobs:
           name: e2e-failure
           path: |
             stack.log
-            e2e/cypress/screenshots
+            tests/cypress/cypress/screenshots
           if-no-files-found: ignore
 
       - name: Stop the stack

@@ -9,7 +9,7 @@ export default tseslint.config(
       "**/gen/**",
       "**/node_modules/**",
       "**/.venv/**",
-      "packages/contracts-ts/**",
+      "contracts/node/**",
     ],
   },
   js.configs.recommended,

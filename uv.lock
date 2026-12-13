@@ -11,9 +11,9 @@ resolution-markers = [
 [manifest]
 members = [
     "brokerflow-contracts",
-    "brokerflow-platform",
-    "compliance-documents",
-    "partner-coordination",
+    "brokerflow-observability",
+    "compliance-python-legacy",
+    "partner-python",
 ]
 
 [manifest.dependency-groups]
@@ -40,7 +40,7 @@ wheels = [
 [[package]]
 name = "brokerflow-contracts"
 version = "0.1.0"
-source = { editable = "packages/contracts-py" }
+source = { editable = "contracts/python" }
 dependencies = [
     { name = "thrift" },
 ]
@@ -49,9 +49,9 @@ dependencies = [
 requires-dist = [{ name = "thrift", specifier = "==0.25.0" }]
 
 [[package]]
-name = "brokerflow-platform"
+name = "brokerflow-observability"
 version = "0.1.0"
-source = { editable = "packages/platform-py" }
+source = { editable = "platform/observability/python" }
 dependencies = [
     { name = "brokerflow-contracts" },
     { name = "psycopg", extra = ["binary"] },
@@ -67,7 +67,7 @@ datadog = [
 
 [package.metadata]
 requires-dist = [
-    { name = "brokerflow-contracts", editable = "packages/contracts-py" },
+    { name = "brokerflow-contracts", editable = "contracts/python" },
     { name = "ddtrace", marker = "extra == 'datadog'", specifier = ">=3.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "starlette", specifier = ">=0.46" },
@@ -104,24 +104,24 @@ wheels = [
 ]
 
 [[package]]
-name = "compliance-documents"
+name = "compliance-python-legacy"
 version = "0.1.0"
-source = { editable = "services/compliance-documents" }
+source = { editable = "services/compliance-python-legacy" }
 dependencies = [
     { name = "brokerflow-contracts" },
-    { name = "brokerflow-platform" },
+    { name = "brokerflow-observability" },
 ]
 
 [package.optional-dependencies]
 datadog = [
-    { name = "brokerflow-platform", extra = ["datadog"] },
+    { name = "brokerflow-observability", extra = ["datadog"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "brokerflow-contracts", editable = "packages/contracts-py" },
-    { name = "brokerflow-platform", editable = "packages/platform-py" },
-    { name = "brokerflow-platform", extras = ["datadog"], marker = "extra == 'datadog'", editable = "packages/platform-py" },
+    { name = "brokerflow-contracts", editable = "contracts/python" },
+    { name = "brokerflow-observability", editable = "platform/observability/python" },
+    { name = "brokerflow-observability", extras = ["datadog"], marker = "extra == 'datadog'", editable = "platform/observability/python" },
 ]
 provides-extras = ["datadog"]
 
@@ -412,24 +412,24 @@ wheels = [
 ]
 
 [[package]]
-name = "partner-coordination"
+name = "partner-python"
 version = "0.1.0"
-source = { editable = "services/partner-coordination" }
+source = { editable = "services/partner-python" }
 dependencies = [
     { name = "brokerflow-contracts" },
-    { name = "brokerflow-platform" },
+    { name = "brokerflow-observability" },
 ]
 
 [package.optional-dependencies]
 datadog = [
-    { name = "brokerflow-platform", extra = ["datadog"] },
+    { name = "brokerflow-observability", extra = ["datadog"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "brokerflow-contracts", editable = "packages/contracts-py" },
-    { name = "brokerflow-platform", editable = "packages/platform-py" },
-    { name = "brokerflow-platform", extras = ["datadog"], marker = "extra == 'datadog'", editable = "packages/platform-py" },
+    { name = "brokerflow-contracts", editable = "contracts/python" },
+    { name = "brokerflow-observability", editable = "platform/observability/python" },
+    { name = "brokerflow-observability", extras = ["datadog"], marker = "extra == 'datadog'", editable = "platform/observability/python" },
 ]
 provides-extras = ["datadog"]
 

@@ -1,0 +1,27 @@
+[project]
+name = "compliance-python-legacy"
+version = "0.1.0"
+description = "Compliance & Documents (Python): checklist rules, document metadata/versioning, review workflow, audit trail, e-sign mock."
+requires-python = ">=3.12"
+dependencies = ["brokerflow-observability", "brokerflow-contracts"]
+
+[project.optional-dependencies]
+datadog = ["brokerflow-observability[datadog]"]
+
+[project.scripts]
+compliance-python-legacy = "compliance_documents.main:main"
+
+[tool.uv.sources]
+brokerflow-observability = { workspace = true }
+brokerflow-contracts = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/compliance_documents"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=compliance_documents --cov-report=term-missing --cov-fail-under=70"
+testpaths = ["tests"]
