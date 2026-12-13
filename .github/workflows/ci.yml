@@ -155,7 +155,19 @@ jobs:
 
       - name: Stack logs
         if: failure()
-        run: $COMPOSE logs --no-color > stack.log; $COMPOSE ps -a
+        run: |
+          $COMPOSE logs --no-color > stack.log
+          $COMPOSE ps -a
+          # In the job log too: the health-check results and last lines of every container that is not healthy.
+          for id in $($COMPOSE ps -a -q); do
+            name=$(docker inspect -f '{{.Name}}' "$id")
+            health=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")
+            [ "$health" = healthy ] && continue
+            echo "::group::$name ($health)"
+            docker inspect -f '{{if .State.Health}}{{json .State.Health.Log}}{{end}}' "$id"
+            docker logs --tail 80 "$id" 2>&1
+            echo "::endgroup::"
+          done
 
       - name: Upload failure artifacts
         if: failure()
