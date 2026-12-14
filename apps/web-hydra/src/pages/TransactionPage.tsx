@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { api, ApiError, errorMessage, type TransactionView } from "../api";
+import { ActivitySection } from "../components/ActivitySection";
 import { Timeline } from "../components/Timeline";
 import { ButtonLink, Card, Chip, EmptyState, noticeClass, PageHeader } from "../components/ui";
 import { formatDate, PARTY_ROLES, plural, TRANSACTION_STATUSES } from "../format";
@@ -14,6 +15,9 @@ function attention(transaction: TransactionView["transaction"]): string {
   return [overdue ? `${overdue} overdue` : "", atRisk ? `${atRisk} at risk` : ""].filter(Boolean).join(", ");
 }
 
+/** The relay delivers within about a second (ADR-009): Activity reloads once, this long after the user's own change. */
+export const ACTIVITY_RELOAD_MS = 2000;
+
 export function TransactionPage() {
   const { id = "" } = useParams();
   const mayComplete = useSession((s) => s.permissions["milestone:complete"] !== undefined);
@@ -21,6 +25,9 @@ export function TransactionPage() {
   const [loadError, setLoadError] = useState<Error>();
   const [actionError, setActionError] = useState<string>();
   const [notice, setNotice] = useState("");
+  const [activityKey, setActivityKey] = useState(0);
+  const reloadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(reloadTimer.current), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +71,8 @@ export function TransactionPage() {
       setView((v) => (v ? { ...v, transaction: updated } : v));
       const title = updated.milestones.find((m) => m.id === milestoneId)?.title ?? "Milestone";
       setNotice(`${title} marked done`);
+      clearTimeout(reloadTimer.current);
+      reloadTimer.current = setTimeout(() => setActivityKey((key) => key + 1), ACTIVITY_RELOAD_MS);
     } catch (err) {
       setActionError(errorMessage(err));
     }
@@ -138,6 +147,10 @@ export function TransactionPage() {
             </ul>
           </Card>
         </section>
+      </div>
+
+      <div className="mt-5">
+        <ActivitySection transactionId={transaction.id} reloadKey={activityKey} />
       </div>
     </>
   );

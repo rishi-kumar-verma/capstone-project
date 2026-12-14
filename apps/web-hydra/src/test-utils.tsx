@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
-import type { Milestone, Permissions, SessionView, Transaction, User } from "./api";
+import type { AuditEntry, Milestone, Permissions, SessionView, Transaction, User } from "./api";
 import { useSession } from "./store/session";
 
 export interface MockResponse {
@@ -37,9 +37,10 @@ export function renderAt(ui: ReactElement, path = "/") {
 // Mirrors platform/security/src/permissions.json for the roles the tests use.
 const PERMISSIONS: Record<string, Permissions> = {
   coordinator: { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all" },
+  compliance: { "transaction:read": "all", "audit:read": "all" },
   finance: { "transaction:read": "all" },
   agent: { "transaction:read": "own", "transaction:create": "own" },
-  admin: { "transaction:read": "all", "system:health": "all" },
+  admin: { "transaction:read": "all", "system:health": "all", "audit:read": "all" },
 };
 
 const person = (username: string, name: string, role: User["role"]): User => ({
@@ -54,6 +55,24 @@ export const coordinator = person("coordinator", "Casey Coordinator", "coordinat
 export const finance = person("finance", "Avery Finance", "finance");
 export const agent = person("agent", "Riley Agent", "agent");
 export const admin = person("admin", "Quinn Admin", "admin");
+export const compliance = person("compliance", "Morgan Compliance", "compliance");
+
+export function auditEntry(over: Partial<AuditEntry> = {}): AuditEntry {
+  return {
+    eventId: "e-1",
+    occurredAt: "2026-12-13T12:00:00.000Z",
+    source: "transaction-go",
+    actorId: "u-coordinator",
+    actorName: "Casey Coordinator",
+    role: "coordinator",
+    action: "milestone.complete",
+    resourceType: "transaction",
+    resourceId: "d-1",
+    outcome: "success",
+    details: { milestoneId: "m-1", milestone: "Home inspection" },
+    ...over,
+  };
+}
 export const flags = { transactionTimeline: true, systemStatusPage: true, milestoneEvidence: true };
 
 /** GET /bff/session body for a user. */
