@@ -12,6 +12,7 @@ import {
   requireEnv,
   waitForDatabase,
 } from "@brokerflow/observability";
+import { AuditStore } from "./audit-store.js";
 import { createHandler, SERVICE_NAME } from "./service.js";
 import { createDocumentStorage, storageOptionsFromEnv } from "./storage.js";
 
@@ -35,7 +36,7 @@ const checks = {
   documents: () => storage.check(),
 };
 const app = createServiceApp({
-  processor: new ComplianceService.Processor(createHandler(version, checks)),
+  processor: new ComplianceService.Processor(createHandler(version, checks, new AuditStore(pool))),
   ready: allReady(checks),
   logger,
 });
