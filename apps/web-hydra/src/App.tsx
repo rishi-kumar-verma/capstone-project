@@ -6,9 +6,11 @@ import { ButtonLink, EmptyState } from "./components/ui";
 import { AgentPage } from "./pages/AgentPage";
 import { AgentsPage } from "./pages/AgentsPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
+import { ListingsPage } from "./pages/ListingsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { OnboardAgentPage } from "./pages/OnboardAgentPage";
+import { RegisterPropertyPage } from "./pages/RegisterPropertyPage";
 import { SystemPage } from "./pages/SystemPage";
 import { TransactionPage } from "./pages/TransactionPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
@@ -112,6 +114,22 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="agent:read" message="Your role can't see agents.">
               <AgentPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/listings"
+          element={
+            <RequirePermission permission="listing:read" message="Your role can't see listings.">
+              <ListingsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/listings/new"
+          element={
+            <RequirePermission permission="listing:write" message="Your role can't register properties.">
+              <RegisterPropertyPage />
             </RequirePermission>
           }
         />
