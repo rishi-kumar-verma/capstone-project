@@ -25,8 +25,15 @@ const column = createColumnHelper<typeof features, AuditEntry>();
 const NO_ROWS: AuditEntry[] = [];
 
 function Resource({ entry }: { entry: AuditEntry }) {
-  if (entry.resourceType === "transaction" && entry.resourceId) {
-    return <Link to={`/transactions/${entry.resourceId}`}>{entry.details.address ?? `Transaction ${entry.resourceId.slice(0, 8)}`}</Link>;
+  const id = entry.resourceId;
+  if (entry.resourceType === "transaction" && id) {
+    return <Link to={`/transactions/${id}`}>{entry.details.address ?? `Transaction ${id.slice(0, 8)}`}</Link>;
+  }
+  if (entry.resourceType === "listing" && id) {
+    return <Link to={`/listings/${id}`}>{entry.details.address ?? `Listing ${id.slice(0, 8)}`}</Link>;
+  }
+  if (entry.resourceType === "agent" && id) {
+    return <Link to={`/agents/${id}`}>{entry.details.name ?? `Agent ${id.slice(0, 8)}`}</Link>;
   }
   return <span>{entry.resourceType}</span>;
 }

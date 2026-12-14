@@ -10,6 +10,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api, errorMessage, type Milestone, type Transaction, type TransactionPage } from "../api";
+import { ReadyToOpen } from "../components/ReadyToOpen";
 import { Button, ButtonLink, Card, Chip, inputClass, labelClass, noticeClass, PageHeader } from "../components/ui";
 import { formatDate, TRANSACTION_STATUSES } from "../format";
 import { useSession } from "../store/session";
@@ -162,6 +163,7 @@ export function TransactionsPage() {
           )
         }
       />
+      {canCreate && <ReadyToOpen />}
 
       <form role="search" onSubmit={apply} className="mb-4 flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1 sm:max-w-sm">

@@ -11,6 +11,7 @@ import { ListingsPage } from "./pages/ListingsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { OnboardAgentPage } from "./pages/OnboardAgentPage";
+import { OpenTransactionPage } from "./pages/OpenTransactionPage";
 import { RegisterPropertyPage } from "./pages/RegisterPropertyPage";
 import { SystemPage } from "./pages/SystemPage";
 import { TransactionPage } from "./pages/TransactionPage";
@@ -139,6 +140,14 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="listing:read" message="Your role can't see listings.">
               <ListingPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/offers/:id/open"
+          element={
+            <RequirePermission permission="transaction:create" message="Your role can't open new transactions.">
+              <OpenTransactionPage />
             </RequirePermission>
           }
         />

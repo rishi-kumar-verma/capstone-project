@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 import type { AuditEntry } from "../api";
-import { auditEntry, compliance, mockFetch, renderAt, signIn } from "../test-utils";
+import { admin, auditEntry, compliance, mockFetch, renderAt, signIn } from "../test-utils";
 import { AuditLogPage } from "./AuditLogPage";
 
 function Location() {
@@ -100,5 +100,25 @@ describe("AuditLogPage", () => {
     mockFetch({ "GET /bff/api/audit": { status: 503, body: { error: { code: "service_unavailable", message: "A backing service is unavailable" } } } });
     renderPage();
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the audit log");
+  });
+
+  it("links agents and listings, and names the new actions", async () => {
+    mockFetch({
+      "GET /bff/api/audit": {
+        body: {
+          items: [
+            auditEntry({ eventId: "e-1", source: "property-go", action: "listing.publish", resourceType: "listing", resourceId: "l-1", details: { address: "12 Harbour St, Austin, TX 78701" } }),
+            auditEntry({ eventId: "e-2", source: "backoffice-go", action: "agent.onboard", resourceType: "agent", resourceId: "a-1", details: { name: "Riley Agent", email: "agent@brokerflow.example" } }),
+          ],
+          page: { page: 1, pageSize: 20, total: 2 },
+        },
+      },
+    });
+    signIn(admin);
+    renderAt(<AuditLogPage />, "/audit");
+    expect(await screen.findByRole("link", { name: "12 Harbour St, Austin, TX 78701" })).toHaveAttribute("href", "/listings/l-1");
+    expect(screen.getByRole("link", { name: "Riley Agent" })).toHaveAttribute("href", "/agents/a-1");
+    expect(screen.getAllByText("Listing published").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Agent onboarded").length).toBeGreaterThan(0);
   });
 });
