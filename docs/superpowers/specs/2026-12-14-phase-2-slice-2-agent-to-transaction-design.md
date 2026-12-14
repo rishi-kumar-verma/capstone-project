@@ -56,7 +56,7 @@ The existing tables already hold the rest: `agents` (email unique, `status` onbo
 
 Rules (in `internal/domain`):
 
-- Onboarding needs a name (1–100 characters), an email not yet onboarded, a seeded office, a two-letter license state, a license number (1–30 characters, letters, digits and dashes) and an expiry date after today.
+- Onboarding needs a name (1–100 characters), an email not yet onboarded, a seeded office, a two-letter license state, a license number (1–30 characters, letters, digits and dashes) and an expiry date after today. An email already onboarded, or a license number already registered in its state, is refused on that field (`ValidationError`), not as a conflict.
 - Only a Pending license can be verified or rejected. Verifying sets the agent Active. Rejecting needs a reason (1–500 characters) and leaves the agent Onboarding.
 - Correcting a license is allowed only while it is Rejected. It replaces state, number and expiry under the same rules as onboarding, and sets it back to Pending.
 - An agent **may list** when they are Active and their license is Verified and expires on or after today.
@@ -75,7 +75,7 @@ Listing statuses use the existing check: `draft`, `active`, `pending` (shown as 
 Rules (in `internal/domain`):
 
 - Registering needs an address, city, two-letter state, five-digit ZIP code, a property type (single family, condo, townhouse, multi-family, land), optional bedrooms (0–50), bathrooms (0–50, halves allowed) and square feet (1–100,000), a seller name, an optional seller email and an asking price from $1 to $100,000,000.
-- An agent registers only as themselves: their agent record is found by their login email. Staff name any onboarded agent by email. The agent may be Onboarding: drafts do not need a license.
+- An agent registers only as themselves: their agent record is found by their login email. Staff name any onboarded agent by email; an email with no onboarded agent is refused on the `agentEmail` field. The agent may be Onboarding: drafts do not need a license.
 - Only a Draft listing can be published, and only if its listing agent may list (above). backoffice-go is asked at that moment.
 - Offers can be recorded only on Active listings: buyer name (1–100), optional buyer email, an amount from $1 to $100,000,000.
 - Only a Received offer can be accepted or rejected, and only while its listing is Active. A rejection reason is 1–500 characters. Accepting sets the offer Accepted, the listing to `pending`, and every other Received offer on the listing to Rejected with the reason "Another offer was accepted", in one database transaction.
@@ -86,8 +86,8 @@ Rules (in `internal/domain`):
 
 Rules:
 
-- Opening a transaction from an offer reads the offer from property-go. The offer must be Accepted. The transaction copies the property's address line, the listing's office, the offer's acceptance date (UTC) as accepted date, and three parties: buyer (name, email), seller (name, email) and listing agent (name, email).
-- The closing date must be after the accepted date, as for any transaction.
+- Opening a transaction from an offer reads the offer from property-go. The offer must be Accepted. The transaction copies the property's one-line address ("12 Harbour St, Austin, TX 78701"), the listing's office, the offer's acceptance date (UTC) as accepted date, and three parties: buyer (name, email), seller (name, email) and listing agent (name, email).
+- The closing date must be at least 14 days after the accepted date, as for any transaction.
 - If the offer already has a transaction, opening returns that transaction instead of creating another.
 
 ## 5. Thrift contracts
@@ -97,10 +97,10 @@ All additions; no field or method changes meaning.
 **`common.thrift`**
 
 ```thrift
-/** A service this call depends on did not answer in time. */
+/** A service this call depends on did not answer in time, or failed. Thrift reserves "service", hence "dependency". */
 exception Unavailable {
   1: string message
-  2: string service
+  2: string dependency
 }
 ```
 
@@ -319,7 +319,7 @@ Admin stays read-only here, as it is for transactions: an account that could bot
 
 Amounts cross the REST API in dollars (whole numbers up to 100,000,000) and the Thrift API in cents. The gateway converts.
 
-Errors: business refusals answer 409 with the reason ("Riley Agent's license is not verified", "This listing is not active", "Only a pending license can be verified"); `common.Unavailable` answers 503 with `service_unavailable` and the service's name in the message; a record outside an agent's scope answers 404.
+Errors: business refusals answer 409 with the reason ("Riley Agent's license is not verified", "This listing is not active", "Only a pending license can be verified or rejected"); `common.Unavailable` answers 503 with `service_unavailable` and the service's name in the message; a record outside an agent's scope answers 404.
 
 ## 8. Screens (web-hydra)
 
@@ -380,7 +380,7 @@ Amounts display as `$512,000`. On phones, tables scroll inside their card and fo
 
 ## 12. Docs
 
-- **ADR-010: reads between services.** Thrift reads at the moment of the action; each write stays with its owner; 2-second timeouts; `common.Unavailable`.
+- **ADR-010: agents, listings and reads between services.** Thrift reads at the moment of the action; each write stays with its owner; 2-second timeouts; `common.Unavailable`.
 - **Runbook:** "Demo: steps 1–7", from `npm run stack:reset`, with each sign-in.
 - **README:** the demo-users table gains the new abilities; the services table describes backoffice-go and property-go's operations.
 
