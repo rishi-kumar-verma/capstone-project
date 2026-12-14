@@ -1,0 +1,26 @@
+{
+  "name": "compliance",
+  "namespaces": {
+    "go": "compliance",
+    "py": "brokerflow_contracts.compliance"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "ComplianceService",
+      "extends": "common.HealthService",
+      "functions": [
+      ]
+    }
+  ]
+}

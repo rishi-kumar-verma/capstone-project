@@ -1,0 +1,17 @@
+{
+  "name": "@brokerflow/tests-cypress",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cypress end-to-end tests against the running compose stack (http://127.0.0.1:8080).",
+  "type": "module",
+  "scripts": {
+    "e2e": "cypress run",
+    "e2e:open": "cypress open",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "cypress": "^16.5.1",
+    "typescript": "~6.0.3"
+  }
+}

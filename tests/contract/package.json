@@ -1,0 +1,19 @@
+{
+  "name": "@brokerflow/tests-contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thrift IDL compatibility (against a baseline ref) and conformance of the running services.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint src && tsc --noEmit",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "test:conformance": "cross-env NODE_OPTIONS=--experimental-vm-modules CONFORMANCE=true jest --coverage=false src/conformance.test.ts"
+  },
+  "dependencies": {
+    "@brokerflow/contracts": "*",
+    "@brokerflow/observability": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@brokerflow/observability-go",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared Go service bootstrap: Thrift-over-HTTP server, health, logging, tracing, Postgres.",
+  "scripts": {
+    "build": "go build ./...",
+    "lint": "go vet ./... && node ../../../tools/gofmt-check.mjs && go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet ./...",
+    "test": "go test -coverprofile=coverage.out ./... && node ../../../tools/go-coverage-gate.mjs coverage.out 80 --integration db.go"
+  }
+}

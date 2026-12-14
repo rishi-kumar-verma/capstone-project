@@ -1,0 +1,104 @@
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { setUnauthorizedHandler, type Permission } from "./api";
+import { Layout } from "./components/Layout";
+import { ButtonLink, EmptyState } from "./components/ui";
+import { LoginPage } from "./pages/LoginPage";
+import { NewTransactionPage } from "./pages/NewTransactionPage";
+import { SystemPage } from "./pages/SystemPage";
+import { TransactionPage } from "./pages/TransactionPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
+import { useSession } from "./store/session";
+
+// The charts library is large; only people who open the dashboard download it.
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+
+/** Loads the session once, and forgets it whenever the BFF answers 401. */
+export function SessionLoader() {
+  useEffect(() => {
+    void useSession.getState().load();
+    setUnauthorizedHandler(() => useSession.getState().reset());
+    return () => setUnauthorizedHandler(undefined);
+  }, []);
+  return null;
+}
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const status = useSession((s) => s.status);
+  const location = useLocation();
+  if (status === "loading") return <p className="p-6 text-muted">Loading…</p>;
+  if (status === "anonymous") {
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
+  return <>{children}</>;
+}
+
+function RequirePermission({ permission, message, children }: { permission: Permission; message: string; children: ReactNode }) {
+  const allowed = useSession((s) => s.permissions[permission] !== undefined);
+  if (allowed) return <>{children}</>;
+  return (
+    <EmptyState title="Not available">
+      <p>{message}</p>
+      <ButtonLink to="/transactions">Back to transactions</ButtonLink>
+    </EmptyState>
+  );
+}
+
+function SystemRoute() {
+  const allowed = useSession((s) => s.permissions["system:health"] !== undefined && s.flags.systemStatusPage === true);
+  return allowed ? <SystemPage /> : <Navigate to="/transactions" replace />;
+}
+
+function NotFound() {
+  return (
+    <EmptyState title="Page not found">
+      <ButtonLink to="/transactions">Go to transactions</ButtonLink>
+    </EmptyState>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Navigate to="/transactions" replace />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <Suspense fallback={<p className="text-muted">Loading dashboard…</p>}>
+              <DashboardPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/transactions/new"
+          element={
+            <RequirePermission permission="transaction:create" message="Your role can't open new transactions.">
+              <NewTransactionPage />
+            </RequirePermission>
+          }
+        />
+        <Route path="/transactions/:id" element={<TransactionPage />} />
+        <Route path="/system" element={<SystemRoute />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <SessionLoader />
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}

@@ -1,0 +1,26 @@
+{
+  "name": "partner",
+  "namespaces": {
+    "go": "partner",
+    "py": "brokerflow_contracts.partner"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "PartnerService",
+      "extends": "common.HealthService",
+      "functions": [
+      ]
+    }
+  ]
+}

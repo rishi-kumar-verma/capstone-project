@@ -1,0 +1,17 @@
+{
+  "name": "@brokerflow/tests-integration",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API tests against the running compose stack (gateway, web server, Jaeger).",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint src && tsc --noEmit",
+    "test": "node run.mjs",
+    "test:stack": "node run.mjs --stack"
+  },
+  "devDependencies": {
+    "@brokerflow/api-contracts": "*",
+    "@brokerflow/security": "*",
+    "@types/node": "^22.19.0"
+  }
+}

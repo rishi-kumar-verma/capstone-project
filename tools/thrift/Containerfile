@@ -1,4 +1,4 @@
-# Pinned Apache Thrift compiler used by `pnpm codegen` (and CI). Builds only the compiler, no libraries.
+# Pinned Apache Thrift compiler used by `npm run codegen` (and CI). Builds only the compiler, no libraries.
 FROM docker.io/library/debian:bookworm-slim AS build
 ARG THRIFT_VERSION=0.25.0
 ARG THRIFT_SHA256=66da4707214c54c94bac082103dc67adaf9e08925662700f269170a7b534b214

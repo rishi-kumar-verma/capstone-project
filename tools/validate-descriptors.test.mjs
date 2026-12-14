@@ -5,15 +5,15 @@ import { findDescriptors, validateAll, validateDescriptor } from "./validate-des
 const valid = {
   apiVersion: "brokerflow.platform/v1",
   kind: "ServiceDescriptor",
-  metadata: { name: "deal-orchestrator", owner: "deals", tier: "domain" },
+  metadata: { name: "transaction-go", owner: "transactions", tier: "domain" },
   spec: {
-    image: "brokerflow/deal-orchestrator",
+    image: "brokerflow/transaction-go",
     language: "go",
     port: 9101,
     protocol: "thrift-http",
-    thrift: { service: "DealService", idl: "idl/deal.thrift" },
+    thrift: { service: "TransactionService", idl: "contracts/thrift/transaction.thrift" },
     health: { liveness: "/healthz", readiness: "/readyz" },
-    datastore: { kind: "postgres", schema: "deal" },
+    datastore: { kind: "postgres", schema: "transactions" },
     env: ["DATABASE_URL"],
     secrets: ["DATABASE_URL"],
     resources: { cpu: "250m", memory: "256Mi" },
@@ -26,6 +26,27 @@ const clone = () => structuredClone(valid);
 describe("validateDescriptor", () => {
   it("accepts a complete descriptor", () => {
     assert.deepEqual(validateDescriptor(valid), []);
+  });
+
+  it("lets any unit declare Redis and object storage, but domain services still need their schema", () => {
+    const withStores = clone();
+    withStores.spec.datastore = { kind: "postgres", schema: "compliance", objectStorage: { bucket: "brokerflow-documents" } };
+    assert.deepEqual(validateDescriptor(withStores), []);
+
+    const edge = clone();
+    edge.metadata.tier = "edge";
+    edge.spec.protocol = "http";
+    delete edge.spec.thrift;
+    edge.spec.datastore = { redis: { purpose: "sessions" } };
+    assert.deepEqual(validateDescriptor(edge), []);
+
+    const domainWithoutSchema = clone();
+    domainWithoutSchema.spec.datastore = { redis: { purpose: "cache" } };
+    assert.match(validateDescriptor(domainWithoutSchema).join("\n"), /must have required property 'schema'/);
+
+    const badBucket = clone();
+    badBucket.spec.datastore.objectStorage = { bucket: "Bad_Bucket" };
+    assert.match(validateDescriptor(badBucket).join("\n"), /bucket must match pattern/);
   });
 
   it("rejects a descriptor without spec.port", () => {
@@ -59,7 +80,7 @@ describe("validateDescriptor", () => {
 describe("committed descriptors", () => {
   it("finds one per service and app, and all pass", () => {
     const files = findDescriptors();
-    assert.equal(files.length, 7);
+    assert.equal(files.length, 8); // six services, the gateway and the web server
     assert.deepEqual(validateAll(files), []);
   });
 

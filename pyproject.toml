@@ -1,10 +1,9 @@
 # uv workspace root (virtual: not a package itself).
 [tool.uv.workspace]
 members = [
-  "packages/contracts-py",
-  "packages/platform-py",
-  "services/compliance-documents",
-  "services/partner-coordination",
+  "contracts/python",
+  "platform/observability/python",
+  "services/partner-python",
 ]
 
 [dependency-groups]
@@ -13,20 +12,24 @@ dev = [
   "pytest-cov>=6.0",
   "httpx2",
   "ruff>=0.9",
+  "testcontainers>=4.13",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["packages/contracts-py/src"]
+extend-exclude = ["contracts/python/src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest reports failures through assert.
+"**/tests/**" = ["S101"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
   "brokerflow_contracts",
-  "brokerflow_platform",
-  "compliance_documents",
-  "partner_coordination",
+  "brokerflow_observability",
+  "partner_service",
 ]

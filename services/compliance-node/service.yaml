@@ -1,0 +1,44 @@
+# Platform descriptor (see deploy/descriptors/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: compliance-node
+  owner: compliance
+  tier: domain
+  description: Checklist rules, document metadata and versioning (files in MinIO), review workflow, audit trail, e-sign mock.
+spec:
+  image: brokerflow/compliance-node
+  language: node
+  port: 9102
+  protocol: thrift-http
+  thrift:
+    service: ComplianceService
+    idl: contracts/thrift/compliance.thrift
+    path: /thrift
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  datastore:
+    kind: postgres
+    schema: compliance
+    objectStorage:
+      bucket: brokerflow-documents
+  env:
+    - PORT
+    - DATABASE_URL
+    - MINIO_ENDPOINT
+    - MINIO_PORT
+    - MINIO_USE_SSL
+    - MINIO_ACCESS_KEY
+    - MINIO_SECRET_KEY
+    - DOCUMENTS_BUCKET
+    - APP_ENV
+    - SERVICE_VERSION
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    - OTEL_SERVICE_NAME
+    - OTEL_SEMCONV_STABILITY_OPT_IN
+  secrets: [DATABASE_URL, MINIO_SECRET_KEY]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes: []

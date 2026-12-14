@@ -1,0 +1,146 @@
+// The React app talks only to the BFF (same origin, session cookie). Types come from @brokerflow/api-contracts,
+// the schemas the gateway validates with, so the app and the API cannot drift apart.
+import type {
+  CreateTransactionInput,
+  FieldError,
+  LoginResponse,
+  Milestone,
+  Party,
+  Permission,
+  Permissions,
+  Scope,
+  SessionView,
+  SystemHealth,
+  Transaction,
+  TransactionPage,
+  TransactionStats,
+  TransactionStatus,
+  User,
+} from "@brokerflow/api-contracts";
+
+export type {
+  CreateTransactionInput,
+  FieldError,
+  Milestone,
+  Party,
+  Permission,
+  Permissions,
+  Scope,
+  SessionView,
+  SystemHealth,
+  Transaction,
+  TransactionPage,
+  TransactionStats,
+  TransactionStatus,
+  User,
+};
+
+export type Flags = SessionView["flags"];
+export type Experiments = SessionView["experiments"];
+
+/** GET /bff/views/transaction/:id: the transaction plus what the page needs to render it. */
+export interface TransactionView {
+  transaction: Transaction;
+  flags: Flags;
+  experiments: Experiments;
+}
+
+/** A failed BFF call, carrying the `{ error: { code, message, fields } }` envelope. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly fields: FieldError[] = [],
+    readonly requestId?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  idempotencyKey?: string;
+}
+
+let unauthorizedHandler: (() => void) | undefined;
+
+/** Called when the BFF says the session is gone, so the app can send the user to sign in. */
+export function setUnauthorizedHandler(handler: (() => void) | undefined) {
+  unauthorizedHandler = handler;
+}
+
+const SESSION_PATHS = new Set(["/bff/login", "/bff/session"]);
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
+
+  const res = await fetch(path, {
+    method: options.method ?? "GET",
+    headers,
+    credentials: "same-origin",
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const text = await res.text();
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    data = undefined;
+  }
+  if (!res.ok) {
+    const envelope = (data ?? {}) as {
+      error?: { code?: string; message?: string; fields?: FieldError[] };
+      requestId?: string;
+    };
+    if (res.status === 401 && !SESSION_PATHS.has(path)) unauthorizedHandler?.();
+    throw new ApiError(
+      res.status,
+      envelope.error?.code ?? `http_${res.status}`,
+      envelope.error?.message ?? `Request failed (${res.status})`,
+      envelope.error?.fields ?? [],
+      envelope.requestId,
+    );
+  }
+  return data as T;
+}
+
+export interface TransactionQuery {
+  q?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export const api = {
+  session: () => request<SessionView>("/bff/session"),
+  login: (username: string, password: string) =>
+    request<Pick<LoginResponse, "user">>("/bff/login", { method: "POST", body: { username, password } }),
+  logout: () => request<void>("/bff/logout", { method: "POST", body: {} }),
+  listTransactions: ({ q, status, page = 1, pageSize = 20 }: TransactionQuery) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status) params.set("status", status);
+    params.set("page", String(page));
+    params.set("pageSize", String(pageSize));
+    return request<TransactionPage>(`/bff/api/transactions?${params}`);
+  },
+  stats: () => request<TransactionStats>("/bff/api/transactions/stats"),
+  createTransaction: (transaction: CreateTransactionInput, idempotencyKey: string) =>
+    request<Transaction>("/bff/api/transactions", { method: "POST", body: transaction, idempotencyKey }),
+  transactionView: (id: string) => request<TransactionView>(`/bff/views/transaction/${encodeURIComponent(id)}`),
+  completeMilestone: (transactionId: string, milestoneId: string, evidence?: string) =>
+    request<Transaction>(
+      `/bff/api/transactions/${encodeURIComponent(transactionId)}/milestones/${encodeURIComponent(milestoneId)}/complete`,
+      { method: "POST", body: evidence ? { evidence } : {} },
+    ),
+  systemHealth: () => request<SystemHealth>("/bff/api/system/health"),
+};
+
+export function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}

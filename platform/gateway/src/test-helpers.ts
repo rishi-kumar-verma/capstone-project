@@ -1,0 +1,123 @@
+import { jest } from "@jest/globals";
+import { pino } from "pino";
+import request from "supertest";
+import { common, transaction } from "@brokerflow/contracts";
+import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
+import { createApp } from "./app.js";
+import { DEMO_USERS, type User } from "./auth/users.js";
+import type { ServiceClients } from "./clients.js";
+import { loadConfig } from "./config.js";
+
+export const PASSWORD = "test-password-123";
+const SECRET = "x".repeat(40);
+
+export const config = loadConfig({
+  JWT_SECRET: SECRET,
+  DEMO_USER_PASSWORD: PASSWORD,
+  EXPERIMENTS_JSON: JSON.stringify([{ name: "timeline-layout", variants: ["control", "compact"] }]),
+});
+
+export function userFor(role: Role): User {
+  const user = DEMO_USERS.find((u) => u.role === role);
+  if (!user) throw new Error(`no demo user for ${role}`);
+  return user;
+}
+
+/** A create body every role may send: agents must name themselves as an agent party. */
+export function createBodyFor(role: Role) {
+  const parties: { role: string; name: string; email?: string }[] = [
+    { role: "buyer", name: "Alex", email: "alex@example.com" },
+    { role: "seller", name: "Sam" },
+  ];
+  if (role === "agent") parties.push({ role: "buyer_agent", name: "Riley Agent", email: userFor("agent").email });
+  return { propertyAddress: "12 Harbour St", office: "Downtown", acceptedDate: "2027-01-04", closingDate: "2027-02-15", parties };
+}
+
+export function sampleTransaction(): InstanceType<typeof transaction.Transaction> {
+  return new transaction.Transaction({
+    id: "t-1",
+    propertyAddress: "12 Harbour St",
+    office: "Downtown",
+    coordinatorId: "u-coordinator",
+    acceptedDate: "2027-01-04",
+    closingDate: "2027-02-15",
+    status: transaction.TransactionStatus.ACTIVE,
+    parties: [new transaction.Party({ role: transaction.PartyRole.BUYER, name: "Alex", email: "alex@example.com" })],
+    milestones: [
+      new transaction.Milestone({
+        id: "m-1",
+        type: transaction.MilestoneType.FINANCING,
+        title: "Financing approval",
+        dueDate: "2027-02-05",
+        ownerRole: "coordinator",
+        status: transaction.MilestoneStatus.PENDING,
+        health: transaction.MilestoneHealth.AT_RISK,
+        dependsOn: [transaction.MilestoneType.APPRAISAL],
+      }),
+    ],
+    summary: new transaction.TransactionSummary({ total: 1, done: 0, atRisk: 1, overdue: 0 }),
+    createdAt: "2027-01-04T10:00:00Z",
+  });
+}
+
+export type FakeClients = {
+  transaction: jest.Mocked<ServiceClients["transaction"]>;
+  health: jest.MockedFunction<ServiceClients["health"]>;
+};
+
+export function fakeClients(): FakeClients {
+  const T = transaction.TransactionStatus;
+  const H = transaction.MilestoneHealth;
+  return {
+    transaction: {
+      createTransaction: jest.fn(async () => sampleTransaction()),
+      getTransaction: jest.fn(async () => sampleTransaction()),
+      listTransactions: jest.fn(
+        async () => new transaction.TransactionPage({ items: [sampleTransaction()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      completeMilestone: jest.fn(async () => sampleTransaction()),
+      getStats: jest.fn(
+        async () =>
+          new transaction.TransactionStats({
+            byStatus: { [T.ACTIVE]: 2, [T.CLOSED]: 1, [T.CANCELLED]: 0 },
+            milestonesByHealth: { [H.ON_TRACK]: 10, [H.AT_RISK]: 2, [H.OVERDUE]: 0, [H.COMPLETE]: 0 },
+          }),
+      ),
+    },
+    health: jest.fn(
+      async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),
+    ),
+  } as never;
+}
+
+export interface MakeAppOptions {
+  clients?: FakeClients;
+  /** Injected clock (epoch ms) for token expiry tests. */
+  clock?: { now: number };
+}
+
+/** The gateway over fake services, an in-memory refresh store and a log that captures audit lines. */
+export function makeApp(options: MakeAppOptions = {}) {
+  const clients = options.clients ?? fakeClients();
+  const logLines: Record<string, unknown>[] = [];
+  const logger = pino(
+    { level: "info", formatters: { level: (label) => ({ level: label }) } },
+    { write: (line: string) => void logLines.push(JSON.parse(line)) },
+  );
+  const refreshStore = new MemoryRefreshStore();
+  const now = options.clock ? () => options.clock!.now : undefined;
+  const app = createApp({ config, clients, logger, refreshStore, now }).callback();
+  const auditLines = () => logLines.filter((line) => line.event === "audit");
+  return { app, clients, refreshStore, auditLines };
+}
+
+/** An Authorization header for the demo user holding the role, signed like the gateway does. */
+export async function authFor(role: Role, now?: () => number): Promise<{ Authorization: string }> {
+  const token = await new AccessTokens(SECRET, config.accessTokenTtlSeconds, now).sign(userFor(role));
+  return { Authorization: `Bearer ${token}` };
+}
+
+/** Logs in through the API and returns the response body. */
+export async function login(app: ReturnType<typeof makeApp>["app"], username: string, password = PASSWORD) {
+  return request(app).post("/api/v3/auth/login").send({ username, password });
+}

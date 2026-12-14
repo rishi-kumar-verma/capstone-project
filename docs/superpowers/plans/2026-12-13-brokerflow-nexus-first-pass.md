@@ -1,3 +1,5 @@
+> **Superseded** by [the phase 1 realignment plan](2026-12-13-brokerflow-nexus-phase-1-realign.md) (requirements doc realignment, 2026-12-13). Kept as history.
+
 # BrokerFlow Nexus First Pass Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

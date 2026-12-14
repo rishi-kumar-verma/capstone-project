@@ -1,0 +1,29 @@
+# Build context: repository root.  podman build -f platform/gateway/Containerfile .
+# turbo prune keeps only this package and its workspace dependencies, with a matching lockfile.
+FROM docker.io/library/node:22-bookworm-slim AS prune
+WORKDIR /repo
+COPY . .
+RUN npx --yes turbo@2.11.14 prune @brokerflow/gateway --docker
+
+FROM docker.io/library/node:22-bookworm-slim AS build
+ENV CI=true
+WORKDIR /repo
+COPY --from=prune /repo/out/json/ .
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY --from=prune /repo/out/full/ .
+# turbo prune keeps only workspace files; the shared compiler settings live at the root.
+COPY --from=prune /repo/tsconfig.base.json ./
+RUN npx turbo run build --filter=@brokerflow/gateway... && npm prune --omit=dev
+
+FROM docker.io/library/node:22-bookworm-slim
+# The runtime needs only node: drop the base image's npm and corepack (and their dependencies).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+WORKDIR /app
+COPY --from=build --chown=node:node /repo .
+ENV NODE_ENV=production PORT=8081
+EXPOSE 8081
+USER node
+HEALTHCHECK --interval=10s --timeout=3s --retries=6 \
+  CMD ["node", "/app/platform/observability/node/dist/healthcheck.js"]
+CMD ["node", "--import", "@brokerflow/observability/register", "platform/gateway/dist/main.js"]

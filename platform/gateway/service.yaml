@@ -1,0 +1,48 @@
+# Platform descriptor (see deploy/descriptors/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: gateway
+  owner: platform
+  tier: edge
+  description: APIv3 edge. HTTP+JSON to Thrift translation, AuthN/AuthZ, request ids, experiments, telemetry.
+spec:
+  image: brokerflow/gateway
+  language: node
+  port: 8081
+  protocol: http
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  env:
+    - PORT
+    - JWT_SECRET
+    - DEMO_USER_PASSWORD
+    - ACCESS_TOKEN_TTL
+    - REFRESH_TOKEN_TTL
+    - REDIS_URL
+    - SERVICE_TIMEOUT_MS
+    - EXPERIMENTS_JSON
+    - TRANSACTION_GO_URL
+    - COMPLIANCE_NODE_URL
+    - PARTNER_PYTHON_URL
+    - COMMISSION_NODE_URL
+    - BACKOFFICE_GO_URL
+    - PROPERTY_GO_URL
+    - APP_ENV
+    - SERVICE_VERSION
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    - OTEL_SERVICE_NAME
+    - OTEL_SEMCONV_STABILITY_OPT_IN
+  datastore:
+    redis:
+      purpose: refresh-token families (rotation and reuse detection)
+  secrets: [JWT_SECRET, DEMO_USER_PASSWORD, REDIS_URL]
+  dependsOn: [transaction-go, compliance-node, partner-python, commission-node, backoffice-go, property-go]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes:
+    - path: /api/v3
+      public: true
+      description: APIv3 for partners and API testing; the web app reaches it through the BFF.

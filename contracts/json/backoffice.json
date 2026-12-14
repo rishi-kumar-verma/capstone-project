@@ -1,0 +1,26 @@
+{
+  "name": "backoffice",
+  "namespaces": {
+    "go": "backoffice",
+    "py": "brokerflow_contracts.backoffice"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "BackofficeService",
+      "extends": "common.HealthService",
+      "functions": [
+      ]
+    }
+  ]
+}

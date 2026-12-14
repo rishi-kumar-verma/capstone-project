@@ -1,0 +1,78 @@
+/* BrokerFlow Nexus: a dense operations UI. Trust teal (brand) with a professional blue accent. */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Primary actions and brand. 700 on white is 5.5:1. */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  /* Links, focus rings and "on track". 700 on white is 5.9:1. */
+  --color-accent-50: #f0f9ff;
+  --color-accent-100: #e0f2fe;
+  --color-accent-700: #0369a1;
+  --color-accent-800: #075985;
+
+  /* Neutrals: page, text, borders. */
+  --color-canvas: #f4f8f7;
+  --color-ink: #10302d;
+  --color-subtle: #e8f0f3;
+  --color-muted: #475569;
+  --color-line: #d3e2df;
+  --color-field: #64748b;
+
+  /* Health and status. Text colours meet 4.5:1 on their 50 backgrounds. */
+  --color-success-50: #f0fdf4;
+  --color-success-200: #bbf7d0;
+  --color-success-700: #166534;
+  --color-warning-50: #fffbeb;
+  --color-warning-200: #fde68a;
+  /* Marks only (3:1 on white): the at-risk badge icon, timeline marker and chart bar. */
+  --color-warning-500: #d97706;
+  --color-warning-800: #92400e;
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-700: #b91c1c;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-base leading-normal text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  a {
+    @apply text-accent-700 underline-offset-2 hover:underline;
+  }
+
+  /* Every interactive element gets a visible keyboard focus ring. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent-700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

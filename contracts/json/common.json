@@ -1,0 +1,284 @@
+{
+  "name": "common",
+  "namespaces": {
+    "go": "common",
+    "py": "brokerflow_contracts.common"
+  },
+  "includes": [
+  ],
+  "enums": [
+    {
+      "name": "HealthState",
+      "members": [
+        {
+          "name": "OK",
+          "value": 1
+        },
+        {
+          "name": "DEGRADED",
+          "value": 2
+        },
+        {
+          "name": "DOWN",
+          "value": 3
+        }
+      ]
+    }
+  ],
+  "typedefs": [
+    {
+      "name": "ISODate",
+      "typeId": "string",
+      "doc": "Calendar date, ISO-8601 `YYYY-MM-DD`.\n"
+    }
+  ],
+  "structs": [
+    {
+      "name": "RequestContext",
+      "doc": "Caller identity, set by the gateway on every business call.\nFields 4-6 are optional, so callers that predate them stay wire-compatible.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "requestId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "userId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "role",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "correlationId",
+          "typeId": "string",
+          "doc": "End-to-end correlation id (X-Correlation-Id), for logs and traces.\n",
+          "required": "optional"
+        },
+        {
+          "key": 5,
+          "name": "email",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 6,
+          "name": "scope",
+          "typeId": "string",
+          "doc": "\"all\" (default) or \"own\": only records where the caller is a party, matched by email.\n",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "PageRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "page",
+          "typeId": "i32",
+          "required": "req_out",
+          "default": 1
+        },
+        {
+          "key": 2,
+          "name": "pageSize",
+          "typeId": "i32",
+          "required": "req_out",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "name": "PageInfo",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "page",
+          "typeId": "i32",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "pageSize",
+          "typeId": "i32",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "total",
+          "typeId": "i32",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "Money",
+      "doc": "Money in minor units (cents) with an ISO-4217 currency code.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "amountMinor",
+          "typeId": "i64",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "currency",
+          "typeId": "string",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "FieldError",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "field",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "message",
+          "typeId": "string",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "NotFound",
+      "isException": true,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "message",
+          "typeId": "string",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "ValidationError",
+      "isException": true,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "message",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "fields",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "FieldError"
+            }
+          },
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "Conflict",
+      "isException": true,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "message",
+          "typeId": "string",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "HealthStatus",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "service",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "version",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 3,
+          "name": "state",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "HealthState"
+          },
+          "required": "req_out"
+        },
+        {
+          "key": 4,
+          "name": "checks",
+          "typeId": "map",
+          "type": {
+            "typeId": "map",
+            "keyTypeId": "string",
+            "valueTypeId": "string"
+          },
+          "required": "req_out"
+        }
+      ]
+    }
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "HealthService",
+      "doc": "Every domain service extends this.\n",
+      "functions": [
+        {
+          "name": "health",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "HealthStatus"
+          },
+          "oneway": false,
+          "arguments": [
+          ],
+          "exceptions": [
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "transaction:read": {
+    "coordinator": "all",
+    "compliance": "all",
+    "finance": "all",
+    "office_manager": "all",
+    "managing_broker": "all",
+    "agent": "own",
+    "admin": "all"
+  },
+  "transaction:create": {
+    "coordinator": "all",
+    "agent": "own"
+  },
+  "milestone:complete": {
+    "coordinator": "all"
+  },
+  "system:health": {
+    "office_manager": "all",
+    "managing_broker": "all",
+    "admin": "all"
+  }
+}

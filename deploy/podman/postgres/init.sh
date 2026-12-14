@@ -17,7 +17,7 @@ create_service_schema() {
   role="$1"
   password="$2"
   if [ -z "$password" ]; then
-    echo "init.sh: the password for role '$role' is empty; set it in deploy/podman/.env" >&2
+    echo "init.sh: the password for role '$role' is empty; set it in .env" >&2
     exit 1
   fi
   psql_admin -v role="$role" -v password="$password" -v db="$POSTGRES_DB" <<'SQL'
@@ -29,8 +29,9 @@ SQL
   echo "init.sh: created role and schema '$role'"
 }
 
-create_service_schema deal "${DEAL_DB_PASSWORD:-}"
+create_service_schema transactions "${TRANSACTIONS_DB_PASSWORD:-}"
 create_service_schema compliance "${COMPLIANCE_DB_PASSWORD:-}"
 create_service_schema partner "${PARTNER_DB_PASSWORD:-}"
 create_service_schema commission "${COMMISSION_DB_PASSWORD:-}"
-create_service_schema agentops "${AGENTOPS_DB_PASSWORD:-}"
+create_service_schema backoffice "${BACKOFFICE_DB_PASSWORD:-}"
+create_service_schema property "${PROPERTY_DB_PASSWORD:-}"

@@ -9,6 +9,9 @@
 **/__pycache__
 **/.pytest_cache
 **/.ruff_cache
+# Secrets: the stack's settings must never be copied into an image.
+.env
+**/.env
 deploy/podman/.env
-e2e/cypress/screenshots
-e2e/cypress/videos
+tests/cypress/cypress/screenshots
+tests/cypress/cypress/videos

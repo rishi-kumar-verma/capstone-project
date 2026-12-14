@@ -1,0 +1,26 @@
+{
+  "name": "commission",
+  "namespaces": {
+    "go": "commission",
+    "py": "brokerflow_contracts.commission"
+  },
+  "includes": [
+    "common"
+  ],
+  "enums": [
+  ],
+  "typedefs": [
+  ],
+  "structs": [
+  ],
+  "constants": [
+  ],
+  "services": [
+    {
+      "name": "CommissionService",
+      "extends": "common.HealthService",
+      "functions": [
+      ]
+    }
+  ]
+}

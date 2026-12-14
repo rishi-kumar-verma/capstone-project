@@ -1,0 +1,30 @@
+{
+  "name": "@brokerflow/api-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas and types for the public REST API, shared by the gateway, the web server and the React app.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src && tsc --noEmit",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@brokerflow/security": "*",
+    "@types/node": "^22.19.0"
+  }
+}

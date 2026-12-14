@@ -1,0 +1,29 @@
+# Platform descriptor (see deploy/descriptors/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: transaction-go
+  owner: transactions
+  tier: domain
+  description: Transaction lifecycle, milestone templates, deadline rules and status transitions.
+spec:
+  image: brokerflow/transaction-go
+  language: go
+  port: 9101
+  protocol: thrift-http
+  thrift:
+    service: TransactionService
+    idl: contracts/thrift/transaction.thrift
+    path: /thrift
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  datastore:
+    kind: postgres
+    schema: transactions
+  env: [PORT, DATABASE_URL, APP_ENV, SERVICE_VERSION, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME, OTEL_SEMCONV_STABILITY_OPT_IN]
+  secrets: [DATABASE_URL]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes: []

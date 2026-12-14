@@ -1,80 +1,139 @@
 # BrokerFlow Nexus
 
 BrokerFlow Nexus turns an accepted offer into a controlled, auditable transaction through closing and
-commission payout. It is a polyglot monorepo: five domain services in **Go, Python and Node.js**,
-Thrift contracts, a Koa gateway and BFF, a React web app, and a **Podman** runtime. There is no Java.
+commission payout. It is a polyglot monorepo: six domain services in **Go, Python and Node.js**, Thrift
+contracts, a Koa gateway and web server, a React web app, and a **Podman** stack with OpenTelemetry,
+Jaeger, Prometheus and Grafana. There is no Java.
 
-This first pass delivers the full skeleton plus one working vertical slice. A transaction coordinator
-opens a deal. The Deal Orchestrator builds its six-milestone timeline, and the web app tracks each
-milestone's health (on track, at risk, overdue, complete) until closing.
+Phase 1 delivers every service with its own schema, health and contract, plus one working vertical
+slice. A coordinator (or an agent, for their own deals) opens a transaction. The Transaction Service
+builds its six-milestone timeline, the web app tracks each milestone's health (on track, at risk,
+overdue, complete) until closing, and a dashboard charts transactions by status and milestones by
+health.
 
 ## Quick start
 
-Prerequisites: Node.js 22+, pnpm 10 (`corepack enable`), Podman 5 with a running machine
+Prerequisites: Node.js 22+ (npm 10), Podman 5 with a running machine
 (`podman machine start`) and a compose provider (`podman compose version`).
 
 ```sh
-pnpm install
-pnpm stack:up          # generates deploy/podman/.env, builds 8 images, starts them, waits until healthy
+cp .env.example .env
+podman compose up -d --wait
+npm install
+npm run dev
 ```
 
-Open http://127.0.0.1:8080 and sign in as `coordinator`. The password is `DEMO_USER_PASSWORD` in
-`deploy/podman/.env`. Other demo users: `compliance`, `finance`, `office`.
+Open http://127.0.0.1:8080 (or the hot-reloading dev server on http://127.0.0.1:5173) and sign in as
+`coordinator`. The password is `DEMO_USER_PASSWORD` in `.env`. Other demo users: `agent`,
+`compliance`, `finance`, `office`, `broker`, `admin`. Grafana is on http://127.0.0.1:3000,
+Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
+
+## URLs
+
+| URL | What |
+|---|---|
+| http://127.0.0.1:8080 | Web app, served by the web server |
+| http://127.0.0.1:5173 | Web app with hot reload (`npm run dev`) |
+| http://127.0.0.1:8081/api/v3 | Gateway REST API |
+| http://127.0.0.1:3000 | Grafana: the **BrokerFlow services** dashboard |
+| http://127.0.0.1:16686 | Jaeger: traces |
+| http://127.0.0.1:9090 | Prometheus |
+| http://127.0.0.1:9001 | MinIO console |
+
+Every port binds to `127.0.0.1` and can be changed in `.env`.
+
+## Demo users
+
+All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
+
+| Username | Role | Can do |
+|---|---|---|
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions, complete milestones |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent |
+| `compliance` | Compliance reviewer | Read all transactions |
+| `finance` | Finance | Read all transactions |
+| `office` | Office manager | Read all transactions; System status |
+| `broker` | Managing broker | Read all transactions; System status |
+| `admin` | Administrator | Read all transactions; System status |
 
 ## Architecture
 
 ```
-browser ──► bff (Koa, :8080) ──► gateway (Koa, :8081, /api/v3) ──Thrift/HTTP──► services ──► Postgres
-            sessions, flags,       JWT auth, RBAC, JSON↔Thrift,                  one schema
-            view composition,      request ids, experiments                      per service
-            serves the React app
+browser ──► web server (Koa BFF, :8080) ──► gateway (Koa, :8081, /api/v3) ──Thrift/HTTP──► services ──► Postgres
+            session in Redis, flags,         JWT, permission matrix,                         one schema each
+            serves web-hydra                 JSON ↔ Thrift, audit log                        (+ MinIO, compliance)
+
+every process ──OTLP──► OpenTelemetry Collector ──► Jaeger (traces), Prometheus (metrics) ──► Grafana
 ```
 
-| Service | Language | Port | Schema | First pass |
+| Service | Language | Port | Schema | Phase 1 |
 |---|---|---|---|---|
-| `services/deal-orchestrator` | Go | 9101 | `deal` | Deals, parties, milestone template, health rules, transitions |
-| `services/compliance-documents` | Python | 9102 | `compliance` | Health + `documents` table |
-| `services/partner-coordination` | Python | 9103 | `partner` | Health + `partner_tasks` table |
-| `services/commission-payout` | Node.js (TS) | 9104 | `commission` | Health + `commission_plans` table |
-| `services/agent-office-ops` | Go | 9105 | `agentops` | Health + `agents` table |
+| `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions, stats |
+| `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events |
+| `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks and status history |
+| `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker), payouts |
+| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, teams, agents, licenses |
+| `services/property-go` | Go | 9106 | `property` | Health; properties, listings, showings, offers |
 
-The design is in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md).
-The SRS edits are in [docs/srs-changes.md](docs/srs-changes.md).
+Decisions are recorded in [docs/adr](docs/adr):
+
+1. [service boundaries](docs/adr/ADR-001-service-boundaries.md)
+2. [Thrift contracts](docs/adr/ADR-002-thrift-contracts.md)
+3. [gateway and BFF](docs/adr/ADR-003-gateway-and-bff.md)
+4. [authentication and authorization](docs/adr/ADR-004-authentication-and-authorization.md)
+5. [idempotency, retries and timeouts](docs/adr/ADR-005-idempotency-retries-timeouts.md)
+6. [local stack](docs/adr/ADR-006-local-stack.md)
+7. [Kubernetes](docs/adr/ADR-007-kubernetes-deployment.md)
+8. [observability](docs/adr/ADR-008-observability.md)
+
+The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
+design in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md).
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
-| `idl/` | Thrift IDL, the source of truth for service contracts |
-| `packages/contracts-{go,py,ts}` | Generated Thrift code (`pnpm codegen`; committed, checked for drift in CI) |
-| `packages/platform-{go,py,ts}` | Shared service plumbing: Thrift-over-HTTP server, probes, JSON logs, Datadog tracing, DB and migrations |
-| `services/*` | The five domain services, each with `migrations/`, `Containerfile` and `service.yaml` |
-| `apps/gateway` | APIv3 gateway |
-| `apps/bff` | Web BFF, which also serves the built web app |
-| `apps/web` | React + Vite web app |
-| `e2e/` | Cypress tests against the running stack |
-| `deploy/podman/` | `compose.yaml`, Postgres bootstrap, `.env.example` |
-| `deploy/platform/` | Service descriptor JSON Schema (Nimbus/AppDomain-ready) |
-| `tools/` | Codegen, env generator, descriptor validator, coverage and format gates |
+| `apps/web-hydra` | React web app (Vite, Tailwind, Zustand, React Hook Form, TanStack Table, Recharts) |
+| `apps/web-server` | Web server (BFF): sessions, flags, `/bff` API, serves the built web app |
+| `platform/gateway` | REST gateway (`/api/v3`): auth, permissions, JSON ↔ Thrift |
+| `platform/security` | Access tokens, refresh tokens, passwords, the permission matrix, the production secret guard |
+| `platform/observability/{node,go,python}` | Service kits: Thrift-over-HTTP server, probes, JSON logs, OpenTelemetry, database and migrations, Testcontainers helpers |
+| `services/*` | The six domain services, each with `migrations/`, `Containerfile` and `service.yaml` |
+| `contracts/thrift` | Thrift IDL, the source of truth for service contracts |
+| `contracts/{go,python,node,json}` | Generated from the IDL (`npm run codegen`; committed, checked for drift in CI) |
+| `contracts/api` | Zod schemas and types for the REST API, shared by the gateway, web server and web app |
+| `tests/integration` | API tests against the running stack |
+| `tests/contract` | IDL compatibility against `main`, and conformance of the running services |
+| `tests/cypress` | End-to-end tests in the browser |
+| `compose.yaml`, `.env.example` | The local stack and its settings |
+| `deploy/podman` | Postgres bootstrap, Collector, Prometheus and Grafana configuration |
+| `deploy/descriptors` | Service descriptor JSON Schema (input for the phase 3 Helm values) |
+| `tools/` | Codegen, env generator, image builder, descriptor validator, coverage and format gates |
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `pnpm build` | Build every package (Turborepo) |
-| `pnpm test` | Unit + integration tests with the 70% line coverage gate |
-| `pnpm lint` | `go vet` + gofmt, ruff, eslint + `tsc --noEmit` |
-| `pnpm codegen` | Regenerate Go/Python/TypeScript code from `idl/` (runs the Thrift compiler in a container) |
-| `pnpm validate:descriptors` | Validate every `service.yaml` |
-| `pnpm test:tools` | Tests for the repo tooling |
-| `pnpm stack:up` / `stack:down` / `stack:reset` | Start, stop, or stop and wipe the Podman stack |
-| `pnpm stack:ps` / `stack:logs` | Container health / follow logs |
-| `pnpm --filter @brokerflow/e2e run e2e` | Cypress against http://127.0.0.1:8080 (run `pnpm --filter @brokerflow/e2e exec cypress install` once) |
+| `npm run dev` | web-hydra with hot reload on http://127.0.0.1:5173 (the stack must be up) |
+| `npm run build` | Build every package (Turborepo) |
+| `npm test` | Unit, container and static contract tests with the coverage gates |
+| `npm run lint` | ESLint with security rules and `tsc`; `go vet`, gofmt and gosec; ruff with bandit rules |
+| `npm run codegen` | Regenerate code from `contracts/thrift/` (runs the Thrift compiler in a container) |
+| `npm run validate:descriptors` / `npm run test:tools` | Validate every `service.yaml` / test the repo tooling |
+| `npm run stack:up` / `stack:down` / `stack:reset` | Build and start, stop, or stop and wipe the stack |
+| `npm run stack:ps` / `stack:logs` | Container health / follow logs |
+| `npm run env:generate` | Write `.env` with random secrets instead of the dev-only defaults |
+| `npm run test:integration` | API tests against the running stack |
+| `npm run test:contract` | IDL compatibility, then conformance inside the compose network |
+| `npm run e2e -w @brokerflow/tests-cypress` | Cypress against http://127.0.0.1:8080 (`npx cypress install` once) |
+| `node tools/build-images.mjs` | Build every image compose builds (`--engine buildah` in CI) |
 
-Integration tests need a Postgres. Set `TEST_DATABASE_URL` to an admin connection string. The tests
-create and drop their own schemas. Without it, those tests are skipped.
+Database, Redis and MinIO tests start their own containers with Testcontainers, so the Podman
+machine must be running (`podman machine start`). To skip them, set `SKIP_CONTAINER_TESTS=true`; the
+coverage gates then leave out the files only those tests reach. CI always runs them. Gates: 80% line
+coverage per package, 90% for critical logic (`platform/security`, `services/transaction-go/internal/domain`).
 
 Local toolchain for running tests outside containers: Go 1.27, Python 3.12 with uv 0.13, Node.js 22.
 Run `uv sync --all-packages` once for the Python workspace.

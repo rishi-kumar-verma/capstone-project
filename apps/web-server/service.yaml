@@ -1,0 +1,48 @@
+# Platform descriptor (see deploy/descriptors/service-descriptor.schema.json).
+apiVersion: brokerflow.platform/v1
+kind: ServiceDescriptor
+metadata:
+  name: web-server
+  owner: web
+  tier: web
+  description: Web BFF. Serves the React app, owns sessions, composes views, flags, APIv3 client.
+spec:
+  image: brokerflow/bff
+  language: node
+  port: 8080
+  protocol: http
+  health:
+    liveness: /healthz
+    readiness: /readyz
+  env:
+    - PORT
+    - SESSION_SECRET
+    - SESSION_IDLE_MS
+    - SESSION_ABSOLUTE_MS
+    - REDIS_URL
+    - COOKIE_SECURE
+    - GATEWAY_URL
+    - GATEWAY_TIMEOUT_MS
+    - FLAGS_FILE
+    - FLAGS_JSON
+    - WEB_DIST
+    - APP_ENV
+    - SERVICE_VERSION
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    - OTEL_SERVICE_NAME
+    - OTEL_SEMCONV_STABILITY_OPT_IN
+  datastore:
+    redis:
+      purpose: server-side sessions
+  secrets: [SESSION_SECRET, REDIS_URL]
+  dependsOn: [gateway]
+  resources:
+    cpu: 250m
+    memory: 256Mi
+  routes:
+    - path: /
+      public: true
+      description: Web app (static assets, client-side routes).
+    - path: /bff
+      public: true
+      description: Session, flags, composed views and the APIv3 pass-through for the web app.

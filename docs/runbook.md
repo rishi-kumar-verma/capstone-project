@@ -1,111 +1,158 @@
 # Runbook: BrokerFlow Nexus on Podman
 
-How to run, check and reset the local stack defined in `deploy/podman/compose.yaml`.
+How to run, check and reset the local stack defined in `compose.yaml` at the repository root.
 
 ## Prerequisites
 
-- Node.js 22+ and pnpm 10 (`corepack enable` gives you the pinned pnpm).
-- Podman 5 with a running machine. On Windows and macOS:
-  `podman machine init` once, then `podman machine start`.
+- Node.js 22+ with npm 10.
+- Podman 5 with a running machine. On Windows and macOS: `podman machine init` once, then
+  `podman machine start`. Give it at least 4 CPUs and 6 GB of memory; the stack runs 15 containers.
 - A compose provider for `podman compose`: Docker Compose v2+ or `podman-compose`.
-  `podman compose version` prints the one Podman will use.
+  `podman compose version` prints the one Podman will use. `docker compose` works too.
 
 Go, Python and uv are needed only to run tests outside containers. The images build everything
 themselves.
 
 ## First run
 
+The doc's four commands, from the repository root:
+
 ```sh
-pnpm install
-pnpm stack:up
+cp .env.example .env            # dev-only settings; or `npm run env:generate` for random secrets
+podman compose up -d --wait     # builds the 8 application images, starts 15 containers, waits for health
+npm install
+npm run dev                     # web-hydra with hot reload on http://127.0.0.1:5173
 ```
 
-`pnpm stack:up` does two things:
+`.env` is git-ignored. Every value in `.env.example` that starts with `dev-only-` is a development
+default published in this repository; with `APP_ENV=production` the gateway and the web server refuse
+to start while any of them is still set, and name the variables. `npm run env:generate` writes `.env`
+with random values instead, and never overwrites an existing file.
 
-1. `pnpm stack:env` creates `deploy/podman/.env` from `.env.example` and fills every password and
-   secret with a random value. An existing `.env` is never changed. The file is git-ignored.
-2. It runs `podman compose ... up -d --build --wait`, which builds eight images, starts them and
-   returns once every container reports healthy (or fails after 7 minutes).
+The first `up` pulls the base images and builds everything, which takes several minutes; later builds
+use the cache.
 
-The first build pulls the base images and takes several minutes. Later builds use the cache.
+Measured on 2026-12-13 from a fresh clone (Windows 11, Podman machine with 4 CPUs and 6 GB, the stack's
+own images removed; base images such as `node:22` and the build caches were already present):
+`podman compose up -d --wait` 8 min 16 s, `npm install` 3 min 19 s, `npm run dev` ready in 32 s,
+about 12 minutes in all. A machine that has never pulled the base images needs a few minutes more.
 
-| URL | What | Port setting in `.env` |
+`npm run stack:up` does the same as `podman compose up -d --build --wait` with a 10-minute limit,
+rebuilding whatever changed.
+
+## URLs
+
+Every port binds to IPv4 loopback only. Use `127.0.0.1` rather than `localhost`: `localhost` may
+resolve to IPv6 `::1` first and reach another program listening on the same port. Each port can be
+changed in `.env`.
+
+| URL | What | Setting |
 |---|---|---|
-| http://127.0.0.1:8080 | Web app (served by the BFF) | `BFF_PORT` |
-| http://127.0.0.1:8081/api/v3 | APIv3 gateway, for API testing | `GATEWAY_PORT` |
-| `127.0.0.1:55432` | Postgres (`postgres` superuser; password in `.env`) | `POSTGRES_PORT` |
+| http://127.0.0.1:8080 | Web app, served by the web server (BFF) | `WEB_PORT` |
+| http://127.0.0.1:5173 | Web app from `npm run dev`; proxies `/bff` to `WEB_PORT` | |
+| http://127.0.0.1:8081/api/v3 | Gateway (REST), for API testing | `GATEWAY_PORT` |
+| http://127.0.0.1:3000 | Grafana: the **BrokerFlow services** dashboard (anonymous read-only; `admin` / `GRAFANA_ADMIN_PASSWORD` to edit) | `GRAFANA_PORT` |
+| http://127.0.0.1:16686 | Jaeger: traces | `JAEGER_PORT` |
+| http://127.0.0.1:9090 | Prometheus: metrics | `PROMETHEUS_PORT` |
+| http://127.0.0.1:9001 | MinIO console (`MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`) | `MINIO_CONSOLE_PORT` |
+| `127.0.0.1:55432` | Postgres (`postgres` / `POSTGRES_PASSWORD`) | `POSTGRES_PORT` |
 
-All three bind to IPv4 loopback only. Use `127.0.0.1` rather than `localhost`: `localhost` may
-resolve to IPv6 `::1` first and reach another program listening on the same port. Service ports
-(9101–9105) stay inside the compose network.
+The six domain services (ports 9101–9106), Redis, the MinIO API and the OpenTelemetry Collector stay
+inside the compose network.
 
 ## Signing in
 
-There is one demo user per SRS role. They all share the password stored as `DEMO_USER_PASSWORD`
-in `deploy/podman/.env`.
+There is one demo user per role. They all share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Create deals, mark milestones done |
-| `compliance` | Compliance reviewer | Read deals |
-| `finance` | Finance | Read deals |
-| `office` | Office manager | Read deals |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions, complete milestones |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent |
+| `compliance` | Compliance reviewer | Read all transactions |
+| `finance` | Finance | Read all transactions |
+| `office` | Office manager | Read all transactions; System status |
+| `broker` | Managing broker | Read all transactions; System status |
+| `admin` | Administrator | Read all transactions; System status |
+
+The matrix lives in `platform/security/permissions.json`; the gateway enforces it.
 
 ## Everyday commands
 
 | Command | Effect |
 |---|---|
-| `pnpm stack:ps` | Containers and their health |
-| `pnpm stack:logs` | Follow all logs (JSON lines with `request_id`) |
-| `pnpm stack:up` | Rebuild what changed and restart it |
-| `pnpm stack:down` | Stop and remove containers; keeps the database volume |
-| `pnpm stack:reset` | Also deletes the database volume, so Postgres re-runs `init.sh` on next start |
+| `npm run stack:ps` | Containers and their health |
+| `npm run stack:logs` | Follow all logs (JSON lines with `trace_id`, `span_id` and `correlation_id`) |
+| `npm run stack:up` | Rebuild what changed and restart it |
+| `npm run stack:down` | Stop and remove containers; keeps the volumes (Postgres, Redis, MinIO) |
+| `npm run stack:reset` | Also deletes the volumes, so Postgres re-runs `init.sh` on the next start |
+| `npm run test:integration` | API tests against the running stack (gateway, web server, Jaeger) |
+| `npm run test:contract` | IDL compatibility, then every Thrift function called inside the compose network |
 
-To rebuild one service only:
-
-```sh
-podman compose -f deploy/podman/compose.yaml --env-file deploy/podman/.env up -d --build deal-orchestrator
-```
+To rebuild one service only: `podman compose up -d --build --wait transaction-go`.
 
 ## Checking it works
 
 ```sh
-pnpm stack:ps                                   # every container "healthy"
-curl -s http://127.0.0.1:8081/healthz          # {"status":"ok"}
+npm run stack:ps                          # 15 containers up, minio-init exited (0)
+curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
+npm run test:integration                  # 65 tests
 ```
 
-Then sign in at http://127.0.0.1:8080 as `coordinator`, create a deal and open it. The timeline
-shows six milestones. **System** in the top bar shows the health of all five services.
+Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
+shows six milestones; **Dashboard** charts transactions by status and milestones by health; **System**
+(office manager, broker, admin) shows the health of all six services.
 
 ## Database layout
 
 `deploy/podman/postgres/init.sh` runs once on an empty volume. It creates one login role and one
-schema per service (`deal`, `compliance`, `partner`, `commission`, `agentops`). Each role owns its schema,
-has `search_path` set to it, and `PUBLIC` loses its default rights. Each service runs its own
-migrations at startup.
+schema per service (`transaction`, `compliance`, `property`, `partner`, `commission`, `backoffice`).
+Each role owns its schema, has `search_path` set to it, and `PUBLIC` loses its default rights. Each
+service runs its own migrations at startup.
 
-If you change any `*_DB_PASSWORD` in `.env` after the first start, run `pnpm stack:reset`; the
-roles are only created on an empty volume.
+If you change any `*_DB_PASSWORD` in `.env` after the first start, run `npm run stack:reset`; the roles
+are only created on an empty volume.
 
-## Datadog
+## Telemetry
 
-Tracing is wired into every service but off by default. To send traces:
+Every service, the gateway and the web server use OpenTelemetry and send traces and metrics over
+OTLP/HTTP to the Collector (`deploy/podman/otel-collector.yaml`). The Collector sends traces to Jaeger
+and exposes metrics for Prometheus (`deploy/podman/prometheus.yml`), which Grafana charts
+(`deploy/podman/grafana/`). Each process is named by `OTEL_SERVICE_NAME` and tagged with
+`SERVICE_VERSION` and `APP_ENV`; these become the `service_name`, `service_version` and
+`deployment_environment` labels in Prometheus. Liveness and readiness probes are not traced.
 
-1. Set `DD_API_KEY` (and `DD_SITE` if you are not on `datadoghq.com`) in `deploy/podman/.env`.
-2. Set `DD_TRACE_ENABLED=true`.
-3. `pnpm stack:up:datadog`, which adds the `datadog-agent` container (profile `datadog`).
+Requests keep one `X-Correlation-Id` from the browser to the database. It appears in logs as
+`correlation_id` and on server spans as `brokerflow.correlation_id`, so in Jaeger: service
+`web-server`, tag `brokerflow.correlation_id=<id>`.
 
-Services are tagged with `DD_SERVICE`, `DD_ENV` and `DD_VERSION`. Collecting container logs in the
-agent requires mounting the Podman socket into it and is not set up here.
+## Tests that start containers (Testcontainers)
+
+`npm test` starts throwaway Postgres, Redis and MinIO containers for the database, session and storage
+tests, so the Podman machine must be running. To skip them, set `SKIP_CONTAINER_TESTS=true`; the
+coverage gates then leave out the files only those tests reach. CI always runs them.
+
+On Windows and macOS, Testcontainers talks to the Podman machine through the Docker-compatible API
+(on Windows the `docker_engine` named pipe, which Podman's machine serves). Ryuk, Testcontainers'
+reaper, needs Docker's bridge network, which rootless Podman lacks, so the kits turn it off unless
+`TESTCONTAINERS_RYUK_DISABLED` is set (CI sets it to `false`). Each helper removes its container when
+the test ends; a run that is killed can leave some behind:
+
+```sh
+podman ps -a --filter label=org.testcontainers=true    # leftovers from killed test runs
+podman rm -f -v <id>                                   # remove one, with its anonymous volumes
+```
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `run pnpm stack:env first` | `.env` is missing or a secret is empty. Run `pnpm stack:env`, or fill the value. |
+| `copy .env.example to .env first` | There is no `.env` at the repository root: `cp .env.example .env`. |
 | `Cannot connect to Podman` | `podman machine start` |
-| Port 8080, 8081 or 55432 already in use | Set `BFF_PORT`, `GATEWAY_PORT` or `POSTGRES_PORT` in `.env`, then `pnpm stack:up`. |
-| The page at `localhost:8080` is some other app | Another program listens on `[::]:8080`. Use http://127.0.0.1:8080 or change `BFF_PORT`. |
-| A service keeps restarting | `podman logs brokerflow-<service>-1`. It waits 60 s for Postgres and exits on failed migrations. |
-| Sign-in fails with the right password | `.env` changed after the gateway started: `pnpm stack:up` again. |
-| `password authentication failed` in service logs | A DB password changed after the first start: `pnpm stack:reset`, then `pnpm stack:up`. |
+| A port is already in use (for example Grafana's 3000) | Change that port in `.env` (`GRAFANA_PORT=3001`), then `podman compose up -d --wait`. |
+| The page at `localhost:8080` is some other app | Another program listens on `[::]:8080`. Use http://127.0.0.1:8080 or change `WEB_PORT`. |
+| A service keeps restarting | `podman logs brokerflow-<service>-1`. Services wait 60 s for Postgres and exit on failed migrations. |
+| `compliance-node` never starts | It waits for `minio-init` to create the documents bucket: `podman logs brokerflow-minio-init-1`. |
+| Sign-in fails with the right password | `.env` changed after the gateway started: `npm run stack:up` again. |
+| `password authentication failed` in service logs | A DB password changed after the first start: `npm run stack:reset`, then `npm run stack:up`. |
+| `deploy/podman/.env` from an older checkout | No longer read. Copy any values you want into the root `.env`, then delete it. |
+| No traces in Jaeger | `podman logs brokerflow-otel-collector-1`; the Collector starts once Jaeger is healthy. |
