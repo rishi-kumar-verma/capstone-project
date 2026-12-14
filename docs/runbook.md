@@ -106,7 +106,7 @@ lists who did what to it; compliance, broker and admin also see **Audit log**.
 ## Database layout
 
 `deploy/podman/postgres/init.sh` runs once on an empty volume. It creates one login role and one
-schema per service (`transaction`, `compliance`, `property`, `partner`, `commission`, `backoffice`).
+schema per service (`transactions`, `compliance`, `property`, `partner`, `commission`, `backoffice`).
 Each role owns its schema, has `search_path` set to it, and `PUBLIC` loses its default rights. Each
 service runs its own migrations at startup.
 
@@ -132,7 +132,7 @@ Every change and sign-in ends up in `compliance.audit_events` (ADR-009). The tab
 UPDATE, DELETE and TRUNCATE fail, even for its owner.
 
 - **Where events come from.** transaction-go writes each change's event to its own
-  `transaction.audit_outbox` table in the same database transaction, and its relay hands the events to
+  `transactions.audit_outbox` table in the same database transaction, and its relay hands the events to
   compliance-node within about a second. The gateway sends sign-ins, refreshes, sign-outs, refused
   requests and failed changes itself.
 - **Reading the trail.** In the app: a transaction's **Activity** section, or **Audit log** in the
@@ -144,7 +144,7 @@ UPDATE, DELETE and TRUNCATE fail, even for its owner.
   `podman compose logs compliance-node`; transaction-go logs `audit relay failed` with the cause.
   Changes keep working, and the backlog drains by itself once compliance-node is back.
 - **Rejected events.** List them with
-  `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transaction.audit_outbox WHERE failed_at IS NOT NULL"'`.
+  `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`.
   The error names the bad field. Fix the code that recorded the event; to send the rows again, set
   their `failed_at` back to NULL.
 - **Gateway drops.** Each one is logged at error level as `audit event dropped`, with the event and the
