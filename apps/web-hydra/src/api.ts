@@ -1,16 +1,29 @@
 // The React app talks only to the BFF (same origin, session cookie). Types come from @brokerflow/api-contracts,
 // the schemas the gateway validates with, so the app and the API cannot drift apart.
 import type {
+  Agent,
+  AgentPage,
   AuditEntry,
   AuditOutcome,
   AuditPage,
+  CreateFromOfferRequest,
   CreateTransactionInput,
   FieldError,
+  LicenseInput,
+  Listing,
+  ListingPage,
   LoginResponse,
   Milestone,
+  Offer,
+  OfferWithListing,
+  OfficeList,
+  OnboardAgentRequest,
   Party,
   Permission,
   Permissions,
+  ReadyToOpen,
+  RecordOfferRequest,
+  RegisterPropertyRequest,
   Scope,
   SessionView,
   SystemHealth,
@@ -22,15 +35,28 @@ import type {
 } from "@brokerflow/api-contracts";
 
 export type {
+  Agent,
+  AgentPage,
   AuditEntry,
   AuditOutcome,
   AuditPage,
+  CreateFromOfferRequest,
   CreateTransactionInput,
   FieldError,
+  LicenseInput,
+  Listing,
+  ListingPage,
   Milestone,
+  Offer,
+  OfferWithListing,
+  OfficeList,
+  OnboardAgentRequest,
   Party,
   Permission,
   Permissions,
+  ReadyToOpen,
+  RecordOfferRequest,
+  RegisterPropertyRequest,
   Scope,
   SessionView,
   SystemHealth,
@@ -131,6 +157,25 @@ export interface TransactionQuery {
   pageSize?: number;
 }
 
+/** A list page's query: search text, status, page. */
+export interface ListQuery {
+  q?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+function listParams({ q, status, page = 1, pageSize = 20 }: ListQuery): string {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (status) params.set("status", status);
+  params.set("page", String(page));
+  params.set("pageSize", String(pageSize));
+  return params.toString();
+}
+
+const enc = encodeURIComponent;
+
 export const api = {
   session: () => request<SessionView>("/bff/session"),
   login: (username: string, password: string) =>
@@ -161,6 +206,29 @@ export const api = {
     for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== "") params.set(key, String(value));
     return request<AuditPage>(`/bff/api/audit?${params}`);
   },
+  offices: () => request<OfficeList>("/bff/api/offices"),
+  listAgents: (query: ListQuery) => request<AgentPage>(`/bff/api/agents?${listParams(query)}`),
+  onboardAgent: (body: OnboardAgentRequest) => request<Agent>("/bff/api/agents", { method: "POST", body }),
+  agent: (id: string) => request<Agent>(`/bff/api/agents/${enc(id)}`),
+  /** The signed-in agent's own record; 404 when they have not been onboarded. */
+  myAgent: () => request<Agent>("/bff/api/agents/me"),
+  verifyLicense: (id: string) => request<Agent>(`/bff/api/agents/${enc(id)}/license/verify`, { method: "POST", body: {} }),
+  rejectLicense: (id: string, reason: string) =>
+    request<Agent>(`/bff/api/agents/${enc(id)}/license/reject`, { method: "POST", body: { reason } }),
+  updateLicense: (id: string, license: LicenseInput) => request<Agent>(`/bff/api/agents/${enc(id)}/license`, { method: "PUT", body: license }),
+  listListings: (query: ListQuery) => request<ListingPage>(`/bff/api/listings?${listParams(query)}`),
+  registerProperty: (body: RegisterPropertyRequest) => request<Listing>("/bff/api/listings", { method: "POST", body }),
+  listing: (id: string) => request<Listing>(`/bff/api/listings/${enc(id)}`),
+  publishListing: (id: string) => request<Listing>(`/bff/api/listings/${enc(id)}/publish`, { method: "POST", body: {} }),
+  recordOffer: (listingId: string, body: RecordOfferRequest) =>
+    request<Listing>(`/bff/api/listings/${enc(listingId)}/offers`, { method: "POST", body }),
+  acceptOffer: (id: string) => request<Listing>(`/bff/api/offers/${enc(id)}/accept`, { method: "POST", body: {} }),
+  rejectOffer: (id: string, reason?: string) =>
+    request<Listing>(`/bff/api/offers/${enc(id)}/reject`, { method: "POST", body: reason ? { reason } : {} }),
+  readyToOpen: () => request<ReadyToOpen>("/bff/api/offers/ready-to-open"),
+  offer: (id: string) => request<OfferWithListing>(`/bff/api/offers/${enc(id)}`),
+  openTransaction: (body: CreateFromOfferRequest, idempotencyKey: string) =>
+    request<Transaction>("/bff/api/transactions/from-offer", { method: "POST", body, idempotencyKey }),
 };
 
 export function errorMessage(err: unknown): string {

@@ -82,19 +82,20 @@ describe("TransactionsPage", () => {
     const fetch = mockFetch({
       "GET /bff/api/transactions": ({ url }) => page([sampleTransaction()], { page: url.includes("page=2") ? 2 : 1, total: 45 }),
     });
+    const listCalls = () => fetch.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith("/bff/api/transactions"));
     renderPage("/transactions?q=harbour&status=active");
     expect(await screen.findByLabelText("Search")).toHaveValue("harbour");
     expect(screen.getByLabelText("Status")).toHaveValue("active");
-    expect(String(fetch.mock.calls[0]![0])).toBe("/bff/api/transactions?q=harbour&status=active&page=1&pageSize=20");
+    expect(listCalls()[0]).toBe("/bff/api/transactions?q=harbour&status=active&page=1&pageSize=20");
 
     await userEvent.selectOptions(screen.getByLabelText("Status"), "closed");
     await userEvent.click(screen.getByRole("button", { name: "Apply" }));
     await screen.findByText("Page 1 of 3");
-    expect(String(fetch.mock.calls.at(-1)![0])).toContain("q=harbour&status=closed&page=1");
+    expect(listCalls().at(-1)).toContain("q=harbour&status=closed&page=1");
 
     await userEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(await screen.findByText("Page 2 of 3")).toBeInTheDocument();
-    expect(String(fetch.mock.calls.at(-1)![0])).toContain("q=harbour&status=closed&page=2");
+    expect(listCalls().at(-1)).toContain("q=harbour&status=closed&page=2");
     await userEvent.click(screen.getByRole("button", { name: "Previous page" }));
     expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument();
   });

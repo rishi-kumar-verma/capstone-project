@@ -107,3 +107,37 @@ export const AuditIcon = () => (
     <path d="m9 12 2 2 4-4" />
   </Icon>
 );
+
+export const ClockIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);
+
+export const PencilIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <path d="M4 20h4L19 9l-4-4L4 16z" />
+  </Icon>
+);
+
+export const DotIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="4" fill="currentColor" />
+  </Icon>
+);
+
+export const UserIcon = () => (
+  <Icon>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+  </Icon>
+);
+
+export const HomeIcon = () => (
+  <Icon>
+    <path d="M3 11 12 4l9 7" />
+    <path d="M5 10v10h14V10" />
+    <path d="M10 20v-6h4v6" />
+  </Icon>
+);

@@ -3,7 +3,7 @@ import { CreateTransactionRequest, type CreateTransactionInput, type PartyRole }
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, type FieldErrors, type Path } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { api, ApiError, errorMessage, type FieldError } from "../api";
+import { api, ApiError, errorMessage } from "../api";
 import {
   Button,
   ButtonLink,
@@ -15,6 +15,7 @@ import {
   noticeClass,
   PageHeader,
 } from "../components/ui";
+import { fieldId, flattenErrors } from "../components/form";
 import { PARTY_ROLES } from "../format";
 import { useSession } from "../store/session";
 
@@ -33,11 +34,6 @@ const FIELD_LABELS: Record<string, string> = {
   parties: "Parties",
 };
 
-/** "parties.0.email" -> "f-parties-0-email" */
-export function fieldId(field: string): string {
-  return `f-${field.replaceAll(".", "-")}`;
-}
-
 function fieldLabel(field: string): string {
   const match = /^parties\.(\d+)\.(\w+)$/.exec(field);
   if (match) return `Party ${Number(match[1]) + 1} ${match[2]}`;
@@ -46,18 +42,6 @@ function fieldLabel(field: string): string {
 
 /** Form paths the server may name; anything else is reported for the whole form. */
 const FORM_FIELD = /^(propertyAddress|office|acceptedDate|closingDate|parties|parties\.\d+\.(role|name|email|organization))$/;
-
-/** React Hook Form's nested errors as a flat list, in form order. */
-function flattenErrors(node: unknown, path = "", out: FieldError[] = []): FieldError[] {
-  if (!node || typeof node !== "object") return out;
-  const entry = node as Record<string, unknown>;
-  if (path && typeof entry.message === "string" && entry.message) out.push({ field: path, message: entry.message });
-  for (const [key, child] of Object.entries(entry)) {
-    if (key === "message" || key === "type" || key === "types" || key === "ref") continue;
-    flattenErrors(child, key === "root" ? path : path ? `${path}.${key}` : key, out);
-  }
-  return out;
-}
 
 const blankParty = (role: PartyRole): PartyFields => ({ role, name: "", email: "", organization: "" });
 

@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
-import type { AuditEntry, Milestone, Permissions, SessionView, Transaction, User } from "./api";
+import type { Agent, AuditEntry, Listing, Milestone, Offer, Permissions, SessionView, Transaction, User } from "./api";
 import { useSession } from "./store/session";
 
 export interface MockResponse {
@@ -13,12 +13,17 @@ export interface MockResponse {
 
 type Handler = MockResponse | ((init: RequestInit & { url: string }) => MockResponse);
 
+/** Routes most pages trigger without a test asking about them. */
+const DEFAULT_ROUTES: Record<string, Handler> = {
+  "GET /bff/api/offers/ready-to-open": { body: { items: [] } },
+};
+
 /** Stubs fetch with "METHOD /path" handlers (the query string is ignored when matching). */
 export function mockFetch(routes: Record<string, Handler>) {
   const fn = vi.fn(async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input);
     const key = `${(init.method ?? "GET").toUpperCase()} ${url.split("?")[0]}`;
-    const handler = routes[key];
+    const handler = routes[key] ?? DEFAULT_ROUTES[key];
     if (!handler) throw new Error(`unexpected fetch ${key}`);
     const res = typeof handler === "function" ? handler({ ...init, url }) : handler;
     return new Response(res.body === undefined ? null : JSON.stringify(res.body), {
@@ -36,11 +41,28 @@ export function renderAt(ui: ReactElement, path = "/") {
 
 // Mirrors platform/security/src/permissions.json for the roles the tests use.
 const PERMISSIONS: Record<string, Permissions> = {
-  coordinator: { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all" },
+  coordinator: { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all", "listing:read": "all" },
   compliance: { "transaction:read": "all", "audit:read": "all" },
   finance: { "transaction:read": "all" },
-  agent: { "transaction:read": "own", "transaction:create": "own" },
-  admin: { "transaction:read": "all", "system:health": "all", "audit:read": "all" },
+  office_manager: {
+    "transaction:read": "all",
+    "system:health": "all",
+    "agent:read": "all",
+    "agent:onboard": "all",
+    "listing:read": "all",
+    "listing:write": "all",
+  },
+  managing_broker: {
+    "transaction:read": "all",
+    "system:health": "all",
+    "audit:read": "all",
+    "agent:read": "all",
+    "license:verify": "all",
+    "listing:read": "all",
+    "listing:write": "all",
+  },
+  agent: { "transaction:read": "own", "transaction:create": "own", "listing:read": "own", "listing:write": "own" },
+  admin: { "transaction:read": "all", "system:health": "all", "audit:read": "all", "agent:read": "all", "listing:read": "all" },
 };
 
 const person = (username: string, name: string, role: User["role"]): User => ({
@@ -56,6 +78,49 @@ export const finance = person("finance", "Avery Finance", "finance");
 export const agent = person("agent", "Riley Agent", "agent");
 export const admin = person("admin", "Quinn Admin", "admin");
 export const compliance = person("compliance", "Morgan Compliance", "compliance");
+export const officeManager = person("office", "Jordan Office", "office_manager");
+export const broker = person("broker", "Taylor Broker", "managing_broker");
+
+export function sampleAgent(over: Partial<Agent> = {}): Agent {
+  return {
+    id: "a-1",
+    name: "Riley Agent",
+    email: "agent@brokerflow.example",
+    office: { id: "o-1", name: "Downtown", region: "Central" },
+    status: "onboarding",
+    license: { state: "TX", number: "TX-0612345", expiresOn: "2028-06-30", status: "pending" },
+    createdAt: "2027-01-05T09:00:00Z",
+    mayList: false,
+    ...over,
+  };
+}
+
+export function sampleOffer(over: Partial<Offer> = {}): Offer {
+  return {
+    id: "o-1",
+    listingId: "l-1",
+    buyer: { name: "Alex Buyer", email: "alex@example.com" },
+    amount: 500000,
+    status: "received",
+    receivedAt: "2027-01-05T11:00:00Z",
+    ...over,
+  };
+}
+
+export function sampleListing(over: Partial<Listing> = {}): Listing {
+  return {
+    id: "l-1",
+    property: { id: "p-1", address: "12 Harbour St", city: "Austin", state: "TX", postalCode: "78701", type: "single_family", bedrooms: 3, bathrooms: 2.5 },
+    agent: { agentId: "a-1", name: "Riley Agent", email: "agent@brokerflow.example", office: "Downtown" },
+    seller: { name: "Sam Seller", email: "sam@example.com" },
+    listPrice: 512000,
+    status: "draft",
+    offerCount: 0,
+    createdAt: "2027-01-05T09:00:00Z",
+    offers: [],
+    ...over,
+  };
+}
 
 export function auditEntry(over: Partial<AuditEntry> = {}): AuditEntry {
   return {
