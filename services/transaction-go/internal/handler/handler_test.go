@@ -39,9 +39,13 @@ func validRequest() *transaction.CreateTransactionRequest {
 
 // newClient serves the handler over real HTTP and returns a generated Thrift client (contract round-trip).
 func newClient(t *testing.T) *transaction.TransactionServiceClient {
+	return newClientWith(t, store.NewMemory())
+}
+
+func newClientWith(t *testing.T, s store.Store) *transaction.TransactionServiceClient {
 	t.Helper()
 	opts := &observability.Options{Name: "transaction-go", Version: "test"}
-	opts.Processor = transaction.NewTransactionServiceProcessor(New(store.NewMemory(), opts, func() time.Time { return today }, nil))
+	opts.Processor = transaction.NewTransactionServiceProcessor(New(s, opts, func() time.Time { return today }, nil))
 	srv := httptest.NewServer(observability.NewHandler(*opts))
 	t.Cleanup(srv.Close)
 	trans, err := thrift.NewTHttpClient(srv.URL + "/thrift")
@@ -334,5 +338,42 @@ func TestCount32Saturates(t *testing.T) {
 		if got := count32(in); got != want {
 			t.Errorf("count32(%d) = %d, want %d", in, got, want)
 		}
+	}
+}
+
+func TestChangesRecordAuditEvents(t *testing.T) {
+	ctx := context.Background()
+	mem := store.NewMemory()
+	client := newClientWith(t, mem)
+
+	created, err := client.CreateTransaction(ctx, rc("r-audit"), validRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := created.Milestones[0] // earnest money: no dependencies
+	evidence := "Receipt 42"
+	if _, err := client.CompleteMilestone(ctx, rc("r-2"), &transaction.CompleteMilestoneRequest{
+		TransactionId: created.ID, MilestoneId: first.ID, Evidence: &evidence}); err != nil {
+		t.Fatal(err)
+	}
+	closing := created.Milestones[5]
+	if _, err := client.CompleteMilestone(ctx, rc("r-3"), &transaction.CompleteMilestoneRequest{
+		TransactionId: created.ID, MilestoneId: closing.ID}); err == nil {
+		t.Fatal("closing should wait on the other milestones")
+	}
+
+	events := mem.AuditEvents()
+	if len(events) != 2 {
+		t.Fatalf("events = %+v, want create and one completion (the refused one rolls back)", events)
+	}
+	create, complete := events[0], events[1]
+	if create.Action != "transaction.create" || create.Source != "transaction-go" || create.ResourceType != "transaction" ||
+		create.ResourceID != created.ID || create.ActorID != "coord-1" || create.Role != "coordinator" || create.RequestID != "r-audit" ||
+		create.Details["address"] != "12 Harbour St" || create.Details["office"] != "Downtown" {
+		t.Errorf("create event = %+v", create)
+	}
+	if complete.Action != "milestone.complete" || complete.ResourceID != created.ID || complete.Details["milestoneId"] != first.ID ||
+		complete.Details["milestone"] != first.Title || complete.Details["evidence"] != "Receipt 42" || !complete.OccurredAt.Equal(today) {
+		t.Errorf("complete event = %+v", complete)
 	}
 }

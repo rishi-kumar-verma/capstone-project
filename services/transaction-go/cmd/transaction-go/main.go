@@ -11,6 +11,7 @@ import (
 
 	"brokerflow/contracts/gen/transaction"
 	"brokerflow/platform/observability"
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/handler"
 	"brokerflow/transaction-go/internal/store"
 	"brokerflow/transaction-go/migrations"
@@ -49,6 +50,15 @@ func run(port int, version string, log *slog.Logger) error {
 		return err
 	}
 	defer pool.Close()
+
+	// Audit events wait in the outbox until compliance-node has them (ADR-009), so this service
+	// stays ready while compliance-node is down.
+	caller := observability.NewThriftCaller(observability.EnvString("COMPLIANCE_NODE_URL", "http://compliance-node:9102/thrift"), 5*time.Second)
+	relay, err := audit.NewRelay(audit.PostgresOutbox{Pool: pool}, audit.ThriftSender{Caller: caller, Source: serviceName}, log, nil)
+	if err != nil {
+		return err
+	}
+	go relay.Run(ctx)
 
 	opts := &observability.Options{
 		Name:    serviceName,

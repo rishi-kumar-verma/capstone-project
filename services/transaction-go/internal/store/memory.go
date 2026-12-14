@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/domain"
 )
 
@@ -16,13 +17,14 @@ type Memory struct {
 	transactions map[string]domain.Transaction
 	order        []string
 	byRequest    map[string]string
+	events       []audit.Event
 }
 
 func NewMemory() *Memory {
 	return &Memory{transactions: map[string]domain.Transaction{}, byRequest: map[string]string{}}
 }
 
-func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requestID string) (domain.Transaction, bool, error) {
+func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requestID string, event audit.Event) (domain.Transaction, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if id, ok := m.byRequest[requestID]; ok && requestID != "" {
@@ -33,6 +35,7 @@ func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requ
 	if requestID != "" {
 		m.byRequest[requestID] = d.ID
 	}
+	m.events = append(m.events, event)
 	return clone(d), false, nil
 }
 
@@ -61,7 +64,7 @@ func (m *Memory) ListTransactions(_ context.Context, scope Scope, f Filter, page
 	return matched[start:end], len(matched), nil
 }
 
-func (m *Memory) UpdateTransaction(_ context.Context, scope Scope, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
+func (m *Memory) UpdateTransaction(_ context.Context, scope Scope, id string, fn func(*domain.Transaction) (*audit.Event, error)) (domain.Transaction, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.transactions[id]
@@ -69,14 +72,22 @@ func (m *Memory) UpdateTransaction(_ context.Context, scope Scope, id string, fn
 		return domain.Transaction{}, ErrNotFound
 	}
 	d = clone(d)
-	changed, err := fn(&d)
+	event, err := fn(&d)
 	if err != nil {
 		return domain.Transaction{}, err
 	}
-	if changed {
+	if event != nil {
 		m.transactions[id] = clone(d)
+		m.events = append(m.events, *event)
 	}
 	return d, nil
+}
+
+// AuditEvents returns the audit events recorded so far (tests).
+func (m *Memory) AuditEvents() []audit.Event {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return slices.Clone(m.events)
 }
 
 func (m *Memory) Stats(_ context.Context, scope Scope, today time.Time) (domain.Stats, error) {

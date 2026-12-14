@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"brokerflow/platform/observability"
+	"brokerflow/platform/observability/audit"
 	"brokerflow/platform/observability/testsupport"
 	"brokerflow/transaction-go/migrations"
 )
@@ -19,7 +20,7 @@ import (
 func TestPostgresStore(t *testing.T) {
 	base := testsupport.PostgresURL(t)
 	ctx := context.Background()
-	runStoreContract(t, func(t *testing.T) Store {
+	runStoreContract(t, func(t *testing.T) (Store, func() []audit.Event) {
 		schema := fmt.Sprintf("transaction_test_%d", time.Now().UnixNano())
 		admin, err := pgxpool.New(ctx, base)
 		if err != nil {
@@ -48,6 +49,18 @@ func TestPostgresStore(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Cleanup(pool.Close)
-		return NewPostgres(pool)
+		// Reads the outbox through the kit without removing anything, which also proves the migration
+		// matches audit.OutboxSchema.
+		events := func() []audit.Event {
+			var got []audit.Event
+			if _, err := (audit.PostgresOutbox{Pool: pool}).Claim(ctx, 1000, func(e []audit.Event) (audit.Result, error) {
+				got = e
+				return audit.Result{}, nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			return got
+		}
+		return NewPostgres(pool), events
 	})
 }
