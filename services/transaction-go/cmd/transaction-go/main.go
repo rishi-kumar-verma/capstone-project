@@ -67,6 +67,10 @@ func run(port int, version string, log *slog.Logger) error {
 		Logger:  log,
 		Ready:   func(ctx context.Context) error { return pool.Ping(ctx) },
 	}
-	opts.Processor = transaction.NewTransactionServiceProcessor(handler.New(store.NewPostgres(pool), opts, time.Now, log))
+	// Opening a transaction from an offer reads the offer from property-go (ADR-010).
+	offers := handler.PropertyOffers{
+		Caller: observability.NewThriftCaller(observability.EnvString("PROPERTY_GO_URL", "http://property-go:9106/thrift"), 2*time.Second),
+	}
+	opts.Processor = transaction.NewTransactionServiceProcessor(handler.New(store.NewPostgres(pool), offers, opts, time.Now, log))
 	return observability.Run(ctx, *opts)
 }

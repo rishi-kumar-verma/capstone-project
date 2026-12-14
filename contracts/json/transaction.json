@@ -371,6 +371,13 @@
           "name": "createdAt",
           "typeId": "string",
           "required": "req_out"
+        },
+        {
+          "key": 12,
+          "name": "offerId",
+          "typeId": "string",
+          "doc": "The accepted offer in property-go this transaction was opened from; absent for the blank form's.\n",
+          "required": "optional"
         }
       ]
     },
@@ -416,6 +423,49 @@
             }
           },
           "required": "req_out"
+        }
+      ]
+    },
+    {
+      "name": "CreateFromOfferRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "offerId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "closingDate",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "OpenedTransaction",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transaction",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Transaction"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "created",
+          "typeId": "bool",
+          "doc": "False when the offer already had a transaction: this is that one.\n",
+          "required": "required"
         }
       ]
     },
@@ -750,6 +800,115 @@
               "type": {
                 "typeId": "struct",
                 "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "createTransactionFromOffer",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "OpenedTransaction"
+          },
+          "oneway": false,
+          "doc": "Opens the transaction for an accepted offer, reading it from property-go at that moment (ADR-010).\nOne transaction per offer: a second call returns the first, with created = false.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CreateFromOfferRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 4,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "transactionsForOffers",
+          "returnTypeId": "map",
+          "returnType": {
+            "typeId": "map",
+            "keyTypeId": "string",
+            "valueTypeId": "string"
+          },
+          "oneway": false,
+          "doc": "offerId -> transactionId for the given offers that already have a transaction (at most 100 ids are read).\nNot scoped: it returns ids only, for offers the caller has already read from property-go under their own scope.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "offerIds",
+              "typeId": "list",
+              "type": {
+                "typeId": "list",
+                "elemTypeId": "string"
               },
               "required": "req_out"
             }

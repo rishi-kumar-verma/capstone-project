@@ -524,6 +524,7 @@ const Transaction = module.exports.Transaction = class {
     this.milestones = null;
     this.summary = null;
     this.createdAt = null;
+    this.offerId = null;
     if (args) {
       if (args.id !== undefined && args.id !== null) {
         this.id = args.id;
@@ -557,6 +558,9 @@ const Transaction = module.exports.Transaction = class {
       }
       if (args.createdAt !== undefined && args.createdAt !== null) {
         this.createdAt = args.createdAt;
+      }
+      if (args.offerId !== undefined && args.offerId !== null) {
+        this.offerId = args.offerId;
       }
     }
   }
@@ -669,6 +673,13 @@ const Transaction = module.exports.Transaction = class {
             input.skip(ftype);
           }
           break;
+          case 12:
+          if (ftype == Thrift.Type.STRING) {
+            this.offerId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
           default:
             input.skip(ftype);
         }
@@ -752,6 +763,11 @@ const Transaction = module.exports.Transaction = class {
       if (this.createdAt !== null && this.createdAt !== undefined) {
         output.writeFieldBegin('createdAt', Thrift.Type.STRING, 11);
         output.writeString(this.createdAt);
+        output.writeFieldEnd();
+      }
+      if (this.offerId !== null && this.offerId !== undefined) {
+        output.writeFieldBegin('offerId', Thrift.Type.STRING, 12);
+        output.writeString(this.offerId);
         output.writeFieldEnd();
       }
       output.writeFieldStop();
@@ -891,6 +907,165 @@ const CreateTransactionRequest = module.exports.CreateTransactionRequest = class
           }
         }
         output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CreateFromOfferRequest = module.exports.CreateFromOfferRequest = class {
+  constructor(args) {
+    this.offerId = null;
+    this.closingDate = null;
+    if (args) {
+      if (args.offerId !== undefined && args.offerId !== null) {
+        this.offerId = args.offerId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field offerId is unset!');
+      }
+      if (args.closingDate !== undefined && args.closingDate !== null) {
+        this.closingDate = args.closingDate;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field closingDate is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.offerId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.closingDate = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CreateFromOfferRequest');
+      if (this.offerId !== null && this.offerId !== undefined) {
+        output.writeFieldBegin('offerId', Thrift.Type.STRING, 1);
+        output.writeString(this.offerId);
+        output.writeFieldEnd();
+      }
+      if (this.closingDate !== null && this.closingDate !== undefined) {
+        output.writeFieldBegin('closingDate', Thrift.Type.STRING, 2);
+        output.writeString(this.closingDate);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const OpenedTransaction = module.exports.OpenedTransaction = class {
+  constructor(args) {
+    this.transaction = null;
+    this.created = null;
+    if (args) {
+      if (args.transaction !== undefined && args.transaction !== null) {
+        this.transaction = new ttypes.Transaction(args.transaction);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field transaction is unset!');
+      }
+      if (args.created !== undefined && args.created !== null) {
+        this.created = args.created;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field created is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.transaction = new ttypes.Transaction();
+            this.transaction[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.BOOL) {
+            this.created = input.readBool();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('OpenedTransaction');
+      if (this.transaction !== null && this.transaction !== undefined) {
+        output.writeFieldBegin('transaction', Thrift.Type.STRUCT, 1);
+        this.transaction[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.created !== null && this.created !== undefined) {
+        output.writeFieldBegin('created', Thrift.Type.BOOL, 2);
+        output.writeBool(this.created);
         output.writeFieldEnd();
       }
       output.writeFieldStop();

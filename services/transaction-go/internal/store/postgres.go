@@ -37,9 +37,9 @@ func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, 
 	}
 	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `INSERT INTO transactions
-			(id, request_id, property_address, office, coordinator_id, accepted_date, closing_date, status, created_at)
-			VALUES ($1, NULLIF($2, ''), $3, $4, $5, $6, $7, $8, $9)`,
-			d.ID, requestID, d.PropertyAddress, d.Office, d.CoordinatorID, d.Accepted, d.Closing, int16(d.Status), d.CreatedAt)
+			(id, request_id, property_address, office, coordinator_id, accepted_date, closing_date, status, created_at, offer_id)
+			VALUES ($1, NULLIF($2, ''), $3, $4, $5, $6, $7, $8, $9, NULLIF($10, '')::uuid)`,
+			d.ID, requestID, d.PropertyAddress, d.Office, d.CoordinatorID, d.Accepted, d.Closing, int16(d.Status), d.CreatedAt, d.OfferID)
 		if err != nil {
 			return err
 		}
@@ -62,10 +62,17 @@ func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, 
 		return audit.Record(ctx, tx, event)
 	})
 	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation && requestID != "" {
-		// Lost a race with a concurrent request using the same idempotency key.
-		existing, getErr := p.getByRequest(ctx, requestID)
-		return existing, true, getErr
+	if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation {
+		switch {
+		case pgErr.ConstraintName == "transactions_offer_id_key":
+			// Lost a race with a concurrent open of the same offer.
+			existing, getErr := p.TransactionForOffer(ctx, d.OfferID)
+			return existing, true, getErr
+		case requestID != "":
+			// Lost a race with a concurrent request using the same idempotency key.
+			existing, getErr := p.getByRequest(ctx, requestID)
+			return existing, true, getErr
+		}
 	}
 	if err != nil {
 		return domain.Transaction{}, false, fmt.Errorf("insert transaction: %w", err)
@@ -84,6 +91,41 @@ func (p *Postgres) getByRequest(ctx context.Context, requestID string) (domain.T
 		return domain.Transaction{}, err
 	}
 	return p.GetTransaction(ctx, All, id)
+}
+
+func (p *Postgres) TransactionForOffer(ctx context.Context, offerID string) (domain.Transaction, error) {
+	if uuid.Validate(offerID) != nil {
+		return domain.Transaction{}, ErrNotFound
+	}
+	var id string
+	err := p.pool.QueryRow(ctx, `SELECT id::text FROM transactions WHERE offer_id = $1`, offerID).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Transaction{}, ErrNotFound
+	}
+	if err != nil {
+		return domain.Transaction{}, fmt.Errorf("transaction for offer: %w", err)
+	}
+	return p.GetTransaction(ctx, All, id)
+}
+
+func (p *Postgres) TransactionsForOffers(ctx context.Context, offerIDs []string) (map[string]string, error) {
+	out := map[string]string{}
+	if len(offerIDs) == 0 {
+		return out, nil
+	}
+	rows, err := p.pool.Query(ctx, `SELECT offer_id::text, id::text FROM transactions WHERE offer_id = ANY($1::text[]::uuid[])`, offerIDs)
+	if err != nil {
+		return nil, fmt.Errorf("transactions for offers: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var offerID, id string
+		if err := rows.Scan(&offerID, &id); err != nil {
+			return nil, err
+		}
+		out[offerID] = id
+	}
+	return out, rows.Err()
 }
 
 func (p *Postgres) GetTransaction(ctx context.Context, scope Scope, id string) (domain.Transaction, error) {
@@ -244,8 +286,8 @@ func getTransaction(ctx context.Context, q querier, scope Scope, id string, forU
 	var d domain.Transaction
 	var status int16
 	err := q.QueryRow(ctx, `SELECT id::text, property_address, office, coordinator_id, accepted_date, closing_date,
-		status, created_at FROM transactions WHERE id = $1`+lock, id).
-		Scan(&d.ID, &d.PropertyAddress, &d.Office, &d.CoordinatorID, &d.Accepted, &d.Closing, &status, &d.CreatedAt)
+		status, created_at, coalesce(offer_id::text, '') FROM transactions WHERE id = $1`+lock, id).
+		Scan(&d.ID, &d.PropertyAddress, &d.Office, &d.CoordinatorID, &d.Accepted, &d.Closing, &status, &d.CreatedAt, &d.OfferID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.Transaction{}, ErrNotFound
 	}

@@ -95,8 +95,9 @@ declare class Transaction {
     public milestones: Milestone[];
     public summary: TransactionSummary;
     public createdAt: string;
+    public offerId?: string;
 
-      constructor(args?: { id: string; propertyAddress: string; office: string; coordinatorId: string; acceptedDate: string; closingDate: string; status: TransactionStatus; parties: Party[]; milestones: Milestone[]; summary: TransactionSummary; createdAt: string; });
+      constructor(args?: { id: string; propertyAddress: string; office: string; coordinatorId: string; acceptedDate: string; closingDate: string; status: TransactionStatus; parties: Party[]; milestones: Milestone[]; summary: TransactionSummary; createdAt: string; offerId?: string; });
   }
 
 declare class CreateTransactionRequest {
@@ -107,6 +108,20 @@ declare class CreateTransactionRequest {
     public parties: Party[];
 
       constructor(args?: { propertyAddress: string; office: string; acceptedDate: string; closingDate: string; parties: Party[]; });
+  }
+
+declare class CreateFromOfferRequest {
+    public offerId: string;
+    public closingDate: string;
+
+      constructor(args?: { offerId: string; closingDate: string; });
+  }
+
+declare class OpenedTransaction {
+    public transaction: Transaction;
+    public created: boolean;
+
+      constructor(args?: { transaction: Transaction; created: boolean; });
   }
 
 declare class TransactionFilter {

@@ -109,6 +109,8 @@ type Transaction struct {
 	Parties         []Party
 	Milestones      []Milestone
 	CreatedAt       time.Time
+	// OfferID is the accepted offer in property-go this transaction was opened from; "" for the blank form's.
+	OfferID string
 }
 
 type FieldError struct {

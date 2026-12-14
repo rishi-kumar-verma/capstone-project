@@ -17,11 +17,12 @@ type Memory struct {
 	transactions map[string]domain.Transaction
 	order        []string
 	byRequest    map[string]string
+	byOffer      map[string]string
 	events       []audit.Event
 }
 
 func NewMemory() *Memory {
-	return &Memory{transactions: map[string]domain.Transaction{}, byRequest: map[string]string{}}
+	return &Memory{transactions: map[string]domain.Transaction{}, byRequest: map[string]string{}, byOffer: map[string]string{}}
 }
 
 func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requestID string, event audit.Event) (domain.Transaction, bool, error) {
@@ -30,13 +31,41 @@ func (m *Memory) CreateTransaction(_ context.Context, d domain.Transaction, requ
 	if id, ok := m.byRequest[requestID]; ok && requestID != "" {
 		return clone(m.transactions[id]), true, nil
 	}
+	if id, ok := m.byOffer[d.OfferID]; ok && d.OfferID != "" {
+		return clone(m.transactions[id]), true, nil
+	}
 	m.transactions[d.ID] = clone(d)
 	m.order = append(m.order, d.ID)
 	if requestID != "" {
 		m.byRequest[requestID] = d.ID
 	}
+	if d.OfferID != "" {
+		m.byOffer[d.OfferID] = d.ID
+	}
 	m.events = append(m.events, event)
 	return clone(d), false, nil
+}
+
+func (m *Memory) TransactionForOffer(_ context.Context, offerID string) (domain.Transaction, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	id, ok := m.byOffer[offerID]
+	if !ok {
+		return domain.Transaction{}, ErrNotFound
+	}
+	return clone(m.transactions[id]), nil
+}
+
+func (m *Memory) TransactionsForOffers(_ context.Context, offerIDs []string) (map[string]string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := map[string]string{}
+	for _, offerID := range offerIDs {
+		if id, ok := m.byOffer[offerID]; ok {
+			out[offerID] = id
+		}
+	}
+	return out, nil
 }
 
 func (m *Memory) GetTransaction(_ context.Context, scope Scope, id string) (domain.Transaction, error) {

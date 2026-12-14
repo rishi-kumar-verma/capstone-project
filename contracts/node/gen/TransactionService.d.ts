@@ -23,6 +23,8 @@ import Milestone = ttypes.Milestone
 import TransactionSummary = ttypes.TransactionSummary
 import Transaction = ttypes.Transaction
 import CreateTransactionRequest = ttypes.CreateTransactionRequest
+import CreateFromOfferRequest = ttypes.CreateFromOfferRequest
+import OpenedTransaction = ttypes.OpenedTransaction
 import TransactionFilter = ttypes.TransactionFilter
 import TransactionPage = ttypes.TransactionPage
 import TransactionStats = ttypes.TransactionStats
@@ -57,6 +59,30 @@ declare class Client extends HealthService.Client {
     getStats(rc: common_ttypes.RequestContext): Promise<TransactionStats>;
 
     getStats(rc: common_ttypes.RequestContext, callback: (error: void, response: TransactionStats)=>void): void;
+
+    /**
+     * Opens the transaction for an accepted offer, reading it from property-go at that moment (ADR-010).
+     * One transaction per offer: a second call returns the first, with created = false.
+     */
+    createTransactionFromOffer(rc: common_ttypes.RequestContext, req: CreateFromOfferRequest): Promise<OpenedTransaction>;
+
+    /**
+     * Opens the transaction for an accepted offer, reading it from property-go at that moment (ADR-010).
+     * One transaction per offer: a second call returns the first, with created = false.
+     */
+    createTransactionFromOffer(rc: common_ttypes.RequestContext, req: CreateFromOfferRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: OpenedTransaction)=>void): void;
+
+    /**
+     * offerId -> transactionId for the given offers that already have a transaction (at most 100 ids are read).
+     * Not scoped: it returns ids only, for offers the caller has already read from property-go under their own scope.
+     */
+    transactionsForOffers(rc: common_ttypes.RequestContext, offerIds: string[]): Promise<{ [k: string]: string; }>;
+
+    /**
+     * offerId -> transactionId for the given offers that already have a transaction (at most 100 ids are read).
+     * Not scoped: it returns ids only, for offers the caller has already read from property-go under their own scope.
+     */
+    transactionsForOffers(rc: common_ttypes.RequestContext, offerIds: string[], callback: (error: void, response: { [k: string]: string; })=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
@@ -67,4 +93,6 @@ declare class Processor extends HealthService.Processor {
     process_listTransactions(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_completeMilestone(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_getStats(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_createTransactionFromOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_transactionsForOffers(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }
