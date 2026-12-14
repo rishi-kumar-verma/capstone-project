@@ -6,7 +6,18 @@ export const ROLES = ["coordinator", "compliance", "finance", "office_manager", 
 export const Role = z.enum(ROLES);
 export type Role = z.infer<typeof Role>;
 
-export const PERMISSIONS = ["transaction:read", "transaction:create", "milestone:complete", "system:health"] as const;
+/** The demo users, one per role; ids are "u-<username>". The gateway signs them in; the Audit log filters by them. */
+export const DEMO_DIRECTORY: readonly { username: string; name: string; role: Role }[] = [
+  { username: "coordinator", name: "Casey Coordinator", role: "coordinator" },
+  { username: "compliance", name: "Morgan Compliance", role: "compliance" },
+  { username: "finance", name: "Avery Finance", role: "finance" },
+  { username: "office", name: "Jordan Office", role: "office_manager" },
+  { username: "broker", name: "Taylor Broker", role: "managing_broker" },
+  { username: "agent", name: "Riley Agent", role: "agent" },
+  { username: "admin", name: "Quinn Admin", role: "admin" },
+];
+
+export const PERMISSIONS = ["transaction:read", "transaction:create", "milestone:complete", "system:health", "audit:read"] as const;
 export const Permission = z.enum(PERMISSIONS);
 export type Permission = z.infer<typeof Permission>;
 

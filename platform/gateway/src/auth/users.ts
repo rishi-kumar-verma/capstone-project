@@ -1,3 +1,4 @@
+import { DEMO_DIRECTORY } from "@brokerflow/api-contracts";
 import { hashPassword, verifyPassword, type TokenUser } from "@brokerflow/security";
 
 export type User = TokenUser;
@@ -12,15 +13,7 @@ const user = (username: string, name: string, role: User["role"]): User => ({
 });
 
 /** One demo user per role. They share DEMO_USER_PASSWORD (development and demos only). */
-export const DEMO_USERS: readonly User[] = [
-  user("coordinator", "Casey Coordinator", "coordinator"),
-  user("compliance", "Morgan Compliance", "compliance"),
-  user("finance", "Avery Finance", "finance"),
-  user("office", "Jordan Office", "office_manager"),
-  user("broker", "Taylor Broker", "managing_broker"),
-  user("agent", "Riley Agent", "agent"),
-  user("admin", "Quinn Admin", "admin"),
-];
+export const DEMO_USERS: readonly User[] = DEMO_DIRECTORY.map((u) => user(u.username, u.name, u.role));
 
 export class UserDirectory {
   private readonly passwordHash: string;

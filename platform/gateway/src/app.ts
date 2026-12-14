@@ -10,6 +10,7 @@ import type { GatewayConfig } from "./config.js";
 import { errorMiddleware } from "./errors.js";
 import { authenticate } from "./middleware/auth.js";
 import { experimentsMiddleware } from "./middleware/experiments.js";
+import { auditRoutes } from "./routes/audit.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
 import { systemRoutes } from "./routes/system.js";
@@ -44,7 +45,7 @@ export function createApp({ config, clients, logger, refreshStore, ready, now, r
 
   const api = new Router({ prefix: "/api/v3" });
   api.use(authenticate(accessTokens), experimentsMiddleware(config.experiments));
-  for (const router of [meRoutes(), transactionRoutes(clients, audit), systemRoutes(clients, config.version, audit)]) {
+  for (const router of [meRoutes(), transactionRoutes(clients, audit), auditRoutes(clients, users, audit), systemRoutes(clients, config.version, audit)]) {
     api.use(router.routes(), router.allowedMethods());
   }
 

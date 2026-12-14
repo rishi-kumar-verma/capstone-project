@@ -1,32 +1,13 @@
 import Router from "@koa/router";
-import type { Context } from "koa";
 import { CompleteMilestoneRequest, CreateTransactionRequest, TransactionFilter } from "@brokerflow/api-contracts";
-import { common, transaction } from "@brokerflow/contracts";
+import { transaction } from "@brokerflow/contracts";
 import { audited, type Audit } from "../audit.js";
 import type { User } from "../auth/users.js";
 import type { ServiceClients } from "../clients.js";
 import { ApiError, parseOr400 } from "../errors.js";
 import { toStatsDto, toThriftCreate, toThriftFilter, toThriftPage, toTransactionDto } from "../mappers/transaction.js";
 import { requirePermission, transactionResource } from "../middleware/auth.js";
-
-/** RequestContext for Thrift calls: who is calling, at what scope, under which correlation id. */
-function requestContext(ctx: Context, useIdempotencyKey = false) {
-  const user = ctx.state.user as User;
-  let requestId = ctx.state.requestId as string;
-  const key = ctx.get("Idempotency-Key");
-  if (useIdempotencyKey && key) {
-    if (key.length > 100) throw new ApiError(400, "validation_failed", "Idempotency-Key is too long");
-    requestId = key;
-  }
-  return new common.RequestContext({
-    requestId,
-    userId: user.id,
-    role: user.role,
-    email: user.email,
-    scope: (ctx.state.scope as string | undefined) ?? "all",
-    correlationId: ctx.state.correlationId as string,
-  });
-}
+import { requestContext } from "../request-context.js";
 
 /** With "own" scope, a new transaction must name the caller as the buyer's or listing agent. */
 function assertCallerIsAgent(body: CreateTransactionRequest, email: string): void {

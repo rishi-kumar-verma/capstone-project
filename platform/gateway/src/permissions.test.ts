@@ -12,6 +12,8 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   { method: "post", path: "/api/v3/transactions", permission: "transaction:create", body: createBodyFor },
   { method: "post", path: "/api/v3/transactions/t-1/milestones/m-1/complete", permission: "milestone:complete", body: () => ({}) },
   { method: "get", path: "/api/v3/system/health", permission: "system:health" },
+  { method: "get", path: "/api/v3/transactions/t-1/activity", permission: "transaction:read" },
+  { method: "get", path: "/api/v3/audit", permission: "audit:read" },
 ];
 
 // One test per role and route, generated from permissions.json: the data is the specification.
