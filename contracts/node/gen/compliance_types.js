@@ -13,3 +13,551 @@ const common_ttypes = require('./common_types.js');
 
 
 const ttypes = module.exports = {};
+ttypes.AuditOutcome = {
+  '1' : 'SUCCESS',
+  'SUCCESS' : 1,
+  '2' : 'DENIED',
+  'DENIED' : 2,
+  '3' : 'FAILURE',
+  'FAILURE' : 3
+};
+const AuditEvent = module.exports.AuditEvent = class {
+  constructor(args) {
+    this.eventId = null;
+    this.occurredAt = null;
+    this.source = null;
+    this.actorId = null;
+    this.role = null;
+    this.action = null;
+    this.resourceType = null;
+    this.resourceId = null;
+    this.outcome = null;
+    this.details = null;
+    this.requestId = null;
+    this.correlationId = null;
+    this.traceId = null;
+    if (args) {
+      if (args.eventId !== undefined && args.eventId !== null) {
+        this.eventId = args.eventId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field eventId is unset!');
+      }
+      if (args.occurredAt !== undefined && args.occurredAt !== null) {
+        this.occurredAt = args.occurredAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field occurredAt is unset!');
+      }
+      if (args.source !== undefined && args.source !== null) {
+        this.source = args.source;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field source is unset!');
+      }
+      if (args.actorId !== undefined && args.actorId !== null) {
+        this.actorId = args.actorId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field actorId is unset!');
+      }
+      if (args.role !== undefined && args.role !== null) {
+        this.role = args.role;
+      }
+      if (args.action !== undefined && args.action !== null) {
+        this.action = args.action;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field action is unset!');
+      }
+      if (args.resourceType !== undefined && args.resourceType !== null) {
+        this.resourceType = args.resourceType;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field resourceType is unset!');
+      }
+      if (args.resourceId !== undefined && args.resourceId !== null) {
+        this.resourceId = args.resourceId;
+      }
+      if (args.outcome !== undefined && args.outcome !== null) {
+        this.outcome = args.outcome;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field outcome is unset!');
+      }
+      if (args.details !== undefined && args.details !== null) {
+        this.details = Thrift.copyMap(args.details, [null]);
+      }
+      if (args.requestId !== undefined && args.requestId !== null) {
+        this.requestId = args.requestId;
+      }
+      if (args.correlationId !== undefined && args.correlationId !== null) {
+        this.correlationId = args.correlationId;
+      }
+      if (args.traceId !== undefined && args.traceId !== null) {
+        this.traceId = args.traceId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.eventId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.occurredAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.source = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.actorId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRING) {
+            this.role = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.action = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.resourceType = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRING) {
+            this.resourceId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.I32) {
+            this.outcome = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 10:
+          if (ftype == Thrift.Type.MAP) {
+            this.details = {};
+            const _rtmp31 = input.readMapBegin();
+            const _size0 = _rtmp31.size || 0;
+            for (let _i2 = 0; _i2 < _size0; ++_i2) {
+              let key3 = null;
+              let val4 = null;
+              key3 = input.readString();
+              val4 = input.readString();
+              if (key3 === "__proto__") {
+                Object.defineProperty(this.details, key3, {
+                  value: val4, writable: true, enumerable: true, configurable: true
+                });
+              } else {
+                this.details[key3] = val4;
+              }
+            }
+            input.readMapEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 11:
+          if (ftype == Thrift.Type.STRING) {
+            this.requestId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 12:
+          if (ftype == Thrift.Type.STRING) {
+            this.correlationId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 13:
+          if (ftype == Thrift.Type.STRING) {
+            this.traceId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('AuditEvent');
+      if (this.eventId !== null && this.eventId !== undefined) {
+        output.writeFieldBegin('eventId', Thrift.Type.STRING, 1);
+        output.writeString(this.eventId);
+        output.writeFieldEnd();
+      }
+      if (this.occurredAt !== null && this.occurredAt !== undefined) {
+        output.writeFieldBegin('occurredAt', Thrift.Type.STRING, 2);
+        output.writeString(this.occurredAt);
+        output.writeFieldEnd();
+      }
+      if (this.source !== null && this.source !== undefined) {
+        output.writeFieldBegin('source', Thrift.Type.STRING, 3);
+        output.writeString(this.source);
+        output.writeFieldEnd();
+      }
+      if (this.actorId !== null && this.actorId !== undefined) {
+        output.writeFieldBegin('actorId', Thrift.Type.STRING, 4);
+        output.writeString(this.actorId);
+        output.writeFieldEnd();
+      }
+      if (this.role !== null && this.role !== undefined) {
+        output.writeFieldBegin('role', Thrift.Type.STRING, 5);
+        output.writeString(this.role);
+        output.writeFieldEnd();
+      }
+      if (this.action !== null && this.action !== undefined) {
+        output.writeFieldBegin('action', Thrift.Type.STRING, 6);
+        output.writeString(this.action);
+        output.writeFieldEnd();
+      }
+      if (this.resourceType !== null && this.resourceType !== undefined) {
+        output.writeFieldBegin('resourceType', Thrift.Type.STRING, 7);
+        output.writeString(this.resourceType);
+        output.writeFieldEnd();
+      }
+      if (this.resourceId !== null && this.resourceId !== undefined) {
+        output.writeFieldBegin('resourceId', Thrift.Type.STRING, 8);
+        output.writeString(this.resourceId);
+        output.writeFieldEnd();
+      }
+      if (this.outcome !== null && this.outcome !== undefined) {
+        output.writeFieldBegin('outcome', Thrift.Type.I32, 9);
+        output.writeI32(this.outcome);
+        output.writeFieldEnd();
+      }
+      if (this.details !== null && this.details !== undefined) {
+        output.writeFieldBegin('details', Thrift.Type.MAP, 10);
+        output.writeMapBegin(Thrift.Type.STRING, Thrift.Type.STRING, Thrift.objectLength(this.details));
+        for (let kiter5 in this.details) {
+          if (this.details.hasOwnProperty(kiter5)) {
+            let viter6 = this.details[kiter5];
+            output.writeString(kiter5);
+            output.writeString(viter6);
+          }
+        }
+        output.writeMapEnd();
+        output.writeFieldEnd();
+      }
+      if (this.requestId !== null && this.requestId !== undefined) {
+        output.writeFieldBegin('requestId', Thrift.Type.STRING, 11);
+        output.writeString(this.requestId);
+        output.writeFieldEnd();
+      }
+      if (this.correlationId !== null && this.correlationId !== undefined) {
+        output.writeFieldBegin('correlationId', Thrift.Type.STRING, 12);
+        output.writeString(this.correlationId);
+        output.writeFieldEnd();
+      }
+      if (this.traceId !== null && this.traceId !== undefined) {
+        output.writeFieldBegin('traceId', Thrift.Type.STRING, 13);
+        output.writeString(this.traceId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const AuditFilter = module.exports.AuditFilter = class {
+  constructor(args) {
+    this.resourceType = null;
+    this.resourceId = null;
+    this.actorId = null;
+    this.action = null;
+    this.outcome = null;
+    this.from = null;
+    this.to = null;
+    if (args) {
+      if (args.resourceType !== undefined && args.resourceType !== null) {
+        this.resourceType = args.resourceType;
+      }
+      if (args.resourceId !== undefined && args.resourceId !== null) {
+        this.resourceId = args.resourceId;
+      }
+      if (args.actorId !== undefined && args.actorId !== null) {
+        this.actorId = args.actorId;
+      }
+      if (args.action !== undefined && args.action !== null) {
+        this.action = args.action;
+      }
+      if (args.outcome !== undefined && args.outcome !== null) {
+        this.outcome = args.outcome;
+      }
+      if (args.from !== undefined && args.from !== null) {
+        this.from = args.from;
+      }
+      if (args.to !== undefined && args.to !== null) {
+        this.to = args.to;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.resourceType = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.resourceId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.actorId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.action = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.outcome = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.from = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.to = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('AuditFilter');
+      if (this.resourceType !== null && this.resourceType !== undefined) {
+        output.writeFieldBegin('resourceType', Thrift.Type.STRING, 1);
+        output.writeString(this.resourceType);
+        output.writeFieldEnd();
+      }
+      if (this.resourceId !== null && this.resourceId !== undefined) {
+        output.writeFieldBegin('resourceId', Thrift.Type.STRING, 2);
+        output.writeString(this.resourceId);
+        output.writeFieldEnd();
+      }
+      if (this.actorId !== null && this.actorId !== undefined) {
+        output.writeFieldBegin('actorId', Thrift.Type.STRING, 3);
+        output.writeString(this.actorId);
+        output.writeFieldEnd();
+      }
+      if (this.action !== null && this.action !== undefined) {
+        output.writeFieldBegin('action', Thrift.Type.STRING, 4);
+        output.writeString(this.action);
+        output.writeFieldEnd();
+      }
+      if (this.outcome !== null && this.outcome !== undefined) {
+        output.writeFieldBegin('outcome', Thrift.Type.I32, 5);
+        output.writeI32(this.outcome);
+        output.writeFieldEnd();
+      }
+      if (this.from !== null && this.from !== undefined) {
+        output.writeFieldBegin('from', Thrift.Type.STRING, 6);
+        output.writeString(this.from);
+        output.writeFieldEnd();
+      }
+      if (this.to !== null && this.to !== undefined) {
+        output.writeFieldBegin('to', Thrift.Type.STRING, 7);
+        output.writeString(this.to);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const AuditPage = module.exports.AuditPage = class {
+  constructor(args) {
+    this.items = null;
+    this.page = null;
+    if (args) {
+      if (args.items !== undefined && args.items !== null) {
+        this.items = Thrift.copyList(args.items, [ttypes.AuditEvent]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field items is unset!');
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageInfo(args.page);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field page is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.LIST) {
+            this.items = [];
+            const _rtmp38 = input.readListBegin();
+            const _size7 = _rtmp38.size || 0;
+            for (let _i9 = 0; _i9 < _size7; ++_i9) {
+              let elem10 = null;
+              elem10 = new ttypes.AuditEvent();
+              elem10[Symbol.for("read")](input);
+              this.items.push(elem10);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageInfo();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('AuditPage');
+      if (this.items !== null && this.items !== undefined) {
+        output.writeFieldBegin('items', Thrift.Type.LIST, 1);
+        output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
+        for (let iter11 in this.items) {
+          if (this.items.hasOwnProperty(iter11)) {
+            iter11 = this.items[iter11];
+            iter11[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};

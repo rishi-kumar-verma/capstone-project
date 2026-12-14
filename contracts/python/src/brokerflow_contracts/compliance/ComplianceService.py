@@ -21,17 +21,116 @@ all_structs = []
 
 
 class Iface(brokerflow_contracts.common.HealthService.Iface):
-    pass
+    def recordAuditEvents(self, rc, events):
+        """
+        Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+
+        Parameters:
+         - rc
+         - events
+
+        """
+        pass
+
+    def listAuditEvents(self, rc, filter, page):
+        """
+        Newest first (occurredAt, then insertion order).
+
+        Parameters:
+         - rc
+         - filter
+         - page
+
+        """
+        pass
 
 
 class Client(brokerflow_contracts.common.HealthService.Client, Iface):
     def __init__(self, iprot, oprot=None):
         brokerflow_contracts.common.HealthService.Client.__init__(self, iprot, oprot)
 
+    def recordAuditEvents(self, rc, events):
+        """
+        Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+
+        Parameters:
+         - rc
+         - events
+
+        """
+        self.send_recordAuditEvents(rc, events)
+        self.recv_recordAuditEvents()
+
+    def send_recordAuditEvents(self, rc, events):
+        self._oprot.writeMessageBegin('recordAuditEvents', TMessageType.CALL, self._seqid)
+        args = recordAuditEvents_args()
+        args.rc = rc
+        args.events = events
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_recordAuditEvents(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = recordAuditEvents_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.invalid is not None:
+            raise result.invalid
+        return
+
+    def listAuditEvents(self, rc, filter, page):
+        """
+        Newest first (occurredAt, then insertion order).
+
+        Parameters:
+         - rc
+         - filter
+         - page
+
+        """
+        self.send_listAuditEvents(rc, filter, page)
+        return self.recv_listAuditEvents()
+
+    def send_listAuditEvents(self, rc, filter, page):
+        self._oprot.writeMessageBegin('listAuditEvents', TMessageType.CALL, self._seqid)
+        args = listAuditEvents_args()
+        args.rc = rc
+        args.filter = filter
+        args.page = page
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_listAuditEvents(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = listAuditEvents_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.invalid is not None:
+            raise result.invalid
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "listAuditEvents failed: unknown result")
+
 
 class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TProcessor):
     def __init__(self, handler):
         brokerflow_contracts.common.HealthService.Processor.__init__(self, handler)
+        self._processMap["recordAuditEvents"] = Processor.process_recordAuditEvents
+        self._processMap["listAuditEvents"] = Processor.process_listAuditEvents
         self._on_message_begin = None
 
     def on_message_begin(self, func):
@@ -54,6 +153,407 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             self._processMap[name](self, seqid, iprot, oprot)
         return True
 
+    def process_recordAuditEvents(self, seqid, iprot, oprot):
+        args = recordAuditEvents_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = recordAuditEvents_result()
+        try:
+            self._handler.recordAuditEvents(args.rc, args.events)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("recordAuditEvents", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_listAuditEvents(self, seqid, iprot, oprot):
+        args = listAuditEvents_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = listAuditEvents_result()
+        try:
+            result.success = self._handler.listAuditEvents(args.rc, args.filter, args.page)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("listAuditEvents", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
 # HELPER FUNCTIONS AND STRUCTURES
+
+
+class recordAuditEvents_args(object):
+    """
+    Attributes:
+     - rc
+     - events
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, events = None,):
+        self.rc = rc
+        self.events = events
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.LIST:
+                        self.events = []
+                        (_etype19, _size16) = iprot.readListBegin()
+                        for _i20 in range(_size16):
+                            _elem21 = AuditEvent()
+                            _elem21.read(iprot)
+                            self.events.append(_elem21)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('recordAuditEvents_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.events is not None:
+                oprot.writeFieldBegin('events', TType.LIST, 2)
+                oprot.writeListBegin(TType.STRUCT, len(self.events))
+                for iter22 in self.events:
+                    iter22.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(recordAuditEvents_args)
+recordAuditEvents_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.LIST, 'events', (TType.STRUCT, [AuditEvent, None], False), None, ),  # 2
+)
+
+
+class recordAuditEvents_result(object):
+    """
+    Attributes:
+     - invalid
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, invalid = None,):
+        self.invalid = invalid
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('recordAuditEvents_result')
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 1)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(recordAuditEvents_result)
+recordAuditEvents_result.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
+)
+
+
+class listAuditEvents_args(object):
+    """
+    Attributes:
+     - rc
+     - filter
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, filter = None, page = None,):
+        self.rc = rc
+        self.filter = filter
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.filter = AuditFilter()
+                        self.filter.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageRequest()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listAuditEvents_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.filter is not None:
+                oprot.writeFieldBegin('filter', TType.STRUCT, 2)
+                self.filter.write(oprot)
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 3)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listAuditEvents_args)
+listAuditEvents_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRUCT, 'filter', [AuditFilter, None], None, ),  # 2
+    (3, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageRequest, None], None, ),  # 3
+)
+
+
+class listAuditEvents_result(object):
+    """
+    Attributes:
+     - success
+     - invalid
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, invalid = None,):
+        self.success = success
+        self.invalid = invalid
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = AuditPage()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listAuditEvents_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 1)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listAuditEvents_result)
+listAuditEvents_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [AuditPage, None], None, ),  # 0
+    (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
+)
 fix_spec(all_structs)
 del all_structs
