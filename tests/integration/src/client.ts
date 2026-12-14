@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test helpers read loosely shaped JSON replies; each test asserts the shape it needs. */
 // Small HTTP helpers for the gateway (bearer tokens) and the web server (cookies).
 import { randomUUID } from "node:crypto";
-import type { CreateTransactionInput, LoginResponse, Role } from "@brokerflow/api-contracts";
+import type { Agent, AgentPage, CreateTransactionInput, LoginResponse, Role } from "@brokerflow/api-contracts";
 import { demoPassword, STACK_URL } from "./env.js";
 
 export interface Reply<T = any> {
@@ -59,7 +59,7 @@ export async function tokenFor(username: string): Promise<string> {
   return tokens.get(username)!;
 }
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 /** A valid create body with an address unique to this run, so tests can find their own records. */
 export function newTransaction(overrides: Partial<CreateTransactionInput> = {}): CreateTransactionInput & { propertyAddress: string } {
@@ -82,4 +82,67 @@ export const AGENT_PARTY = { role: "buyer_agent" as const, name: "Riley Agent", 
 
 export async function create(username: string, body = newTransaction(), key = randomUUID()) {
   return gateway("/transactions", { token: await tokenFor(username), body, headers: { "Idempotency-Key": key } });
+}
+
+/** Riley, the demo agent: a sign-in, and an agent record once onboarded (demo step 1). */
+export const RILEY = { name: "Riley Agent", email: "agent@brokerflow.example" };
+
+/** A seeded office's id, by name ("Downtown", "Uptown", "Waterfront"). */
+export async function officeId(name: string): Promise<string> {
+  const res = await gateway<{ items: { id: string; name: string }[] }>("/offices", { token: await tokenFor("office") });
+  const office = res.body.items.find((o) => o.name === name);
+  if (!office) throw new Error(`no office named ${name}`);
+  return office.id;
+}
+
+/** An onboarding body with a name, email and license number unique to this run. */
+export function newAgent(office: string) {
+  const tag = randomUUID().slice(0, 8);
+  return {
+    name: `Ira Agent ${tag}`,
+    email: `ira-${tag}@example.com`,
+    officeId: office,
+    license: { state: "TX", number: `TX-${tag.toUpperCase()}`, expiresOn: isoDate(new Date(Date.now() + 365 * 24 * 3600 * 1000)) },
+  };
+}
+
+/** A register-property body with an address unique to this run. */
+export function newListing(agentEmail: string) {
+  return {
+    address: `${Math.floor(Math.random() * 900 + 100)} Listing Lane ${randomUUID().slice(0, 8)}`,
+    city: "Austin",
+    state: "TX",
+    postalCode: "78701",
+    type: "single_family",
+    bedrooms: 3,
+    bathrooms: 2,
+    sellerName: "Sam Seller",
+    sellerEmail: "sam@example.com",
+    listPrice: 512000,
+    agentEmail,
+  };
+}
+
+/** Riley onboarded at Downtown with a verified license: demo steps 1-2, done once per stack. */
+export async function ensureRileyVerified(): Promise<Agent> {
+  const office = await tokenFor("office");
+  const found = await gateway<AgentPage>(`/agents?q=${encodeURIComponent(RILEY.email)}`, { token: office });
+  let agent = found.body.items.find((a) => a.email === RILEY.email);
+  if (!agent) {
+    const res = await gateway<Agent>("/agents", {
+      token: office,
+      body: { ...RILEY, officeId: await officeId("Downtown"), license: { state: "TX", number: "TX-0600001", expiresOn: "2030-12-31" } },
+    });
+    if (res.status !== 201) throw new Error(`onboarding Riley: ${res.status} ${JSON.stringify(res.body)}`);
+    agent = res.body;
+  }
+  if (agent.license.status === "rejected") {
+    const license = { state: agent.license.state, number: agent.license.number, expiresOn: "2030-12-31" };
+    agent = (await gateway<Agent>(`/agents/${agent.id}/license`, { token: office, method: "PUT", body: license })).body;
+  }
+  if (agent.license.status === "pending") {
+    agent = (await gateway<Agent>(`/agents/${agent.id}/license/verify`, { token: await tokenFor("broker"), body: {} })).body;
+  }
+  if (!agent.mayList) throw new Error(`Riley may not list: ${JSON.stringify(agent)}`);
+  return agent;
 }
