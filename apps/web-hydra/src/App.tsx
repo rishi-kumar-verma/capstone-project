@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { setUnauthorizedHandler, type Permission } from "./api";
 import { Layout } from "./components/Layout";
 import { ButtonLink, EmptyState } from "./components/ui";
+import { AgentPage } from "./pages/AgentPage";
 import { AgentsPage } from "./pages/AgentsPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -103,6 +104,14 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="agent:onboard" message="Your role can't onboard agents.">
               <OnboardAgentPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/agents/:id"
+          element={
+            <RequirePermission permission="agent:read" message="Your role can't see agents.">
+              <AgentPage />
             </RequirePermission>
           }
         />
