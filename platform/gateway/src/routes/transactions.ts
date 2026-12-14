@@ -7,7 +7,7 @@ import type { User } from "../auth/users.js";
 import type { ServiceClients } from "../clients.js";
 import { ApiError, parseOr400 } from "../errors.js";
 import { toStatsDto, toThriftCreate, toThriftFilter, toThriftPage, toTransactionDto } from "../mappers/transaction.js";
-import { requirePermission } from "../middleware/auth.js";
+import { requirePermission, transactionResource } from "../middleware/auth.js";
 
 /** RequestContext for Thrift calls: who is calling, at what scope, under which correlation id. */
 function requestContext(ctx: Context, useIdempotencyKey = false) {
@@ -41,7 +41,7 @@ function assertCallerIsAgent(body: CreateTransactionRequest, email: string): voi
 
 export function transactionRoutes(clients: ServiceClients, audit: Audit): Router {
   const router = new Router({ prefix: "/transactions" });
-  const canRead = requirePermission("transaction:read", audit);
+  const canRead = requirePermission("transaction:read", audit, transactionResource);
 
   router.get("/", canRead, async (ctx) => {
     const filter = parseOr400(TransactionFilter, ctx.query, "Query is invalid");
@@ -61,20 +61,20 @@ export function transactionRoutes(clients: ServiceClients, audit: Audit): Router
     ctx.body = toTransactionDto(await clients.transaction.getTransaction(requestContext(ctx), ctx.params.id!));
   });
 
-  router.post("/", requirePermission("transaction:create", audit), async (ctx) => {
-    await audited(ctx, audit, "transaction:create", undefined, async () => {
+  router.post("/", requirePermission("transaction:create", audit, transactionResource), async (ctx) => {
+    await audited(ctx, audit, { action: "transaction.create", resourceType: "transaction" }, async () => {
       const body = parseOr400(CreateTransactionRequest, ctx.request.body);
       if (ctx.state.scope === "own") assertCallerIsAgent(body, (ctx.state.user as User).email);
       const created = await clients.transaction.createTransaction(requestContext(ctx, true), toThriftCreate(body));
       ctx.status = 201;
       ctx.body = toTransactionDto(created);
-      return `transaction/${created.id}`;
     });
   });
 
-  router.post("/:id/milestones/:milestoneId/complete", requirePermission("milestone:complete", audit), async (ctx) => {
+  router.post("/:id/milestones/:milestoneId/complete", requirePermission("milestone:complete", audit, transactionResource), async (ctx) => {
     const { id, milestoneId } = ctx.params as { id: string; milestoneId: string };
-    await audited(ctx, audit, "milestone:complete", `transaction/${id}/milestone/${milestoneId}`, async () => {
+    const target = { action: "milestone.complete", resourceType: "transaction", resourceId: id, details: { milestoneId } };
+    await audited(ctx, audit, target, async () => {
       const { evidence } = parseOr400(CompleteMilestoneRequest, ctx.request.body ?? {});
       const req = new transaction.CompleteMilestoneRequest({ transactionId: id, milestoneId, ...(evidence ? { evidence } : {}) } as never);
       ctx.body = toTransactionDto(await clients.transaction.completeMilestone(requestContext(ctx), req));

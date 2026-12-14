@@ -22,7 +22,7 @@ describe("demo users", () => {
 
 describe("login", () => {
   test("returns tokens and the user with permissions", async () => {
-    const { app, auditLines } = makeApp();
+    const { app, audits } = makeApp();
     const res = await login(app, "broker");
     expect(res.status).toBe(200);
     const body = LoginResponse.parse(res.body);
@@ -32,22 +32,24 @@ describe("login", () => {
 
     const me = await request(app).get("/api/v3/me").set("Authorization", `Bearer ${body.accessToken}`);
     expect(me.body.user.role).toBe("managing_broker");
-    expect(auditLines()).toEqual([expect.objectContaining({ actor: "u-broker", action: "auth.login", outcome: "success" })]);
+    expect(audits()).toEqual([
+      expect.objectContaining({ actorId: "u-broker", role: "managing_broker", action: "auth.login", outcome: "success", resourceType: "session", source: "gateway" }),
+    ]);
   });
 
   test.each([
     ["wrong password", { username: "finance", password: "wrong" }],
     ["unknown user", { username: "nobody", password: PASSWORD }],
   ])("%s → 401 invalid_credentials, audited", async (_name, body) => {
-    const { app, auditLines } = makeApp();
+    const { app, audits } = makeApp();
     const res = await request(app).post("/api/v3/auth/login").send(body);
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe("invalid_credentials");
-    expect(auditLines()).toEqual([
-      expect.objectContaining({ actor: body.username, action: "auth.login", outcome: "failure" }),
+    expect(audits()).toEqual([
+      expect.objectContaining({ actorId: "anonymous", action: "auth.login", outcome: "failure", details: { username: body.username } }),
     ]);
-    // Never log what was typed as a password.
-    expect(JSON.stringify(auditLines())).not.toContain(body.password);
+    // Never record what was typed as a password.
+    expect(JSON.stringify(audits())).not.toContain(body.password);
   });
 
   test("a malformed body → 400 with fields", async () => {
@@ -71,16 +73,14 @@ describe("refresh and logout", () => {
   });
 
   test("replaying a used refresh token → 401 refresh_token_reused, and the newest token dies too", async () => {
-    const { app, auditLines } = makeApp();
+    const { app, audits } = makeApp();
     const first = (await login(app, "coordinator")).body;
     const second = (await request(app).post("/api/v3/auth/refresh").send({ refreshToken: first.refreshToken })).body;
 
     const replay = await request(app).post("/api/v3/auth/refresh").send({ refreshToken: first.refreshToken });
     expect(replay.status).toBe(401);
     expect(replay.body.error.code).toBe("refresh_token_reused");
-    expect(auditLines()).toContainEqual(
-      expect.objectContaining({ actor: "u-coordinator", action: "auth.refresh", outcome: "failure", level: "warn" }),
-    );
+    expect(audits()).toContainEqual(expect.objectContaining({ actorId: "u-coordinator", action: "auth.refresh", outcome: "failure" }));
 
     const newest = await request(app).post("/api/v3/auth/refresh").send({ refreshToken: second.refreshToken });
     expect(newest.status).toBe(401);
@@ -96,13 +96,13 @@ describe("refresh and logout", () => {
   });
 
   test("logout revokes the refresh token's family", async () => {
-    const { app, auditLines } = makeApp();
+    const { app, audits } = makeApp();
     const tokens = (await login(app, "finance")).body;
     const out = await request(app).post("/api/v3/auth/logout").send({ refreshToken: tokens.refreshToken });
     expect(out.status).toBe(204);
     const after = await request(app).post("/api/v3/auth/refresh").send({ refreshToken: tokens.refreshToken });
     expect(after.status).toBe(401);
-    expect(auditLines()).toContainEqual(expect.objectContaining({ actor: "u-finance", action: "auth.logout", outcome: "success" }));
+    expect(audits()).toContainEqual(expect.objectContaining({ actorId: "u-finance", action: "auth.logout", outcome: "success" }));
   });
 
   test("logout with an unknown token still answers 204", async () => {

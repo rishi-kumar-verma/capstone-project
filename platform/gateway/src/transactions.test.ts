@@ -7,7 +7,7 @@ import { authFor, createBodyFor, makeApp } from "./test-helpers.js";
 
 describe("create", () => {
   test("validates, maps to Thrift with the idempotency key, and returns the DTO", async () => {
-    const { app, clients, auditLines } = makeApp();
+    const { app, clients, audits } = makeApp();
     const res = await request(app)
       .post("/api/v3/transactions")
       .set(await authFor("coordinator"))
@@ -27,9 +27,8 @@ describe("create", () => {
       parties: [{ role: "buyer", name: "Alex", email: "alex@example.com" }],
       milestones: [{ type: "financing", health: "at_risk", status: "pending", dependsOn: ["appraisal"] }],
     });
-    expect(auditLines()).toEqual([
-      expect.objectContaining({ actor: "u-coordinator", action: "transaction:create", resource: "transaction/t-1", outcome: "success" }),
-    ]);
+    // A successful change is recorded by transaction-go, in the same database transaction.
+    expect(audits()).toEqual([]);
   });
 
   test("rejects malformed bodies before calling the service, with dotted field paths", async () => {
@@ -54,11 +53,13 @@ describe("create", () => {
   });
 
   test("a service failure on a mutation is audited as failure", async () => {
-    const { app, clients, auditLines } = makeApp();
+    const { app, clients, audits } = makeApp();
     clients.transaction.createTransaction.mockRejectedValueOnce(new common.Conflict({ message: "request id already used" }));
     const res = await request(app).post("/api/v3/transactions").set(await authFor("coordinator")).send(createBodyFor("coordinator"));
     expect(res.status).toBe(409);
-    expect(auditLines()).toEqual([expect.objectContaining({ action: "transaction:create", outcome: "failure" })]);
+    expect(audits()).toEqual([
+      expect.objectContaining({ action: "transaction.create", outcome: "failure", resourceType: "transaction", details: { status: "409" } }),
+    ]);
   });
 });
 
@@ -108,16 +109,30 @@ describe("read", () => {
 });
 
 describe("complete milestone", () => {
-  test("passes ids and trimmed evidence, and audits", async () => {
-    const { app, clients, auditLines } = makeApp();
+  test("passes ids and trimmed evidence", async () => {
+    const { app, clients, audits } = makeApp();
     const res = await request(app)
       .post("/api/v3/transactions/t-1/milestones/m-1/complete")
       .set(await authFor("coordinator"))
       .send({ evidence: "  letter  " });
     expect(res.status).toBe(200);
     expect(clients.transaction.completeMilestone.mock.calls[0]![1]).toMatchObject({ transactionId: "t-1", milestoneId: "m-1", evidence: "letter" });
-    expect(auditLines()).toEqual([
-      expect.objectContaining({ action: "milestone:complete", resource: "transaction/t-1/milestone/m-1", outcome: "success" }),
+    expect(audits()).toEqual([]);
+  });
+
+  test("a refused completion is recorded against its transaction", async () => {
+    const { app, clients, audits } = makeApp();
+    clients.transaction.completeMilestone.mockRejectedValueOnce(new common.Conflict({ message: "dependencies open" }));
+    const res = await request(app).post("/api/v3/transactions/t-1/milestones/m-1/complete").set(await authFor("coordinator")).send({});
+    expect(res.status).toBe(409);
+    expect(audits()).toEqual([
+      expect.objectContaining({
+        action: "milestone.complete",
+        outcome: "failure",
+        resourceType: "transaction",
+        resourceId: "t-1",
+        details: { milestoneId: "m-1", status: "409" },
+      }),
     ]);
   });
 

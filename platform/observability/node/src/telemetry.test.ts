@@ -6,7 +6,7 @@ import { pino } from "pino";
 import request from "supertest";
 import { correlationMiddleware } from "./correlation.js";
 import { logMixin } from "./log.js";
-import { isHealthProbe, startTelemetry, type Telemetry } from "./telemetry.js";
+import { createCounter, isHealthProbe, startTelemetry, type Telemetry } from "./telemetry.js";
 
 let telemetry: Telemetry | undefined;
 afterEach(async () => {
@@ -106,4 +106,8 @@ describe("isHealthProbe", () => {
     expect(isHealthProbe("/healthz/extra")).toBe(false);
     expect(isHealthProbe(undefined)).toBe(false);
   });
+});
+
+it("creates counters that are safe to use before telemetry starts", () => {
+  expect(() => createCounter("test_counter", "A counter for this test.").add(1)).not.toThrow();
 });

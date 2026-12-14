@@ -33,11 +33,13 @@ describe("permission matrix", () => {
     }
   }
 
-  test("a 403 is audited as denied", async () => {
-    const { app, auditLines } = makeApp();
+  test("a 403 is recorded as denied, under the permission it lacked", async () => {
+    const { app, audits } = makeApp();
     await request(app).post("/api/v3/transactions").set(await authFor("finance")).send(createBodyFor("finance"));
-    expect(auditLines()).toEqual([
-      expect.objectContaining({ actor: "u-finance", role: "finance", action: "transaction:create", outcome: "denied" }),
+    await request(app).post("/api/v3/transactions/t-1/milestones/m-1/complete").set(await authFor("finance")).send({});
+    expect(audits()).toEqual([
+      expect.objectContaining({ actorId: "u-finance", role: "finance", action: "transaction.create", outcome: "denied", resourceType: "transaction" }),
+      expect.objectContaining({ actorId: "u-finance", action: "milestone.complete", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
     ]);
   });
 });
