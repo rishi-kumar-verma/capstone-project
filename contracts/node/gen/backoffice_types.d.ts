@@ -10,3 +10,78 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
+
+declare enum AgentStatus {
+  ONBOARDING = 1,
+  ACTIVE = 2,
+}
+
+declare enum LicenseStatus {
+  PENDING = 1,
+  VERIFIED = 2,
+  REJECTED = 3,
+}
+
+declare class Office {
+    public id: string;
+    public name: string;
+    public region: string;
+
+      constructor(args?: { id: string; name: string; region: string; });
+  }
+
+declare class LicenseInput {
+    public state: string;
+    public number: string;
+    public expiresOn: string;
+
+      constructor(args?: { state: string; number: string; expiresOn: string; });
+  }
+
+declare class License {
+    public state: string;
+    public number: string;
+    public expiresOn: string;
+    public status: LicenseStatus;
+    public decidedBy?: string;
+    public decidedAt?: string;
+    public rejectionReason?: string;
+
+      constructor(args?: { state: string; number: string; expiresOn: string; status: LicenseStatus; decidedBy?: string; decidedAt?: string; rejectionReason?: string; });
+  }
+
+declare class Agent {
+    public id: string;
+    public name: string;
+    public email: string;
+    public office: Office;
+    public status: AgentStatus;
+    public license: License;
+    public createdAt: string;
+    public mayList: boolean;
+
+      constructor(args?: { id: string; name: string; email: string; office: Office; status: AgentStatus; license: License; createdAt: string; mayList: boolean; });
+  }
+
+declare class OnboardAgentRequest {
+    public name: string;
+    public email: string;
+    public officeId: string;
+    public license: LicenseInput;
+
+      constructor(args?: { name: string; email: string; officeId: string; license: LicenseInput; });
+  }
+
+declare class AgentFilter {
+    public status?: AgentStatus;
+    public query?: string;
+
+      constructor(args?: { status?: AgentStatus; query?: string; });
+  }
+
+declare class AgentPage {
+    public items: Agent[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: Agent[]; page: common_ttypes.PageInfo; });
+  }

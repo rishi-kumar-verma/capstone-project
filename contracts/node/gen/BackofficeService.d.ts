@@ -13,13 +13,104 @@ import common_ttypes = require('./common_types.js');
 
 
 import ttypes = require('./backoffice_types');
+import AgentStatus = ttypes.AgentStatus
+import LicenseStatus = ttypes.LicenseStatus
+import Office = ttypes.Office
+import LicenseInput = ttypes.LicenseInput
+import License = ttypes.License
+import Agent = ttypes.Agent
+import OnboardAgentRequest = ttypes.OnboardAgentRequest
+import AgentFilter = ttypes.AgentFilter
+import AgentPage = ttypes.AgentPage
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {
     constructor(output: thrift.TTransport, pClass: { new(trans: thrift.TTransport): thrift.TProtocol });
+
+    /**
+     * By name.
+     */
+    listOffices(rc: common_ttypes.RequestContext): Promise<Office[]>;
+
+    /**
+     * By name.
+     */
+    listOffices(rc: common_ttypes.RequestContext, callback: (error: void, response: Office[])=>void): void;
+
+    /**
+     * A new agent starts Onboarding with a Pending license. A taken email or license number is a field error.
+     */
+    onboardAgent(rc: common_ttypes.RequestContext, req: OnboardAgentRequest): Promise<Agent>;
+
+    /**
+     * A new agent starts Onboarding with a Pending license. A taken email or license number is a field error.
+     */
+    onboardAgent(rc: common_ttypes.RequestContext, req: OnboardAgentRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.Conflict, response: Agent)=>void): void;
+
+    /**
+     * Newest first.
+     */
+    listAgents(rc: common_ttypes.RequestContext, filter: AgentFilter, page: common_ttypes.PageRequest): Promise<AgentPage>;
+
+    /**
+     * Newest first.
+     */
+    listAgents(rc: common_ttypes.RequestContext, filter: AgentFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: AgentPage)=>void): void;
+
+    getAgent(rc: common_ttypes.RequestContext, agentId: string): Promise<Agent>;
+
+    getAgent(rc: common_ttypes.RequestContext, agentId: string, callback: (error: common_ttypes.NotFound, response: Agent)=>void): void;
+
+    /**
+     * Trimmed and case-insensitive. property-go reads the listing agent with it.
+     */
+    findAgentByEmail(rc: common_ttypes.RequestContext, email: string): Promise<Agent>;
+
+    /**
+     * Trimmed and case-insensitive. property-go reads the listing agent with it.
+     */
+    findAgentByEmail(rc: common_ttypes.RequestContext, email: string, callback: (error: common_ttypes.NotFound, response: Agent)=>void): void;
+
+    /**
+     * Pending -> Verified; the agent becomes Active.
+     */
+    verifyLicense(rc: common_ttypes.RequestContext, agentId: string): Promise<Agent>;
+
+    /**
+     * Pending -> Verified; the agent becomes Active.
+     */
+    verifyLicense(rc: common_ttypes.RequestContext, agentId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Agent)=>void): void;
+
+    /**
+     * Pending -> Rejected, with a reason of 1-500 characters.
+     */
+    rejectLicense(rc: common_ttypes.RequestContext, agentId: string, reason: string): Promise<Agent>;
+
+    /**
+     * Pending -> Rejected, with a reason of 1-500 characters.
+     */
+    rejectLicense(rc: common_ttypes.RequestContext, agentId: string, reason: string, callback: (error: common_ttypes.NotFound | common_ttypes.ValidationError | common_ttypes.Conflict, response: Agent)=>void): void;
+
+    /**
+     * Rejected -> Pending, with the corrected license.
+     */
+    updateLicense(rc: common_ttypes.RequestContext, agentId: string, license: LicenseInput): Promise<Agent>;
+
+    /**
+     * Rejected -> Pending, with the corrected license.
+     */
+    updateLicense(rc: common_ttypes.RequestContext, agentId: string, license: LicenseInput, callback: (error: common_ttypes.NotFound | common_ttypes.ValidationError | common_ttypes.Conflict, response: Agent)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
   constructor(handler: object);
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listOffices(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_onboardAgent(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listAgents(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getAgent(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_findAgentByEmail(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_verifyLicense(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_rejectLicense(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_updateLicense(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

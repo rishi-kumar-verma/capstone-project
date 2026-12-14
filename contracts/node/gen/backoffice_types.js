@@ -13,3 +13,850 @@ const common_ttypes = require('./common_types.js');
 
 
 const ttypes = module.exports = {};
+ttypes.AgentStatus = {
+  '1' : 'ONBOARDING',
+  'ONBOARDING' : 1,
+  '2' : 'ACTIVE',
+  'ACTIVE' : 2
+};
+ttypes.LicenseStatus = {
+  '1' : 'PENDING',
+  'PENDING' : 1,
+  '2' : 'VERIFIED',
+  'VERIFIED' : 2,
+  '3' : 'REJECTED',
+  'REJECTED' : 3
+};
+const Office = module.exports.Office = class {
+  constructor(args) {
+    this.id = null;
+    this.name = null;
+    this.region = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.region !== undefined && args.region !== null) {
+        this.region = args.region;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field region is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.region = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Office');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 2);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.region !== null && this.region !== undefined) {
+        output.writeFieldBegin('region', Thrift.Type.STRING, 3);
+        output.writeString(this.region);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const LicenseInput = module.exports.LicenseInput = class {
+  constructor(args) {
+    this.state = null;
+    this.number = null;
+    this.expiresOn = null;
+    if (args) {
+      if (args.state !== undefined && args.state !== null) {
+        this.state = args.state;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field state is unset!');
+      }
+      if (args.number !== undefined && args.number !== null) {
+        this.number = args.number;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field number is unset!');
+      }
+      if (args.expiresOn !== undefined && args.expiresOn !== null) {
+        this.expiresOn = args.expiresOn;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field expiresOn is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.state = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.number = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.expiresOn = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('LicenseInput');
+      if (this.state !== null && this.state !== undefined) {
+        output.writeFieldBegin('state', Thrift.Type.STRING, 1);
+        output.writeString(this.state);
+        output.writeFieldEnd();
+      }
+      if (this.number !== null && this.number !== undefined) {
+        output.writeFieldBegin('number', Thrift.Type.STRING, 2);
+        output.writeString(this.number);
+        output.writeFieldEnd();
+      }
+      if (this.expiresOn !== null && this.expiresOn !== undefined) {
+        output.writeFieldBegin('expiresOn', Thrift.Type.STRING, 3);
+        output.writeString(this.expiresOn);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const License = module.exports.License = class {
+  constructor(args) {
+    this.state = null;
+    this.number = null;
+    this.expiresOn = null;
+    this.status = null;
+    this.decidedBy = null;
+    this.decidedAt = null;
+    this.rejectionReason = null;
+    if (args) {
+      if (args.state !== undefined && args.state !== null) {
+        this.state = args.state;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field state is unset!');
+      }
+      if (args.number !== undefined && args.number !== null) {
+        this.number = args.number;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field number is unset!');
+      }
+      if (args.expiresOn !== undefined && args.expiresOn !== null) {
+        this.expiresOn = args.expiresOn;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field expiresOn is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.decidedBy !== undefined && args.decidedBy !== null) {
+        this.decidedBy = args.decidedBy;
+      }
+      if (args.decidedAt !== undefined && args.decidedAt !== null) {
+        this.decidedAt = args.decidedAt;
+      }
+      if (args.rejectionReason !== undefined && args.rejectionReason !== null) {
+        this.rejectionReason = args.rejectionReason;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.state = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.number = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.expiresOn = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRING) {
+            this.decidedBy = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.decidedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.rejectionReason = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('License');
+      if (this.state !== null && this.state !== undefined) {
+        output.writeFieldBegin('state', Thrift.Type.STRING, 1);
+        output.writeString(this.state);
+        output.writeFieldEnd();
+      }
+      if (this.number !== null && this.number !== undefined) {
+        output.writeFieldBegin('number', Thrift.Type.STRING, 2);
+        output.writeString(this.number);
+        output.writeFieldEnd();
+      }
+      if (this.expiresOn !== null && this.expiresOn !== undefined) {
+        output.writeFieldBegin('expiresOn', Thrift.Type.STRING, 3);
+        output.writeString(this.expiresOn);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 4);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.decidedBy !== null && this.decidedBy !== undefined) {
+        output.writeFieldBegin('decidedBy', Thrift.Type.STRING, 5);
+        output.writeString(this.decidedBy);
+        output.writeFieldEnd();
+      }
+      if (this.decidedAt !== null && this.decidedAt !== undefined) {
+        output.writeFieldBegin('decidedAt', Thrift.Type.STRING, 6);
+        output.writeString(this.decidedAt);
+        output.writeFieldEnd();
+      }
+      if (this.rejectionReason !== null && this.rejectionReason !== undefined) {
+        output.writeFieldBegin('rejectionReason', Thrift.Type.STRING, 7);
+        output.writeString(this.rejectionReason);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Agent = module.exports.Agent = class {
+  constructor(args) {
+    this.id = null;
+    this.name = null;
+    this.email = null;
+    this.office = null;
+    this.status = null;
+    this.license = null;
+    this.createdAt = null;
+    this.mayList = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.email !== undefined && args.email !== null) {
+        this.email = args.email;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field email is unset!');
+      }
+      if (args.office !== undefined && args.office !== null) {
+        this.office = new ttypes.Office(args.office);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field office is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.license !== undefined && args.license !== null) {
+        this.license = new ttypes.License(args.license);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field license is unset!');
+      }
+      if (args.createdAt !== undefined && args.createdAt !== null) {
+        this.createdAt = args.createdAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field createdAt is unset!');
+      }
+      if (args.mayList !== undefined && args.mayList !== null) {
+        this.mayList = args.mayList;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field mayList is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.email = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.office = new ttypes.Office();
+            this.office[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.license = new ttypes.License();
+            this.license[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.createdAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.BOOL) {
+            this.mayList = input.readBool();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Agent');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 2);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.email !== null && this.email !== undefined) {
+        output.writeFieldBegin('email', Thrift.Type.STRING, 3);
+        output.writeString(this.email);
+        output.writeFieldEnd();
+      }
+      if (this.office !== null && this.office !== undefined) {
+        output.writeFieldBegin('office', Thrift.Type.STRUCT, 4);
+        this.office[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 5);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.license !== null && this.license !== undefined) {
+        output.writeFieldBegin('license', Thrift.Type.STRUCT, 6);
+        this.license[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.createdAt !== null && this.createdAt !== undefined) {
+        output.writeFieldBegin('createdAt', Thrift.Type.STRING, 7);
+        output.writeString(this.createdAt);
+        output.writeFieldEnd();
+      }
+      if (this.mayList !== null && this.mayList !== undefined) {
+        output.writeFieldBegin('mayList', Thrift.Type.BOOL, 8);
+        output.writeBool(this.mayList);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const OnboardAgentRequest = module.exports.OnboardAgentRequest = class {
+  constructor(args) {
+    this.name = null;
+    this.email = null;
+    this.officeId = null;
+    this.license = null;
+    if (args) {
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.email !== undefined && args.email !== null) {
+        this.email = args.email;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field email is unset!');
+      }
+      if (args.officeId !== undefined && args.officeId !== null) {
+        this.officeId = args.officeId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field officeId is unset!');
+      }
+      if (args.license !== undefined && args.license !== null) {
+        this.license = new ttypes.LicenseInput(args.license);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field license is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.email = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.officeId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.license = new ttypes.LicenseInput();
+            this.license[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('OnboardAgentRequest');
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 1);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.email !== null && this.email !== undefined) {
+        output.writeFieldBegin('email', Thrift.Type.STRING, 2);
+        output.writeString(this.email);
+        output.writeFieldEnd();
+      }
+      if (this.officeId !== null && this.officeId !== undefined) {
+        output.writeFieldBegin('officeId', Thrift.Type.STRING, 3);
+        output.writeString(this.officeId);
+        output.writeFieldEnd();
+      }
+      if (this.license !== null && this.license !== undefined) {
+        output.writeFieldBegin('license', Thrift.Type.STRUCT, 4);
+        this.license[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const AgentFilter = module.exports.AgentFilter = class {
+  constructor(args) {
+    this.status = null;
+    this.query = null;
+    if (args) {
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      }
+      if (args.query !== undefined && args.query !== null) {
+        this.query = args.query;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.query = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('AgentFilter');
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 1);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.query !== null && this.query !== undefined) {
+        output.writeFieldBegin('query', Thrift.Type.STRING, 2);
+        output.writeString(this.query);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const AgentPage = module.exports.AgentPage = class {
+  constructor(args) {
+    this.items = null;
+    this.page = null;
+    if (args) {
+      if (args.items !== undefined && args.items !== null) {
+        this.items = Thrift.copyList(args.items, [ttypes.Agent]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field items is unset!');
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageInfo(args.page);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field page is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.LIST) {
+            this.items = [];
+            const _rtmp31 = input.readListBegin();
+            const _size0 = _rtmp31.size || 0;
+            for (let _i2 = 0; _i2 < _size0; ++_i2) {
+              let elem3 = null;
+              elem3 = new ttypes.Agent();
+              elem3[Symbol.for("read")](input);
+              this.items.push(elem3);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageInfo();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('AgentPage');
+      if (this.items !== null && this.items !== undefined) {
+        output.writeFieldBegin('items', Thrift.Type.LIST, 1);
+        output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
+        for (let iter4 in this.items) {
+          if (this.items.hasOwnProperty(iter4)) {
+            iter4 = this.items[iter4];
+            iter4[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};

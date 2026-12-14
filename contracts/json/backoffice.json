@@ -8,10 +8,300 @@
     "common"
   ],
   "enums": [
+    {
+      "name": "AgentStatus",
+      "members": [
+        {
+          "name": "ONBOARDING",
+          "value": 1
+        },
+        {
+          "name": "ACTIVE",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "LicenseStatus",
+      "members": [
+        {
+          "name": "PENDING",
+          "value": 1
+        },
+        {
+          "name": "VERIFIED",
+          "value": 2
+        },
+        {
+          "name": "REJECTED",
+          "value": 3
+        }
+      ]
+    }
   ],
   "typedefs": [
   ],
   "structs": [
+    {
+      "name": "Office",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "region",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "LicenseInput",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "state",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "number",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "expiresOn",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "License",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "state",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "number",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "expiresOn",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "LicenseStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "decidedBy",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 6,
+          "name": "decidedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 7,
+          "name": "rejectionReason",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Agent",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "email",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "office",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Office"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "AgentStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "license",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "License"
+          },
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "createdAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "mayList",
+          "typeId": "bool",
+          "doc": "Active, verified and unexpired today: the agent's listings can be published.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "OnboardAgentRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "email",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "officeId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "license",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "LicenseInput"
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "AgentFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "AgentStatus"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 2,
+          "name": "query",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "AgentPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Agent"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    }
   ],
   "constants": [
   ],
@@ -20,6 +310,407 @@
       "name": "BackofficeService",
       "extends": "common.HealthService",
       "functions": [
+        {
+          "name": "listOffices",
+          "returnTypeId": "list",
+          "returnType": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Office"
+            }
+          },
+          "oneway": false,
+          "doc": "By name.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "onboardAgent",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "doc": "A new agent starts Onboarding with a Pending license. A taken email or license number is a field error.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "OnboardAgentRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listAgents",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "AgentPage"
+          },
+          "oneway": false,
+          "doc": "Newest first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "AgentFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getAgent",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "agentId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "findAgentByEmail",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "doc": "Trimmed and case-insensitive. property-go reads the listing agent with it.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "email",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "verifyLicense",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "doc": "Pending -> Verified; the agent becomes Active.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "agentId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "rejectLicense",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "doc": "Pending -> Rejected, with a reason of 1-500 characters.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "agentId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "reason",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "updateLicense",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Agent"
+          },
+          "oneway": false,
+          "doc": "Rejected -> Pending, with the corrected license.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "agentId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "license",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "LicenseInput"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        }
       ]
     }
   ]
