@@ -14,6 +14,7 @@ import HealthState = ttypes.HealthState
 import NotFound = ttypes.NotFound
 import ValidationError = ttypes.ValidationError
 import Conflict = ttypes.Conflict
+import Unavailable = ttypes.Unavailable
 import RequestContext = ttypes.RequestContext
 import PageRequest = ttypes.PageRequest
 import PageInfo = ttypes.PageInfo

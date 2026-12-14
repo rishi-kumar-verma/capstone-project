@@ -2,11 +2,14 @@ package observability
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/apache/thrift/lib/go/thrift"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+
+	"brokerflow/contracts/gen/common"
 )
 
 // BinaryProtocol is the protocol every BrokerFlow service speaks over HTTP (ADR-002).
@@ -38,4 +41,18 @@ func (c *ThriftCaller) Transport(ctx context.Context) (thrift.TTransport, error)
 		}
 	}
 	return trans, nil
+}
+
+// DependencyError is what a service answers when its call to another service fails (ADR-010). A declared
+// exception (NotFound, Conflict, ...) is passed on as it is; anything else (a timeout, a refused connection,
+// the other service's internal error) becomes common.Unavailable naming the dependency.
+func DependencyError(dependency string, err error) error {
+	if err == nil {
+		return nil
+	}
+	var declared thrift.TException
+	if errors.As(err, &declared) && declared.TExceptionType() == thrift.TExceptionTypeCompiled {
+		return err
+	}
+	return &common.Unavailable{Message: dependency + " did not answer", Dependency: dependency}
 }
