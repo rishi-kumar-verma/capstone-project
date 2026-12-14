@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { blankToUndefined, isoDate, isValidDate } from "./input.js";
 
 // Enum names are the lowercase Thrift enum names (contracts/thrift/transaction.thrift).
 export const TransactionStatus = z.enum(["active", "closed", "cancelled"]);
@@ -11,17 +12,6 @@ export const MilestoneStatus = z.enum(["pending", "done"]);
 export type MilestoneStatus = z.infer<typeof MilestoneStatus>;
 export const MilestoneHealth = z.enum(["on_track", "at_risk", "overdue", "complete"]);
 export type MilestoneHealth = z.infer<typeof MilestoneHealth>;
-
-/** Trims strings and turns blank ones into "absent". */
-const blankToUndefined = (value: unknown) => {
-  if (typeof value !== "string") return value;
-  const trimmed = value.trim();
-  return trimmed === "" ? undefined : trimmed;
-};
-
-const isValidDate = (value: unknown) => z.iso.date().safeParse(value).success;
-
-const isoDate = (label: string) => z.iso.date({ error: `Enter the ${label} as a date (YYYY-MM-DD).` });
 
 // ---- requests ----
 
@@ -111,6 +101,8 @@ export const Transaction = z.object({
   milestones: z.array(Milestone),
   summary: z.object({ total: z.number().int(), done: z.number().int(), atRisk: z.number().int(), overdue: z.number().int() }),
   createdAt: z.string(),
+  /** The accepted offer this transaction was opened from (step 7); absent for the blank form's. */
+  offerId: z.string().optional(),
 });
 export type Transaction = z.infer<typeof Transaction>;
 

@@ -6,14 +6,29 @@ import { PageInfo } from "./transactions.js";
 export const AuditOutcome = z.enum(["success", "denied", "failure"]);
 export type AuditOutcome = z.infer<typeof AuditOutcome>;
 
-/** The actions recorded today. A refused request is recorded under the permission it lacked, e.g. "audit.read". */
+/**
+ * The actions recorded today. A refused request is recorded under the permission it lacked, e.g. "audit.read";
+ * some names ("agent.onboard", "license.verify") are both an action and a permission.
+ */
 export const AUDIT_ACTIONS = [
   "transaction.create",
   "milestone.complete",
+  "agent.onboard",
+  "license.verify",
+  "license.reject",
+  "license.update",
+  "listing.register",
+  "listing.publish",
+  "offer.record",
+  "offer.accept",
+  "offer.reject",
   "auth.login",
   "auth.refresh",
   "auth.logout",
   "transaction.read",
+  "agent.read",
+  "listing.read",
+  "listing.write",
   "audit.read",
   "system.health",
 ] as const;

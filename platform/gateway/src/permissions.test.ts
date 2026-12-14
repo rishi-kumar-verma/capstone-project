@@ -96,6 +96,11 @@ describe("resource scope", () => {
     const res = await request(app).get("/api/v3/me").set(await authFor("agent"));
     expect(res.status).toBe(200);
     expect(res.body.user).toEqual(userFor("agent"));
-    expect(res.body.permissions).toEqual({ "transaction:read": "own", "transaction:create": "own" });
+    expect(res.body.permissions).toEqual({
+      "transaction:read": "own",
+      "transaction:create": "own",
+      "listing:read": "own",
+      "listing:write": "own",
+    });
   });
 });
