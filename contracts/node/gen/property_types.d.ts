@@ -10,3 +10,142 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
+
+declare enum PropertyType {
+  SINGLE_FAMILY = 1,
+  CONDO = 2,
+  TOWNHOUSE = 3,
+  MULTI_FAMILY = 4,
+  LAND = 5,
+}
+
+declare enum ListingStatus {
+  DRAFT = 1,
+  ACTIVE = 2,
+  UNDER_CONTRACT = 3,
+}
+
+declare enum OfferStatus {
+  RECEIVED = 1,
+  ACCEPTED = 2,
+  REJECTED = 3,
+}
+
+declare class Property {
+    public id: string;
+    public address: string;
+    public city: string;
+    public state: string;
+    public postalCode: string;
+    public type: PropertyType;
+    public bedrooms?: number;
+    public bathrooms?: number;
+    public squareFeet?: number;
+
+      constructor(args?: { id: string; address: string; city: string; state: string; postalCode: string; type: PropertyType; bedrooms?: number; bathrooms?: number; squareFeet?: number; });
+  }
+
+/**
+ * A buyer or a seller.
+ */
+declare class Party {
+    public name: string;
+    public email?: string;
+
+      constructor(args?: { name: string; email?: string; });
+  }
+
+/**
+ * The agent's record in backoffice-go, copied when the property is registered.
+ */
+declare class ListingAgent {
+    public agentId: string;
+    public name: string;
+    public email: string;
+    public office: string;
+
+      constructor(args?: { agentId: string; name: string; email: string; office: string; });
+  }
+
+declare class Offer {
+    public id: string;
+    public listingId: string;
+    public buyer: Party;
+    public amount: common_ttypes.Money;
+    public status: OfferStatus;
+    public receivedAt: string;
+    public decidedAt?: string;
+    public decisionReason?: string;
+
+      constructor(args?: { id: string; listingId: string; buyer: Party; amount: common_ttypes.Money; status: OfferStatus; receivedAt: string; decidedAt?: string; decisionReason?: string; });
+  }
+
+declare class Listing {
+    public id: string;
+    public property: Property;
+    public agent: ListingAgent;
+    public seller: Party;
+    public listPrice: common_ttypes.Money;
+    public status: ListingStatus;
+    public offerCount: number;
+    public createdAt: string;
+    public publishedAt?: string;
+    public offers: Offer[];
+
+      constructor(args?: { id: string; property: Property; agent: ListingAgent; seller: Party; listPrice: common_ttypes.Money; status: ListingStatus; offerCount: number; createdAt: string; publishedAt?: string; offers: Offer[]; });
+  }
+
+declare class RegisterPropertyRequest {
+    public address: string;
+    public city: string;
+    public state: string;
+    public postalCode: string;
+    public type: PropertyType;
+    public bedrooms?: number;
+    public bathrooms?: number;
+    public squareFeet?: number;
+    public seller: Party;
+    public listPrice: common_ttypes.Money;
+    public agentEmail: string;
+
+      constructor(args?: { address: string; city: string; state: string; postalCode: string; type: PropertyType; bedrooms?: number; bathrooms?: number; squareFeet?: number; seller: Party; listPrice: common_ttypes.Money; agentEmail: string; });
+  }
+
+declare class RecordOfferRequest {
+    public listingId: string;
+    public buyer: Party;
+    public amount: common_ttypes.Money;
+
+      constructor(args?: { listingId: string; buyer: Party; amount: common_ttypes.Money; });
+  }
+
+declare class ListingFilter {
+    public status?: ListingStatus;
+    public query?: string;
+
+      constructor(args?: { status?: ListingStatus; query?: string; });
+  }
+
+declare class ListingPage {
+    public items: Listing[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: Listing[]; page: common_ttypes.PageInfo; });
+  }
+
+/**
+ * An offer with its listing; the listing's offers list is empty.
+ */
+declare class OfferWithListing {
+    public offer: Offer;
+    public listing: Listing;
+
+      constructor(args?: { offer: Offer; listing: Listing; });
+  }
+
+declare class OfferPage {
+    public items: OfferWithListing[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: OfferWithListing[]; page: common_ttypes.PageInfo; });
+  }

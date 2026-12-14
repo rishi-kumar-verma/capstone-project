@@ -219,6 +219,8 @@ services:
       <<: *telemetry-env
       OTEL_SERVICE_NAME: property-go
       DATABASE_URL: postgresql://property:${PROPERTY_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+      COMPLIANCE_NODE_URL: http://compliance-node:9102/thrift
+      BACKOFFICE_GO_URL: http://backoffice-go:9105/thrift
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "/service", "healthcheck"]
