@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { pino } from "pino";
 import request from "supertest";
-import { common, compliance, transaction } from "@brokerflow/contracts";
+import { backoffice, common, compliance, transaction } from "@brokerflow/contracts";
 import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
 import { createApp } from "./app.js";
 import type { AuditRecord } from "./audit.js";
@@ -77,9 +77,34 @@ export function sampleAuditEvent(over: Record<string, unknown> = {}): InstanceTy
   });
 }
 
+export function sampleAgent(over: Record<string, unknown> = {}): InstanceType<typeof backoffice.Agent> {
+  return new backoffice.Agent({
+    id: "a-1",
+    name: "Riley Agent",
+    email: "agent@brokerflow.example",
+    office: new backoffice.Office({ id: "o-1", name: "Downtown", region: "Central" }),
+    status: backoffice.AgentStatus.ONBOARDING,
+    license: new backoffice.License({ state: "TX", number: "TX-0612345", expiresOn: "2028-06-30", status: backoffice.LicenseStatus.PENDING }),
+    createdAt: "2027-01-05T09:00:00Z",
+    mayList: false,
+    ...over,
+  });
+}
+
+/** A valid POST /agents body. */
+export function onboardBody() {
+  return {
+    name: "Riley Agent",
+    email: "agent@brokerflow.example",
+    officeId: "o-1",
+    license: { state: "TX", number: "TX-0612345", expiresOn: "2028-06-30" },
+  };
+}
+
 export type FakeClients = {
   transaction: jest.Mocked<ServiceClients["transaction"]>;
   compliance: jest.Mocked<ServiceClients["compliance"]>;
+  backoffice: jest.Mocked<ServiceClients["backoffice"]>;
   health: jest.MockedFunction<ServiceClients["health"]>;
 };
 
@@ -107,6 +132,21 @@ export function fakeClients(): FakeClients {
       listAuditEvents: jest.fn(
         async () => new compliance.AuditPage({ items: [sampleAuditEvent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
+    },
+    backoffice: {
+      listOffices: jest.fn(async () => [
+        new backoffice.Office({ id: "o-1", name: "Downtown", region: "Central" }),
+        new backoffice.Office({ id: "o-2", name: "Uptown", region: "North" }),
+      ]),
+      onboardAgent: jest.fn(async () => sampleAgent()),
+      listAgents: jest.fn(
+        async () => new backoffice.AgentPage({ items: [sampleAgent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      getAgent: jest.fn(async () => sampleAgent()),
+      findAgentByEmail: jest.fn(async () => sampleAgent()),
+      verifyLicense: jest.fn(async () => sampleAgent({ status: backoffice.AgentStatus.ACTIVE, mayList: true })),
+      rejectLicense: jest.fn(async () => sampleAgent()),
+      updateLicense: jest.fn(async () => sampleAgent()),
     },
     health: jest.fn(
       async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),

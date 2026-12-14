@@ -2,9 +2,9 @@ import { describe, expect, test } from "@jest/globals";
 import request from "supertest";
 import permissions from "@brokerflow/security/permissions.json" with { type: "json" };
 import { ROLES, type Role } from "@brokerflow/security";
-import { authFor, createBodyFor, makeApp, userFor } from "./test-helpers.js";
+import { authFor, createBodyFor, makeApp, onboardBody, userFor } from "./test-helpers.js";
 
-type Method = "get" | "post";
+type Method = "get" | "post" | "put";
 const ROUTES: { method: Method; path: string; permission: keyof typeof permissions; body?: (role: Role) => object }[] = [
   { method: "get", path: "/api/v3/transactions", permission: "transaction:read" },
   { method: "get", path: "/api/v3/transactions/stats", permission: "transaction:read" },
@@ -14,6 +14,14 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   { method: "get", path: "/api/v3/system/health", permission: "system:health" },
   { method: "get", path: "/api/v3/transactions/t-1/activity", permission: "transaction:read" },
   { method: "get", path: "/api/v3/audit", permission: "audit:read" },
+  { method: "get", path: "/api/v3/offices", permission: "agent:read" },
+  { method: "get", path: "/api/v3/agents", permission: "agent:read" },
+  { method: "post", path: "/api/v3/agents", permission: "agent:onboard", body: onboardBody },
+  { method: "get", path: "/api/v3/agents/me", permission: "listing:write" },
+  { method: "get", path: "/api/v3/agents/a-1", permission: "agent:read" },
+  { method: "post", path: "/api/v3/agents/a-1/license/verify", permission: "license:verify", body: () => ({}) },
+  { method: "post", path: "/api/v3/agents/a-1/license/reject", permission: "license:verify", body: () => ({ reason: "Wrong number" }) },
+  { method: "put", path: "/api/v3/agents/a-1/license", permission: "agent:onboard", body: () => onboardBody().license },
 ];
 
 // One test per role and route, generated from permissions.json: the data is the specification.

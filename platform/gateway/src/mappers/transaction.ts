@@ -5,23 +5,8 @@ import type {
   TransactionStats as TransactionStatsDto,
 } from "@brokerflow/api-contracts";
 import { MilestoneHealth, TransactionStatus } from "@brokerflow/api-contracts";
-import { common, transaction } from "@brokerflow/contracts";
-
-type ThriftEnum = Record<string | number, string | number>;
-
-/** Thrift enum value -> lowercase name, e.g. MilestoneHealth.AT_RISK -> "at_risk". */
-function enumName<T extends string>(e: unknown, value: number): T {
-  return String((e as ThriftEnum)[value] ?? "unknown").toLowerCase() as T;
-}
-
-/** Lowercase name (already validated by Zod) -> Thrift enum value. */
-function enumValue(e: unknown, name: string): number {
-  return (e as ThriftEnum)[name.toUpperCase()] as number;
-}
-
-function optional<T extends object>(obj: T): T {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== null && v !== undefined)) as T;
-}
+import { transaction } from "@brokerflow/contracts";
+import { enumName, enumValue, optional } from "./common.js";
 
 export function toTransactionDto(d: InstanceType<typeof transaction.Transaction>): TransactionDto {
   return {
@@ -62,6 +47,7 @@ export function toTransactionDto(d: InstanceType<typeof transaction.Transaction>
       overdue: d.summary?.overdue ?? 0,
     },
     createdAt: d.createdAt,
+    ...(d.offerId ? { offerId: d.offerId } : {}),
   };
 }
 
@@ -85,10 +71,6 @@ export function toThriftFilter(f: TransactionFilter): InstanceType<typeof transa
   if (f.status) filter.status = enumValue(transaction.TransactionStatus, f.status);
   if (f.q) filter.query = f.q;
   return filter;
-}
-
-export function toThriftPage(f: TransactionFilter): InstanceType<typeof common.PageRequest> {
-  return new common.PageRequest({ page: f.page, pageSize: f.pageSize });
 }
 
 /** Thrift's numeric enum keys -> lowercase names, with every key present (zero when missing). */
