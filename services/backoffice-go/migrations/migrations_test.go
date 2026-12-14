@@ -24,7 +24,7 @@ func TestMigrationsCreateTheOwnedRecords(t *testing.T) {
 	}
 	defer conn.Close(ctx)
 
-	want := []string{"agents", "licenses", "offices", "teams"}
+	want := []string{"agents", "audit_outbox", "licenses", "offices", "teams"}
 	if got := testsupport.Tables(t, conn, "backoffice"); !slices.Equal(got, want) {
 		t.Fatalf("tables = %v, want %v", got, want)
 	}
@@ -48,5 +48,19 @@ func TestMigrationsCreateTheOwnedRecords(t *testing.T) {
 	if _, err := conn.Exec(ctx, `INSERT INTO agents (id, email, full_name, status)
 		VALUES (gen_random_uuid(), 'x@brokerflow.example', 'X', 'retired')`); err == nil {
 		t.Error("an unknown agent status was accepted")
+	}
+	var offices []string
+	rows, err := conn.Query(ctx, `SELECT name FROM offices WHERE id::text LIKE '00000000-0000-4000-8000-%' ORDER BY name`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if offices, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(offices, []string{"Downtown", "Uptown", "Waterfront"}) {
+		t.Errorf("seeded offices = %v", offices)
+	}
+	if _, err := conn.Exec(ctx, `UPDATE licenses SET decided_by = 'u-broker', decided_at = now(), rejection_reason = 'x'`); err != nil {
+		t.Errorf("license decision columns: %v", err)
 	}
 }
