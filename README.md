@@ -28,6 +28,9 @@ Open http://127.0.0.1:8080 (or the hot-reloading dev server on http://127.0.0.1:
 `compliance`, `finance`, `office`, `broker`, `admin`. Grafana is on http://127.0.0.1:3000,
 Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
+To walk through demo steps 1–7 (onboarding an agent to opening a transaction), see the runbook's
+[Demo: steps 1–7](docs/runbook.md#demo-steps-17).
+
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 
 ## URLs
@@ -50,13 +53,13 @@ All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions, complete milestones |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; read listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent; register, publish and take offers on their own listings |
 | `compliance` | Compliance reviewer | Read all transactions; Audit log |
 | `finance` | Finance | Read all transactions |
-| `office` | Office manager | Read all transactions; System status |
-| `broker` | Managing broker | Read all transactions; System status; Audit log |
-| `admin` | Administrator | Read all transactions; System status; Audit log |
+| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; System status; Audit log |
 
 ## Architecture
 
@@ -68,14 +71,14 @@ browser ──► web server (Koa BFF, :8080) ──► gateway (Koa, :8081, /ap
 every process ──OTLP──► OpenTelemetry Collector ──► Jaeger (traces), Prometheus (metrics) ──► Grafana
 ```
 
-| Service | Language | Port | Schema | Phase 1 |
+| Service | Language | Port | Schema | Owns |
 |---|---|---|---|---|
-| `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions, stats |
+| `services/transaction-go` | Go | 9101 | `transactions` | Transactions, parties, milestone template, health rules, transitions, stats |
 | `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events (append-only audit trail) |
 | `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks and status history |
 | `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker), payouts |
-| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, teams, agents, licenses |
-| `services/property-go` | Go | 9106 | `property` | Health; properties, listings, showings, offers |
+| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, agents, licenses (onboard, verify, reject, correct); teams |
+| `services/property-go` | Go | 9106 | `property` | Health; properties, listings (draft, publish), offers (record, accept, reject); showings |
 
 Decisions are recorded in [docs/adr](docs/adr):
 
@@ -87,6 +90,8 @@ Decisions are recorded in [docs/adr](docs/adr):
 6. [local stack](docs/adr/ADR-006-local-stack.md)
 7. [Kubernetes](docs/adr/ADR-007-kubernetes-deployment.md)
 8. [observability](docs/adr/ADR-008-observability.md)
+9. [audit trail through a transactional outbox](docs/adr/ADR-009-audit-trail-outbox.md)
+10. [agents, listings and reads between services](docs/adr/ADR-010-agents-listings-cross-service-reads.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
 design in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md).

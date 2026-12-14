@@ -66,15 +66,15 @@ There is one demo user per role. They all share the password stored as `DEMO_USE
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions, complete milestones |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent |
-| `compliance` | Compliance reviewer | Read all transactions |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; read listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent; register, publish and take offers on their own listings |
+| `compliance` | Compliance reviewer | Read all transactions; Audit log |
 | `finance` | Finance | Read all transactions |
-| `office` | Office manager | Read all transactions; System status |
-| `broker` | Managing broker | Read all transactions; System status |
-| `admin` | Administrator | Read all transactions; System status |
+| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; System status; Audit log |
 
-The matrix lives in `platform/security/permissions.json`; the gateway enforces it.
+The matrix lives in `platform/security/src/permissions.json`; the gateway enforces it.
 
 ## Everyday commands
 
@@ -95,13 +95,43 @@ To rebuild one service only: `podman compose up -d --build --wait transaction-go
 ```sh
 npm run stack:ps                          # 15 containers up, minio-init exited (0)
 curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
-npm run test:integration                  # 69 tests
+npm run test:integration                  # 98 tests
 ```
 
 Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
 shows six milestones; **Dashboard** charts transactions by status and milestones by health; **System**
 (office manager, broker, admin) shows the health of all six services. A transaction's **Activity** section
 lists who did what to it; compliance, broker and admin also see **Audit log**.
+
+## Demo: steps 1–7
+
+From agent onboarding to an open transaction. Sign in at http://127.0.0.1:8080; each step names the user.
+
+1. **`office`**, Agents → **Onboard agent**: Riley Agent, `agent@brokerflow.example`, Downtown, license `TX` / `TX-0600001` with a future expiry. Riley is Onboarding with a Pending license.
+2. **`broker`**, Agents → Riley → **Verify**. Riley is Active. To show the other path, reject with a reason first. The office manager then sees **Correct license**, and the corrected license comes back to the broker as Pending.
+3. **`agent`**, Listings → **Register property**. The listing agent is fixed to Riley. The listing is a Draft.
+4. **`agent`**, the listing → **Publish**. While Riley's license is not verified, the page says why it can't be published, and nothing changes.
+5. **`agent`**, the listing → **Record offer**, twice.
+6. **`agent`**, **Accept** one offer. The listing is Under contract and the other offer is Rejected ("Another offer was accepted").
+7. **`coordinator`**, Transactions → **Ready to open** → **Open transaction**. Choose a closing date at least 14 days after acceptance. The transaction opens with six milestones and the buyer, seller and listing agent. Riley sees it under their own scope.
+
+Every step is in **Audit log** (`broker`, `compliance`, `admin`): agent onboarded, license verified, property registered, listing published, offers recorded and accepted, transaction opened.
+
+If publishing or opening says "Can't reach backoffice-go (or property-go) right now", that service is down:
+check `npm run stack:ps` and `podman compose logs backoffice-go`. Nothing was changed; try again once it is
+healthy.
+
+Over the API, with a token from `POST /api/v3/auth/login`:
+
+| Step | Call |
+|---|---|
+| 1 | `POST /api/v3/agents` `{ name, email, officeId, license: { state, number, expiresOn } }` (`GET /api/v3/offices` for ids) |
+| 2 | `POST /api/v3/agents/{id}/license/verify`, or `.../reject` `{ reason }`; `PUT /api/v3/agents/{id}/license` to correct |
+| 3 | `POST /api/v3/listings` `{ address, city, state, postalCode, type, sellerName, listPrice, agentEmail, ... }` |
+| 4 | `POST /api/v3/listings/{id}/publish` |
+| 5 | `POST /api/v3/listings/{id}/offers` `{ buyerName, buyerEmail?, amount }` (whole dollars) |
+| 6 | `POST /api/v3/offers/{id}/accept`, or `.../reject` `{ reason? }` |
+| 7 | `GET /api/v3/offers/ready-to-open`, then `POST /api/v3/transactions/from-offer` `{ offerId, closingDate }` |
 
 ## Database layout
 
@@ -131,20 +161,21 @@ Requests keep one `X-Correlation-Id` from the browser to the database. It appear
 Every change and sign-in ends up in `compliance.audit_events` (ADR-009). The table is append-only:
 UPDATE, DELETE and TRUNCATE fail, even for its owner.
 
-- **Where events come from.** transaction-go writes each change's event to its own
-  `transactions.audit_outbox` table in the same database transaction, and its relay hands the events to
-  compliance-node within about a second. The gateway sends sign-ins, refreshes, sign-outs, refused
-  requests and failed changes itself.
+- **Where events come from.** transaction-go, backoffice-go and property-go each write a change's event to
+  their own `audit_outbox` table (in their own schema) in the same database transaction, and their relays
+  hand the events to compliance-node within about a second. The gateway sends sign-ins, refreshes,
+  sign-outs, refused requests and failed changes itself.
 - **Reading the trail.** In the app: a transaction's **Activity** section, or **Audit log** in the
   sidebar (compliance, broker, admin). Over the API: `GET /api/v3/transactions/{id}/activity` and
   `GET /api/v3/audit?actor=&action=&outcome=&from=&to=` (dates are UTC days; `to` includes its day).
 - **Grafana, "Audit trail" row.** *Audit outbox*: events waiting (spikes briefly, then 0) and events
   compliance-node rejected (stays 0). *Audit delivery problems*: relay errors and gateway drops (both 0).
 - **The backlog keeps growing.** compliance-node is down or unreachable. Check `npm run stack:ps` and
-  `podman compose logs compliance-node`; transaction-go logs `audit relay failed` with the cause.
+  `podman compose logs compliance-node`; each service's relay logs `audit relay failed` with the cause.
   Changes keep working, and the backlog drains by itself once compliance-node is back.
 - **Rejected events.** List them with
-  `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`.
+  `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`
+  (use `backoffice.audit_outbox` or `property.audit_outbox` for those services).
   The error names the bad field. Fix the code that recorded the event; to send the rows again, set
   their `failed_at` back to NULL.
 - **Gateway drops.** Each one is logged at error level as `audit event dropped`, with the event and the
