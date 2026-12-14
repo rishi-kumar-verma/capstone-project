@@ -41,11 +41,11 @@ describe("Layout navigation", () => {
   });
 
   it("admins see System while its flag is on", () => {
-    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "System"]);
+    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Audit log", "System"]);
   });
 
   it("hides System when its flag is off", () => {
-    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard"]);
+    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Audit log"]);
   });
 
   it("shows who is signed in, with a skip link to the main content", () => {

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import pg from "pg";
@@ -41,6 +42,42 @@ const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
     await expect(
       client.query("INSERT INTO compliance.reviews (id, transaction_id, status) VALUES (gen_random_uuid(), 't-1', 'maybe')"),
     ).rejects.toThrow(/check constraint/i);
+  });
+
+  const insertEvent = (eventId: string, outcome = "success") =>
+    client.query(
+      `INSERT INTO compliance.audit_events (event_id, occurred_at, source, actor_id, action, resource_type, resource_id, outcome)
+       VALUES ($1, now(), 'transaction-go', 'u-coordinator', 'milestone.complete', 'transaction', 't-1', $2)`,
+      [eventId, outcome],
+    );
+
+  it("stores each audit event id once", async () => {
+    const id = randomUUID();
+    await insertEvent(id);
+    await expect(insertEvent(id)).rejects.toThrow(/unique/i);
+  });
+
+  it("allows only known audit outcomes", async () => {
+    await expect(insertEvent(randomUUID(), "maybe")).rejects.toThrow(/check constraint/i);
+  });
+
+  it.each([
+    ["UPDATE", "UPDATE compliance.audit_events SET action = 'edited.action'"],
+    ["DELETE", "DELETE FROM compliance.audit_events"],
+    ["TRUNCATE", "TRUNCATE compliance.audit_events"],
+  ])("refuses %s on audit_events, even for the table's owner", async (_name, sql) => {
+    await insertEvent(randomUUID());
+    await expect(client.query(sql)).rejects.toThrow("audit_events is append-only");
+  });
+
+  it("takes UPDATE, DELETE and TRUNCATE away from the role that ran the migration", async () => {
+    const { rows } = await client.query<{ privilege_type: string }>(
+      `SELECT privilege_type FROM information_schema.table_privileges
+       WHERE table_schema = 'compliance' AND table_name = 'audit_events' AND grantee = current_user`,
+    );
+    const granted = rows.map((r) => r.privilege_type);
+    expect(granted).toEqual(expect.arrayContaining(["INSERT", "SELECT"]));
+    for (const privilege of ["UPDATE", "DELETE", "TRUNCATE"]) expect(granted).not.toContain(privilege);
   });
 
   it("is idempotent", async () => {

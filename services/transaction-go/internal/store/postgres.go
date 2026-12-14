@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/domain"
 )
 
@@ -24,7 +25,7 @@ func NewPostgres(pool *pgxpool.Pool) *Postgres { return &Postgres{pool: pool} }
 
 const uniqueViolation = "23505"
 
-func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, requestID string) (domain.Transaction, bool, error) {
+func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, requestID string, event audit.Event) (domain.Transaction, bool, error) {
 	if requestID != "" {
 		existing, err := p.getByRequest(ctx, requestID)
 		if err == nil {
@@ -58,7 +59,7 @@ func (p *Postgres) CreateTransaction(ctx context.Context, d domain.Transaction, 
 				return err
 			}
 		}
-		return nil
+		return audit.Record(ctx, tx, event)
 	})
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation && requestID != "" {
@@ -143,19 +144,19 @@ func (p *Postgres) ListTransactions(ctx context.Context, scope Scope, f Filter, 
 	return transactions, total, nil
 }
 
-func (p *Postgres) UpdateTransaction(ctx context.Context, scope Scope, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error) {
+func (p *Postgres) UpdateTransaction(ctx context.Context, scope Scope, id string, fn func(*domain.Transaction) (*audit.Event, error)) (domain.Transaction, error) {
 	var result domain.Transaction
 	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
 		d, err := getTransaction(ctx, tx, scope, id, true)
 		if err != nil {
 			return err
 		}
-		changed, err := fn(&d)
+		event, err := fn(&d)
 		if err != nil {
 			return err
 		}
 		result = d
-		if !changed {
+		if event == nil {
 			return nil
 		}
 		if _, err := tx.Exec(ctx, `UPDATE transactions SET status = $2, updated_at = now() WHERE id = $1`,
@@ -169,7 +170,7 @@ func (p *Postgres) UpdateTransaction(ctx context.Context, scope Scope, id string
 				return err
 			}
 		}
-		return nil
+		return audit.Record(ctx, tx, *event)
 	})
 	return result, err
 }

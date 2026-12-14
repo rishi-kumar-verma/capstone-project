@@ -1,9 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
-import { TransactionPage } from "./TransactionPage";
+import { ACTIVITY_RELOAD_MS, TransactionPage } from "./TransactionPage";
 
 function renderPage(user = coordinator) {
   signIn(user);
@@ -16,10 +16,11 @@ function renderPage(user = coordinator) {
 }
 
 const view = { transaction: sampleTransaction(), flags: { ...flags, milestoneEvidence: false }, experiments: { "timeline-layout": "compact" } };
+const noActivity = { "GET /bff/api/transactions/d-1/activity": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } };
 
 describe("TransactionPage", () => {
   it("shows the transaction header, parties and timeline", async () => {
-    mockFetch({ "GET /bff/views/transaction/d-1": { body: view } });
+    mockFetch({ "GET /bff/views/transaction/d-1": { body: view }, ...noActivity });
     renderPage();
     expect(await screen.findByRole("heading", { level: 1, name: "12 Harbour St" })).toBeInTheDocument();
     expect(screen.getByText("Alex Buyer")).toBeInTheDocument();
@@ -34,7 +35,7 @@ describe("TransactionPage", () => {
   ] as const)("says what needs attention on a %s transaction", async (status, expected) => {
     // The sample still has an at-risk milestone: only an active transaction needs anyone's attention.
     const transaction = sampleTransaction({ status, summary: { total: 6, done: 1, atRisk: 1, overdue: 0 } });
-    mockFetch({ "GET /bff/views/transaction/d-1": { body: { ...view, transaction } } });
+    mockFetch({ "GET /bff/views/transaction/d-1": { body: { ...view, transaction } }, ...noActivity });
     renderPage();
     const label = await screen.findByText("Attention", { selector: "dt" });
     expect(label.nextElementSibling).toHaveTextContent(expected);
@@ -49,6 +50,7 @@ describe("TransactionPage", () => {
     });
     const fetch = mockFetch({
       "GET /bff/views/transaction/d-1": { body: view },
+      ...noActivity,
       "POST /bff/api/transactions/d-1/milestones/m-inspection/complete": { body: updated },
     });
     renderPage();
@@ -56,12 +58,39 @@ describe("TransactionPage", () => {
     await userEvent.click(within(row).getByRole("button", { name: /mark done/i }));
     expect(await screen.findByText("2 of 6 done")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Home inspection marked done");
-    expect(JSON.parse(String(fetch.mock.calls[1]![1]!.body))).toEqual({});
+    const post = fetch.mock.calls.find(([, init]) => init?.method === "POST")!;
+    expect(JSON.parse(String(post[1]!.body))).toEqual({});
+  });
+
+  it("shows Activity below the milestones and reloads it 2 s after the user's change", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const fetch = mockFetch({
+        "GET /bff/views/transaction/d-1": { body: view },
+        ...noActivity,
+        "POST /bff/api/transactions/d-1/milestones/m-inspection/complete": { body: sampleTransaction() },
+      });
+      renderPage();
+      expect(await screen.findByRole("heading", { name: "Activity" })).toBeInTheDocument();
+      expect(await screen.findByText("No activity yet.")).toBeInTheDocument();
+      const activityCalls = () => fetch.mock.calls.filter(([url]) => String(url).includes("/activity")).length;
+      expect(activityCalls()).toBe(1);
+
+      const row = (await screen.findByRole("heading", { name: "Home inspection" })).closest("li")!;
+      await userEvent.click(within(row).getByRole("button", { name: /mark done/i }));
+      await screen.findByText("Home inspection marked done");
+      expect(activityCalls()).toBe(1);
+      await vi.advanceTimersByTimeAsync(ACTIVITY_RELOAD_MS);
+      await waitFor(() => expect(activityCalls()).toBe(2));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("explains conflicts from the service", async () => {
     mockFetch({
       "GET /bff/views/transaction/d-1": { body: view },
+      ...noActivity,
       "POST /bff/api/transactions/d-1/milestones/m-inspection/complete": {
         status: 409,
         body: { error: { code: "conflict", message: "milestone has open dependencies" } },
@@ -74,7 +103,7 @@ describe("TransactionPage", () => {
   });
 
   it("is read-only for other roles", async () => {
-    mockFetch({ "GET /bff/views/transaction/d-1": { body: view } });
+    mockFetch({ "GET /bff/views/transaction/d-1": { body: view }, ...noActivity });
     renderPage(finance);
     await screen.findByRole("heading", { level: 1 });
     expect(screen.queryByRole("button", { name: /mark done/i })).not.toBeInTheDocument();

@@ -30,7 +30,7 @@ describe("permission matrix", () => {
 
   test("permissionsFor lists exactly the granted permissions with their scopes", () => {
     expect(permissionsFor("agent")).toEqual({ "transaction:read": "own", "transaction:create": "own" });
-    expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all" });
+    expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all", "audit:read": "all" });
   });
 
   test("the data only names known roles and scopes", () => {

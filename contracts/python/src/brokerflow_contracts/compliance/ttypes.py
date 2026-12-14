@@ -16,5 +16,507 @@ import brokerflow_contracts.common.ttypes
 
 from thrift.transport import TTransport
 all_structs = []
+
+
+class AuditOutcome(object):
+    SUCCESS = 1
+    DENIED = 2
+    FAILURE = 3
+
+    _VALUES_TO_NAMES = {
+        1: "SUCCESS",
+        2: "DENIED",
+        3: "FAILURE",
+    }
+
+    _NAMES_TO_VALUES = {
+        "SUCCESS": 1,
+        "DENIED": 2,
+        "FAILURE": 3,
+    }
+
+
+class AuditEvent(object):
+    """
+    One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
+
+    Attributes:
+     - eventId
+     - occurredAt
+     - source
+     - actorId
+     - role
+     - action
+     - resourceType
+     - resourceId
+     - outcome
+     - details
+     - requestId
+     - correlationId
+     - traceId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, eventId = None, occurredAt = None, source = None, actorId = None, role = None, action = None, resourceType = None, resourceId = None, outcome = None, details = None, requestId = None, correlationId = None, traceId = None,):
+        self.eventId = eventId
+        self.occurredAt = occurredAt
+        self.source = source
+        self.actorId = actorId
+        self.role = role
+        self.action = action
+        self.resourceType = resourceType
+        self.resourceId = resourceId
+        self.outcome = outcome
+        self.details = details
+        self.requestId = requestId
+        self.correlationId = correlationId
+        self.traceId = traceId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.eventId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.occurredAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.source = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.actorId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.role = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.action = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.resourceType = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.resourceId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.I32:
+                        self.outcome = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.MAP:
+                        self.details = {}
+                        (_ktype1, _vtype2, _size0) = iprot.readMapBegin()
+                        for _i4 in range(_size0):
+                            _key5 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            _val6 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            self.details[_key5] = _val6
+                        iprot.readMapEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRING:
+                        self.requestId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 12:
+                    if ftype == TType.STRING:
+                        self.correlationId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 13:
+                    if ftype == TType.STRING:
+                        self.traceId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('AuditEvent')
+            if self.eventId is not None:
+                oprot.writeFieldBegin('eventId', TType.STRING, 1)
+                oprot.writeString(self.eventId.encode('utf-8') if sys.version_info[0] == 2 else self.eventId)
+                oprot.writeFieldEnd()
+            if self.occurredAt is not None:
+                oprot.writeFieldBegin('occurredAt', TType.STRING, 2)
+                oprot.writeString(self.occurredAt.encode('utf-8') if sys.version_info[0] == 2 else self.occurredAt)
+                oprot.writeFieldEnd()
+            if self.source is not None:
+                oprot.writeFieldBegin('source', TType.STRING, 3)
+                oprot.writeString(self.source.encode('utf-8') if sys.version_info[0] == 2 else self.source)
+                oprot.writeFieldEnd()
+            if self.actorId is not None:
+                oprot.writeFieldBegin('actorId', TType.STRING, 4)
+                oprot.writeString(self.actorId.encode('utf-8') if sys.version_info[0] == 2 else self.actorId)
+                oprot.writeFieldEnd()
+            if self.role is not None:
+                oprot.writeFieldBegin('role', TType.STRING, 5)
+                oprot.writeString(self.role.encode('utf-8') if sys.version_info[0] == 2 else self.role)
+                oprot.writeFieldEnd()
+            if self.action is not None:
+                oprot.writeFieldBegin('action', TType.STRING, 6)
+                oprot.writeString(self.action.encode('utf-8') if sys.version_info[0] == 2 else self.action)
+                oprot.writeFieldEnd()
+            if self.resourceType is not None:
+                oprot.writeFieldBegin('resourceType', TType.STRING, 7)
+                oprot.writeString(self.resourceType.encode('utf-8') if sys.version_info[0] == 2 else self.resourceType)
+                oprot.writeFieldEnd()
+            if self.resourceId is not None:
+                oprot.writeFieldBegin('resourceId', TType.STRING, 8)
+                oprot.writeString(self.resourceId.encode('utf-8') if sys.version_info[0] == 2 else self.resourceId)
+                oprot.writeFieldEnd()
+            if self.outcome is not None:
+                oprot.writeFieldBegin('outcome', TType.I32, 9)
+                oprot.writeI32(self.outcome)
+                oprot.writeFieldEnd()
+            if self.details is not None:
+                oprot.writeFieldBegin('details', TType.MAP, 10)
+                oprot.writeMapBegin(TType.STRING, TType.STRING, len(self.details))
+                for kiter7, viter8 in self.details.items():
+                    oprot.writeString(kiter7.encode('utf-8') if sys.version_info[0] == 2 else kiter7)
+                    oprot.writeString(viter8.encode('utf-8') if sys.version_info[0] == 2 else viter8)
+                oprot.writeMapEnd()
+                oprot.writeFieldEnd()
+            if self.requestId is not None:
+                oprot.writeFieldBegin('requestId', TType.STRING, 11)
+                oprot.writeString(self.requestId.encode('utf-8') if sys.version_info[0] == 2 else self.requestId)
+                oprot.writeFieldEnd()
+            if self.correlationId is not None:
+                oprot.writeFieldBegin('correlationId', TType.STRING, 12)
+                oprot.writeString(self.correlationId.encode('utf-8') if sys.version_info[0] == 2 else self.correlationId)
+                oprot.writeFieldEnd()
+            if self.traceId is not None:
+                oprot.writeFieldBegin('traceId', TType.STRING, 13)
+                oprot.writeString(self.traceId.encode('utf-8') if sys.version_info[0] == 2 else self.traceId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.eventId is None:
+            raise TProtocolException(message='Required field eventId is unset!')
+        if self.occurredAt is None:
+            raise TProtocolException(message='Required field occurredAt is unset!')
+        if self.source is None:
+            raise TProtocolException(message='Required field source is unset!')
+        if self.actorId is None:
+            raise TProtocolException(message='Required field actorId is unset!')
+        if self.action is None:
+            raise TProtocolException(message='Required field action is unset!')
+        if self.resourceType is None:
+            raise TProtocolException(message='Required field resourceType is unset!')
+        if self.outcome is None:
+            raise TProtocolException(message='Required field outcome is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class AuditFilter(object):
+    """
+    Attributes:
+     - resourceType
+     - resourceId
+     - actorId
+     - action
+     - outcome
+     - from
+     - to
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, resourceType = None, resourceId = None, actorId = None, action = None, outcome = None, from_ = None, to = None,):
+        self.resourceType = resourceType
+        self.resourceId = resourceId
+        self.actorId = actorId
+        self.action = action
+        self.outcome = outcome
+        self.from_ = from_
+        self.to = to
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.resourceType = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.resourceId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.actorId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.action = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.outcome = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.from_ = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.to = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('AuditFilter')
+            if self.resourceType is not None:
+                oprot.writeFieldBegin('resourceType', TType.STRING, 1)
+                oprot.writeString(self.resourceType.encode('utf-8') if sys.version_info[0] == 2 else self.resourceType)
+                oprot.writeFieldEnd()
+            if self.resourceId is not None:
+                oprot.writeFieldBegin('resourceId', TType.STRING, 2)
+                oprot.writeString(self.resourceId.encode('utf-8') if sys.version_info[0] == 2 else self.resourceId)
+                oprot.writeFieldEnd()
+            if self.actorId is not None:
+                oprot.writeFieldBegin('actorId', TType.STRING, 3)
+                oprot.writeString(self.actorId.encode('utf-8') if sys.version_info[0] == 2 else self.actorId)
+                oprot.writeFieldEnd()
+            if self.action is not None:
+                oprot.writeFieldBegin('action', TType.STRING, 4)
+                oprot.writeString(self.action.encode('utf-8') if sys.version_info[0] == 2 else self.action)
+                oprot.writeFieldEnd()
+            if self.outcome is not None:
+                oprot.writeFieldBegin('outcome', TType.I32, 5)
+                oprot.writeI32(self.outcome)
+                oprot.writeFieldEnd()
+            if self.from_ is not None:
+                oprot.writeFieldBegin('from', TType.STRING, 6)
+                oprot.writeString(self.from_.encode('utf-8') if sys.version_info[0] == 2 else self.from_)
+                oprot.writeFieldEnd()
+            if self.to is not None:
+                oprot.writeFieldBegin('to', TType.STRING, 7)
+                oprot.writeString(self.to.encode('utf-8') if sys.version_info[0] == 2 else self.to)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class AuditPage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype12, _size9) = iprot.readListBegin()
+                        for _i13 in range(_size9):
+                            _elem14 = AuditEvent()
+                            _elem14.read(iprot)
+                            self.items.append(_elem14)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('AuditPage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter15 in self.items:
+                    iter15.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(AuditEvent)
+AuditEvent.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'eventId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'occurredAt', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'source', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'actorId', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'role', 'UTF8', None, ),  # 5
+    (6, TType.STRING, 'action', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'resourceType', 'UTF8', None, ),  # 7
+    (8, TType.STRING, 'resourceId', 'UTF8', None, ),  # 8
+    (9, TType.I32, 'outcome', None, None, ),  # 9
+    (10, TType.MAP, 'details', (TType.STRING, 'UTF8', TType.STRING, 'UTF8', False), None, ),  # 10
+    (11, TType.STRING, 'requestId', 'UTF8', None, ),  # 11
+    (12, TType.STRING, 'correlationId', 'UTF8', None, ),  # 12
+    (13, TType.STRING, 'traceId', 'UTF8', None, ),  # 13
+)
+all_structs.append(AuditFilter)
+AuditFilter.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'resourceType', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'resourceId', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'actorId', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'action', 'UTF8', None, ),  # 4
+    (5, TType.I32, 'outcome', None, None, ),  # 5
+    (6, TType.STRING, 'from', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'to', 'UTF8', None, ),  # 7
+)
+all_structs.append(AuditPage)
+AuditPage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [AuditEvent, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
 fix_spec(all_structs)
 del all_structs

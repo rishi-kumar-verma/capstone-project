@@ -8,10 +8,206 @@
     "common"
   ],
   "enums": [
+    {
+      "name": "AuditOutcome",
+      "members": [
+        {
+          "name": "SUCCESS",
+          "value": 1
+        },
+        {
+          "name": "DENIED",
+          "value": 2
+        },
+        {
+          "name": "FAILURE",
+          "value": 3
+        }
+      ]
+    }
   ],
   "typedefs": [
   ],
   "structs": [
+    {
+      "name": "AuditEvent",
+      "doc": "One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "eventId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "occurredAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "source",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "actorId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "role",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 6,
+          "name": "action",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "resourceType",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "resourceId",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 9,
+          "name": "outcome",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "AuditOutcome"
+          },
+          "required": "required"
+        },
+        {
+          "key": 10,
+          "name": "details",
+          "typeId": "map",
+          "type": {
+            "typeId": "map",
+            "keyTypeId": "string",
+            "valueTypeId": "string"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 11,
+          "name": "requestId",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 12,
+          "name": "correlationId",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 13,
+          "name": "traceId",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "AuditFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "resourceType",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 2,
+          "name": "resourceId",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 3,
+          "name": "actorId",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 4,
+          "name": "action",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 5,
+          "name": "outcome",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "AuditOutcome"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 6,
+          "name": "from",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 7,
+          "name": "to",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "AuditPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "AuditEvent"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    }
   ],
   "constants": [
   ],
@@ -20,6 +216,104 @@
       "name": "ComplianceService",
       "extends": "common.HealthService",
       "functions": [
+        {
+          "name": "recordAuditEvents",
+          "returnTypeId": "void",
+          "oneway": false,
+          "doc": "Stores up to 100 events, all or nothing; an eventId already stored is skipped.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "events",
+              "typeId": "list",
+              "type": {
+                "typeId": "list",
+                "elemTypeId": "struct",
+                "elemType": {
+                  "typeId": "struct",
+                  "class": "AuditEvent"
+                }
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listAuditEvents",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "AuditPage"
+          },
+          "oneway": false,
+          "doc": "Newest first (occurredAt, then insertion order).\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "AuditFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        }
       ]
     }
   ]

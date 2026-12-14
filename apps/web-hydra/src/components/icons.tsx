@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 /** 20px line icons. Always decorative: the control they sit in carries the accessible name. */
-function Icon({ children }: { children: ReactNode }) {
+function Icon({ children, size = 20 }: { children: ReactNode; size?: number }) {
   return (
     <svg
-      width={20}
-      height={20}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -76,5 +76,34 @@ export const MenuIcon = () => (
 export const CloseIcon = () => (
   <Icon>
     <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
+type SizedIcon = { size?: number };
+
+export const CheckIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <path d="M20 6 9 17l-5-5" />
+  </Icon>
+);
+
+export const BlockIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.7 5.7 12.6 12.6" />
+  </Icon>
+);
+
+export const AlertIcon = ({ size }: SizedIcon) => (
+  <Icon size={size}>
+    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    <path d="M12 9v4M12 17h.01" />
+  </Icon>
+);
+
+export const AuditIcon = () => (
+  <Icon>
+    <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z" />
+    <path d="m9 12 2 2 4-4" />
   </Icon>
 );

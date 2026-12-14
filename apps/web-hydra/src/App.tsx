@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { setUnauthorizedHandler, type Permission } from "./api";
 import { Layout } from "./components/Layout";
 import { ButtonLink, EmptyState } from "./components/ui";
+import { AuditLogPage } from "./pages/AuditLogPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { SystemPage } from "./pages/SystemPage";
@@ -87,6 +88,14 @@ export function AppRoutes() {
           }
         />
         <Route path="/transactions/:id" element={<TransactionPage />} />
+        <Route
+          path="/audit"
+          element={
+            <RequirePermission permission="audit:read" message="Your role can't open the audit log.">
+              <AuditLogPage />
+            </RequirePermission>
+          }
+        />
         <Route path="/system" element={<SystemRoute />} />
         <Route path="*" element={<NotFound />} />
       </Route>

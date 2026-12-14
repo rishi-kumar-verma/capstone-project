@@ -12,6 +12,7 @@ import (
 	"brokerflow/contracts/gen/common"
 	"brokerflow/contracts/gen/transaction"
 	"brokerflow/platform/observability"
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/domain"
 	"brokerflow/transaction-go/internal/store"
 )
@@ -72,7 +73,11 @@ func (h *Handler) CreateTransaction(ctx context.Context, rc *common.RequestConte
 		})
 	}
 
-	created, existed, err := h.store.CreateTransaction(ctx, d, requestID(rc))
+	event := audit.New(ctx, rc, now, audit.Event{
+		Source: h.opts.Name, Action: "transaction.create", ResourceType: "transaction", ResourceID: d.ID,
+		Details: map[string]string{"address": d.PropertyAddress, "office": d.Office},
+	})
+	created, existed, err := h.store.CreateTransaction(ctx, d, requestID(rc), event)
 	if err != nil {
 		return nil, h.internal(ctx, "create transaction", err)
 	}
@@ -145,8 +150,16 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 		evidence = *req.Evidence
 	}
 	now := h.now()
-	updated, err := h.store.UpdateTransaction(ctx, scope, req.TransactionId, func(d *domain.Transaction) (bool, error) {
-		return domain.CompleteMilestone(d, req.MilestoneId, userID(rc), evidence, now)
+	updated, err := h.store.UpdateTransaction(ctx, scope, req.TransactionId, func(d *domain.Transaction) (*audit.Event, error) {
+		changed, err := domain.CompleteMilestone(d, req.MilestoneId, userID(rc), evidence, now)
+		if err != nil || !changed {
+			return nil, err
+		}
+		event := audit.New(ctx, rc, now, audit.Event{
+			Source: h.opts.Name, Action: "milestone.complete", ResourceType: "transaction", ResourceID: d.ID,
+			Details: milestoneDetails(d, req.MilestoneId),
+		})
+		return &event, nil
 	})
 	switch {
 	case errors.Is(err, store.ErrNotFound):
@@ -205,6 +218,20 @@ func requestID(rc *common.RequestContext) string {
 		return ""
 	}
 	return rc.RequestId
+}
+
+// milestoneDetails names a completed milestone and its evidence for the audit trail.
+func milestoneDetails(d *domain.Transaction, milestoneID string) map[string]string {
+	details := map[string]string{"milestoneId": milestoneID}
+	for _, m := range d.Milestones {
+		if m.ID == milestoneID {
+			details["milestone"] = m.Title
+			if m.Evidence != "" {
+				details["evidence"] = m.Evidence
+			}
+		}
+	}
+	return details
 }
 
 func userID(rc *common.RequestContext) string {

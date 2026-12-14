@@ -37,7 +37,7 @@ See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 | http://127.0.0.1:8080 | Web app, served by the web server |
 | http://127.0.0.1:5173 | Web app with hot reload (`npm run dev`) |
 | http://127.0.0.1:8081/api/v3 | Gateway REST API |
-| http://127.0.0.1:3000 | Grafana: the **BrokerFlow services** dashboard |
+| http://127.0.0.1:3000 | Grafana: the **BrokerFlow services** dashboard, with its Audit trail row |
 | http://127.0.0.1:16686 | Jaeger: traces |
 | http://127.0.0.1:9090 | Prometheus |
 | http://127.0.0.1:9001 | MinIO console |
@@ -52,11 +52,11 @@ All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 |---|---|---|
 | `coordinator` | Transaction coordinator | Read all transactions, open transactions, complete milestones |
 | `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent |
-| `compliance` | Compliance reviewer | Read all transactions |
+| `compliance` | Compliance reviewer | Read all transactions; Audit log |
 | `finance` | Finance | Read all transactions |
 | `office` | Office manager | Read all transactions; System status |
-| `broker` | Managing broker | Read all transactions; System status |
-| `admin` | Administrator | Read all transactions; System status |
+| `broker` | Managing broker | Read all transactions; System status; Audit log |
+| `admin` | Administrator | Read all transactions; System status; Audit log |
 
 ## Architecture
 
@@ -71,7 +71,7 @@ every process ──OTLP──► OpenTelemetry Collector ──► Jaeger (trac
 | Service | Language | Port | Schema | Phase 1 |
 |---|---|---|---|---|
 | `services/transaction-go` | Go | 9101 | `transaction` | Transactions, parties, milestone template, health rules, transitions, stats |
-| `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events |
+| `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events (append-only audit trail) |
 | `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks and status history |
 | `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker), payouts |
 | `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, teams, agents, licenses |
@@ -133,7 +133,7 @@ design in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design
 Database, Redis and MinIO tests start their own containers with Testcontainers, so the Podman
 machine must be running (`podman machine start`). To skip them, set `SKIP_CONTAINER_TESTS=true`; the
 coverage gates then leave out the files only those tests reach. CI always runs them. Gates: 80% line
-coverage per package, 90% for critical logic (`platform/security`, `services/transaction-go/internal/domain`).
+coverage per package, 90% for critical logic (`platform/security`, `services/transaction-go/internal/domain`, the Go kit's `audit` package).
 
 Local toolchain for running tests outside containers: Go 1.27, Python 3.12 with uv 0.13, Node.js 22.
 Run `uv sync --all-packages` once for the Python workspace.

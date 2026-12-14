@@ -27,12 +27,12 @@ export function authRoutes({ users, accessTokens, refreshTokens, audit }: AuthDe
     const { username, password } = parseOr400(LoginRequest, ctx.request.body);
     const user = users.authenticate(username, password);
     if (!user) {
-      audit(ctx, { actor: username, action: "auth.login", outcome: "failure" });
+      audit(ctx, { action: "auth.login", outcome: "failure", resourceType: "session", details: { username } });
       throw new ApiError(401, "invalid_credentials", "Invalid username or password");
     }
     ctx.state.user = user;
     ctx.body = await session(user, await refreshTokens.issue(user.id));
-    audit(ctx, { action: "auth.login", outcome: "success" });
+    audit(ctx, { action: "auth.login", outcome: "success", resourceType: "session" });
   });
 
   router.post("/refresh", async (ctx) => {
@@ -43,7 +43,7 @@ export function authRoutes({ users, accessTokens, refreshTokens, audit }: AuthDe
     } catch (err) {
       if (err instanceof RefreshTokenReuse) {
         // A retired token came back: it may have leaked. The whole session is now revoked.
-        audit(ctx, { actor: err.userId, action: "auth.refresh", outcome: "failure" });
+        audit(ctx, { actor: err.userId, action: "auth.refresh", outcome: "failure", resourceType: "session" });
         throw new ApiError(401, "refresh_token_reused", "Your session has ended. Please sign in again.");
       }
       throw new ApiError(401, "invalid_refresh_token", "Invalid or expired refresh token");
@@ -52,13 +52,13 @@ export function authRoutes({ users, accessTokens, refreshTokens, audit }: AuthDe
     if (!user) throw new ApiError(401, "invalid_refresh_token", "Invalid or expired refresh token");
     ctx.state.user = user;
     ctx.body = await session(user, rotated.token);
-    audit(ctx, { action: "auth.refresh", outcome: "success" });
+    audit(ctx, { action: "auth.refresh", outcome: "success", resourceType: "session" });
   });
 
   router.post("/logout", async (ctx) => {
     const { refreshToken } = parseOr400(RefreshRequest, ctx.request.body);
     const userId = await refreshTokens.revoke(refreshToken);
-    if (userId) audit(ctx, { actor: userId, action: "auth.logout", outcome: "success" });
+    if (userId) audit(ctx, { actor: userId, action: "auth.logout", outcome: "success", resourceType: "session" });
     ctx.status = 204;
   });
 

@@ -18,6 +18,340 @@ const HealthServiceProcessor = HealthService.Processor;
 const ttypes = require('./compliance_types');
 //HELPER FUNCTIONS AND STRUCTURES
 
+const ComplianceService_recordAuditEvents_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.events = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.events !== undefined && args.events !== null) {
+        this.events = Thrift.copyList(args.events, [ttypes.AuditEvent]);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.LIST) {
+            this.events = [];
+            const _rtmp313 = input.readListBegin();
+            const _size12 = _rtmp313.size || 0;
+            for (let _i14 = 0; _i14 < _size12; ++_i14) {
+              let elem15 = null;
+              elem15 = new ttypes.AuditEvent();
+              elem15[Symbol.for("read")](input);
+              this.events.push(elem15);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ComplianceService_recordAuditEvents_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.events !== null && this.events !== undefined) {
+        output.writeFieldBegin('events', Thrift.Type.LIST, 2);
+        output.writeListBegin(Thrift.Type.STRUCT, this.events.length);
+        for (let iter16 in this.events) {
+          if (this.events.hasOwnProperty(iter16)) {
+            iter16 = this.events[iter16];
+            iter16[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ComplianceService_recordAuditEvents_result = class {
+  constructor(args) {
+    this.invalid = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args) {
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ComplianceService_recordAuditEvents_result');
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ComplianceService_listAuditEvents_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.filter = null;
+    this.page = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.filter !== undefined && args.filter !== null) {
+        this.filter = new ttypes.AuditFilter(args.filter);
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageRequest(args.page);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.filter = new ttypes.AuditFilter();
+            this.filter[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageRequest();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ComplianceService_listAuditEvents_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.filter !== null && this.filter !== undefined) {
+        output.writeFieldBegin('filter', Thrift.Type.STRUCT, 2);
+        this.filter[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 3);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ComplianceService_listAuditEvents_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.AuditPage(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.AuditPage();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ComplianceService_listAuditEvents_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const ComplianceServiceClient = class ComplianceServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
@@ -28,6 +362,114 @@ const ComplianceServiceClient = class ComplianceServiceClient extends HealthServ
   }
   seqid () { return this._seqid; }
   new_seqid () { return this._seqid += 1; }
+
+  recordAuditEvents (rc, events) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_recordAuditEvents(rc, events);
+    });
+  }
+
+  send_recordAuditEvents (rc, events) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      events: events
+    };
+    const args = new ComplianceService_recordAuditEvents_args(params);
+    try {
+      output.writeMessageBegin('recordAuditEvents', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_recordAuditEvents (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new ComplianceService_recordAuditEvents_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    callback(null);
+  }
+
+  listAuditEvents (rc, filter, page) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_listAuditEvents(rc, filter, page);
+    });
+  }
+
+  send_listAuditEvents (rc, filter, page) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      filter: filter,
+      page: page
+    };
+    const args = new ComplianceService_listAuditEvents_args(params);
+    try {
+      output.writeMessageBegin('listAuditEvents', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_listAuditEvents (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new ComplianceService_listAuditEvents_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('listAuditEvents failed: unknown result');
+  }
 };
 exports.Client = ComplianceServiceClient;
 const ComplianceServiceProcessor = class ComplianceServiceProcessor extends HealthServiceProcessor {
@@ -47,6 +489,93 @@ const ComplianceServiceProcessor = class ComplianceServiceProcessor extends Heal
       x[Symbol.for("write")](output);
       output.writeMessageEnd();
       output.flush();
+    }
+  }
+  process_recordAuditEvents (seqid, input, output) {
+    const args = new ComplianceService_recordAuditEvents_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.recordAuditEvents.length === 2) {
+      new Promise((resolve) => resolve(this._handler.recordAuditEvents.bind(this._handler)(
+        args.rc,
+        args.events
+      ))).then(result => {
+        const result_obj = new ComplianceService_recordAuditEvents_result({success: result});
+        output.writeMessageBegin("recordAuditEvents", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError) {
+          result = new ComplianceService_recordAuditEvents_result(err);
+          output.writeMessageBegin("recordAuditEvents", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("recordAuditEvents", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.recordAuditEvents(args.rc, args.events, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError) {
+          result_obj = new ComplianceService_recordAuditEvents_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("recordAuditEvents", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("recordAuditEvents", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_listAuditEvents (seqid, input, output) {
+    const args = new ComplianceService_listAuditEvents_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.listAuditEvents.length === 3) {
+      new Promise((resolve) => resolve(this._handler.listAuditEvents.bind(this._handler)(
+        args.rc,
+        args.filter,
+        args.page
+      ))).then(result => {
+        const result_obj = new ComplianceService_listAuditEvents_result({success: result});
+        output.writeMessageBegin("listAuditEvents", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError) {
+          result = new ComplianceService_listAuditEvents_result(err);
+          output.writeMessageBegin("listAuditEvents", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listAuditEvents", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.listAuditEvents(args.rc, args.filter, args.page, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError) {
+          result_obj = new ComplianceService_listAuditEvents_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listAuditEvents", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listAuditEvents", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
     }
   }
 };

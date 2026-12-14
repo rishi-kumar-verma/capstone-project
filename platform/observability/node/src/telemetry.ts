@@ -97,3 +97,12 @@ export async function startTelemetry(options: TelemetryOptions = {}): Promise<Te
 export function shutdownTelemetry(): Promise<void> {
   return active.shutdown();
 }
+
+/**
+ * A counter on the global meter provider. Create it after telemetry starts (the --import preload runs
+ * startTelemetry before the app loads); before that, and with telemetry off, it counts nothing.
+ */
+export function createCounter(name: string, description: string): { add(value: number): void } {
+  const counter = metrics.getMeter("brokerflow").createCounter(name, { description });
+  return { add: (value) => counter.add(value) };
+}

@@ -12,6 +12,8 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   { method: "post", path: "/api/v3/transactions", permission: "transaction:create", body: createBodyFor },
   { method: "post", path: "/api/v3/transactions/t-1/milestones/m-1/complete", permission: "milestone:complete", body: () => ({}) },
   { method: "get", path: "/api/v3/system/health", permission: "system:health" },
+  { method: "get", path: "/api/v3/transactions/t-1/activity", permission: "transaction:read" },
+  { method: "get", path: "/api/v3/audit", permission: "audit:read" },
 ];
 
 // One test per role and route, generated from permissions.json: the data is the specification.
@@ -33,11 +35,13 @@ describe("permission matrix", () => {
     }
   }
 
-  test("a 403 is audited as denied", async () => {
-    const { app, auditLines } = makeApp();
+  test("a 403 is recorded as denied, under the permission it lacked", async () => {
+    const { app, audits } = makeApp();
     await request(app).post("/api/v3/transactions").set(await authFor("finance")).send(createBodyFor("finance"));
-    expect(auditLines()).toEqual([
-      expect.objectContaining({ actor: "u-finance", role: "finance", action: "transaction:create", outcome: "denied" }),
+    await request(app).post("/api/v3/transactions/t-1/milestones/m-1/complete").set(await authFor("finance")).send({});
+    expect(audits()).toEqual([
+      expect.objectContaining({ actorId: "u-finance", role: "finance", action: "transaction.create", outcome: "denied", resourceType: "transaction" }),
+      expect.objectContaining({ actorId: "u-finance", action: "milestone.complete", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
     ]);
   });
 });

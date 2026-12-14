@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/domain"
 )
 
@@ -36,13 +37,15 @@ func (s Scope) Allows(d domain.Transaction) bool {
 
 // Store is the persistence port of the Transaction Service.
 type Store interface {
-	// CreateTransaction inserts d. When requestID was already used, it returns the transaction created then and existed=true.
-	CreateTransaction(ctx context.Context, d domain.Transaction, requestID string) (created domain.Transaction, existed bool, err error)
+	// CreateTransaction inserts d and, only when it creates the row, event in the same database transaction.
+	// When requestID was already used, it returns the transaction created then and existed=true, and records nothing.
+	CreateTransaction(ctx context.Context, d domain.Transaction, requestID string, event audit.Event) (created domain.Transaction, existed bool, err error)
 	GetTransaction(ctx context.Context, scope Scope, id string) (domain.Transaction, error)
 	// ListTransactions returns one page (1-based) ordered newest first, plus the total match count.
 	ListTransactions(ctx context.Context, scope Scope, f Filter, page, size int) ([]domain.Transaction, int, error)
-	// UpdateTransaction loads a transaction, lets fn mutate it and saves it atomically when fn reports a change.
-	UpdateTransaction(ctx context.Context, scope Scope, id string, fn func(*domain.Transaction) (bool, error)) (domain.Transaction, error)
+	// UpdateTransaction loads a transaction within scope and lets fn change it. fn returns the change's audit event,
+	// or nil when nothing changed; the change and its event are saved in one database transaction.
+	UpdateTransaction(ctx context.Context, scope Scope, id string, fn func(*domain.Transaction) (*audit.Event, error)) (domain.Transaction, error)
 	// Stats counts the transactions in scope by status, and their ACTIVE milestones by health as of today.
 	Stats(ctx context.Context, scope Scope, today time.Time) (domain.Stats, error)
 }

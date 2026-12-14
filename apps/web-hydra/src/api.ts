@@ -1,6 +1,9 @@
 // The React app talks only to the BFF (same origin, session cookie). Types come from @brokerflow/api-contracts,
 // the schemas the gateway validates with, so the app and the API cannot drift apart.
 import type {
+  AuditEntry,
+  AuditOutcome,
+  AuditPage,
   CreateTransactionInput,
   FieldError,
   LoginResponse,
@@ -19,6 +22,9 @@ import type {
 } from "@brokerflow/api-contracts";
 
 export type {
+  AuditEntry,
+  AuditOutcome,
+  AuditPage,
   CreateTransactionInput,
   FieldError,
   Milestone,
@@ -34,6 +40,15 @@ export type {
   TransactionStatus,
   User,
 };
+
+export interface AuditLogQuery {
+  actor?: string;
+  action?: string;
+  outcome?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+}
 
 export type Flags = SessionView["flags"];
 export type Experiments = SessionView["experiments"];
@@ -139,6 +154,13 @@ export const api = {
       { method: "POST", body: evidence ? { evidence } : {} },
     ),
   systemHealth: () => request<SystemHealth>("/bff/api/system/health"),
+  transactionActivity: (id: string, page = 1, pageSize = 20) =>
+    request<AuditPage>(`/bff/api/transactions/${encodeURIComponent(id)}/activity?page=${page}&pageSize=${pageSize}`),
+  auditLog: (query: AuditLogQuery) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== "") params.set(key, String(value));
+    return request<AuditPage>(`/bff/api/audit?${params}`);
+  },
 };
 
 export function errorMessage(err: unknown): string {

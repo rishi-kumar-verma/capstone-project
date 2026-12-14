@@ -23,7 +23,7 @@ describe("system health", () => {
 
 describe("correlation ids", () => {
   test("a valid X-Correlation-Id is echoed and passed to the service", async () => {
-    const { app, clients, auditLines } = makeApp();
+    const { app, clients } = makeApp();
     const res = await request(app)
       .post("/api/v3/transactions/t-1/milestones/m-1/complete")
       .set(await authFor("coordinator"))
@@ -31,7 +31,16 @@ describe("correlation ids", () => {
       .send({});
     expect(res.headers["x-correlation-id"]).toBe("web-abc.123_x");
     expect(clients.transaction.completeMilestone.mock.calls[0]![0]).toMatchObject({ correlationId: "web-abc.123_x" });
-    expect(auditLines()[0]).toMatchObject({ correlation_id: "web-abc.123_x", request_id: expect.any(String) });
+  });
+
+  test("the gateway's own audit events carry the correlation and request ids", async () => {
+    const { app, audits } = makeApp();
+    await request(app)
+      .post("/api/v3/transactions/t-1/milestones/m-1/complete")
+      .set(await authFor("finance"))
+      .set("X-Correlation-Id", "web-abc.123_x")
+      .send({});
+    expect(audits()[0]).toMatchObject({ outcome: "denied", correlationId: "web-abc.123_x", requestId: expect.any(String) });
   });
 
   test.each([

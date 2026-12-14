@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { roleLabel } from "../format";
 import { useSession } from "../store/session";
 import {
+  AuditIcon,
   ChartIcon,
   CloseIcon,
   CollapseIcon,
@@ -55,6 +56,7 @@ export function Layout() {
     { to: "/transactions", label: "Transactions", icon: <ListIcon />, show: can("transaction:read"), end: true },
     { to: "/dashboard", label: "Dashboard", icon: <ChartIcon />, show: can("transaction:read") },
     { to: "/transactions/new", label: "New transaction", icon: <PlusIcon />, show: can("transaction:create") },
+    { to: "/audit", label: "Audit log", icon: <AuditIcon />, show: can("audit:read") },
     {
       to: "/system",
       label: "System",

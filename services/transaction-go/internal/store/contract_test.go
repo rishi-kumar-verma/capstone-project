@@ -8,11 +8,14 @@ import (
 
 	"github.com/google/uuid"
 
+	"brokerflow/contracts/gen/common"
+	"brokerflow/platform/observability/audit"
 	"brokerflow/transaction-go/internal/domain"
 )
 
 // runStoreContract exercises any Store implementation with the same expectations.
-func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
+// newStore also returns a reader for the audit events the store has recorded.
+func runStoreContract(t *testing.T, newStore func(t *testing.T) (Store, func() []audit.Event)) {
 	ctx := context.Background()
 
 	newTransaction := func(address, office string, created time.Time) domain.Transaction {
@@ -35,10 +38,21 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		return d
 	}
 
+	caller := &common.RequestContext{RequestId: "req", UserId: "coord-1", Role: "coordinator"}
+	createdEvent := func(d domain.Transaction) audit.Event {
+		return audit.New(ctx, caller, time.Now(), audit.Event{Source: "transaction-go", Action: "transaction.create",
+			ResourceType: "transaction", ResourceID: d.ID})
+	}
+	changedEvent := func(d *domain.Transaction) *audit.Event {
+		e := audit.New(ctx, caller, time.Now(), audit.Event{Source: "transaction-go", Action: "milestone.complete",
+			ResourceType: "transaction", ResourceID: d.ID})
+		return &e
+	}
+
 	t.Run("create and get round-trip", func(t *testing.T) {
-		s := newStore(t)
+		s, _ := newStore(t)
 		in := newTransaction("1 Main St", "Downtown", time.Now())
-		created, existed, err := s.CreateTransaction(ctx, in, "req-1")
+		created, existed, err := s.CreateTransaction(ctx, in, "req-1", createdEvent(in))
 		if err != nil || existed {
 			t.Fatalf("create: existed=%v err=%v", existed, err)
 		}
@@ -58,19 +72,21 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	})
 
 	t.Run("same request id returns the original transaction", func(t *testing.T) {
-		s := newStore(t)
-		first, _, err := s.CreateTransaction(ctx, newTransaction("2 Main St", "Downtown", time.Now()), "req-dup")
+		s, _ := newStore(t)
+		in := newTransaction("2 Main St", "Downtown", time.Now())
+		first, _, err := s.CreateTransaction(ctx, in, "req-dup", createdEvent(in))
 		if err != nil {
 			t.Fatal(err)
 		}
-		second, existed, err := s.CreateTransaction(ctx, newTransaction("other", "other", time.Now()), "req-dup")
+		other := newTransaction("other", "other", time.Now())
+		second, existed, err := s.CreateTransaction(ctx, other, "req-dup", createdEvent(other))
 		if err != nil || !existed || second.ID != first.ID {
 			t.Errorf("idempotency: existed=%v id=%s want %s err=%v", existed, second.ID, first.ID, err)
 		}
 	})
 
 	t.Run("unknown or malformed id is not found", func(t *testing.T) {
-		s := newStore(t)
+		s, _ := newStore(t)
 		for _, id := range []string{uuid.NewString(), "not-a-uuid"} {
 			if _, err := s.GetTransaction(ctx, All, id); !errors.Is(err, ErrNotFound) {
 				t.Errorf("GetTransaction(%q) err = %v", id, err)
@@ -79,10 +95,11 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	})
 
 	t.Run("list filters, orders newest first and pages", func(t *testing.T) {
-		s := newStore(t)
+		s, _ := newStore(t)
 		base := time.Now().Add(-time.Hour)
 		for i, addr := range []string{"10 Oak Ave", "11 Oak Ave", "12 Pine Rd"} {
-			if _, _, err := s.CreateTransaction(ctx, newTransaction(addr, "Uptown", base.Add(time.Duration(i)*time.Minute)), ""); err != nil {
+			in := newTransaction(addr, "Uptown", base.Add(time.Duration(i)*time.Minute))
+			if _, _, err := s.CreateTransaction(ctx, in, "", createdEvent(in)); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -103,19 +120,20 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	})
 
 	t.Run("update persists milestone completion and transaction status", func(t *testing.T) {
-		s := newStore(t)
-		created, _, err := s.CreateTransaction(ctx, newTransaction("3 Main St", "Downtown", time.Now()), "")
+		s, _ := newStore(t)
+		in := newTransaction("3 Main St", "Downtown", time.Now())
+		created, _, err := s.CreateTransaction(ctx, in, "", createdEvent(in))
 		if err != nil {
 			t.Fatal(err)
 		}
 		now := time.Now().UTC().Truncate(time.Microsecond)
-		_, err = s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (bool, error) {
+		_, err = s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (*audit.Event, error) {
 			d.Status = domain.Closed
 			d.Milestones[0].Status = domain.Done
 			d.Milestones[0].CompletedAt = &now
 			d.Milestones[0].CompletedBy = "coord-1"
 			d.Milestones[0].Evidence = "receipt"
-			return true, nil
+			return changedEvent(d), nil
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -136,12 +154,14 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	}
 
 	t.Run("own scope sees only transactions where the caller is an agent", func(t *testing.T) {
-		s := newStore(t)
-		mine, _, err := s.CreateTransaction(ctx, withAgent("5 Mine St", "agent@brokerflow.example", domain.Active), "")
+		s, _ := newStore(t)
+		mineIn := withAgent("5 Mine St", "agent@brokerflow.example", domain.Active)
+		mine, _, err := s.CreateTransaction(ctx, mineIn, "", createdEvent(mineIn))
 		if err != nil {
 			t.Fatal(err)
 		}
-		other, _, err := s.CreateTransaction(ctx, withAgent("6 Other St", "someone@else.example", domain.Active), "")
+		otherIn := withAgent("6 Other St", "someone@else.example", domain.Active)
+		other, _, err := s.CreateTransaction(ctx, otherIn, "", createdEvent(otherIn))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -163,7 +183,7 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 			t.Errorf("own get of other: err = %v", err)
 		}
 		called := false
-		_, err = s.UpdateTransaction(ctx, own, other.ID, func(*domain.Transaction) (bool, error) { called = true; return false, nil })
+		_, err = s.UpdateTransaction(ctx, own, other.ID, func(*domain.Transaction) (*audit.Event, error) { called = true; return nil, nil })
 		if !errors.Is(err, ErrNotFound) || called {
 			t.Errorf("own update of other: err=%v called=%v", err, called)
 		}
@@ -179,14 +199,14 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	})
 
 	t.Run("stats count statuses and active milestone health within the scope", func(t *testing.T) {
-		s := newStore(t)
+		s, _ := newStore(t)
 		today := time.Date(2027, 1, 6, 12, 0, 0, 0, time.UTC) // earnest money (due 2027-01-07) is at risk
 		for _, d := range []domain.Transaction{
 			withAgent("7 Stat St", "agent@brokerflow.example", domain.Active),
 			withAgent("8 Stat St", "agent@brokerflow.example", domain.Closed),
 			withAgent("9 Stat St", "someone@else.example", domain.Active),
 		} {
-			if _, _, err := s.CreateTransaction(ctx, d, ""); err != nil {
+			if _, _, err := s.CreateTransaction(ctx, d, "", createdEvent(d)); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -211,12 +231,13 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 	})
 
 	t.Run("update propagates errors without saving", func(t *testing.T) {
-		s := newStore(t)
-		created, _, _ := s.CreateTransaction(ctx, newTransaction("4 Main St", "Downtown", time.Now()), "")
+		s, _ := newStore(t)
+		in := newTransaction("4 Main St", "Downtown", time.Now())
+		created, _, _ := s.CreateTransaction(ctx, in, "", createdEvent(in))
 		boom := errors.New("boom")
-		_, err := s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (bool, error) {
+		_, err := s.UpdateTransaction(ctx, All, created.ID, func(d *domain.Transaction) (*audit.Event, error) {
 			d.Status = domain.Cancelled
-			return true, boom
+			return changedEvent(d), boom
 		})
 		if !errors.Is(err, boom) {
 			t.Errorf("err = %v", err)
@@ -224,12 +245,68 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) Store) {
 		if got, _ := s.GetTransaction(ctx, All, created.ID); got.Status != domain.Active {
 			t.Errorf("status changed despite error: %v", got.Status)
 		}
-		if _, err := s.UpdateTransaction(ctx, All, uuid.NewString(), func(*domain.Transaction) (bool, error) { return false, nil }); !errors.Is(err, ErrNotFound) {
+		if _, err := s.UpdateTransaction(ctx, All, uuid.NewString(), func(*domain.Transaction) (*audit.Event, error) { return nil, nil }); !errors.Is(err, ErrNotFound) {
 			t.Errorf("missing transaction err = %v", err)
+		}
+	})
+
+	t.Run("create records its audit event with the new row", func(t *testing.T) {
+		s, events := newStore(t)
+		in := newTransaction("7 Audit St", "Downtown", time.Now())
+		if _, _, err := s.CreateTransaction(ctx, in, "req-audit", createdEvent(in)); err != nil {
+			t.Fatal(err)
+		}
+		got := events()
+		if len(got) != 1 || got[0].Action != "transaction.create" || got[0].ResourceID != in.ID || got[0].ActorID != "coord-1" {
+			t.Fatalf("events = %+v", got)
+		}
+	})
+
+	t.Run("a repeated request id records no second event", func(t *testing.T) {
+		s, events := newStore(t)
+		first := newTransaction("8 Audit St", "Downtown", time.Now())
+		again := newTransaction("8 Audit St", "Downtown", time.Now())
+		for _, in := range []domain.Transaction{first, again} {
+			if _, _, err := s.CreateTransaction(ctx, in, "req-same", createdEvent(in)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := events(); len(got) != 1 || got[0].ResourceID != first.ID {
+			t.Fatalf("events = %+v", got)
+		}
+	})
+
+	t.Run("update records the event fn returns, and none when nothing changes or fn fails", func(t *testing.T) {
+		s, events := newStore(t)
+		in := newTransaction("9 Audit St", "Downtown", time.Now())
+		if _, _, err := s.CreateTransaction(ctx, in, "", createdEvent(in)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.UpdateTransaction(ctx, All, in.ID, func(d *domain.Transaction) (*audit.Event, error) {
+			d.Milestones[0].Status = domain.Done
+			return changedEvent(d), nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.UpdateTransaction(ctx, All, in.ID, func(*domain.Transaction) (*audit.Event, error) { return nil, nil }); err != nil {
+			t.Fatal(err)
+		}
+		boom := errors.New("dependencies open")
+		if _, err := s.UpdateTransaction(ctx, All, in.ID, func(d *domain.Transaction) (*audit.Event, error) {
+			return changedEvent(d), boom
+		}); !errors.Is(err, boom) {
+			t.Fatalf("err = %v", err)
+		}
+		got := events()
+		if len(got) != 2 || got[1].Action != "milestone.complete" {
+			t.Fatalf("events = %+v", got)
 		}
 	})
 }
 
 func TestMemoryStore(t *testing.T) {
-	runStoreContract(t, func(*testing.T) Store { return NewMemory() })
+	runStoreContract(t, func(*testing.T) (Store, func() []audit.Event) {
+		m := NewMemory()
+		return m, m.AuditEvents
+	})
 }

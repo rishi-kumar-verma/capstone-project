@@ -10,3 +10,49 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
+
+declare enum AuditOutcome {
+  SUCCESS = 1,
+  DENIED = 2,
+  FAILURE = 3,
+}
+
+/**
+ * One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
+ */
+declare class AuditEvent {
+    public eventId: string;
+    public occurredAt: string;
+    public source: string;
+    public actorId: string;
+    public role?: string;
+    public action: string;
+    public resourceType: string;
+    public resourceId?: string;
+    public outcome: AuditOutcome;
+    public details?: { [k: string]: string; };
+    public requestId?: string;
+    public correlationId?: string;
+    public traceId?: string;
+
+      constructor(args?: { eventId: string; occurredAt: string; source: string; actorId: string; role?: string; action: string; resourceType: string; resourceId?: string; outcome: AuditOutcome; details?: { [k: string]: string; }; requestId?: string; correlationId?: string; traceId?: string; });
+  }
+
+declare class AuditFilter {
+    public resourceType?: string;
+    public resourceId?: string;
+    public actorId?: string;
+    public action?: string;
+    public outcome?: AuditOutcome;
+    public from?: string;
+    public to?: string;
+
+      constructor(args?: { resourceType?: string; resourceId?: string; actorId?: string; action?: string; outcome?: AuditOutcome; from?: string; to?: string; });
+  }
+
+declare class AuditPage {
+    public items: AuditEvent[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: AuditEvent[]; page: common_ttypes.PageInfo; });
+  }

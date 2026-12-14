@@ -19,5 +19,10 @@
     "office_manager": "all",
     "managing_broker": "all",
     "admin": "all"
+  },
+  "audit:read": {
+    "compliance": "all",
+    "managing_broker": "all",
+    "admin": "all"
   }
 }

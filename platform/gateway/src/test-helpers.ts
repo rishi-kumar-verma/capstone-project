@@ -1,9 +1,10 @@
 import { jest } from "@jest/globals";
 import { pino } from "pino";
 import request from "supertest";
-import { common, transaction } from "@brokerflow/contracts";
+import { common, compliance, transaction } from "@brokerflow/contracts";
 import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
 import { createApp } from "./app.js";
+import type { AuditRecord } from "./audit.js";
 import { DEMO_USERS, type User } from "./auth/users.js";
 import type { ServiceClients } from "./clients.js";
 import { loadConfig } from "./config.js";
@@ -60,8 +61,25 @@ export function sampleTransaction(): InstanceType<typeof transaction.Transaction
   });
 }
 
+export function sampleAuditEvent(over: Record<string, unknown> = {}): InstanceType<typeof compliance.AuditEvent> {
+  return new compliance.AuditEvent({
+    eventId: "e-1",
+    occurredAt: "2027-01-05T09:30:00.000Z",
+    source: "transaction-go",
+    actorId: "u-coordinator",
+    role: "coordinator",
+    action: "milestone.complete",
+    resourceType: "transaction",
+    resourceId: "t-1",
+    outcome: compliance.AuditOutcome.SUCCESS,
+    details: { milestoneId: "m-1", milestone: "Financing approval" },
+    ...over,
+  });
+}
+
 export type FakeClients = {
   transaction: jest.Mocked<ServiceClients["transaction"]>;
+  compliance: jest.Mocked<ServiceClients["compliance"]>;
   health: jest.MockedFunction<ServiceClients["health"]>;
 };
 
@@ -84,6 +102,12 @@ export function fakeClients(): FakeClients {
           }),
       ),
     },
+    compliance: {
+      recordAuditEvents: jest.fn(async () => undefined),
+      listAuditEvents: jest.fn(
+        async () => new compliance.AuditPage({ items: [sampleAuditEvent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+    },
     health: jest.fn(
       async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),
     ),
@@ -96,7 +120,7 @@ export interface MakeAppOptions {
   clock?: { now: number };
 }
 
-/** The gateway over fake services, an in-memory refresh store and a log that captures audit lines. */
+/** The gateway over fake services, an in-memory refresh store, a captured log and the audit events it records. */
 export function makeApp(options: MakeAppOptions = {}) {
   const clients = options.clients ?? fakeClients();
   const logLines: Record<string, unknown>[] = [];
@@ -106,9 +130,9 @@ export function makeApp(options: MakeAppOptions = {}) {
   );
   const refreshStore = new MemoryRefreshStore();
   const now = options.clock ? () => options.clock!.now : undefined;
-  const app = createApp({ config, clients, logger, refreshStore, now }).callback();
-  const auditLines = () => logLines.filter((line) => line.event === "audit");
-  return { app, clients, refreshStore, auditLines };
+  const audits: AuditRecord[] = [];
+  const app = createApp({ config, clients, logger, refreshStore, now, recordAudit: (event) => void audits.push(event) }).callback();
+  return { app, clients, refreshStore, audits: () => audits };
 }
 
 /** An Authorization header for the demo user holding the role, signed like the gateway does. */

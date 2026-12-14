@@ -1,6 +1,6 @@
 export { envInt, envString, requireEnv } from "./config.js";
-export { createLogger, logMixin, type Logger } from "./log.js";
-export { isHealthProbe, shutdownTelemetry, startTelemetry, type Telemetry, type TelemetryOptions } from "./telemetry.js";
+export { createLogger, currentTraceId, logMixin, type Logger } from "./log.js";
+export { createCounter, isHealthProbe, shutdownTelemetry, startTelemetry, type Telemetry, type TelemetryOptions } from "./telemetry.js";
 export { allReady, healthStatus, type ReadyCheck, type ReadyChecks } from "./health.js";
 export { processThrift, thriftMiddleware, type ThriftProcessor } from "./thrift-server.js";
 export { callThrift, ThriftCallError, type CallOptions, type ServiceModule } from "./thrift-client.js";

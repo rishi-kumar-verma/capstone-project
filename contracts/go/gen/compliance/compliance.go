@@ -5,6 +5,7 @@ package compliance
 import (
 	"bytes"
 	"context"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"iter"
@@ -33,8 +34,1683 @@ var _ = strings.Contains
 var _ = regexp.MatchString
 var _ = common.GoUnusedProtection__
 
+type AuditOutcome int64
+
+const (
+	AuditOutcome_SUCCESS AuditOutcome = 1
+	AuditOutcome_DENIED  AuditOutcome = 2
+	AuditOutcome_FAILURE AuditOutcome = 3
+)
+
+var knownAuditOutcomeValues = []AuditOutcome{
+	AuditOutcome_SUCCESS,
+	AuditOutcome_DENIED,
+	AuditOutcome_FAILURE,
+}
+
+func AuditOutcomeValues() iter.Seq[AuditOutcome] {
+	return func(yield func(AuditOutcome) bool) {
+		for _, v := range knownAuditOutcomeValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p AuditOutcome) String() string {
+	switch p {
+	case AuditOutcome_SUCCESS:
+		return "SUCCESS"
+	case AuditOutcome_DENIED:
+		return "DENIED"
+	case AuditOutcome_FAILURE:
+		return "FAILURE"
+	}
+	return fmt.Sprintf("AuditOutcome(%d)", p)
+}
+
+func AuditOutcomeFromString(s string) (AuditOutcome, error) {
+	switch s {
+	case "SUCCESS":
+		return AuditOutcome_SUCCESS, nil
+	case "DENIED":
+		return AuditOutcome_DENIED, nil
+	case "FAILURE":
+		return AuditOutcome_FAILURE, nil
+	}
+	return AuditOutcome(0), fmt.Errorf("not a valid AuditOutcome string")
+}
+
+func (p AuditOutcome) IsDefined() bool {
+	switch p {
+	case AuditOutcome_SUCCESS:
+		return true
+	case AuditOutcome_DENIED:
+		return true
+	case AuditOutcome_FAILURE:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func AuditOutcomePtr(v AuditOutcome) *AuditOutcome { return new(v) }
+
+func (p AuditOutcome) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *AuditOutcome) UnmarshalText(text []byte) error {
+	q, err := AuditOutcomeFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *AuditOutcome) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = AuditOutcome(v)
+	return nil
+}
+
+func (p *AuditOutcome) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+// One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
+//
+// Attributes:
+//   - EventId
+//   - OccurredAt
+//   - Source
+//   - ActorId
+//   - Role
+//   - Action
+//   - ResourceType
+//   - ResourceId
+//   - Outcome
+//   - Details
+//   - RequestId
+//   - CorrelationId
+//   - TraceId
+type AuditEvent struct {
+	EventId       string            `thrift:"eventId,1,required" db:"eventId" json:"eventId"`
+	OccurredAt    string            `thrift:"occurredAt,2,required" db:"occurredAt" json:"occurredAt"`
+	Source        string            `thrift:"source,3,required" db:"source" json:"source"`
+	ActorId       string            `thrift:"actorId,4,required" db:"actorId" json:"actorId"`
+	Role          *string           `thrift:"role,5" db:"role" json:"role,omitempty"`
+	Action        string            `thrift:"action,6,required" db:"action" json:"action"`
+	ResourceType  string            `thrift:"resourceType,7,required" db:"resourceType" json:"resourceType"`
+	ResourceId    *string           `thrift:"resourceId,8" db:"resourceId" json:"resourceId,omitempty"`
+	Outcome       AuditOutcome      `thrift:"outcome,9,required" db:"outcome" json:"outcome"`
+	Details       map[string]string `thrift:"details,10" db:"details" json:"details,omitempty"`
+	RequestId     *string           `thrift:"requestId,11" db:"requestId" json:"requestId,omitempty"`
+	CorrelationId *string           `thrift:"correlationId,12" db:"correlationId" json:"correlationId,omitempty"`
+	TraceId       *string           `thrift:"traceId,13" db:"traceId" json:"traceId,omitempty"`
+}
+
+func NewAuditEvent() *AuditEvent {
+	return &AuditEvent{}
+}
+
+func (p *AuditEvent) GetEventId() string {
+	return p.EventId
+}
+
+func (p *AuditEvent) GetOccurredAt() string {
+	return p.OccurredAt
+}
+
+func (p *AuditEvent) GetSource() string {
+	return p.Source
+}
+
+func (p *AuditEvent) GetActorId() string {
+	return p.ActorId
+}
+
+var AuditEvent_Role_DEFAULT string
+
+func (p *AuditEvent) GetRole() string {
+	if !p.IsSetRole() {
+		return AuditEvent_Role_DEFAULT
+	}
+	return *p.Role
+}
+
+func (p *AuditEvent) GetAction() string {
+	return p.Action
+}
+
+func (p *AuditEvent) GetResourceType() string {
+	return p.ResourceType
+}
+
+var AuditEvent_ResourceId_DEFAULT string
+
+func (p *AuditEvent) GetResourceId() string {
+	if !p.IsSetResourceId() {
+		return AuditEvent_ResourceId_DEFAULT
+	}
+	return *p.ResourceId
+}
+
+func (p *AuditEvent) GetOutcome() AuditOutcome {
+	return p.Outcome
+}
+
+var AuditEvent_Details_DEFAULT map[string]string
+
+func (p *AuditEvent) GetDetails() map[string]string {
+	return p.Details
+}
+
+var AuditEvent_RequestId_DEFAULT string
+
+func (p *AuditEvent) GetRequestId() string {
+	if !p.IsSetRequestId() {
+		return AuditEvent_RequestId_DEFAULT
+	}
+	return *p.RequestId
+}
+
+var AuditEvent_CorrelationId_DEFAULT string
+
+func (p *AuditEvent) GetCorrelationId() string {
+	if !p.IsSetCorrelationId() {
+		return AuditEvent_CorrelationId_DEFAULT
+	}
+	return *p.CorrelationId
+}
+
+var AuditEvent_TraceId_DEFAULT string
+
+func (p *AuditEvent) GetTraceId() string {
+	if !p.IsSetTraceId() {
+		return AuditEvent_TraceId_DEFAULT
+	}
+	return *p.TraceId
+}
+
+func (p *AuditEvent) IsSetRole() bool {
+	return p.Role != nil
+}
+
+func (p *AuditEvent) IsSetResourceId() bool {
+	return p.ResourceId != nil
+}
+
+func (p *AuditEvent) IsSetDetails() bool {
+	return p.Details != nil
+}
+
+func (p *AuditEvent) IsSetRequestId() bool {
+	return p.RequestId != nil
+}
+
+func (p *AuditEvent) IsSetCorrelationId() bool {
+	return p.CorrelationId != nil
+}
+
+func (p *AuditEvent) IsSetTraceId() bool {
+	return p.TraceId != nil
+}
+
+func (p *AuditEvent) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetEventId bool = false
+	var issetOccurredAt bool = false
+	var issetSource bool = false
+	var issetActorId bool = false
+	var issetAction bool = false
+	var issetResourceType bool = false
+	var issetOutcome bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetEventId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetOccurredAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetSource = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetActorId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetAction = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetResourceType = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 9:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField9(ctx, iprot); err != nil {
+					return err
+				}
+				issetOutcome = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 10:
+			if fieldTypeId == thrift.MAP {
+				if err := p.ReadField10(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 11:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField11(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 12:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField12(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 13:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField13(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetEventId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EventId is not set"))
+	}
+	if !issetOccurredAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field OccurredAt is not set"))
+	}
+	if !issetSource {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Source is not set"))
+	}
+	if !issetActorId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ActorId is not set"))
+	}
+	if !issetAction {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Action is not set"))
+	}
+	if !issetResourceType {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ResourceType is not set"))
+	}
+	if !issetOutcome {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Outcome is not set"))
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.EventId = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.OccurredAt = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Source = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.ActorId = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.Role = &v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.Action = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.ResourceType = v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 8: ", err)
+	} else {
+		p.ResourceId = &v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 9: ", err)
+	} else {
+		temp := AuditOutcome(v)
+		p.Outcome = temp
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField10(ctx context.Context, iprot thrift.TProtocol) error {
+	_, _, size, err := iprot.ReadMapBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading map begin: ", err)
+	}
+	tMap := make(map[string]string, thrift.PreallocSize(size))
+	p.Details = tMap
+	for i := 0; i < size; i++ {
+		var _key0 string
+		if v, err := iprot.ReadString(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			_key0 = v
+		}
+		var _val1 string
+		if v, err := iprot.ReadString(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			_val1 = v
+		}
+		p.Details[_key0] = _val1
+	}
+	if err := iprot.ReadMapEnd(ctx); err != nil {
+		return thrift.PrependError("error reading map end: ", err)
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField11(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 11: ", err)
+	} else {
+		p.RequestId = &v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField12(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 12: ", err)
+	} else {
+		p.CorrelationId = &v
+	}
+	return nil
+}
+
+func (p *AuditEvent) ReadField13(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 13: ", err)
+	} else {
+		p.TraceId = &v
+	}
+	return nil
+}
+
+func (p *AuditEvent) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "AuditEvent"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField9(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField10(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField11(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField12(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField13(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *AuditEvent) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "eventId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:eventId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.EventId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.eventId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:eventId: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "occurredAt", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:occurredAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.OccurredAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.occurredAt (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:occurredAt: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "source", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:source: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Source)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.source (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:source: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "actorId", thrift.STRING, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:actorId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ActorId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.actorId (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:actorId: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRole() {
+		if err := oprot.WriteFieldBegin(ctx, "role", thrift.STRING, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:role: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Role)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.role (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:role: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "action", thrift.STRING, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:action: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Action)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.action (6) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:action: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "resourceType", thrift.STRING, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:resourceType: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ResourceType)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.resourceType (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:resourceType: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetResourceId() {
+		if err := oprot.WriteFieldBegin(ctx, "resourceId", thrift.STRING, 8); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:resourceId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ResourceId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.resourceId (8) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 8:resourceId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "outcome", thrift.I32, 9); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:outcome: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Outcome)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.outcome (9) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 9:outcome: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField10(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetDetails() {
+		if err := oprot.WriteFieldBegin(ctx, "details", thrift.MAP, 10); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 10:details: ", p), err)
+		}
+		if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.STRING, len(p.Details)); err != nil {
+			return thrift.PrependError("error writing map begin: ", err)
+		}
+		for k, v := range p.Details {
+			if err := oprot.WriteString(ctx, string(k)); err != nil {
+				return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+			}
+			if err := oprot.WriteString(ctx, string(v)); err != nil {
+				return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+			}
+		}
+		if err := oprot.WriteMapEnd(ctx); err != nil {
+			return thrift.PrependError("error writing map end: ", err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 10:details: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField11(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRequestId() {
+		if err := oprot.WriteFieldBegin(ctx, "requestId", thrift.STRING, 11); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 11:requestId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.RequestId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.requestId (11) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 11:requestId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField12(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetCorrelationId() {
+		if err := oprot.WriteFieldBegin(ctx, "correlationId", thrift.STRING, 12); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 12:correlationId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.CorrelationId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.correlationId (12) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 12:correlationId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) writeField13(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetTraceId() {
+		if err := oprot.WriteFieldBegin(ctx, "traceId", thrift.STRING, 13); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 13:traceId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.TraceId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.traceId (13) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 13:traceId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditEvent) Equals(other *AuditEvent) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.EventId != other.EventId {
+		return false
+	}
+	if p.OccurredAt != other.OccurredAt {
+		return false
+	}
+	if p.Source != other.Source {
+		return false
+	}
+	if p.ActorId != other.ActorId {
+		return false
+	}
+	if p.Role != other.Role {
+		if p.Role == nil || other.Role == nil {
+			return false
+		}
+		if *p.Role != *other.Role {
+			return false
+		}
+	}
+	if p.Action != other.Action {
+		return false
+	}
+	if p.ResourceType != other.ResourceType {
+		return false
+	}
+	if p.ResourceId != other.ResourceId {
+		if p.ResourceId == nil || other.ResourceId == nil {
+			return false
+		}
+		if *p.ResourceId != *other.ResourceId {
+			return false
+		}
+	}
+	if p.Outcome != other.Outcome {
+		return false
+	}
+	if len(p.Details) != len(other.Details) {
+		return false
+	}
+	for k, _tgt := range p.Details {
+		_src2, ok := other.Details[k]
+		if !ok {
+			return false
+		}
+		if _tgt != _src2 {
+			return false
+		}
+	}
+	if p.RequestId != other.RequestId {
+		if p.RequestId == nil || other.RequestId == nil {
+			return false
+		}
+		if *p.RequestId != *other.RequestId {
+			return false
+		}
+	}
+	if p.CorrelationId != other.CorrelationId {
+		if p.CorrelationId == nil || other.CorrelationId == nil {
+			return false
+		}
+		if *p.CorrelationId != *other.CorrelationId {
+			return false
+		}
+	}
+	if p.TraceId != other.TraceId {
+		if p.TraceId == nil || other.TraceId == nil {
+			return false
+		}
+		if *p.TraceId != *other.TraceId {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *AuditEvent) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("AuditEvent(%+v)", *p)
+}
+
+func (p *AuditEvent) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.AuditEvent",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*AuditEvent)(nil)
+
+func (p *AuditEvent) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - ResourceType
+//   - ResourceId
+//   - ActorId
+//   - Action
+//   - Outcome
+//   - From
+//   - To
+type AuditFilter struct {
+	ResourceType *string       `thrift:"resourceType,1" db:"resourceType" json:"resourceType,omitempty"`
+	ResourceId   *string       `thrift:"resourceId,2" db:"resourceId" json:"resourceId,omitempty"`
+	ActorId      *string       `thrift:"actorId,3" db:"actorId" json:"actorId,omitempty"`
+	Action       *string       `thrift:"action,4" db:"action" json:"action,omitempty"`
+	Outcome      *AuditOutcome `thrift:"outcome,5" db:"outcome" json:"outcome,omitempty"`
+	From         *string       `thrift:"from,6" db:"from" json:"from,omitempty"`
+	To           *string       `thrift:"to,7" db:"to" json:"to,omitempty"`
+}
+
+func NewAuditFilter() *AuditFilter {
+	return &AuditFilter{}
+}
+
+var AuditFilter_ResourceType_DEFAULT string
+
+func (p *AuditFilter) GetResourceType() string {
+	if !p.IsSetResourceType() {
+		return AuditFilter_ResourceType_DEFAULT
+	}
+	return *p.ResourceType
+}
+
+var AuditFilter_ResourceId_DEFAULT string
+
+func (p *AuditFilter) GetResourceId() string {
+	if !p.IsSetResourceId() {
+		return AuditFilter_ResourceId_DEFAULT
+	}
+	return *p.ResourceId
+}
+
+var AuditFilter_ActorId_DEFAULT string
+
+func (p *AuditFilter) GetActorId() string {
+	if !p.IsSetActorId() {
+		return AuditFilter_ActorId_DEFAULT
+	}
+	return *p.ActorId
+}
+
+var AuditFilter_Action_DEFAULT string
+
+func (p *AuditFilter) GetAction() string {
+	if !p.IsSetAction() {
+		return AuditFilter_Action_DEFAULT
+	}
+	return *p.Action
+}
+
+var AuditFilter_Outcome_DEFAULT AuditOutcome
+
+func (p *AuditFilter) GetOutcome() AuditOutcome {
+	if !p.IsSetOutcome() {
+		return AuditFilter_Outcome_DEFAULT
+	}
+	return *p.Outcome
+}
+
+var AuditFilter_From_DEFAULT string
+
+func (p *AuditFilter) GetFrom() string {
+	if !p.IsSetFrom() {
+		return AuditFilter_From_DEFAULT
+	}
+	return *p.From
+}
+
+var AuditFilter_To_DEFAULT string
+
+func (p *AuditFilter) GetTo() string {
+	if !p.IsSetTo() {
+		return AuditFilter_To_DEFAULT
+	}
+	return *p.To
+}
+
+func (p *AuditFilter) IsSetResourceType() bool {
+	return p.ResourceType != nil
+}
+
+func (p *AuditFilter) IsSetResourceId() bool {
+	return p.ResourceId != nil
+}
+
+func (p *AuditFilter) IsSetActorId() bool {
+	return p.ActorId != nil
+}
+
+func (p *AuditFilter) IsSetAction() bool {
+	return p.Action != nil
+}
+
+func (p *AuditFilter) IsSetOutcome() bool {
+	return p.Outcome != nil
+}
+
+func (p *AuditFilter) IsSetFrom() bool {
+	return p.From != nil
+}
+
+func (p *AuditFilter) IsSetTo() bool {
+	return p.To != nil
+}
+
+func (p *AuditFilter) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ResourceType = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.ResourceId = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.ActorId = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.Action = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		temp := AuditOutcome(v)
+		p.Outcome = &temp
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.From = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.To = &v
+	}
+	return nil
+}
+
+func (p *AuditFilter) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "AuditFilter"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *AuditFilter) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetResourceType() {
+		if err := oprot.WriteFieldBegin(ctx, "resourceType", thrift.STRING, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:resourceType: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ResourceType)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.resourceType (1) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:resourceType: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetResourceId() {
+		if err := oprot.WriteFieldBegin(ctx, "resourceId", thrift.STRING, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:resourceId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ResourceId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.resourceId (2) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:resourceId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetActorId() {
+		if err := oprot.WriteFieldBegin(ctx, "actorId", thrift.STRING, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:actorId: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ActorId)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.actorId (3) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:actorId: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetAction() {
+		if err := oprot.WriteFieldBegin(ctx, "action", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:action: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Action)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.action (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:action: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetOutcome() {
+		if err := oprot.WriteFieldBegin(ctx, "outcome", thrift.I32, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:outcome: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(*p.Outcome)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.outcome (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:outcome: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetFrom() {
+		if err := oprot.WriteFieldBegin(ctx, "from", thrift.STRING, 6); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:from: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.From)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.from (6) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 6:from: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetTo() {
+		if err := oprot.WriteFieldBegin(ctx, "to", thrift.STRING, 7); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:to: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.To)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.to (7) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 7:to: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AuditFilter) Equals(other *AuditFilter) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ResourceType != other.ResourceType {
+		if p.ResourceType == nil || other.ResourceType == nil {
+			return false
+		}
+		if *p.ResourceType != *other.ResourceType {
+			return false
+		}
+	}
+	if p.ResourceId != other.ResourceId {
+		if p.ResourceId == nil || other.ResourceId == nil {
+			return false
+		}
+		if *p.ResourceId != *other.ResourceId {
+			return false
+		}
+	}
+	if p.ActorId != other.ActorId {
+		if p.ActorId == nil || other.ActorId == nil {
+			return false
+		}
+		if *p.ActorId != *other.ActorId {
+			return false
+		}
+	}
+	if p.Action != other.Action {
+		if p.Action == nil || other.Action == nil {
+			return false
+		}
+		if *p.Action != *other.Action {
+			return false
+		}
+	}
+	if p.Outcome != other.Outcome {
+		if p.Outcome == nil || other.Outcome == nil {
+			return false
+		}
+		if *p.Outcome != *other.Outcome {
+			return false
+		}
+	}
+	if p.From != other.From {
+		if p.From == nil || other.From == nil {
+			return false
+		}
+		if *p.From != *other.From {
+			return false
+		}
+	}
+	if p.To != other.To {
+		if p.To == nil || other.To == nil {
+			return false
+		}
+		if *p.To != *other.To {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *AuditFilter) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("AuditFilter(%+v)", *p)
+}
+
+func (p *AuditFilter) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.AuditFilter",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*AuditFilter)(nil)
+
+func (p *AuditFilter) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Items
+//   - Page
+type AuditPage struct {
+	Items []*AuditEvent    `thrift:"items,1,required" db:"items" json:"items"`
+	Page  *common.PageInfo `thrift:"page,2,required" db:"page" json:"page"`
+}
+
+func NewAuditPage() *AuditPage {
+	return &AuditPage{}
+}
+
+func (p *AuditPage) GetItems() []*AuditEvent {
+	return p.Items
+}
+
+var AuditPage_Page_DEFAULT *common.PageInfo
+
+func (p *AuditPage) GetPage() *common.PageInfo {
+	if !p.IsSetPage() {
+		return AuditPage_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *AuditPage) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *AuditPage) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetItems bool = false
+	var issetPage bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPage = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Items is not set"))
+	}
+	if !issetPage {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Page is not set"))
+	}
+	return nil
+}
+
+func (p *AuditPage) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*AuditEvent, 0, thrift.PreallocSize(size))
+	p.Items = tSlice
+	for i := 0; i < size; i++ {
+		_elem3 := &AuditEvent{}
+		if err := _elem3.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem3), err)
+		}
+		p.Items = append(p.Items, _elem3)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *AuditPage) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageInfo{}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *AuditPage) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "AuditPage"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *AuditPage) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "items", thrift.LIST, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:items: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Items)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Items {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:items: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditPage) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:page: ", p), err)
+	}
+	if err := p.Page.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:page: ", p), err)
+	}
+	return err
+}
+
+func (p *AuditPage) Equals(other *AuditPage) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if len(p.Items) != len(other.Items) {
+		return false
+	}
+	for i, _tgt := range p.Items {
+		_src4 := other.Items[i]
+		if !_tgt.Equals(_src4) {
+			return false
+		}
+	}
+	if !p.Page.Equals(other.Page) {
+		return false
+	}
+	return true
+}
+
+func (p *AuditPage) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("AuditPage(%+v)", *p)
+}
+
+func (p *AuditPage) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.AuditPage",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*AuditPage)(nil)
+
+func (p *AuditPage) Validate() error {
+	return nil
+}
+
 type ComplianceService interface {
 	common.HealthService
+	// Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Events
+	RecordAuditEvents(ctx context.Context, rc *common.RequestContext, events []*AuditEvent) (_err error)
+	// Newest first (occurredAt, then insertion order).
+	//
+	// Parameters:
+	//   - Rc
+	//   - Filter
+	//   - Page
+	ListAuditEvents(ctx context.Context, rc *common.RequestContext, filter *AuditFilter, page *common.PageRequest) (_r *AuditPage, _err error)
 }
 
 type ComplianceServiceClient struct {
@@ -55,13 +1731,1034 @@ func NewComplianceServiceClient(c thrift.TClient) *ComplianceServiceClient {
 	}
 }
 
+// Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+//
+// Parameters:
+//   - Rc
+//   - Events
+func (p *ComplianceServiceClient) RecordAuditEvents(ctx context.Context, rc *common.RequestContext, events []*AuditEvent) (_err error) {
+	var _args5 ComplianceServiceRecordAuditEventsArgs
+	_args5.Rc = rc
+	_args5.Events = events
+	var _result7 ComplianceServiceRecordAuditEventsResult
+	var _meta6 thrift.ResponseMeta
+	_meta6, _err = p.Client_().Call(ctx, "recordAuditEvents", &_args5, &_result7)
+	p.SetLastResponseMeta_(_meta6)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result7.Invalid != nil:
+		return _result7.Invalid
+	}
+
+	return nil
+}
+
+// Newest first (occurredAt, then insertion order).
+//
+// Parameters:
+//   - Rc
+//   - Filter
+//   - Page
+func (p *ComplianceServiceClient) ListAuditEvents(ctx context.Context, rc *common.RequestContext, filter *AuditFilter, page *common.PageRequest) (_r *AuditPage, _err error) {
+	var _args8 ComplianceServiceListAuditEventsArgs
+	_args8.Rc = rc
+	_args8.Filter = filter
+	_args8.Page = page
+	var _result10 ComplianceServiceListAuditEventsResult
+	var _meta9 thrift.ResponseMeta
+	_meta9, _err = p.Client_().Call(ctx, "listAuditEvents", &_args8, &_result10)
+	p.SetLastResponseMeta_(_meta9)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result10.Invalid != nil:
+		return _r, _result10.Invalid
+	}
+
+	if _ret11 := _result10.GetSuccess(); _ret11 != nil {
+		return _ret11, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listAuditEvents failed: unknown result")
+}
+
 type ComplianceServiceProcessor struct {
 	*common.HealthServiceProcessor
 }
 
 func NewComplianceServiceProcessor(handler ComplianceService) *ComplianceServiceProcessor {
-	self0 := &ComplianceServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	return self0
+	self12 := &ComplianceServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self12.AddToProcessorMap("recordAuditEvents", &complianceServiceProcessorRecordAuditEvents{handler: handler})
+	self12.AddToProcessorMap("listAuditEvents", &complianceServiceProcessorListAuditEvents{handler: handler})
+	return self12
+}
+
+type complianceServiceProcessorRecordAuditEvents struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorRecordAuditEvents) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err13 thrift.TException
+	args := ComplianceServiceRecordAuditEventsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "recordAuditEvents", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceRecordAuditEventsResult{}
+	if err2 := p.handler.RecordAuditEvents(ctx, args.Rc, args.Events); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc14 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordAuditEvents: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "recordAuditEvents", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err13 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc14.Write(ctx, oprot); _write_err13 == nil && err2 != nil {
+				_write_err13 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err13 == nil && err2 != nil {
+				_write_err13 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err13 == nil && err2 != nil {
+				_write_err13 = thrift.WrapTException(err2)
+			}
+			if _write_err13 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err13,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "recordAuditEvents", thrift.REPLY, seqId); err2 != nil {
+		_write_err13 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err13 == nil && err2 != nil {
+		_write_err13 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err13 == nil && err2 != nil {
+		_write_err13 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err13 == nil && err2 != nil {
+		_write_err13 = thrift.WrapTException(err2)
+	}
+	if _write_err13 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err13,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorListAuditEvents struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorListAuditEvents) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err15 thrift.TException
+	args := ComplianceServiceListAuditEventsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listAuditEvents", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceListAuditEventsResult{}
+	if retval, err2 := p.handler.ListAuditEvents(ctx, args.Rc, args.Filter, args.Page); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc16 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAuditEvents: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "listAuditEvents", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err15 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc16.Write(ctx, oprot); _write_err15 == nil && err2 != nil {
+				_write_err15 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err15 == nil && err2 != nil {
+				_write_err15 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err15 == nil && err2 != nil {
+				_write_err15 = thrift.WrapTException(err2)
+			}
+			if _write_err15 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err15,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listAuditEvents", thrift.REPLY, seqId); err2 != nil {
+		_write_err15 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err15 == nil && err2 != nil {
+		_write_err15 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err15 == nil && err2 != nil {
+		_write_err15 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err15 == nil && err2 != nil {
+		_write_err15 = thrift.WrapTException(err2)
+	}
+	if _write_err15 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err15,
+			EndpointError: err,
+		}
+	}
+	return true, err
 }
 
 // HELPER FUNCTIONS AND STRUCTURES
+
+// Attributes:
+//   - Rc
+//   - Events
+type ComplianceServiceRecordAuditEventsArgs struct {
+	Rc     *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Events []*AuditEvent          `thrift:"events,2" db:"events" json:"events"`
+}
+
+func NewComplianceServiceRecordAuditEventsArgs() *ComplianceServiceRecordAuditEventsArgs {
+	return &ComplianceServiceRecordAuditEventsArgs{}
+}
+
+var ComplianceServiceRecordAuditEventsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceRecordAuditEventsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceRecordAuditEventsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) GetEvents() []*AuditEvent {
+	return p.Events
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*AuditEvent, 0, thrift.PreallocSize(size))
+	p.Events = tSlice
+	for i := 0; i < size; i++ {
+		_elem17 := &AuditEvent{}
+		if err := _elem17.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem17), err)
+		}
+		p.Events = append(p.Events, _elem17)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "recordAuditEvents_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "events", thrift.LIST, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:events: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Events)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Events {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:events: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceRecordAuditEventsArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceRecordAuditEventsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceRecordAuditEventsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceRecordAuditEventsArgs)(nil)
+
+// Attributes:
+//   - Invalid
+type ComplianceServiceRecordAuditEventsResult struct {
+	Invalid *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+}
+
+func NewComplianceServiceRecordAuditEventsResult() *ComplianceServiceRecordAuditEventsResult {
+	return &ComplianceServiceRecordAuditEventsResult{}
+}
+
+var ComplianceServiceRecordAuditEventsResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *ComplianceServiceRecordAuditEventsResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return ComplianceServiceRecordAuditEventsResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "recordAuditEvents_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceRecordAuditEventsResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceRecordAuditEventsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceRecordAuditEventsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceRecordAuditEventsResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Filter
+//   - Page
+type ComplianceServiceListAuditEventsArgs struct {
+	Rc     *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Filter *AuditFilter           `thrift:"filter,2" db:"filter" json:"filter"`
+	Page   *common.PageRequest    `thrift:"page,3" db:"page" json:"page"`
+}
+
+func NewComplianceServiceListAuditEventsArgs() *ComplianceServiceListAuditEventsArgs {
+	return &ComplianceServiceListAuditEventsArgs{}
+}
+
+var ComplianceServiceListAuditEventsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceListAuditEventsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceListAuditEventsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var ComplianceServiceListAuditEventsArgs_Filter_DEFAULT *AuditFilter
+
+func (p *ComplianceServiceListAuditEventsArgs) GetFilter() *AuditFilter {
+	if !p.IsSetFilter() {
+		return ComplianceServiceListAuditEventsArgs_Filter_DEFAULT
+	}
+	return p.Filter
+}
+
+var ComplianceServiceListAuditEventsArgs_Page_DEFAULT *common.PageRequest
+
+func (p *ComplianceServiceListAuditEventsArgs) GetPage() *common.PageRequest {
+	if !p.IsSetPage() {
+		return ComplianceServiceListAuditEventsArgs_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) IsSetFilter() bool {
+	return p.Filter != nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Filter = &AuditFilter{}
+	if err := p.Filter.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Filter), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageRequest{
+		Page:     1,
+		PageSize: 20,
+	}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listAuditEvents_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetFilter() {
+		if err := oprot.WriteFieldBegin(ctx, "filter", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:filter: ", p), err)
+		}
+		if err := p.Filter.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Filter), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:filter: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPage() {
+		if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:page: ", p), err)
+		}
+		if err := p.Page.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:page: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceListAuditEventsArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceListAuditEventsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceListAuditEventsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceListAuditEventsArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+type ComplianceServiceListAuditEventsResult struct {
+	Success *AuditPage              `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+}
+
+func NewComplianceServiceListAuditEventsResult() *ComplianceServiceListAuditEventsResult {
+	return &ComplianceServiceListAuditEventsResult{}
+}
+
+var ComplianceServiceListAuditEventsResult_Success_DEFAULT *AuditPage
+
+func (p *ComplianceServiceListAuditEventsResult) GetSuccess() *AuditPage {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceListAuditEventsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceListAuditEventsResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *ComplianceServiceListAuditEventsResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return ComplianceServiceListAuditEventsResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+func (p *ComplianceServiceListAuditEventsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &AuditPage{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listAuditEvents_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListAuditEventsResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListAuditEventsResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListAuditEventsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceListAuditEventsResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceListAuditEventsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceListAuditEventsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceListAuditEventsResult)(nil)

@@ -70,6 +70,12 @@ describe("App", () => {
     expect(screen.queryByLabelText("Property address")).not.toBeInTheDocument();
   });
 
+  it("blocks roles without audit:read from /audit", async () => {
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
+    renderApp("/audit");
+    expect(await screen.findByText("Your role can't open the audit log.")).toBeInTheDocument();
+  });
+
   it("opens the System page for roles with system:health while its flag is on", async () => {
     mockFetch({
       "GET /bff/session": { body: sessionView(admin) },

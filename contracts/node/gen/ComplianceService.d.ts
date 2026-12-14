@@ -13,13 +13,39 @@ import common_ttypes = require('./common_types.js');
 
 
 import ttypes = require('./compliance_types');
+import AuditOutcome = ttypes.AuditOutcome
+import AuditEvent = ttypes.AuditEvent
+import AuditFilter = ttypes.AuditFilter
+import AuditPage = ttypes.AuditPage
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {
     constructor(output: thrift.TTransport, pClass: { new(trans: thrift.TTransport): thrift.TProtocol });
+
+    /**
+     * Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+     */
+    recordAuditEvents(rc: common_ttypes.RequestContext, events: AuditEvent[]): Promise<void>;
+
+    /**
+     * Stores up to 100 events, all or nothing; an eventId already stored is skipped.
+     */
+    recordAuditEvents(rc: common_ttypes.RequestContext, events: AuditEvent[], callback: (error: common_ttypes.ValidationError, response: void)=>void): void;
+
+    /**
+     * Newest first (occurredAt, then insertion order).
+     */
+    listAuditEvents(rc: common_ttypes.RequestContext, filter: AuditFilter, page: common_ttypes.PageRequest): Promise<AuditPage>;
+
+    /**
+     * Newest first (occurredAt, then insertion order).
+     */
+    listAuditEvents(rc: common_ttypes.RequestContext, filter: AuditFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: AuditPage)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
   constructor(handler: object);
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_recordAuditEvents(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listAuditEvents(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

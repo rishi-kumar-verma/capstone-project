@@ -3,13 +3,14 @@ import Router from "@koa/router";
 import Koa from "koa";
 import { correlationMiddleware, probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
 import { AccessTokens, MemoryRefreshStore, RefreshTokens, type RefreshStore } from "@brokerflow/security";
-import { createAudit } from "./audit.js";
+import { createAudit, type AuditRecord } from "./audit.js";
 import { DEMO_USERS, UserDirectory } from "./auth/users.js";
 import type { ServiceClients } from "./clients.js";
 import type { GatewayConfig } from "./config.js";
 import { errorMiddleware } from "./errors.js";
 import { authenticate } from "./middleware/auth.js";
 import { experimentsMiddleware } from "./middleware/experiments.js";
+import { auditRoutes } from "./routes/audit.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
 import { systemRoutes } from "./routes/system.js";
@@ -25,13 +26,15 @@ export interface AppDeps {
   ready?: ReadyCheck;
   /** Clock in epoch milliseconds, for tests. */
   now?: () => number;
+  /** Where the gateway's own audit events go: the AuditQueue in the stack, an array in tests. */
+  recordAudit: (event: AuditRecord) => void;
 }
 
-export function createApp({ config, clients, logger, refreshStore, ready, now }: AppDeps): Koa {
+export function createApp({ config, clients, logger, refreshStore, ready, now, recordAudit }: AppDeps): Koa {
   const users = new UserDirectory(DEMO_USERS, config.demoPassword);
   const accessTokens = new AccessTokens(config.jwtSecret, config.accessTokenTtlSeconds, now);
   const refreshTokens = new RefreshTokens(refreshStore ?? new MemoryRefreshStore(), config.refreshTokenTtlSeconds, now);
-  const audit = createAudit(logger);
+  const audit = createAudit(recordAudit, now);
 
   const app = new Koa();
   app.proxy = true;
@@ -42,7 +45,7 @@ export function createApp({ config, clients, logger, refreshStore, ready, now }:
 
   const api = new Router({ prefix: "/api/v3" });
   api.use(authenticate(accessTokens), experimentsMiddleware(config.experiments));
-  for (const router of [meRoutes(), transactionRoutes(clients, audit), systemRoutes(clients, config.version, audit)]) {
+  for (const router of [meRoutes(), transactionRoutes(clients, audit), auditRoutes(clients, users, audit), systemRoutes(clients, config.version, audit)]) {
     api.use(router.routes(), router.allowedMethods());
   }
 

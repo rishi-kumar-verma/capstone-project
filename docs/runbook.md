@@ -95,17 +95,18 @@ To rebuild one service only: `podman compose up -d --build --wait transaction-go
 ```sh
 npm run stack:ps                          # 15 containers up, minio-init exited (0)
 curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
-npm run test:integration                  # 65 tests
+npm run test:integration                  # 69 tests
 ```
 
 Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
 shows six milestones; **Dashboard** charts transactions by status and milestones by health; **System**
-(office manager, broker, admin) shows the health of all six services.
+(office manager, broker, admin) shows the health of all six services. A transaction's **Activity** section
+lists who did what to it; compliance, broker and admin also see **Audit log**.
 
 ## Database layout
 
 `deploy/podman/postgres/init.sh` runs once on an empty volume. It creates one login role and one
-schema per service (`transaction`, `compliance`, `property`, `partner`, `commission`, `backoffice`).
+schema per service (`transactions`, `compliance`, `property`, `partner`, `commission`, `backoffice`).
 Each role owns its schema, has `search_path` set to it, and `PUBLIC` loses its default rights. Each
 service runs its own migrations at startup.
 
@@ -124,6 +125,30 @@ and exposes metrics for Prometheus (`deploy/podman/prometheus.yml`), which Grafa
 Requests keep one `X-Correlation-Id` from the browser to the database. It appears in logs as
 `correlation_id` and on server spans as `brokerflow.correlation_id`, so in Jaeger: service
 `web-server`, tag `brokerflow.correlation_id=<id>`.
+
+## Audit trail
+
+Every change and sign-in ends up in `compliance.audit_events` (ADR-009). The table is append-only:
+UPDATE, DELETE and TRUNCATE fail, even for its owner.
+
+- **Where events come from.** transaction-go writes each change's event to its own
+  `transactions.audit_outbox` table in the same database transaction, and its relay hands the events to
+  compliance-node within about a second. The gateway sends sign-ins, refreshes, sign-outs, refused
+  requests and failed changes itself.
+- **Reading the trail.** In the app: a transaction's **Activity** section, or **Audit log** in the
+  sidebar (compliance, broker, admin). Over the API: `GET /api/v3/transactions/{id}/activity` and
+  `GET /api/v3/audit?actor=&action=&outcome=&from=&to=` (dates are UTC days; `to` includes its day).
+- **Grafana, "Audit trail" row.** *Audit outbox*: events waiting (spikes briefly, then 0) and events
+  compliance-node rejected (stays 0). *Audit delivery problems*: relay errors and gateway drops (both 0).
+- **The backlog keeps growing.** compliance-node is down or unreachable. Check `npm run stack:ps` and
+  `podman compose logs compliance-node`; transaction-go logs `audit relay failed` with the cause.
+  Changes keep working, and the backlog drains by itself once compliance-node is back.
+- **Rejected events.** List them with
+  `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`.
+  The error names the bad field. Fix the code that recorded the event; to send the rows again, set
+  their `failed_at` back to NULL.
+- **Gateway drops.** Each one is logged at error level as `audit event dropped`, with the event and the
+  reason (queue full, rejected, or not sent before shutdown): `podman compose logs gateway | grep "audit event dropped"`.
 
 ## Tests that start containers (Testcontainers)
 
