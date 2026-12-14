@@ -8,6 +8,7 @@ import {
   transaction,
   TransactionService,
   PartnerService,
+  property,
   PropertyService,
 } from "@brokerflow/contracts";
 import { callThrift, type ServiceModule } from "@brokerflow/observability";
@@ -18,6 +19,8 @@ type HealthStatus = InstanceType<typeof common.HealthStatus>;
 type Transaction = InstanceType<typeof transaction.Transaction>;
 type Agent = InstanceType<typeof backoffice.Agent>;
 type BackofficeClient = InstanceType<typeof BackofficeService.Client>;
+type Listing = InstanceType<typeof property.Listing>;
+type PropertyClient = InstanceType<typeof PropertyService.Client>;
 
 /** The calls the gateway makes; tests replace them with fakes. */
 export interface ServiceClients {
@@ -31,6 +34,12 @@ export interface ServiceClients {
     ): Promise<InstanceType<typeof transaction.TransactionPage>>;
     completeMilestone(rc: RequestContext, req: InstanceType<typeof transaction.CompleteMilestoneRequest>): Promise<Transaction>;
     getStats(rc: RequestContext): Promise<InstanceType<typeof transaction.TransactionStats>>;
+    createTransactionFromOffer(
+      rc: RequestContext,
+      req: InstanceType<typeof transaction.CreateFromOfferRequest>,
+    ): Promise<InstanceType<typeof transaction.OpenedTransaction>>;
+    /** offerId -> transactionId, for the offers that already have a transaction. */
+    transactionsForOffers(rc: RequestContext, offerIds: string[]): Promise<Record<string, string>>;
   };
   backoffice: {
     listOffices(rc: RequestContext): Promise<InstanceType<typeof backoffice.Office>[]>;
@@ -45,6 +54,21 @@ export interface ServiceClients {
     verifyLicense(rc: RequestContext, agentId: string): Promise<Agent>;
     rejectLicense(rc: RequestContext, agentId: string, reason: string): Promise<Agent>;
     updateLicense(rc: RequestContext, agentId: string, license: InstanceType<typeof backoffice.LicenseInput>): Promise<Agent>;
+  };
+  property: {
+    registerProperty(rc: RequestContext, req: InstanceType<typeof property.RegisterPropertyRequest>): Promise<Listing>;
+    listListings(
+      rc: RequestContext,
+      filter: InstanceType<typeof property.ListingFilter>,
+      page: InstanceType<typeof common.PageRequest>,
+    ): Promise<InstanceType<typeof property.ListingPage>>;
+    getListing(rc: RequestContext, listingId: string): Promise<Listing>;
+    publishListing(rc: RequestContext, listingId: string): Promise<Listing>;
+    recordOffer(rc: RequestContext, req: InstanceType<typeof property.RecordOfferRequest>): Promise<Listing>;
+    acceptOffer(rc: RequestContext, offerId: string): Promise<Listing>;
+    rejectOffer(rc: RequestContext, offerId: string, reason: string): Promise<Listing>;
+    listAcceptedOffers(rc: RequestContext, page: InstanceType<typeof common.PageRequest>): Promise<InstanceType<typeof property.OfferPage>>;
+    getOffer(rc: RequestContext, offerId: string): Promise<InstanceType<typeof property.OfferWithListing>>;
   };
   compliance: {
     recordAuditEvents(rc: RequestContext, events: InstanceType<typeof compliance.AuditEvent>[]): Promise<void>;
@@ -86,6 +110,9 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
   const backofficeUrl = config.serviceUrls["backoffice-go"];
   const onBackoffice = <T>(rc: RequestContext, call: (c: BackofficeClient) => Promise<T>) =>
     callThrift(BackofficeService as ServiceModule<BackofficeClient>, backofficeUrl, call, options(rc));
+  const propertyUrl = config.serviceUrls["property-go"];
+  const onProperty = <T>(rc: RequestContext, call: (c: PropertyClient) => Promise<T>) =>
+    callThrift(PropertyService as ServiceModule<PropertyClient>, propertyUrl, call, options(rc));
 
   return {
     transaction: {
@@ -94,6 +121,8 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
       listTransactions: (rc, filter, page) => onTransaction(rc, (c) => c.listTransactions(rc, filter, page)),
       completeMilestone: (rc, req) => onTransaction(rc, (c) => c.completeMilestone(rc, req)),
       getStats: (rc) => onTransaction(rc, (c) => c.getStats(rc)),
+      createTransactionFromOffer: (rc, req) => onTransaction(rc, (c) => c.createTransactionFromOffer(rc, req)),
+      transactionsForOffers: (rc, ids) => onTransaction(rc, (c) => c.transactionsForOffers(rc, ids)),
     },
     compliance: {
       recordAuditEvents: (rc, events) => onCompliance(rc, (c) => c.recordAuditEvents(rc, events)),
@@ -108,6 +137,17 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
       verifyLicense: (rc, id) => onBackoffice(rc, (c) => c.verifyLicense(rc, id)),
       rejectLicense: (rc, id, reason) => onBackoffice(rc, (c) => c.rejectLicense(rc, id, reason)),
       updateLicense: (rc, id, license) => onBackoffice(rc, (c) => c.updateLicense(rc, id, license)),
+    },
+    property: {
+      registerProperty: (rc, req) => onProperty(rc, (c) => c.registerProperty(rc, req)),
+      listListings: (rc, filter, page) => onProperty(rc, (c) => c.listListings(rc, filter, page)),
+      getListing: (rc, id) => onProperty(rc, (c) => c.getListing(rc, id)),
+      publishListing: (rc, id) => onProperty(rc, (c) => c.publishListing(rc, id)),
+      recordOffer: (rc, req) => onProperty(rc, (c) => c.recordOffer(rc, req)),
+      acceptOffer: (rc, id) => onProperty(rc, (c) => c.acceptOffer(rc, id)),
+      rejectOffer: (rc, id, reason) => onProperty(rc, (c) => c.rejectOffer(rc, id, reason)),
+      listAcceptedOffers: (rc, page) => onProperty(rc, (c) => c.listAcceptedOffers(rc, page)),
+      getOffer: (rc, id) => onProperty(rc, (c) => c.getOffer(rc, id)),
     },
     health: (service) =>
       callThrift(MODULES[service], config.serviceUrls[service], (c) => c.health(), {

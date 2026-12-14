@@ -13,7 +13,9 @@ import { experimentsMiddleware } from "./middleware/experiments.js";
 import { agentRoutes } from "./routes/agents.js";
 import { auditRoutes } from "./routes/audit.js";
 import { authRoutes } from "./routes/auth.js";
+import { listingRoutes } from "./routes/listings.js";
 import { meRoutes } from "./routes/me.js";
+import { offerRoutes } from "./routes/offers.js";
 import { systemRoutes } from "./routes/system.js";
 import { transactionRoutes } from "./routes/transactions.js";
 
@@ -46,7 +48,16 @@ export function createApp({ config, clients, logger, refreshStore, ready, now, r
 
   const api = new Router({ prefix: "/api/v3" });
   api.use(authenticate(accessTokens), experimentsMiddleware(config.experiments));
-  for (const router of [meRoutes(), transactionRoutes(clients, audit), agentRoutes(clients, audit), auditRoutes(clients, users, audit), systemRoutes(clients, config.version, audit)]) {
+  const routers = [
+    meRoutes(),
+    offerRoutes(clients, audit),
+    transactionRoutes(clients, audit),
+    agentRoutes(clients, audit),
+    listingRoutes(clients, audit),
+    auditRoutes(clients, users, audit),
+    systemRoutes(clients, config.version, audit),
+  ];
+  for (const router of routers) {
     api.use(router.routes(), router.allowedMethods());
   }
 
