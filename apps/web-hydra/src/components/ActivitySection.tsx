@@ -62,7 +62,8 @@ export function ActivitySection({ transactionId, reloadKey = 0 }: { transactionI
               <li key={entry.eventId} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2.5 text-sm first:pt-0 last:pb-0">
                 <ActivitySentence entry={entry} />
                 {entry.outcome !== "success" && <OutcomeBadge outcome={entry.outcome} />}
-                <span aria-hidden="true" className="text-muted">
+                {/* On a phone the time wraps to its own line: no separator to start it. */}
+                <span aria-hidden="true" className="hidden text-muted sm:inline">
                   ·
                 </span>
                 <EventTime value={entry.occurredAt} className="text-xs text-muted" />
