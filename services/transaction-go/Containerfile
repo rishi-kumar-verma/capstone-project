@@ -11,10 +11,12 @@ COPY services/transaction-go .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/service ./cmd/transaction-go
 
-FROM gcr.io/distroless/static-debian12:nonroot
+# The static binary needs nothing else but the CA certificates, for TLS connections.
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /out/service /service
 ENV PORT=9101
 EXPOSE 9101
-USER nonroot
+USER 65532:65532
 HEALTHCHECK --interval=10s --timeout=3s --retries=6 CMD ["/service", "healthcheck"]
 ENTRYPOINT ["/service"]

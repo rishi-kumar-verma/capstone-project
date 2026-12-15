@@ -208,7 +208,7 @@ podman rm -f -v <id>                                   # remove one, with its an
 |---|---|
 | `copy .env.example to .env first` | There is no `.env` at the repository root: `cp .env.example .env`. |
 | `Cannot connect to Podman` | `podman machine start` |
-| `no Containerfile or Dockerfile specified or found in context directory` | The provider is `podman-compose`, which on Windows takes `C:\...` for a git URL and ignores `dockerfile:` (seen in 1.6.0). Install Docker Compose (see [Prerequisites](#prerequisites)), or build without compose: `npm install`, then `node tools/build-images.mjs`, then start the stack. |
+| `no Containerfile or Dockerfile specified or found in context directory` | The provider is `podman-compose`, which on Windows takes `C:\...` for a git URL and ignores `dockerfile:` (seen in 1.6.0). Install Docker Compose (see [Prerequisites](#prerequisites)), or build without compose: `npm install`, then `node tools/build-images.mjs`, then `podman compose up -d` without `--wait`: `podman-compose` would wait forever for `minio-init`, which exits once its work is done. |
 | `x509: certificate signed by unknown authority` while pulling or building | A company network is re-signing HTTPS traffic. See [Company networks](#company-networks). |
 | A port is already in use (for example Grafana's 3000) | Change that port in `.env` (`GRAFANA_PORT=3001`), then `podman compose up -d --wait`. |
 | The page at `localhost:8080` is some other app | Another program listens on `[::]:8080`. Use http://127.0.0.1:8080 or change `WEB_PORT`. |
@@ -227,12 +227,12 @@ certificate, but the Podman machine (a Linux VM) does not, so pulls fail with
 `x509: certificate signed by unknown authority`. This PowerShell lists who signed each site the setup uses:
 
 ```powershell
-foreach ($h in 'registry-1.docker.io','gcr.io','ghcr.io','registry.npmjs.org','proxy.golang.org','pypi.org') { $c = New-Object Net.Sockets.TcpClient($h, 443); $s = New-Object Net.Security.SslStream($c.GetStream(), $false, { $true }); $s.AuthenticateAsClient($h); '{0,-24} {1}' -f $h, $s.RemoteCertificate.Issuer; $c.Close() }
+foreach ($h in 'registry-1.docker.io','registry.npmjs.org','proxy.golang.org','pypi.org') { $c = New-Object Net.Sockets.TcpClient($h, 443); $s = New-Object Net.Security.SslStream($c.GetStream(), $false, { $true }); $s.AuthenticateAsClient($h); '{0,-24} {1}' -f $h, $s.RemoteCertificate.Issuer; $c.Close() }
 ```
 
 A line naming your company or a security product (Zscaler, Netskope, Palo Alto, ...) is a re-signed site.
 
-- **`registry-1.docker.io`, `gcr.io`, `ghcr.io`** (image pulls): give the Podman machine the company's root
+- **`registry-1.docker.io`** (every image comes from Docker Hub): give the Podman machine the company's root
   certificate. Ask IT for it as a `.crt` (PEM) file, then:
 
   ```powershell
