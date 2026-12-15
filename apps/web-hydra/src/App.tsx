@@ -3,9 +3,16 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { setUnauthorizedHandler, type Permission } from "./api";
 import { Layout } from "./components/Layout";
 import { ButtonLink, EmptyState } from "./components/ui";
+import { AgentPage } from "./pages/AgentPage";
+import { AgentsPage } from "./pages/AgentsPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
+import { ListingPage } from "./pages/ListingPage";
+import { ListingsPage } from "./pages/ListingsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
+import { OnboardAgentPage } from "./pages/OnboardAgentPage";
+import { OpenTransactionPage } from "./pages/OpenTransactionPage";
+import { RegisterPropertyPage } from "./pages/RegisterPropertyPage";
 import { SystemPage } from "./pages/SystemPage";
 import { TransactionPage } from "./pages/TransactionPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
@@ -88,6 +95,62 @@ export function AppRoutes() {
           }
         />
         <Route path="/transactions/:id" element={<TransactionPage />} />
+        <Route
+          path="/agents"
+          element={
+            <RequirePermission permission="agent:read" message="Your role can't see agents.">
+              <AgentsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/agents/new"
+          element={
+            <RequirePermission permission="agent:onboard" message="Your role can't onboard agents.">
+              <OnboardAgentPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/agents/:id"
+          element={
+            <RequirePermission permission="agent:read" message="Your role can't see agents.">
+              <AgentPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/listings"
+          element={
+            <RequirePermission permission="listing:read" message="Your role can't see listings.">
+              <ListingsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/listings/new"
+          element={
+            <RequirePermission permission="listing:write" message="Your role can't register properties.">
+              <RegisterPropertyPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/listings/:id"
+          element={
+            <RequirePermission permission="listing:read" message="Your role can't see listings.">
+              <ListingPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/offers/:id/open"
+          element={
+            <RequirePermission permission="transaction:create" message="Your role can't open new transactions.">
+              <OpenTransactionPage />
+            </RequirePermission>
+          }
+        />
         <Route
           path="/audit"
           element={

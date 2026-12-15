@@ -38,8 +38,13 @@ func (s Scope) Allows(d domain.Transaction) bool {
 // Store is the persistence port of the Transaction Service.
 type Store interface {
 	// CreateTransaction inserts d and, only when it creates the row, event in the same database transaction.
-	// When requestID was already used, it returns the transaction created then and existed=true, and records nothing.
+	// When requestID was already used, or d.OfferID already has a transaction, it returns that transaction
+	// and existed=true, and records nothing.
 	CreateTransaction(ctx context.Context, d domain.Transaction, requestID string, event audit.Event) (created domain.Transaction, existed bool, err error)
+	// TransactionForOffer returns the transaction opened from the offer, in any scope, or ErrNotFound.
+	TransactionForOffer(ctx context.Context, offerID string) (domain.Transaction, error)
+	// TransactionsForOffers maps each of the offers that has a transaction to its id. The ids must be valid UUIDs.
+	TransactionsForOffers(ctx context.Context, offerIDs []string) (map[string]string, error)
 	GetTransaction(ctx context.Context, scope Scope, id string) (domain.Transaction, error)
 	// ListTransactions returns one page (1-based) ordered newest first, plus the total match count.
 	ListTransactions(ctx context.Context, scope Scope, f Filter, page, size int) ([]domain.Transaction, int, error)

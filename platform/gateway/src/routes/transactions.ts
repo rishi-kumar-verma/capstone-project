@@ -5,7 +5,8 @@ import { audited, type Audit } from "../audit.js";
 import type { User } from "../auth/users.js";
 import type { ServiceClients } from "../clients.js";
 import { ApiError, parseOr400 } from "../errors.js";
-import { toStatsDto, toThriftCreate, toThriftFilter, toThriftPage, toTransactionDto } from "../mappers/transaction.js";
+import { toThriftPage } from "../mappers/common.js";
+import { toStatsDto, toThriftCreate, toThriftFilter, toTransactionDto } from "../mappers/transaction.js";
 import { requirePermission, transactionResource } from "../middleware/auth.js";
 import { requestContext } from "../request-context.js";
 

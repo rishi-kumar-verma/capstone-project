@@ -29,7 +29,12 @@ describe("permission matrix", () => {
   });
 
   test("permissionsFor lists exactly the granted permissions with their scopes", () => {
-    expect(permissionsFor("agent")).toEqual({ "transaction:read": "own", "transaction:create": "own" });
+    expect(permissionsFor("agent")).toEqual({
+      "transaction:read": "own",
+      "transaction:create": "own",
+      "listing:read": "own",
+      "listing:write": "own",
+    });
     expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all", "audit:read": "all" });
   });
 
@@ -53,5 +58,26 @@ describe("permission matrix", () => {
     expect(isRole("managing_broker")).toBe(true);
     expect(isRole("superuser")).toBe(false);
     expect(isRole(undefined)).toBe(false);
+  });
+
+  test("office managers onboard agents and managing brokers verify licenses, never the same role", () => {
+    const onboard = ROLES.filter((role) => scopeFor(role, "agent:onboard"));
+    const verify = ROLES.filter((role) => scopeFor(role, "license:verify"));
+    expect(onboard).toEqual(["office_manager"]);
+    expect(verify).toEqual(["managing_broker"]);
+  });
+
+  test("admins read agents and listings but change nothing", () => {
+    expect(scopeFor("admin", "agent:read")).toBe("all");
+    expect(scopeFor("admin", "listing:read")).toBe("all");
+    for (const permission of ["agent:onboard", "license:verify", "listing:write"] as const) {
+      expect(scopeFor("admin", permission)).toBeUndefined();
+    }
+  });
+
+  test("agents read and write only their own listings", () => {
+    expect(scopeFor("agent", "listing:read")).toBe("own");
+    expect(scopeFor("agent", "listing:write")).toBe("own");
+    expect(scopeFor("agent", "agent:read")).toBeUndefined();
   });
 });

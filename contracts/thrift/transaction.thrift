@@ -82,6 +82,8 @@ struct Transaction {
   9: list<Milestone> milestones
   10: TransactionSummary summary
   11: string createdAt
+  /** The accepted offer in property-go this transaction was opened from; absent for the blank form's. */
+  12: optional string offerId
 }
 
 struct CreateTransactionRequest {
@@ -90,6 +92,17 @@ struct CreateTransactionRequest {
   3: common.ISODate acceptedDate
   4: common.ISODate closingDate
   5: list<Party> parties
+}
+
+struct CreateFromOfferRequest {
+  1: required string offerId
+  2: required common.ISODate closingDate
+}
+
+struct OpenedTransaction {
+  1: required Transaction transaction
+  /** False when the offer already had a transaction: this is that one. */
+  2: required bool created
 }
 
 struct TransactionFilter {
@@ -129,4 +142,17 @@ service TransactionService extends common.HealthService {
     throws (1: common.NotFound notFound, 2: common.Conflict conflict)
 
   TransactionStats getStats(1: common.RequestContext rc)
+
+  /**
+   * Opens the transaction for an accepted offer, reading it from property-go at that moment (ADR-010).
+   * One transaction per offer: a second call returns the first, with created = false.
+   */
+  OpenedTransaction createTransactionFromOffer(1: common.RequestContext rc, 2: CreateFromOfferRequest req)
+    throws (1: common.ValidationError invalid, 2: common.NotFound notFound, 3: common.Conflict conflict, 4: common.Unavailable unavailable)
+
+  /**
+   * offerId -> transactionId for the given offers that already have a transaction (at most 100 ids are read).
+   * Not scoped: it returns ids only, for offers the caller has already read from property-go under their own scope.
+   */
+  map<string, string> transactionsForOffers(1: common.RequestContext rc, 2: list<string> offerIds)
 }

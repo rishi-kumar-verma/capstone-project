@@ -13,13 +13,118 @@ import common_ttypes = require('./common_types.js');
 
 
 import ttypes = require('./property_types');
+import PropertyType = ttypes.PropertyType
+import ListingStatus = ttypes.ListingStatus
+import OfferStatus = ttypes.OfferStatus
+import Property = ttypes.Property
+import Party = ttypes.Party
+import ListingAgent = ttypes.ListingAgent
+import Offer = ttypes.Offer
+import Listing = ttypes.Listing
+import RegisterPropertyRequest = ttypes.RegisterPropertyRequest
+import RecordOfferRequest = ttypes.RecordOfferRequest
+import ListingFilter = ttypes.ListingFilter
+import ListingPage = ttypes.ListingPage
+import OfferWithListing = ttypes.OfferWithListing
+import OfferPage = ttypes.OfferPage
 import HealthService = require('./HealthService.js');
 
+/**
+ * With "own" scope (agents), only listings whose agent has the caller's email exist; others answer NotFound.
+ * Registering and publishing read the agent from backoffice-go and answer Unavailable when it does not answer.
+ */
 declare class Client extends HealthService.Client {
     constructor(output: thrift.TTransport, pClass: { new(trans: thrift.TTransport): thrift.TProtocol });
+
+    /**
+     * Saves a Draft listing. An unknown listing agent is a field error on agentEmail.
+     */
+    registerProperty(rc: common_ttypes.RequestContext, req: RegisterPropertyRequest): Promise<Listing>;
+
+    /**
+     * Saves a Draft listing. An unknown listing agent is a field error on agentEmail.
+     */
+    registerProperty(rc: common_ttypes.RequestContext, req: RegisterPropertyRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Unavailable, response: Listing)=>void): void;
+
+    /**
+     * Newest first.
+     */
+    listListings(rc: common_ttypes.RequestContext, filter: ListingFilter, page: common_ttypes.PageRequest): Promise<ListingPage>;
+
+    /**
+     * Newest first.
+     */
+    listListings(rc: common_ttypes.RequestContext, filter: ListingFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: ListingPage)=>void): void;
+
+    getListing(rc: common_ttypes.RequestContext, listingId: string): Promise<Listing>;
+
+    getListing(rc: common_ttypes.RequestContext, listingId: string, callback: (error: common_ttypes.NotFound, response: Listing)=>void): void;
+
+    /**
+     * Draft -> Active, when backoffice-go says the listing agent may list.
+     */
+    publishListing(rc: common_ttypes.RequestContext, listingId: string): Promise<Listing>;
+
+    /**
+     * Draft -> Active, when backoffice-go says the listing agent may list.
+     */
+    publishListing(rc: common_ttypes.RequestContext, listingId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: Listing)=>void): void;
+
+    /**
+     * On an Active listing only.
+     */
+    recordOffer(rc: common_ttypes.RequestContext, req: RecordOfferRequest): Promise<Listing>;
+
+    /**
+     * On an Active listing only.
+     */
+    recordOffer(rc: common_ttypes.RequestContext, req: RecordOfferRequest, callback: (error: common_ttypes.NotFound | common_ttypes.ValidationError | common_ttypes.Conflict, response: Listing)=>void): void;
+
+    /**
+     * The listing goes under contract; its other received offers are rejected ("Another offer was accepted").
+     */
+    acceptOffer(rc: common_ttypes.RequestContext, offerId: string): Promise<Listing>;
+
+    /**
+     * The listing goes under contract; its other received offers are rejected ("Another offer was accepted").
+     */
+    acceptOffer(rc: common_ttypes.RequestContext, offerId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Listing)=>void): void;
+
+    /**
+     * With a reason of 1-500 characters.
+     */
+    rejectOffer(rc: common_ttypes.RequestContext, offerId: string, reason: string): Promise<Listing>;
+
+    /**
+     * With a reason of 1-500 characters.
+     */
+    rejectOffer(rc: common_ttypes.RequestContext, offerId: string, reason: string, callback: (error: common_ttypes.NotFound | common_ttypes.ValidationError | common_ttypes.Conflict, response: Listing)=>void): void;
+
+    /**
+     * Accepted offers, most recently accepted first.
+     */
+    listAcceptedOffers(rc: common_ttypes.RequestContext, page: common_ttypes.PageRequest): Promise<OfferPage>;
+
+    /**
+     * Accepted offers, most recently accepted first.
+     */
+    listAcceptedOffers(rc: common_ttypes.RequestContext, page: common_ttypes.PageRequest, callback: (error: void, response: OfferPage)=>void): void;
+
+    getOffer(rc: common_ttypes.RequestContext, offerId: string): Promise<OfferWithListing>;
+
+    getOffer(rc: common_ttypes.RequestContext, offerId: string, callback: (error: common_ttypes.NotFound, response: OfferWithListing)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
   constructor(handler: object);
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_registerProperty(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listListings(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getListing(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_publishListing(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_recordOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_acceptOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_rejectOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listAcceptedOffers(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

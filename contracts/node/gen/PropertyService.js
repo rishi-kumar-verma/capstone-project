@@ -18,6 +18,1627 @@ const HealthServiceProcessor = HealthService.Processor;
 const ttypes = require('./property_types');
 //HELPER FUNCTIONS AND STRUCTURES
 
+const PropertyService_registerProperty_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.req = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.req !== undefined && args.req !== null) {
+        this.req = new ttypes.RegisterPropertyRequest(args.req);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.req = new ttypes.RegisterPropertyRequest();
+            this.req[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_registerProperty_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.req !== null && this.req !== undefined) {
+        output.writeFieldBegin('req', Thrift.Type.STRUCT, 2);
+        this.req[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_registerProperty_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    this.notFound = null;
+    this.unavailable = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_registerProperty_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 2);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 3);
+        this.unavailable[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_listListings_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.filter = null;
+    this.page = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.filter !== undefined && args.filter !== null) {
+        this.filter = new ttypes.ListingFilter(args.filter);
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageRequest(args.page);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.filter = new ttypes.ListingFilter();
+            this.filter[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageRequest();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_listListings_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.filter !== null && this.filter !== undefined) {
+        output.writeFieldBegin('filter', Thrift.Type.STRUCT, 2);
+        this.filter[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 3);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_listListings_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.ListingPage(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.ListingPage();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_listListings_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_getListing_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.listingId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.listingId !== undefined && args.listingId !== null) {
+        this.listingId = args.listingId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.listingId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_getListing_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.listingId !== null && this.listingId !== undefined) {
+        output.writeFieldBegin('listingId', Thrift.Type.STRING, 2);
+        output.writeString(this.listingId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_getListing_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_getListing_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_publishListing_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.listingId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.listingId !== undefined && args.listingId !== null) {
+        this.listingId = args.listingId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.listingId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_publishListing_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.listingId !== null && this.listingId !== undefined) {
+        output.writeFieldBegin('listingId', Thrift.Type.STRING, 2);
+        output.writeString(this.listingId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_publishListing_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    this.unavailable = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_publishListing_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 3);
+        this.unavailable[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_recordOffer_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.req = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.req !== undefined && args.req !== null) {
+        this.req = new ttypes.RecordOfferRequest(args.req);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.req = new ttypes.RecordOfferRequest();
+            this.req[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_recordOffer_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.req !== null && this.req !== undefined) {
+        output.writeFieldBegin('req', Thrift.Type.STRUCT, 2);
+        this.req[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_recordOffer_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.invalid = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_recordOffer_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 2);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 3);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_acceptOffer_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.offerId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.offerId !== undefined && args.offerId !== null) {
+        this.offerId = args.offerId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.offerId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_acceptOffer_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.offerId !== null && this.offerId !== undefined) {
+        output.writeFieldBegin('offerId', Thrift.Type.STRING, 2);
+        output.writeString(this.offerId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_acceptOffer_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_acceptOffer_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_rejectOffer_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.offerId = null;
+    this.reason = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.offerId !== undefined && args.offerId !== null) {
+        this.offerId = args.offerId;
+      }
+      if (args.reason !== undefined && args.reason !== null) {
+        this.reason = args.reason;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.offerId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.reason = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_rejectOffer_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.offerId !== null && this.offerId !== undefined) {
+        output.writeFieldBegin('offerId', Thrift.Type.STRING, 2);
+        output.writeString(this.offerId);
+        output.writeFieldEnd();
+      }
+      if (this.reason !== null && this.reason !== undefined) {
+        output.writeFieldBegin('reason', Thrift.Type.STRING, 3);
+        output.writeString(this.reason);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_rejectOffer_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.invalid = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Listing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Listing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_rejectOffer_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 2);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 3);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_listAcceptedOffers_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.page = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageRequest(args.page);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageRequest();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_listAcceptedOffers_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_listAcceptedOffers_result = class {
+  constructor(args) {
+    this.success = null;
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.OfferPage(args.success);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.OfferPage();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_listAcceptedOffers_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_getOffer_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.offerId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.offerId !== undefined && args.offerId !== null) {
+        this.offerId = args.offerId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.offerId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_getOffer_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.offerId !== null && this.offerId !== undefined) {
+        output.writeFieldBegin('offerId', Thrift.Type.STRING, 2);
+        output.writeString(this.offerId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const PropertyService_getOffer_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.OfferWithListing(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.OfferWithListing();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('PropertyService_getOffer_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const PropertyServiceClient = class PropertyServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
@@ -28,6 +1649,527 @@ const PropertyServiceClient = class PropertyServiceClient extends HealthServiceC
   }
   seqid () { return this._seqid; }
   new_seqid () { return this._seqid += 1; }
+
+  registerProperty (rc, req) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_registerProperty(rc, req);
+    });
+  }
+
+  send_registerProperty (rc, req) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      req: req
+    };
+    const args = new PropertyService_registerProperty_args(params);
+    try {
+      output.writeMessageBegin('registerProperty', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_registerProperty (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_registerProperty_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('registerProperty failed: unknown result');
+  }
+
+  listListings (rc, filter, page) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_listListings(rc, filter, page);
+    });
+  }
+
+  send_listListings (rc, filter, page) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      filter: filter,
+      page: page
+    };
+    const args = new PropertyService_listListings_args(params);
+    try {
+      output.writeMessageBegin('listListings', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_listListings (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_listListings_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('listListings failed: unknown result');
+  }
+
+  getListing (rc, listingId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_getListing(rc, listingId);
+    });
+  }
+
+  send_getListing (rc, listingId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      listingId: listingId
+    };
+    const args = new PropertyService_getListing_args(params);
+    try {
+      output.writeMessageBegin('getListing', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_getListing (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_getListing_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('getListing failed: unknown result');
+  }
+
+  publishListing (rc, listingId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_publishListing(rc, listingId);
+    });
+  }
+
+  send_publishListing (rc, listingId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      listingId: listingId
+    };
+    const args = new PropertyService_publishListing_args(params);
+    try {
+      output.writeMessageBegin('publishListing', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_publishListing (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_publishListing_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('publishListing failed: unknown result');
+  }
+
+  recordOffer (rc, req) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_recordOffer(rc, req);
+    });
+  }
+
+  send_recordOffer (rc, req) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      req: req
+    };
+    const args = new PropertyService_recordOffer_args(params);
+    try {
+      output.writeMessageBegin('recordOffer', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_recordOffer (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_recordOffer_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('recordOffer failed: unknown result');
+  }
+
+  acceptOffer (rc, offerId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_acceptOffer(rc, offerId);
+    });
+  }
+
+  send_acceptOffer (rc, offerId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      offerId: offerId
+    };
+    const args = new PropertyService_acceptOffer_args(params);
+    try {
+      output.writeMessageBegin('acceptOffer', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_acceptOffer (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_acceptOffer_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('acceptOffer failed: unknown result');
+  }
+
+  rejectOffer (rc, offerId, reason) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_rejectOffer(rc, offerId, reason);
+    });
+  }
+
+  send_rejectOffer (rc, offerId, reason) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      offerId: offerId,
+      reason: reason
+    };
+    const args = new PropertyService_rejectOffer_args(params);
+    try {
+      output.writeMessageBegin('rejectOffer', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_rejectOffer (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_rejectOffer_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('rejectOffer failed: unknown result');
+  }
+
+  listAcceptedOffers (rc, page) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_listAcceptedOffers(rc, page);
+    });
+  }
+
+  send_listAcceptedOffers (rc, page) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      page: page
+    };
+    const args = new PropertyService_listAcceptedOffers_args(params);
+    try {
+      output.writeMessageBegin('listAcceptedOffers', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_listAcceptedOffers (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_listAcceptedOffers_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('listAcceptedOffers failed: unknown result');
+  }
+
+  getOffer (rc, offerId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_getOffer(rc, offerId);
+    });
+  }
+
+  send_getOffer (rc, offerId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      offerId: offerId
+    };
+    const args = new PropertyService_getOffer_args(params);
+    try {
+      output.writeMessageBegin('getOffer', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_getOffer (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new PropertyService_getOffer_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('getOffer failed: unknown result');
+  }
 };
 exports.Client = PropertyServiceClient;
 const PropertyServiceProcessor = class PropertyServiceProcessor extends HealthServiceProcessor {
@@ -47,6 +2189,390 @@ const PropertyServiceProcessor = class PropertyServiceProcessor extends HealthSe
       x[Symbol.for("write")](output);
       output.writeMessageEnd();
       output.flush();
+    }
+  }
+  process_registerProperty (seqid, input, output) {
+    const args = new PropertyService_registerProperty_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.registerProperty.length === 2) {
+      new Promise((resolve) => resolve(this._handler.registerProperty.bind(this._handler)(
+        args.rc,
+        args.req
+      ))).then(result => {
+        const result_obj = new PropertyService_registerProperty_result({success: result});
+        output.writeMessageBegin("registerProperty", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Unavailable) {
+          result = new PropertyService_registerProperty_result(err);
+          output.writeMessageBegin("registerProperty", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("registerProperty", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.registerProperty(args.rc, args.req, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Unavailable) {
+          result_obj = new PropertyService_registerProperty_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("registerProperty", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("registerProperty", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_listListings (seqid, input, output) {
+    const args = new PropertyService_listListings_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.listListings.length === 3) {
+      new Promise((resolve) => resolve(this._handler.listListings.bind(this._handler)(
+        args.rc,
+        args.filter,
+        args.page
+      ))).then(result => {
+        const result_obj = new PropertyService_listListings_result({success: result});
+        output.writeMessageBegin("listListings", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError) {
+          result = new PropertyService_listListings_result(err);
+          output.writeMessageBegin("listListings", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listListings", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.listListings(args.rc, args.filter, args.page, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError) {
+          result_obj = new PropertyService_listListings_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listListings", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listListings", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_getListing (seqid, input, output) {
+    const args = new PropertyService_getListing_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.getListing.length === 2) {
+      new Promise((resolve) => resolve(this._handler.getListing.bind(this._handler)(
+        args.rc,
+        args.listingId
+      ))).then(result => {
+        const result_obj = new PropertyService_getListing_result({success: result});
+        output.writeMessageBegin("getListing", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound) {
+          result = new PropertyService_getListing_result(err);
+          output.writeMessageBegin("getListing", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getListing", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.getListing(args.rc, args.listingId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound) {
+          result_obj = new PropertyService_getListing_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("getListing", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getListing", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_publishListing (seqid, input, output) {
+    const args = new PropertyService_publishListing_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.publishListing.length === 2) {
+      new Promise((resolve) => resolve(this._handler.publishListing.bind(this._handler)(
+        args.rc,
+        args.listingId
+      ))).then(result => {
+        const result_obj = new PropertyService_publishListing_result({success: result});
+        output.writeMessageBegin("publishListing", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result = new PropertyService_publishListing_result(err);
+          output.writeMessageBegin("publishListing", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("publishListing", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.publishListing(args.rc, args.listingId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result_obj = new PropertyService_publishListing_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("publishListing", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("publishListing", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_recordOffer (seqid, input, output) {
+    const args = new PropertyService_recordOffer_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.recordOffer.length === 2) {
+      new Promise((resolve) => resolve(this._handler.recordOffer.bind(this._handler)(
+        args.rc,
+        args.req
+      ))).then(result => {
+        const result_obj = new PropertyService_recordOffer_result({success: result});
+        output.writeMessageBegin("recordOffer", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result = new PropertyService_recordOffer_result(err);
+          output.writeMessageBegin("recordOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("recordOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.recordOffer(args.rc, args.req, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result_obj = new PropertyService_recordOffer_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("recordOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("recordOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_acceptOffer (seqid, input, output) {
+    const args = new PropertyService_acceptOffer_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.acceptOffer.length === 2) {
+      new Promise((resolve) => resolve(this._handler.acceptOffer.bind(this._handler)(
+        args.rc,
+        args.offerId
+      ))).then(result => {
+        const result_obj = new PropertyService_acceptOffer_result({success: result});
+        output.writeMessageBegin("acceptOffer", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result = new PropertyService_acceptOffer_result(err);
+          output.writeMessageBegin("acceptOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("acceptOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.acceptOffer(args.rc, args.offerId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result_obj = new PropertyService_acceptOffer_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("acceptOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("acceptOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_rejectOffer (seqid, input, output) {
+    const args = new PropertyService_rejectOffer_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.rejectOffer.length === 3) {
+      new Promise((resolve) => resolve(this._handler.rejectOffer.bind(this._handler)(
+        args.rc,
+        args.offerId,
+        args.reason
+      ))).then(result => {
+        const result_obj = new PropertyService_rejectOffer_result({success: result});
+        output.writeMessageBegin("rejectOffer", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result = new PropertyService_rejectOffer_result(err);
+          output.writeMessageBegin("rejectOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("rejectOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.rejectOffer(args.rc, args.offerId, args.reason, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result_obj = new PropertyService_rejectOffer_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("rejectOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("rejectOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_listAcceptedOffers (seqid, input, output) {
+    const args = new PropertyService_listAcceptedOffers_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.listAcceptedOffers.length === 2) {
+      new Promise((resolve) => resolve(this._handler.listAcceptedOffers.bind(this._handler)(
+        args.rc,
+        args.page
+      ))).then(result => {
+        const result_obj = new PropertyService_listAcceptedOffers_result({success: result});
+        output.writeMessageBegin("listAcceptedOffers", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+        output.writeMessageBegin("listAcceptedOffers", Thrift.MessageType.EXCEPTION, seqid);
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.listAcceptedOffers(args.rc, args.page, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined')) {
+          result_obj = new PropertyService_listAcceptedOffers_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listAcceptedOffers", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listAcceptedOffers", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_getOffer (seqid, input, output) {
+    const args = new PropertyService_getOffer_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.getOffer.length === 2) {
+      new Promise((resolve) => resolve(this._handler.getOffer.bind(this._handler)(
+        args.rc,
+        args.offerId
+      ))).then(result => {
+        const result_obj = new PropertyService_getOffer_result({success: result});
+        output.writeMessageBegin("getOffer", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound) {
+          result = new PropertyService_getOffer_result(err);
+          output.writeMessageBegin("getOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.getOffer(args.rc, args.offerId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound) {
+          result_obj = new PropertyService_getOffer_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("getOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
     }
   }
 };

@@ -10,9 +10,11 @@ import (
 	"time"
 
 	"brokerflow/backoffice-go/internal/handler"
+	"brokerflow/backoffice-go/internal/store"
 	"brokerflow/backoffice-go/migrations"
 	"brokerflow/contracts/gen/backoffice"
 	"brokerflow/platform/observability"
+	"brokerflow/platform/observability/audit"
 )
 
 const serviceName = "backoffice-go"
@@ -49,6 +51,15 @@ func run(port int, version string, log *slog.Logger) error {
 	}
 	defer pool.Close()
 
+	// Audit events wait in the outbox until compliance-node has them (ADR-009), so this service
+	// stays ready while compliance-node is down.
+	caller := observability.NewThriftCaller(observability.EnvString("COMPLIANCE_NODE_URL", "http://compliance-node:9102/thrift"), 5*time.Second)
+	relay, err := audit.NewRelay(audit.PostgresOutbox{Pool: pool}, audit.ThriftSender{Caller: caller, Source: serviceName}, log, nil)
+	if err != nil {
+		return err
+	}
+	go relay.Run(ctx)
+
 	opts := &observability.Options{
 		Name:    serviceName,
 		Version: version,
@@ -56,6 +67,6 @@ func run(port int, version string, log *slog.Logger) error {
 		Logger:  log,
 		Ready:   func(ctx context.Context) error { return pool.Ping(ctx) },
 	}
-	opts.Processor = backoffice.NewBackofficeServiceProcessor(handler.New(opts))
+	opts.Processor = backoffice.NewBackofficeServiceProcessor(handler.New(store.NewPostgres(pool), opts, time.Now, log))
 	return observability.Run(ctx, *opts)
 }

@@ -16,5 +16,1518 @@ import brokerflow_contracts.common.ttypes
 
 from thrift.transport import TTransport
 all_structs = []
+
+
+class PropertyType(object):
+    SINGLE_FAMILY = 1
+    CONDO = 2
+    TOWNHOUSE = 3
+    MULTI_FAMILY = 4
+    LAND = 5
+
+    _VALUES_TO_NAMES = {
+        1: "SINGLE_FAMILY",
+        2: "CONDO",
+        3: "TOWNHOUSE",
+        4: "MULTI_FAMILY",
+        5: "LAND",
+    }
+
+    _NAMES_TO_VALUES = {
+        "SINGLE_FAMILY": 1,
+        "CONDO": 2,
+        "TOWNHOUSE": 3,
+        "MULTI_FAMILY": 4,
+        "LAND": 5,
+    }
+
+
+class ListingStatus(object):
+    DRAFT = 1
+    ACTIVE = 2
+    UNDER_CONTRACT = 3
+
+    _VALUES_TO_NAMES = {
+        1: "DRAFT",
+        2: "ACTIVE",
+        3: "UNDER_CONTRACT",
+    }
+
+    _NAMES_TO_VALUES = {
+        "DRAFT": 1,
+        "ACTIVE": 2,
+        "UNDER_CONTRACT": 3,
+    }
+
+
+class OfferStatus(object):
+    RECEIVED = 1
+    ACCEPTED = 2
+    REJECTED = 3
+
+    _VALUES_TO_NAMES = {
+        1: "RECEIVED",
+        2: "ACCEPTED",
+        3: "REJECTED",
+    }
+
+    _NAMES_TO_VALUES = {
+        "RECEIVED": 1,
+        "ACCEPTED": 2,
+        "REJECTED": 3,
+    }
+
+
+class Property(object):
+    """
+    Attributes:
+     - id
+     - address
+     - city
+     - state
+     - postalCode
+     - type
+     - bedrooms
+     - bathrooms
+     - squareFeet
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, address = None, city = None, state = None, postalCode = None, type = None, bedrooms = None, bathrooms = None, squareFeet = None,):
+        self.id = id
+        self.address = address
+        self.city = city
+        self.state = state
+        self.postalCode = postalCode
+        self.type = type
+        self.bedrooms = bedrooms
+        self.bathrooms = bathrooms
+        self.squareFeet = squareFeet
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.address = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.city = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.state = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.postalCode = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.I32:
+                        self.type = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.I32:
+                        self.bedrooms = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.DOUBLE:
+                        self.bathrooms = iprot.readDouble()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.I32:
+                        self.squareFeet = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Property')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.address is not None:
+                oprot.writeFieldBegin('address', TType.STRING, 2)
+                oprot.writeString(self.address.encode('utf-8') if sys.version_info[0] == 2 else self.address)
+                oprot.writeFieldEnd()
+            if self.city is not None:
+                oprot.writeFieldBegin('city', TType.STRING, 3)
+                oprot.writeString(self.city.encode('utf-8') if sys.version_info[0] == 2 else self.city)
+                oprot.writeFieldEnd()
+            if self.state is not None:
+                oprot.writeFieldBegin('state', TType.STRING, 4)
+                oprot.writeString(self.state.encode('utf-8') if sys.version_info[0] == 2 else self.state)
+                oprot.writeFieldEnd()
+            if self.postalCode is not None:
+                oprot.writeFieldBegin('postalCode', TType.STRING, 5)
+                oprot.writeString(self.postalCode.encode('utf-8') if sys.version_info[0] == 2 else self.postalCode)
+                oprot.writeFieldEnd()
+            if self.type is not None:
+                oprot.writeFieldBegin('type', TType.I32, 6)
+                oprot.writeI32(self.type)
+                oprot.writeFieldEnd()
+            if self.bedrooms is not None:
+                oprot.writeFieldBegin('bedrooms', TType.I32, 7)
+                oprot.writeI32(self.bedrooms)
+                oprot.writeFieldEnd()
+            if self.bathrooms is not None:
+                oprot.writeFieldBegin('bathrooms', TType.DOUBLE, 8)
+                oprot.writeDouble(self.bathrooms)
+                oprot.writeFieldEnd()
+            if self.squareFeet is not None:
+                oprot.writeFieldBegin('squareFeet', TType.I32, 9)
+                oprot.writeI32(self.squareFeet)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.address is None:
+            raise TProtocolException(message='Required field address is unset!')
+        if self.city is None:
+            raise TProtocolException(message='Required field city is unset!')
+        if self.state is None:
+            raise TProtocolException(message='Required field state is unset!')
+        if self.postalCode is None:
+            raise TProtocolException(message='Required field postalCode is unset!')
+        if self.type is None:
+            raise TProtocolException(message='Required field type is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Party(object):
+    """
+    A buyer or a seller.
+
+    Attributes:
+     - name
+     - email
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, name = None, email = None,):
+        self.name = name
+        self.email = email
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.name = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.email = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Party')
+            if self.name is not None:
+                oprot.writeFieldBegin('name', TType.STRING, 1)
+                oprot.writeString(self.name.encode('utf-8') if sys.version_info[0] == 2 else self.name)
+                oprot.writeFieldEnd()
+            if self.email is not None:
+                oprot.writeFieldBegin('email', TType.STRING, 2)
+                oprot.writeString(self.email.encode('utf-8') if sys.version_info[0] == 2 else self.email)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.name is None:
+            raise TProtocolException(message='Required field name is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ListingAgent(object):
+    """
+    The agent's record in backoffice-go, copied when the property is registered.
+
+    Attributes:
+     - agentId
+     - name
+     - email
+     - office
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, agentId = None, name = None, email = None, office = None,):
+        self.agentId = agentId
+        self.name = name
+        self.email = email
+        self.office = office
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.agentId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.name = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.email = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.office = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ListingAgent')
+            if self.agentId is not None:
+                oprot.writeFieldBegin('agentId', TType.STRING, 1)
+                oprot.writeString(self.agentId.encode('utf-8') if sys.version_info[0] == 2 else self.agentId)
+                oprot.writeFieldEnd()
+            if self.name is not None:
+                oprot.writeFieldBegin('name', TType.STRING, 2)
+                oprot.writeString(self.name.encode('utf-8') if sys.version_info[0] == 2 else self.name)
+                oprot.writeFieldEnd()
+            if self.email is not None:
+                oprot.writeFieldBegin('email', TType.STRING, 3)
+                oprot.writeString(self.email.encode('utf-8') if sys.version_info[0] == 2 else self.email)
+                oprot.writeFieldEnd()
+            if self.office is not None:
+                oprot.writeFieldBegin('office', TType.STRING, 4)
+                oprot.writeString(self.office.encode('utf-8') if sys.version_info[0] == 2 else self.office)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.agentId is None:
+            raise TProtocolException(message='Required field agentId is unset!')
+        if self.name is None:
+            raise TProtocolException(message='Required field name is unset!')
+        if self.email is None:
+            raise TProtocolException(message='Required field email is unset!')
+        if self.office is None:
+            raise TProtocolException(message='Required field office is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Offer(object):
+    """
+    Attributes:
+     - id
+     - listingId
+     - buyer
+     - amount
+     - status
+     - receivedAt
+     - decidedAt
+     - decisionReason
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, listingId = None, buyer = None, amount = None, status = None, receivedAt = None, decidedAt = None, decisionReason = None,):
+        self.id = id
+        self.listingId = listingId
+        self.buyer = buyer
+        self.amount = amount
+        self.status = status
+        self.receivedAt = receivedAt
+        self.decidedAt = decidedAt
+        self.decisionReason = decisionReason
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.listingId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.buyer = Party()
+                        self.buyer.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRUCT:
+                        self.amount = brokerflow_contracts.common.ttypes.Money()
+                        self.amount.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.receivedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.decidedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.decisionReason = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Offer')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.listingId is not None:
+                oprot.writeFieldBegin('listingId', TType.STRING, 2)
+                oprot.writeString(self.listingId.encode('utf-8') if sys.version_info[0] == 2 else self.listingId)
+                oprot.writeFieldEnd()
+            if self.buyer is not None:
+                oprot.writeFieldBegin('buyer', TType.STRUCT, 3)
+                self.buyer.write(oprot)
+                oprot.writeFieldEnd()
+            if self.amount is not None:
+                oprot.writeFieldBegin('amount', TType.STRUCT, 4)
+                self.amount.write(oprot)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 5)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.receivedAt is not None:
+                oprot.writeFieldBegin('receivedAt', TType.STRING, 6)
+                oprot.writeString(self.receivedAt.encode('utf-8') if sys.version_info[0] == 2 else self.receivedAt)
+                oprot.writeFieldEnd()
+            if self.decidedAt is not None:
+                oprot.writeFieldBegin('decidedAt', TType.STRING, 7)
+                oprot.writeString(self.decidedAt.encode('utf-8') if sys.version_info[0] == 2 else self.decidedAt)
+                oprot.writeFieldEnd()
+            if self.decisionReason is not None:
+                oprot.writeFieldBegin('decisionReason', TType.STRING, 8)
+                oprot.writeString(self.decisionReason.encode('utf-8') if sys.version_info[0] == 2 else self.decisionReason)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.listingId is None:
+            raise TProtocolException(message='Required field listingId is unset!')
+        if self.buyer is None:
+            raise TProtocolException(message='Required field buyer is unset!')
+        if self.amount is None:
+            raise TProtocolException(message='Required field amount is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.receivedAt is None:
+            raise TProtocolException(message='Required field receivedAt is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Listing(object):
+    """
+    Attributes:
+     - id
+     - property
+     - agent
+     - seller
+     - listPrice
+     - status
+     - offerCount
+     - createdAt
+     - publishedAt
+     - offers: Newest first. Filled by getListing and the operations that change a listing; empty in lists.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, property = None, agent = None, seller = None, listPrice = None, status = None, offerCount = None, createdAt = None, publishedAt = None, offers = None,):
+        self.id = id
+        self.property = property
+        self.agent = agent
+        self.seller = seller
+        self.listPrice = listPrice
+        self.status = status
+        self.offerCount = offerCount
+        self.createdAt = createdAt
+        self.publishedAt = publishedAt
+        self.offers = offers
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.property = Property()
+                        self.property.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.agent = ListingAgent()
+                        self.agent.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRUCT:
+                        self.seller = Party()
+                        self.seller.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRUCT:
+                        self.listPrice = brokerflow_contracts.common.ttypes.Money()
+                        self.listPrice.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.I32:
+                        self.offerCount = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.createdAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.STRING:
+                        self.publishedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.LIST:
+                        self.offers = []
+                        (_etype3, _size0) = iprot.readListBegin()
+                        for _i4 in range(_size0):
+                            _elem5 = Offer()
+                            _elem5.read(iprot)
+                            self.offers.append(_elem5)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Listing')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.property is not None:
+                oprot.writeFieldBegin('property', TType.STRUCT, 2)
+                self.property.write(oprot)
+                oprot.writeFieldEnd()
+            if self.agent is not None:
+                oprot.writeFieldBegin('agent', TType.STRUCT, 3)
+                self.agent.write(oprot)
+                oprot.writeFieldEnd()
+            if self.seller is not None:
+                oprot.writeFieldBegin('seller', TType.STRUCT, 4)
+                self.seller.write(oprot)
+                oprot.writeFieldEnd()
+            if self.listPrice is not None:
+                oprot.writeFieldBegin('listPrice', TType.STRUCT, 5)
+                self.listPrice.write(oprot)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 6)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.offerCount is not None:
+                oprot.writeFieldBegin('offerCount', TType.I32, 7)
+                oprot.writeI32(self.offerCount)
+                oprot.writeFieldEnd()
+            if self.createdAt is not None:
+                oprot.writeFieldBegin('createdAt', TType.STRING, 8)
+                oprot.writeString(self.createdAt.encode('utf-8') if sys.version_info[0] == 2 else self.createdAt)
+                oprot.writeFieldEnd()
+            if self.publishedAt is not None:
+                oprot.writeFieldBegin('publishedAt', TType.STRING, 9)
+                oprot.writeString(self.publishedAt.encode('utf-8') if sys.version_info[0] == 2 else self.publishedAt)
+                oprot.writeFieldEnd()
+            if self.offers is not None:
+                oprot.writeFieldBegin('offers', TType.LIST, 10)
+                oprot.writeListBegin(TType.STRUCT, len(self.offers))
+                for iter6 in self.offers:
+                    iter6.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.property is None:
+            raise TProtocolException(message='Required field property is unset!')
+        if self.agent is None:
+            raise TProtocolException(message='Required field agent is unset!')
+        if self.seller is None:
+            raise TProtocolException(message='Required field seller is unset!')
+        if self.listPrice is None:
+            raise TProtocolException(message='Required field listPrice is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.offerCount is None:
+            raise TProtocolException(message='Required field offerCount is unset!')
+        if self.createdAt is None:
+            raise TProtocolException(message='Required field createdAt is unset!')
+        if self.offers is None:
+            raise TProtocolException(message='Required field offers is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class RegisterPropertyRequest(object):
+    """
+    Attributes:
+     - address
+     - city
+     - state
+     - postalCode
+     - type
+     - bedrooms
+     - bathrooms
+     - squareFeet
+     - seller
+     - listPrice
+     - agentEmail: The listing agent's email. With "own" scope it must be the caller's.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, address = None, city = None, state = None, postalCode = None, type = None, bedrooms = None, bathrooms = None, squareFeet = None, seller = None, listPrice = None, agentEmail = None,):
+        self.address = address
+        self.city = city
+        self.state = state
+        self.postalCode = postalCode
+        self.type = type
+        self.bedrooms = bedrooms
+        self.bathrooms = bathrooms
+        self.squareFeet = squareFeet
+        self.seller = seller
+        self.listPrice = listPrice
+        self.agentEmail = agentEmail
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.address = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.city = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.state = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.postalCode = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.type = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.I32:
+                        self.bedrooms = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.DOUBLE:
+                        self.bathrooms = iprot.readDouble()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.I32:
+                        self.squareFeet = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.STRUCT:
+                        self.seller = Party()
+                        self.seller.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.STRUCT:
+                        self.listPrice = brokerflow_contracts.common.ttypes.Money()
+                        self.listPrice.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRING:
+                        self.agentEmail = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('RegisterPropertyRequest')
+            if self.address is not None:
+                oprot.writeFieldBegin('address', TType.STRING, 1)
+                oprot.writeString(self.address.encode('utf-8') if sys.version_info[0] == 2 else self.address)
+                oprot.writeFieldEnd()
+            if self.city is not None:
+                oprot.writeFieldBegin('city', TType.STRING, 2)
+                oprot.writeString(self.city.encode('utf-8') if sys.version_info[0] == 2 else self.city)
+                oprot.writeFieldEnd()
+            if self.state is not None:
+                oprot.writeFieldBegin('state', TType.STRING, 3)
+                oprot.writeString(self.state.encode('utf-8') if sys.version_info[0] == 2 else self.state)
+                oprot.writeFieldEnd()
+            if self.postalCode is not None:
+                oprot.writeFieldBegin('postalCode', TType.STRING, 4)
+                oprot.writeString(self.postalCode.encode('utf-8') if sys.version_info[0] == 2 else self.postalCode)
+                oprot.writeFieldEnd()
+            if self.type is not None:
+                oprot.writeFieldBegin('type', TType.I32, 5)
+                oprot.writeI32(self.type)
+                oprot.writeFieldEnd()
+            if self.bedrooms is not None:
+                oprot.writeFieldBegin('bedrooms', TType.I32, 6)
+                oprot.writeI32(self.bedrooms)
+                oprot.writeFieldEnd()
+            if self.bathrooms is not None:
+                oprot.writeFieldBegin('bathrooms', TType.DOUBLE, 7)
+                oprot.writeDouble(self.bathrooms)
+                oprot.writeFieldEnd()
+            if self.squareFeet is not None:
+                oprot.writeFieldBegin('squareFeet', TType.I32, 8)
+                oprot.writeI32(self.squareFeet)
+                oprot.writeFieldEnd()
+            if self.seller is not None:
+                oprot.writeFieldBegin('seller', TType.STRUCT, 9)
+                self.seller.write(oprot)
+                oprot.writeFieldEnd()
+            if self.listPrice is not None:
+                oprot.writeFieldBegin('listPrice', TType.STRUCT, 10)
+                self.listPrice.write(oprot)
+                oprot.writeFieldEnd()
+            if self.agentEmail is not None:
+                oprot.writeFieldBegin('agentEmail', TType.STRING, 11)
+                oprot.writeString(self.agentEmail.encode('utf-8') if sys.version_info[0] == 2 else self.agentEmail)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.address is None:
+            raise TProtocolException(message='Required field address is unset!')
+        if self.city is None:
+            raise TProtocolException(message='Required field city is unset!')
+        if self.state is None:
+            raise TProtocolException(message='Required field state is unset!')
+        if self.postalCode is None:
+            raise TProtocolException(message='Required field postalCode is unset!')
+        if self.type is None:
+            raise TProtocolException(message='Required field type is unset!')
+        if self.seller is None:
+            raise TProtocolException(message='Required field seller is unset!')
+        if self.listPrice is None:
+            raise TProtocolException(message='Required field listPrice is unset!')
+        if self.agentEmail is None:
+            raise TProtocolException(message='Required field agentEmail is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class RecordOfferRequest(object):
+    """
+    Attributes:
+     - listingId
+     - buyer
+     - amount
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, listingId = None, buyer = None, amount = None,):
+        self.listingId = listingId
+        self.buyer = buyer
+        self.amount = amount
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.listingId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.buyer = Party()
+                        self.buyer.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.amount = brokerflow_contracts.common.ttypes.Money()
+                        self.amount.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('RecordOfferRequest')
+            if self.listingId is not None:
+                oprot.writeFieldBegin('listingId', TType.STRING, 1)
+                oprot.writeString(self.listingId.encode('utf-8') if sys.version_info[0] == 2 else self.listingId)
+                oprot.writeFieldEnd()
+            if self.buyer is not None:
+                oprot.writeFieldBegin('buyer', TType.STRUCT, 2)
+                self.buyer.write(oprot)
+                oprot.writeFieldEnd()
+            if self.amount is not None:
+                oprot.writeFieldBegin('amount', TType.STRUCT, 3)
+                self.amount.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.listingId is None:
+            raise TProtocolException(message='Required field listingId is unset!')
+        if self.buyer is None:
+            raise TProtocolException(message='Required field buyer is unset!')
+        if self.amount is None:
+            raise TProtocolException(message='Required field amount is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ListingFilter(object):
+    """
+    Attributes:
+     - status
+     - query
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, status = None, query = None,):
+        self.status = status
+        self.query = query
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.query = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ListingFilter')
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 1)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.query is not None:
+                oprot.writeFieldBegin('query', TType.STRING, 2)
+                oprot.writeString(self.query.encode('utf-8') if sys.version_info[0] == 2 else self.query)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ListingPage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype10, _size7) = iprot.readListBegin()
+                        for _i11 in range(_size7):
+                            _elem12 = Listing()
+                            _elem12.read(iprot)
+                            self.items.append(_elem12)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ListingPage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter13 in self.items:
+                    iter13.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class OfferWithListing(object):
+    """
+    An offer with its listing; the listing's offers list is empty.
+
+    Attributes:
+     - offer
+     - listing
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, offer = None, listing = None,):
+        self.offer = offer
+        self.listing = listing
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.offer = Offer()
+                        self.offer.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.listing = Listing()
+                        self.listing.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('OfferWithListing')
+            if self.offer is not None:
+                oprot.writeFieldBegin('offer', TType.STRUCT, 1)
+                self.offer.write(oprot)
+                oprot.writeFieldEnd()
+            if self.listing is not None:
+                oprot.writeFieldBegin('listing', TType.STRUCT, 2)
+                self.listing.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.offer is None:
+            raise TProtocolException(message='Required field offer is unset!')
+        if self.listing is None:
+            raise TProtocolException(message='Required field listing is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class OfferPage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype17, _size14) = iprot.readListBegin()
+                        for _i18 in range(_size14):
+                            _elem19 = OfferWithListing()
+                            _elem19.read(iprot)
+                            self.items.append(_elem19)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('OfferPage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter20 in self.items:
+                    iter20.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(Property)
+Property.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'address', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'city', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'state', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'postalCode', 'UTF8', None, ),  # 5
+    (6, TType.I32, 'type', None, None, ),  # 6
+    (7, TType.I32, 'bedrooms', None, None, ),  # 7
+    (8, TType.DOUBLE, 'bathrooms', None, None, ),  # 8
+    (9, TType.I32, 'squareFeet', None, None, ),  # 9
+)
+all_structs.append(Party)
+Party.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'name', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'email', 'UTF8', None, ),  # 2
+)
+all_structs.append(ListingAgent)
+ListingAgent.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'agentId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'name', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'email', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'office', 'UTF8', None, ),  # 4
+)
+all_structs.append(Offer)
+Offer.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'listingId', 'UTF8', None, ),  # 2
+    (3, TType.STRUCT, 'buyer', [Party, None], None, ),  # 3
+    (4, TType.STRUCT, 'amount', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 4
+    (5, TType.I32, 'status', None, None, ),  # 5
+    (6, TType.STRING, 'receivedAt', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'decidedAt', 'UTF8', None, ),  # 7
+    (8, TType.STRING, 'decisionReason', 'UTF8', None, ),  # 8
+)
+all_structs.append(Listing)
+Listing.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRUCT, 'property', [Property, None], None, ),  # 2
+    (3, TType.STRUCT, 'agent', [ListingAgent, None], None, ),  # 3
+    (4, TType.STRUCT, 'seller', [Party, None], None, ),  # 4
+    (5, TType.STRUCT, 'listPrice', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 5
+    (6, TType.I32, 'status', None, None, ),  # 6
+    (7, TType.I32, 'offerCount', None, None, ),  # 7
+    (8, TType.STRING, 'createdAt', 'UTF8', None, ),  # 8
+    (9, TType.STRING, 'publishedAt', 'UTF8', None, ),  # 9
+    (10, TType.LIST, 'offers', (TType.STRUCT, [Offer, None], False), None, ),  # 10
+)
+all_structs.append(RegisterPropertyRequest)
+RegisterPropertyRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'address', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'city', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'state', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'postalCode', 'UTF8', None, ),  # 4
+    (5, TType.I32, 'type', None, None, ),  # 5
+    (6, TType.I32, 'bedrooms', None, None, ),  # 6
+    (7, TType.DOUBLE, 'bathrooms', None, None, ),  # 7
+    (8, TType.I32, 'squareFeet', None, None, ),  # 8
+    (9, TType.STRUCT, 'seller', [Party, None], None, ),  # 9
+    (10, TType.STRUCT, 'listPrice', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 10
+    (11, TType.STRING, 'agentEmail', 'UTF8', None, ),  # 11
+)
+all_structs.append(RecordOfferRequest)
+RecordOfferRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'listingId', 'UTF8', None, ),  # 1
+    (2, TType.STRUCT, 'buyer', [Party, None], None, ),  # 2
+    (3, TType.STRUCT, 'amount', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 3
+)
+all_structs.append(ListingFilter)
+ListingFilter.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'status', None, None, ),  # 1
+    (2, TType.STRING, 'query', 'UTF8', None, ),  # 2
+)
+all_structs.append(ListingPage)
+ListingPage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [Listing, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
+all_structs.append(OfferWithListing)
+OfferWithListing.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'offer', [Offer, None], None, ),  # 1
+    (2, TType.STRUCT, 'listing', [Listing, None], None, ),  # 2
+)
+all_structs.append(OfferPage)
+OfferPage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [OfferWithListing, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
 fix_spec(all_structs)
 del all_structs

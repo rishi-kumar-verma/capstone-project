@@ -526,12 +526,13 @@ class Transaction(object):
      - milestones
      - summary
      - createdAt
+     - offerId: The accepted offer in property-go this transaction was opened from; absent for the blank form's.
 
     """
     thrift_spec = None
 
 
-    def __init__(self, id = None, propertyAddress = None, office = None, coordinatorId = None, acceptedDate = None, closingDate = None, status = None, parties = None, milestones = None, summary = None, createdAt = None,):
+    def __init__(self, id = None, propertyAddress = None, office = None, coordinatorId = None, acceptedDate = None, closingDate = None, status = None, parties = None, milestones = None, summary = None, createdAt = None, offerId = None,):
         self.id = id
         self.propertyAddress = propertyAddress
         self.office = office
@@ -543,6 +544,7 @@ class Transaction(object):
         self.milestones = milestones
         self.summary = summary
         self.createdAt = createdAt
+        self.offerId = offerId
 
     def read(self, iprot):
         if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
@@ -623,6 +625,11 @@ class Transaction(object):
                         self.createdAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
                     else:
                         iprot.skip(ftype)
+                elif fid == 12:
+                    if ftype == TType.STRING:
+                        self.offerId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
                 else:
                     iprot.skip(ftype)
                 iprot.readFieldEnd()
@@ -687,6 +694,10 @@ class Transaction(object):
             if self.createdAt is not None:
                 oprot.writeFieldBegin('createdAt', TType.STRING, 11)
                 oprot.writeString(self.createdAt.encode('utf-8') if sys.version_info[0] == 2 else self.createdAt)
+                oprot.writeFieldEnd()
+            if self.offerId is not None:
+                oprot.writeFieldBegin('offerId', TType.STRING, 12)
+                oprot.writeString(self.offerId.encode('utf-8') if sys.version_info[0] == 2 else self.offerId)
                 oprot.writeFieldEnd()
             oprot.writeFieldStop()
             oprot.writeStructEnd()
@@ -814,6 +825,171 @@ class CreateTransactionRequest(object):
             oprot.decrement_recursion_depth()
 
     def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CreateFromOfferRequest(object):
+    """
+    Attributes:
+     - offerId
+     - closingDate
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, offerId = None, closingDate = None,):
+        self.offerId = offerId
+        self.closingDate = closingDate
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.offerId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.closingDate = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CreateFromOfferRequest')
+            if self.offerId is not None:
+                oprot.writeFieldBegin('offerId', TType.STRING, 1)
+                oprot.writeString(self.offerId.encode('utf-8') if sys.version_info[0] == 2 else self.offerId)
+                oprot.writeFieldEnd()
+            if self.closingDate is not None:
+                oprot.writeFieldBegin('closingDate', TType.STRING, 2)
+                oprot.writeString(self.closingDate.encode('utf-8') if sys.version_info[0] == 2 else self.closingDate)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.offerId is None:
+            raise TProtocolException(message='Required field offerId is unset!')
+        if self.closingDate is None:
+            raise TProtocolException(message='Required field closingDate is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class OpenedTransaction(object):
+    """
+    Attributes:
+     - transaction
+     - created: False when the offer already had a transaction: this is that one.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transaction = None, created = None,):
+        self.transaction = transaction
+        self.created = created
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.transaction = Transaction()
+                        self.transaction.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.BOOL:
+                        self.created = iprot.readBool()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('OpenedTransaction')
+            if self.transaction is not None:
+                oprot.writeFieldBegin('transaction', TType.STRUCT, 1)
+                self.transaction.write(oprot)
+                oprot.writeFieldEnd()
+            if self.created is not None:
+                oprot.writeFieldBegin('created', TType.BOOL, 2)
+                oprot.writeBool(self.created)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transaction is None:
+            raise TProtocolException(message='Required field transaction is unset!')
+        if self.created is None:
+            raise TProtocolException(message='Required field created is unset!')
         return
 
     def __repr__(self):
@@ -1226,6 +1402,7 @@ Transaction.thrift_spec = (
     (9, TType.LIST, 'milestones', (TType.STRUCT, [Milestone, None], False), None, ),  # 9
     (10, TType.STRUCT, 'summary', [TransactionSummary, None], None, ),  # 10
     (11, TType.STRING, 'createdAt', 'UTF8', None, ),  # 11
+    (12, TType.STRING, 'offerId', 'UTF8', None, ),  # 12
 )
 all_structs.append(CreateTransactionRequest)
 CreateTransactionRequest.thrift_spec = (
@@ -1235,6 +1412,18 @@ CreateTransactionRequest.thrift_spec = (
     (3, TType.STRING, 'acceptedDate', 'UTF8', None, ),  # 3
     (4, TType.STRING, 'closingDate', 'UTF8', None, ),  # 4
     (5, TType.LIST, 'parties', (TType.STRUCT, [Party, None], False), None, ),  # 5
+)
+all_structs.append(CreateFromOfferRequest)
+CreateFromOfferRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'offerId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'closingDate', 'UTF8', None, ),  # 2
+)
+all_structs.append(OpenedTransaction)
+OpenedTransaction.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'transaction', [Transaction, None], None, ),  # 1
+    (2, TType.BOOL, 'created', None, None, ),  # 2
 )
 all_structs.append(TransactionFilter)
 TransactionFilter.thrift_spec = (

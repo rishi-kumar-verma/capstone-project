@@ -22,6 +22,9 @@ const ROUTES: { method: "GET" | "POST"; path: string; permission: string; body?:
     body: () => ({}),
   },
   { method: "GET", path: "/system/health", permission: "system:health" },
+  { method: "GET", path: "/agents", permission: "agent:read" },
+  { method: "GET", path: "/listings", permission: "listing:read" },
+  { method: "GET", path: "/offers/ready-to-open", permission: "transaction:create" },
 ];
 
 // Generated from permissions.json, as the gateway's unit test is, but over HTTP against the real stack.

@@ -218,6 +218,27 @@
       ]
     },
     {
+      "name": "Unavailable",
+      "doc": "A service this call depends on did not answer in time, or failed (ADR-010).\nThrift reserves the word \"service\", so the field naming it is \"dependency\".\n",
+      "isException": true,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "message",
+          "typeId": "string",
+          "required": "req_out"
+        },
+        {
+          "key": 2,
+          "name": "dependency",
+          "typeId": "string",
+          "doc": "The service that did not answer, e.g. \"backoffice-go\".\n",
+          "required": "req_out"
+        }
+      ]
+    },
+    {
       "name": "HealthStatus",
       "isException": false,
       "isUnion": false,

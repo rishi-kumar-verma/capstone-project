@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { User } from "../api";
-import { admin, agent, coordinator, finance, flags, renderAt, signIn } from "../test-utils";
+import { admin, agent, coordinator, finance, flags, officeManager, renderAt, signIn } from "../test-utils";
 import { Layout } from "./Layout";
 
 function renderLayout(user: User, flagOverrides: Record<string, boolean> = {}) {
@@ -29,23 +29,27 @@ function navLinks(user: User, flagOverrides: Record<string, boolean> = {}) {
 
 describe("Layout navigation", () => {
   it("follows each role's permissions", () => {
-    expect(navLinks(coordinator)).toEqual(["Transactions", "Dashboard", "New transaction"]);
+    expect(navLinks(coordinator)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
   });
 
   it("finance reads only", () => {
     expect(navLinks(finance)).toEqual(["Transactions", "Dashboard"]);
   });
 
-  it("agents can open their own transactions", () => {
-    expect(navLinks(agent)).toEqual(["Transactions", "Dashboard", "New transaction"]);
+  it("agents can open their own transactions and list their own properties", () => {
+    expect(navLinks(agent)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
+  });
+
+  it("office managers see agents and listings", () => {
+    expect(navLinks(officeManager)).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "System"]);
   });
 
   it("admins see System while its flag is on", () => {
-    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Audit log", "System"]);
+    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "Audit log", "System"]);
   });
 
   it("hides System when its flag is off", () => {
-    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Audit log"]);
+    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "Audit log"]);
   });
 
   it("shows who is signed in, with a skip link to the main content", () => {

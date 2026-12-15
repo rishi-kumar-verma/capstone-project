@@ -302,6 +302,45 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) (Store, func() [
 			t.Fatalf("events = %+v", got)
 		}
 	})
+
+	t.Run("one transaction per offer", func(t *testing.T) {
+		s, events := newStore(t)
+		offerID, otherOffer := uuid.NewString(), uuid.NewString()
+		first := newTransaction("12 Harbour St, Austin, TX 78701", "Downtown", time.Now())
+		first.OfferID = offerID
+		if _, existed, err := s.CreateTransaction(ctx, first, "req-offer-1", createdEvent(first)); err != nil || existed {
+			t.Fatalf("first open: existed=%v err=%v", existed, err)
+		}
+		second := newTransaction("12 Harbour St, Austin, TX 78701", "Downtown", time.Now())
+		second.OfferID = offerID
+		got, existed, err := s.CreateTransaction(ctx, second, "req-offer-2", createdEvent(second))
+		if err != nil || !existed || got.ID != first.ID || got.OfferID != offerID {
+			t.Fatalf("second open = %s existed=%v err=%v", got.ID, existed, err)
+		}
+		if len(events()) != 1 {
+			t.Errorf("the second open recorded an event: %d events", len(events()))
+		}
+		if read, err := s.GetTransaction(ctx, All, first.ID); err != nil || read.OfferID != offerID {
+			t.Errorf("get = %+v, %v", read.OfferID, err)
+		}
+		if found, err := s.TransactionForOffer(ctx, offerID); err != nil || found.ID != first.ID {
+			t.Errorf("for offer = %s, %v", found.ID, err)
+		}
+		if _, err := s.TransactionForOffer(ctx, otherOffer); !errors.Is(err, ErrNotFound) {
+			t.Errorf("an offer without a transaction: %v", err)
+		}
+		blank := newTransaction("1 Main St", "Downtown", time.Now())
+		if created, _, err := s.CreateTransaction(ctx, blank, "req-blank", createdEvent(blank)); err != nil || created.OfferID != "" {
+			t.Errorf("blank-form transaction: offer %q, %v", created.OfferID, err)
+		}
+		found, err := s.TransactionsForOffers(ctx, []string{offerID, otherOffer})
+		if err != nil || len(found) != 1 || found[offerID] != first.ID {
+			t.Errorf("for offers = %v, %v", found, err)
+		}
+		if none, err := s.TransactionsForOffers(ctx, nil); err != nil || len(none) != 0 {
+			t.Errorf("no offers = %v, %v", none, err)
+		}
+	})
 }
 
 func TestMemoryStore(t *testing.T) {

@@ -57,6 +57,16 @@ exception Conflict {
   1: string message
 }
 
+/**
+ * A service this call depends on did not answer in time, or failed (ADR-010).
+ * Thrift reserves the word "service", so the field naming it is "dependency".
+ */
+exception Unavailable {
+  1: string message
+  /** The service that did not answer, e.g. "backoffice-go". */
+  2: string dependency
+}
+
 enum HealthState {
   OK = 1
   DEGRADED = 2

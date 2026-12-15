@@ -24,5 +24,28 @@
     "compliance": "all",
     "managing_broker": "all",
     "admin": "all"
+  },
+  "agent:read": {
+    "office_manager": "all",
+    "managing_broker": "all",
+    "admin": "all"
+  },
+  "agent:onboard": {
+    "office_manager": "all"
+  },
+  "license:verify": {
+    "managing_broker": "all"
+  },
+  "listing:read": {
+    "coordinator": "all",
+    "office_manager": "all",
+    "managing_broker": "all",
+    "agent": "own",
+    "admin": "all"
+  },
+  "listing:write": {
+    "office_manager": "all",
+    "managing_broker": "all",
+    "agent": "own"
   }
 }

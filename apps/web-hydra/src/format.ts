@@ -1,3 +1,5 @@
+import { DEMO_DIRECTORY } from "@brokerflow/api-contracts";
+
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** "2027-02-15" (or an RFC 3339 timestamp) -> "Feb 15, 2027". */
@@ -45,4 +47,34 @@ const DATE_TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 export function formatDateTime(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : DATE_TIME.format(date);
+}
+
+export const AGENT_STATUSES: Record<string, string> = { onboarding: "Onboarding", active: "Active" };
+export const LICENSE_STATUSES: Record<string, string> = { pending: "Pending", verified: "Verified", rejected: "Rejected" };
+export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract" };
+export const OFFER_STATUSES: Record<string, string> = { received: "Received", accepted: "Accepted", rejected: "Rejected" };
+export const PROPERTY_TYPES: Record<string, string> = {
+  single_family: "Single family",
+  condo: "Condo",
+  townhouse: "Townhouse",
+  multi_family: "Multi-family",
+  land: "Land",
+};
+
+const DOLLARS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+/** 512000 -> "$512,000". */
+export function formatDollars(amount: number): string {
+  return DOLLARS.format(amount);
+}
+
+/** "12 Harbour St, Austin, TX 78701". */
+export function addressLine(p: { address: string; city: string; state: string; postalCode: string }): string {
+  return `${p.address}, ${p.city}, ${p.state} ${p.postalCode}`;
+}
+
+/** A demo user's name from their id ("u-broker" -> "Taylor Broker"), or the id when unknown. */
+export function personName(id: string | undefined): string {
+  if (!id) return "";
+  return DEMO_DIRECTORY.find((u) => `u-${u.username}` === id)?.name ?? id;
 }

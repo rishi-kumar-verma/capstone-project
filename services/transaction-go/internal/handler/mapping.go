@@ -54,6 +54,7 @@ func toThriftTransaction(d domain.Transaction, now time.Time) *transaction.Trans
 			AtRisk: count32(summary.AtRisk), Overdue: count32(summary.Overdue),
 		},
 		CreatedAt: d.CreatedAt.UTC().Format(time.RFC3339),
+		OfferId:   ptr(d.OfferID),
 	}
 	for _, p := range d.Parties {
 		out.Parties = append(out.Parties, &transaction.Party{

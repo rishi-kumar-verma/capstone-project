@@ -24,7 +24,7 @@ func TestMigrationsCreateTheOwnedRecords(t *testing.T) {
 	}
 	defer conn.Close(ctx)
 
-	want := []string{"listings", "offers", "properties", "showings"}
+	want := []string{"audit_outbox", "listings", "offers", "properties", "showings"}
 	if got := testsupport.Tables(t, conn, "property"); !slices.Equal(got, want) {
 		t.Fatalf("tables = %v, want %v", got, want)
 	}
@@ -34,8 +34,9 @@ func TestMigrationsCreateTheOwnedRecords(t *testing.T) {
 		WITH p AS (
 			INSERT INTO properties (id, address, city, state, postal_code, property_type)
 			VALUES (gen_random_uuid(), '12 Elm St', 'Austin', 'TX', '78701', 'single_family') RETURNING id)
-		INSERT INTO listings (id, property_id, agent_id, status, list_price_minor)
-		SELECT gen_random_uuid(), p.id, 'u-riley', 'active', 45000000 FROM p RETURNING id`).Scan(&listing)
+		INSERT INTO listings (id, property_id, agent_id, agent_name, agent_email, office, seller_name, status, list_price_minor)
+		SELECT gen_random_uuid(), p.id, 'a-riley', 'Riley Agent', 'agent@brokerflow.example', 'Downtown', 'Sam Seller',
+			'active', 45000000 FROM p RETURNING id`).Scan(&listing)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,5 +47,9 @@ func TestMigrationsCreateTheOwnedRecords(t *testing.T) {
 	if _, err := conn.Exec(ctx, `INSERT INTO showings (id, listing_id, scheduled_at, visitor_name, status)
 		VALUES (gen_random_uuid(), gen_random_uuid(), now(), 'Sam Buyer', 'scheduled')`); err == nil {
 		t.Error("a showing for a missing listing was accepted")
+	}
+	if _, err := conn.Exec(ctx, `INSERT INTO properties (id, address, city, state, postal_code, property_type)
+		VALUES (gen_random_uuid(), '1 Moat Rd', 'Austin', 'TX', '78701', 'castle')`); err == nil {
+		t.Error("an unknown property type was accepted")
 	}
 }

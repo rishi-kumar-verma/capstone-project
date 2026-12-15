@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { pino } from "pino";
 import request from "supertest";
-import { common, compliance, transaction } from "@brokerflow/contracts";
+import { backoffice, common, compliance, property, transaction } from "@brokerflow/contracts";
 import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
 import { createApp } from "./app.js";
 import type { AuditRecord } from "./audit.js";
@@ -77,9 +77,99 @@ export function sampleAuditEvent(over: Record<string, unknown> = {}): InstanceTy
   });
 }
 
+export function sampleAgent(over: Record<string, unknown> = {}): InstanceType<typeof backoffice.Agent> {
+  return new backoffice.Agent({
+    id: "a-1",
+    name: "Riley Agent",
+    email: "agent@brokerflow.example",
+    office: new backoffice.Office({ id: "o-1", name: "Downtown", region: "Central" }),
+    status: backoffice.AgentStatus.ONBOARDING,
+    license: new backoffice.License({ state: "TX", number: "TX-0612345", expiresOn: "2028-06-30", status: backoffice.LicenseStatus.PENDING }),
+    createdAt: "2027-01-05T09:00:00Z",
+    mayList: false,
+    ...over,
+  });
+}
+
+/** A valid POST /agents body. */
+export function onboardBody() {
+  return {
+    name: "Riley Agent",
+    email: "agent@brokerflow.example",
+    officeId: "o-1",
+    license: { state: "TX", number: "TX-0612345", expiresOn: "2028-06-30" },
+  };
+}
+
+/** Cents as a Thrift Money; writeI64 accepts a plain number. */
+const usdCents = (cents: number) => new common.Money({ amountMinor: cents as never, currency: "USD" });
+
+export function sampleOffer(over: Record<string, unknown> = {}): InstanceType<typeof property.Offer> {
+  return new property.Offer({
+    id: "o-1",
+    listingId: "l-1",
+    buyer: new property.Party({ name: "Alex Buyer", email: "alex@example.com" }),
+    amount: usdCents(50_000_000),
+    status: property.OfferStatus.RECEIVED,
+    receivedAt: "2027-01-05T11:00:00Z",
+    ...over,
+  } as never);
+}
+
+export function sampleListing(over: Record<string, unknown> = {}): InstanceType<typeof property.Listing> {
+  return new property.Listing({
+    id: "l-1",
+    property: new property.Property({
+      id: "p-1",
+      address: "12 Harbour St",
+      city: "Austin",
+      state: "TX",
+      postalCode: "78701",
+      type: property.PropertyType.SINGLE_FAMILY,
+      bedrooms: 3,
+      bathrooms: 2.5,
+    } as never),
+    agent: new property.ListingAgent({ agentId: "a-1", name: "Riley Agent", email: "agent@brokerflow.example", office: "Downtown" }),
+    seller: new property.Party({ name: "Sam Seller" } as never),
+    listPrice: usdCents(51_200_000),
+    status: property.ListingStatus.ACTIVE,
+    offerCount: 1,
+    createdAt: "2027-01-05T09:00:00Z",
+    publishedAt: "2027-01-05T10:00:00Z",
+    offers: [sampleOffer()],
+    ...over,
+  } as never);
+}
+
+/** An accepted offer and its listing, under contract. */
+export function sampleOfferWithListing(offerOver: Record<string, unknown> = {}): InstanceType<typeof property.OfferWithListing> {
+  return new property.OfferWithListing({
+    offer: sampleOffer({ status: property.OfferStatus.ACCEPTED, decidedAt: "2027-01-05T15:00:00Z", ...offerOver }),
+    listing: sampleListing({ status: property.ListingStatus.UNDER_CONTRACT, offers: [] }),
+  });
+}
+
+/** A valid POST /listings body; the listing agent is the demo agent, so the agent role may send it too. */
+export function registerBody() {
+  return {
+    address: "12 Harbour St",
+    city: "Austin",
+    state: "TX",
+    postalCode: "78701",
+    type: "single_family",
+    bedrooms: 3,
+    bathrooms: 2.5,
+    sellerName: "Sam Seller",
+    listPrice: 512000,
+    agentEmail: "agent@brokerflow.example",
+  };
+}
+
 export type FakeClients = {
   transaction: jest.Mocked<ServiceClients["transaction"]>;
   compliance: jest.Mocked<ServiceClients["compliance"]>;
+  backoffice: jest.Mocked<ServiceClients["backoffice"]>;
+  property: jest.Mocked<ServiceClients["property"]>;
   health: jest.MockedFunction<ServiceClients["health"]>;
 };
 
@@ -94,6 +184,8 @@ export function fakeClients(): FakeClients {
         async () => new transaction.TransactionPage({ items: [sampleTransaction()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
       completeMilestone: jest.fn(async () => sampleTransaction()),
+      createTransactionFromOffer: jest.fn(async () => new transaction.OpenedTransaction({ transaction: sampleTransaction(), created: true })),
+      transactionsForOffers: jest.fn(async () => ({})),
       getStats: jest.fn(
         async () =>
           new transaction.TransactionStats({
@@ -107,6 +199,36 @@ export function fakeClients(): FakeClients {
       listAuditEvents: jest.fn(
         async () => new compliance.AuditPage({ items: [sampleAuditEvent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
+    },
+    backoffice: {
+      listOffices: jest.fn(async () => [
+        new backoffice.Office({ id: "o-1", name: "Downtown", region: "Central" }),
+        new backoffice.Office({ id: "o-2", name: "Uptown", region: "North" }),
+      ]),
+      onboardAgent: jest.fn(async () => sampleAgent()),
+      listAgents: jest.fn(
+        async () => new backoffice.AgentPage({ items: [sampleAgent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      getAgent: jest.fn(async () => sampleAgent()),
+      findAgentByEmail: jest.fn(async () => sampleAgent()),
+      verifyLicense: jest.fn(async () => sampleAgent({ status: backoffice.AgentStatus.ACTIVE, mayList: true })),
+      rejectLicense: jest.fn(async () => sampleAgent()),
+      updateLicense: jest.fn(async () => sampleAgent()),
+    },
+    property: {
+      registerProperty: jest.fn(async () => sampleListing({ status: property.ListingStatus.DRAFT, offerCount: 0, offers: [], publishedAt: null })),
+      listListings: jest.fn(
+        async () => new property.ListingPage({ items: [sampleListing({ offers: [] })], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      getListing: jest.fn(async () => sampleListing()),
+      publishListing: jest.fn(async () => sampleListing()),
+      recordOffer: jest.fn(async () => sampleListing()),
+      acceptOffer: jest.fn(async () => sampleListing({ status: property.ListingStatus.UNDER_CONTRACT })),
+      rejectOffer: jest.fn(async () => sampleListing()),
+      listAcceptedOffers: jest.fn(
+        async () => new property.OfferPage({ items: [sampleOfferWithListing()], page: new common.PageInfo({ page: 1, pageSize: 100, total: 1 }) }),
+      ),
+      getOffer: jest.fn(async () => sampleOfferWithListing()),
     },
     health: jest.fn(
       async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),

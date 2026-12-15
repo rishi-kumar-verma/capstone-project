@@ -21,20 +21,21 @@ const maxPageSize = 100
 
 // Handler serves TransactionService.
 type Handler struct {
-	store store.Store
-	opts  *observability.Options
-	now   func() time.Time
-	log   *slog.Logger
+	store  store.Store
+	offers Offers
+	opts   *observability.Options
+	now    func() time.Time
+	log    *slog.Logger
 }
 
 var _ transaction.TransactionService = (*Handler)(nil)
 
 // New builds a handler. opts is read at call time so Health reflects the final Options.
-func New(s store.Store, opts *observability.Options, now func() time.Time, log *slog.Logger) *Handler {
+func New(s store.Store, offers Offers, opts *observability.Options, now func() time.Time, log *slog.Logger) *Handler {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Handler{store: s, opts: opts, now: now, log: log}
+	return &Handler{store: s, offers: offers, opts: opts, now: now, log: log}
 }
 
 func (h *Handler) Health(ctx context.Context) (*common.HealthStatus, error) {
@@ -55,23 +56,7 @@ func (h *Handler) CreateTransaction(ctx context.Context, rc *common.RequestConte
 	}
 
 	now := h.now().UTC()
-	d := domain.Transaction{
-		ID:              uuid.NewString(),
-		PropertyAddress: nd.PropertyAddress,
-		Office:          nd.Office,
-		CoordinatorID:   userID(rc),
-		Accepted:        nd.Accepted,
-		Closing:         nd.Closing,
-		Status:          domain.Active,
-		Parties:         nd.Parties,
-		CreatedAt:       now.Truncate(time.Microsecond),
-	}
-	for _, spec := range domain.BuildMilestones(nd.Accepted, nd.Closing) {
-		d.Milestones = append(d.Milestones, domain.Milestone{
-			ID: uuid.NewString(), Type: spec.Type, Title: spec.Title, Due: spec.Due,
-			OwnerRole: spec.OwnerRole, Status: domain.Pending, DependsOn: spec.DependsOn,
-		})
-	}
+	d := newTransaction(rc, nd, now)
 
 	event := audit.New(ctx, rc, now, audit.Event{
 		Source: h.opts.Name, Action: "transaction.create", ResourceType: "transaction", ResourceID: d.ID,
@@ -239,4 +224,26 @@ func userID(rc *common.RequestContext) string {
 		return ""
 	}
 	return rc.UserId
+}
+
+// newTransaction builds an Active transaction with the standard milestones from a validated request.
+func newTransaction(rc *common.RequestContext, nd domain.NewTransaction, now time.Time) domain.Transaction {
+	d := domain.Transaction{
+		ID:              uuid.NewString(),
+		PropertyAddress: nd.PropertyAddress,
+		Office:          nd.Office,
+		CoordinatorID:   userID(rc),
+		Accepted:        nd.Accepted,
+		Closing:         nd.Closing,
+		Status:          domain.Active,
+		Parties:         nd.Parties,
+		CreatedAt:       now.Truncate(time.Microsecond),
+	}
+	for _, spec := range domain.BuildMilestones(nd.Accepted, nd.Closing) {
+		d.Milestones = append(d.Milestones, domain.Milestone{
+			ID: uuid.NewString(), Type: spec.Type, Title: spec.Title, Due: spec.Due,
+			OwnerRole: spec.OwnerRole, Status: domain.Pending, DependsOn: spec.DependsOn,
+		})
+	}
+	return d
 }

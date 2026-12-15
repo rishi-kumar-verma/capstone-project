@@ -40,6 +40,9 @@ export function toErrorResponse(err: unknown): { status: number; body: ErrorBody
     const fields = (err.fields ?? []).map((f) => ({ field: f.field.replace(/\[(\d+)\]/g, ".$1"), message: f.message }));
     return { status: 400, body: { code: "validation_failed", message: err.message, fields } };
   }
+  if (err instanceof common.Unavailable) {
+    return { status: 503, body: { code: "service_unavailable", message: `Can't reach ${err.dependency} right now. Try again.` } };
+  }
   if (err instanceof ThriftCallError) {
     return { status: 503, body: { code: "service_unavailable", message: "A backing service is unavailable" } };
   }

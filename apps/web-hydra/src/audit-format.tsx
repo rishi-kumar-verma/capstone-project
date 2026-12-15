@@ -41,6 +41,18 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "auth.logout": { label: "Signed out", done: "signed out", attempt: "tried to sign out" },
   "audit.read": { label: "Audit log opened", done: "opened the audit log", attempt: "tried to open the audit log" },
   "system.health": { label: "System status viewed", done: "viewed system status", attempt: "tried to view system status" },
+  "agent.onboard": { label: "Agent onboarded", done: "onboarded", attempt: "tried to onboard" },
+  "license.verify": { label: "License verified", done: "verified the license of", attempt: "tried to verify the license of" },
+  "license.reject": { label: "License rejected", done: "rejected the license of", attempt: "tried to reject the license of" },
+  "license.update": { label: "License corrected", done: "corrected the license of", attempt: "tried to correct the license of" },
+  "listing.register": { label: "Property registered", done: "registered", attempt: "tried to register" },
+  "listing.publish": { label: "Listing published", done: "published", attempt: "tried to publish" },
+  "offer.record": { label: "Offer recorded", done: "recorded an offer on", attempt: "tried to record an offer on" },
+  "offer.accept": { label: "Offer accepted", done: "accepted an offer on", attempt: "tried to accept an offer on" },
+  "offer.reject": { label: "Offer rejected", done: "rejected an offer on", attempt: "tried to reject an offer on" },
+  "agent.read": { label: "Agents viewed", done: "viewed agents", attempt: "tried to view agents" },
+  "listing.read": { label: "Listings viewed", done: "viewed listings", attempt: "tried to view listings" },
+  "listing.write": { label: "Listing changed", done: "changed a listing", attempt: "tried to change a listing" },
 };
 
 /** "Milestone completed"; an action this screen does not know shows as it is. */

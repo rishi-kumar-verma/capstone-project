@@ -816,6 +816,404 @@ const TransactionService_getStats_result = class {
   }
 
 };
+const TransactionService_createTransactionFromOffer_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.req = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.req !== undefined && args.req !== null) {
+        this.req = new ttypes.CreateFromOfferRequest(args.req);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.req = new ttypes.CreateFromOfferRequest();
+            this.req[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_createTransactionFromOffer_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.req !== null && this.req !== undefined) {
+        output.writeFieldBegin('req', Thrift.Type.STRUCT, 2);
+        this.req[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const TransactionService_createTransactionFromOffer_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    this.notFound = null;
+    this.conflict = null;
+    this.unavailable = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.OpenedTransaction(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.OpenedTransaction();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_createTransactionFromOffer_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 2);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 3);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 4);
+        this.unavailable[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const TransactionService_transactionsForOffers_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.offerIds = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.offerIds !== undefined && args.offerIds !== null) {
+        this.offerIds = Thrift.copyList(args.offerIds, [null]);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.LIST) {
+            this.offerIds = [];
+            const _rtmp340 = input.readListBegin();
+            const _size39 = _rtmp340.size || 0;
+            for (let _i41 = 0; _i41 < _size39; ++_i41) {
+              let elem42 = null;
+              elem42 = input.readString();
+              this.offerIds.push(elem42);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_transactionsForOffers_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.offerIds !== null && this.offerIds !== undefined) {
+        output.writeFieldBegin('offerIds', Thrift.Type.LIST, 2);
+        output.writeListBegin(Thrift.Type.STRING, this.offerIds.length);
+        for (let iter43 in this.offerIds) {
+          if (this.offerIds.hasOwnProperty(iter43)) {
+            iter43 = this.offerIds[iter43];
+            output.writeString(iter43);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const TransactionService_transactionsForOffers_result = class {
+  constructor(args) {
+    this.success = null;
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = Thrift.copyMap(args.success, [null]);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.MAP) {
+            this.success = {};
+            const _rtmp345 = input.readMapBegin();
+            const _size44 = _rtmp345.size || 0;
+            for (let _i46 = 0; _i46 < _size44; ++_i46) {
+              let key47 = null;
+              let val48 = null;
+              key47 = input.readString();
+              val48 = input.readString();
+              if (key47 === "__proto__") {
+                Object.defineProperty(this.success, key47, {
+                  value: val48, writable: true, enumerable: true, configurable: true
+                });
+              } else {
+                this.success[key47] = val48;
+              }
+            }
+            input.readMapEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_transactionsForOffers_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.MAP, 0);
+        output.writeMapBegin(Thrift.Type.STRING, Thrift.Type.STRING, Thrift.objectLength(this.success));
+        for (let kiter49 in this.success) {
+          if (this.success.hasOwnProperty(kiter49)) {
+            let viter50 = this.success[kiter49];
+            output.writeString(kiter49);
+            output.writeString(viter50);
+          }
+        }
+        output.writeMapEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const TransactionServiceClient = class TransactionServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
@@ -1101,6 +1499,122 @@ const TransactionServiceClient = class TransactionServiceClient extends HealthSe
     }
     return callback('getStats failed: unknown result');
   }
+
+  createTransactionFromOffer (rc, req) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_createTransactionFromOffer(rc, req);
+    });
+  }
+
+  send_createTransactionFromOffer (rc, req) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      req: req
+    };
+    const args = new TransactionService_createTransactionFromOffer_args(params);
+    try {
+      output.writeMessageBegin('createTransactionFromOffer', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_createTransactionFromOffer (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new TransactionService_createTransactionFromOffer_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('createTransactionFromOffer failed: unknown result');
+  }
+
+  transactionsForOffers (rc, offerIds) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_transactionsForOffers(rc, offerIds);
+    });
+  }
+
+  send_transactionsForOffers (rc, offerIds) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      offerIds: offerIds
+    };
+    const args = new TransactionService_transactionsForOffers_args(params);
+    try {
+      output.writeMessageBegin('transactionsForOffers', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_transactionsForOffers (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new TransactionService_transactionsForOffers_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('transactionsForOffers failed: unknown result');
+  }
 };
 exports.Client = TransactionServiceClient;
 const TransactionServiceProcessor = class TransactionServiceProcessor extends HealthServiceProcessor {
@@ -1320,6 +1834,87 @@ const TransactionServiceProcessor = class TransactionServiceProcessor extends He
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
           output.writeMessageBegin("getStats", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_createTransactionFromOffer (seqid, input, output) {
+    const args = new TransactionService_createTransactionFromOffer_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.createTransactionFromOffer.length === 2) {
+      new Promise((resolve) => resolve(this._handler.createTransactionFromOffer.bind(this._handler)(
+        args.rc,
+        args.req
+      ))).then(result => {
+        const result_obj = new TransactionService_createTransactionFromOffer_result({success: result});
+        output.writeMessageBegin("createTransactionFromOffer", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result = new TransactionService_createTransactionFromOffer_result(err);
+          output.writeMessageBegin("createTransactionFromOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("createTransactionFromOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.createTransactionFromOffer(args.rc, args.req, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result_obj = new TransactionService_createTransactionFromOffer_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("createTransactionFromOffer", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("createTransactionFromOffer", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_transactionsForOffers (seqid, input, output) {
+    const args = new TransactionService_transactionsForOffers_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.transactionsForOffers.length === 2) {
+      new Promise((resolve) => resolve(this._handler.transactionsForOffers.bind(this._handler)(
+        args.rc,
+        args.offerIds
+      ))).then(result => {
+        const result_obj = new TransactionService_transactionsForOffers_result({success: result});
+        output.writeMessageBegin("transactionsForOffers", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+        output.writeMessageBegin("transactionsForOffers", Thrift.MessageType.EXCEPTION, seqid);
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.transactionsForOffers(args.rc, args.offerIds, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined')) {
+          result_obj = new TransactionService_transactionsForOffers_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("transactionsForOffers", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("transactionsForOffers", Thrift.MessageType.EXCEPTION, seqid);
         }
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();

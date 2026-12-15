@@ -13,3 +13,1532 @@ const common_ttypes = require('./common_types.js');
 
 
 const ttypes = module.exports = {};
+ttypes.PropertyType = {
+  '1' : 'SINGLE_FAMILY',
+  'SINGLE_FAMILY' : 1,
+  '2' : 'CONDO',
+  'CONDO' : 2,
+  '3' : 'TOWNHOUSE',
+  'TOWNHOUSE' : 3,
+  '4' : 'MULTI_FAMILY',
+  'MULTI_FAMILY' : 4,
+  '5' : 'LAND',
+  'LAND' : 5
+};
+ttypes.ListingStatus = {
+  '1' : 'DRAFT',
+  'DRAFT' : 1,
+  '2' : 'ACTIVE',
+  'ACTIVE' : 2,
+  '3' : 'UNDER_CONTRACT',
+  'UNDER_CONTRACT' : 3
+};
+ttypes.OfferStatus = {
+  '1' : 'RECEIVED',
+  'RECEIVED' : 1,
+  '2' : 'ACCEPTED',
+  'ACCEPTED' : 2,
+  '3' : 'REJECTED',
+  'REJECTED' : 3
+};
+const Property = module.exports.Property = class {
+  constructor(args) {
+    this.id = null;
+    this.address = null;
+    this.city = null;
+    this.state = null;
+    this.postalCode = null;
+    this.type = null;
+    this.bedrooms = null;
+    this.bathrooms = null;
+    this.squareFeet = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.address !== undefined && args.address !== null) {
+        this.address = args.address;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field address is unset!');
+      }
+      if (args.city !== undefined && args.city !== null) {
+        this.city = args.city;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field city is unset!');
+      }
+      if (args.state !== undefined && args.state !== null) {
+        this.state = args.state;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field state is unset!');
+      }
+      if (args.postalCode !== undefined && args.postalCode !== null) {
+        this.postalCode = args.postalCode;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field postalCode is unset!');
+      }
+      if (args.type !== undefined && args.type !== null) {
+        this.type = args.type;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field type is unset!');
+      }
+      if (args.bedrooms !== undefined && args.bedrooms !== null) {
+        this.bedrooms = args.bedrooms;
+      }
+      if (args.bathrooms !== undefined && args.bathrooms !== null) {
+        this.bathrooms = args.bathrooms;
+      }
+      if (args.squareFeet !== undefined && args.squareFeet !== null) {
+        this.squareFeet = args.squareFeet;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.address = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.city = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.state = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRING) {
+            this.postalCode = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.I32) {
+            this.type = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.I32) {
+            this.bedrooms = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.DOUBLE) {
+            this.bathrooms = input.readDouble();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.I32) {
+            this.squareFeet = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Property');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.address !== null && this.address !== undefined) {
+        output.writeFieldBegin('address', Thrift.Type.STRING, 2);
+        output.writeString(this.address);
+        output.writeFieldEnd();
+      }
+      if (this.city !== null && this.city !== undefined) {
+        output.writeFieldBegin('city', Thrift.Type.STRING, 3);
+        output.writeString(this.city);
+        output.writeFieldEnd();
+      }
+      if (this.state !== null && this.state !== undefined) {
+        output.writeFieldBegin('state', Thrift.Type.STRING, 4);
+        output.writeString(this.state);
+        output.writeFieldEnd();
+      }
+      if (this.postalCode !== null && this.postalCode !== undefined) {
+        output.writeFieldBegin('postalCode', Thrift.Type.STRING, 5);
+        output.writeString(this.postalCode);
+        output.writeFieldEnd();
+      }
+      if (this.type !== null && this.type !== undefined) {
+        output.writeFieldBegin('type', Thrift.Type.I32, 6);
+        output.writeI32(this.type);
+        output.writeFieldEnd();
+      }
+      if (this.bedrooms !== null && this.bedrooms !== undefined) {
+        output.writeFieldBegin('bedrooms', Thrift.Type.I32, 7);
+        output.writeI32(this.bedrooms);
+        output.writeFieldEnd();
+      }
+      if (this.bathrooms !== null && this.bathrooms !== undefined) {
+        output.writeFieldBegin('bathrooms', Thrift.Type.DOUBLE, 8);
+        output.writeDouble(this.bathrooms);
+        output.writeFieldEnd();
+      }
+      if (this.squareFeet !== null && this.squareFeet !== undefined) {
+        output.writeFieldBegin('squareFeet', Thrift.Type.I32, 9);
+        output.writeI32(this.squareFeet);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Party = module.exports.Party = class {
+  constructor(args) {
+    this.name = null;
+    this.email = null;
+    if (args) {
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.email !== undefined && args.email !== null) {
+        this.email = args.email;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.email = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Party');
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 1);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.email !== null && this.email !== undefined) {
+        output.writeFieldBegin('email', Thrift.Type.STRING, 2);
+        output.writeString(this.email);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ListingAgent = module.exports.ListingAgent = class {
+  constructor(args) {
+    this.agentId = null;
+    this.name = null;
+    this.email = null;
+    this.office = null;
+    if (args) {
+      if (args.agentId !== undefined && args.agentId !== null) {
+        this.agentId = args.agentId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentId is unset!');
+      }
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.email !== undefined && args.email !== null) {
+        this.email = args.email;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field email is unset!');
+      }
+      if (args.office !== undefined && args.office !== null) {
+        this.office = args.office;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field office is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.agentId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.email = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.office = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ListingAgent');
+      if (this.agentId !== null && this.agentId !== undefined) {
+        output.writeFieldBegin('agentId', Thrift.Type.STRING, 1);
+        output.writeString(this.agentId);
+        output.writeFieldEnd();
+      }
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 2);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.email !== null && this.email !== undefined) {
+        output.writeFieldBegin('email', Thrift.Type.STRING, 3);
+        output.writeString(this.email);
+        output.writeFieldEnd();
+      }
+      if (this.office !== null && this.office !== undefined) {
+        output.writeFieldBegin('office', Thrift.Type.STRING, 4);
+        output.writeString(this.office);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Offer = module.exports.Offer = class {
+  constructor(args) {
+    this.id = null;
+    this.listingId = null;
+    this.buyer = null;
+    this.amount = null;
+    this.status = null;
+    this.receivedAt = null;
+    this.decidedAt = null;
+    this.decisionReason = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.listingId !== undefined && args.listingId !== null) {
+        this.listingId = args.listingId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field listingId is unset!');
+      }
+      if (args.buyer !== undefined && args.buyer !== null) {
+        this.buyer = new ttypes.Party(args.buyer);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field buyer is unset!');
+      }
+      if (args.amount !== undefined && args.amount !== null) {
+        this.amount = new common_ttypes.Money(args.amount);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field amount is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.receivedAt !== undefined && args.receivedAt !== null) {
+        this.receivedAt = args.receivedAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field receivedAt is unset!');
+      }
+      if (args.decidedAt !== undefined && args.decidedAt !== null) {
+        this.decidedAt = args.decidedAt;
+      }
+      if (args.decisionReason !== undefined && args.decisionReason !== null) {
+        this.decisionReason = args.decisionReason;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.listingId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.buyer = new ttypes.Party();
+            this.buyer[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.amount = new common_ttypes.Money();
+            this.amount[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.receivedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.decidedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRING) {
+            this.decisionReason = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Offer');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.listingId !== null && this.listingId !== undefined) {
+        output.writeFieldBegin('listingId', Thrift.Type.STRING, 2);
+        output.writeString(this.listingId);
+        output.writeFieldEnd();
+      }
+      if (this.buyer !== null && this.buyer !== undefined) {
+        output.writeFieldBegin('buyer', Thrift.Type.STRUCT, 3);
+        this.buyer[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.amount !== null && this.amount !== undefined) {
+        output.writeFieldBegin('amount', Thrift.Type.STRUCT, 4);
+        this.amount[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 5);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.receivedAt !== null && this.receivedAt !== undefined) {
+        output.writeFieldBegin('receivedAt', Thrift.Type.STRING, 6);
+        output.writeString(this.receivedAt);
+        output.writeFieldEnd();
+      }
+      if (this.decidedAt !== null && this.decidedAt !== undefined) {
+        output.writeFieldBegin('decidedAt', Thrift.Type.STRING, 7);
+        output.writeString(this.decidedAt);
+        output.writeFieldEnd();
+      }
+      if (this.decisionReason !== null && this.decisionReason !== undefined) {
+        output.writeFieldBegin('decisionReason', Thrift.Type.STRING, 8);
+        output.writeString(this.decisionReason);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Listing = module.exports.Listing = class {
+  constructor(args) {
+    this.id = null;
+    this.property = null;
+    this.agent = null;
+    this.seller = null;
+    this.listPrice = null;
+    this.status = null;
+    this.offerCount = null;
+    this.createdAt = null;
+    this.publishedAt = null;
+    this.offers = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.property !== undefined && args.property !== null) {
+        this.property = new ttypes.Property(args.property);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field property is unset!');
+      }
+      if (args.agent !== undefined && args.agent !== null) {
+        this.agent = new ttypes.ListingAgent(args.agent);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agent is unset!');
+      }
+      if (args.seller !== undefined && args.seller !== null) {
+        this.seller = new ttypes.Party(args.seller);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field seller is unset!');
+      }
+      if (args.listPrice !== undefined && args.listPrice !== null) {
+        this.listPrice = new common_ttypes.Money(args.listPrice);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field listPrice is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.offerCount !== undefined && args.offerCount !== null) {
+        this.offerCount = args.offerCount;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field offerCount is unset!');
+      }
+      if (args.createdAt !== undefined && args.createdAt !== null) {
+        this.createdAt = args.createdAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field createdAt is unset!');
+      }
+      if (args.publishedAt !== undefined && args.publishedAt !== null) {
+        this.publishedAt = args.publishedAt;
+      }
+      if (args.offers !== undefined && args.offers !== null) {
+        this.offers = Thrift.copyList(args.offers, [ttypes.Offer]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field offers is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.property = new ttypes.Property();
+            this.property[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.agent = new ttypes.ListingAgent();
+            this.agent[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.seller = new ttypes.Party();
+            this.seller[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.listPrice = new common_ttypes.Money();
+            this.listPrice[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.I32) {
+            this.offerCount = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRING) {
+            this.createdAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.STRING) {
+            this.publishedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 10:
+          if (ftype == Thrift.Type.LIST) {
+            this.offers = [];
+            const _rtmp31 = input.readListBegin();
+            const _size0 = _rtmp31.size || 0;
+            for (let _i2 = 0; _i2 < _size0; ++_i2) {
+              let elem3 = null;
+              elem3 = new ttypes.Offer();
+              elem3[Symbol.for("read")](input);
+              this.offers.push(elem3);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Listing');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.property !== null && this.property !== undefined) {
+        output.writeFieldBegin('property', Thrift.Type.STRUCT, 2);
+        this.property[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.agent !== null && this.agent !== undefined) {
+        output.writeFieldBegin('agent', Thrift.Type.STRUCT, 3);
+        this.agent[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.seller !== null && this.seller !== undefined) {
+        output.writeFieldBegin('seller', Thrift.Type.STRUCT, 4);
+        this.seller[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.listPrice !== null && this.listPrice !== undefined) {
+        output.writeFieldBegin('listPrice', Thrift.Type.STRUCT, 5);
+        this.listPrice[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 6);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.offerCount !== null && this.offerCount !== undefined) {
+        output.writeFieldBegin('offerCount', Thrift.Type.I32, 7);
+        output.writeI32(this.offerCount);
+        output.writeFieldEnd();
+      }
+      if (this.createdAt !== null && this.createdAt !== undefined) {
+        output.writeFieldBegin('createdAt', Thrift.Type.STRING, 8);
+        output.writeString(this.createdAt);
+        output.writeFieldEnd();
+      }
+      if (this.publishedAt !== null && this.publishedAt !== undefined) {
+        output.writeFieldBegin('publishedAt', Thrift.Type.STRING, 9);
+        output.writeString(this.publishedAt);
+        output.writeFieldEnd();
+      }
+      if (this.offers !== null && this.offers !== undefined) {
+        output.writeFieldBegin('offers', Thrift.Type.LIST, 10);
+        output.writeListBegin(Thrift.Type.STRUCT, this.offers.length);
+        for (let iter4 in this.offers) {
+          if (this.offers.hasOwnProperty(iter4)) {
+            iter4 = this.offers[iter4];
+            iter4[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const RegisterPropertyRequest = module.exports.RegisterPropertyRequest = class {
+  constructor(args) {
+    this.address = null;
+    this.city = null;
+    this.state = null;
+    this.postalCode = null;
+    this.type = null;
+    this.bedrooms = null;
+    this.bathrooms = null;
+    this.squareFeet = null;
+    this.seller = null;
+    this.listPrice = null;
+    this.agentEmail = null;
+    if (args) {
+      if (args.address !== undefined && args.address !== null) {
+        this.address = args.address;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field address is unset!');
+      }
+      if (args.city !== undefined && args.city !== null) {
+        this.city = args.city;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field city is unset!');
+      }
+      if (args.state !== undefined && args.state !== null) {
+        this.state = args.state;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field state is unset!');
+      }
+      if (args.postalCode !== undefined && args.postalCode !== null) {
+        this.postalCode = args.postalCode;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field postalCode is unset!');
+      }
+      if (args.type !== undefined && args.type !== null) {
+        this.type = args.type;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field type is unset!');
+      }
+      if (args.bedrooms !== undefined && args.bedrooms !== null) {
+        this.bedrooms = args.bedrooms;
+      }
+      if (args.bathrooms !== undefined && args.bathrooms !== null) {
+        this.bathrooms = args.bathrooms;
+      }
+      if (args.squareFeet !== undefined && args.squareFeet !== null) {
+        this.squareFeet = args.squareFeet;
+      }
+      if (args.seller !== undefined && args.seller !== null) {
+        this.seller = new ttypes.Party(args.seller);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field seller is unset!');
+      }
+      if (args.listPrice !== undefined && args.listPrice !== null) {
+        this.listPrice = new common_ttypes.Money(args.listPrice);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field listPrice is unset!');
+      }
+      if (args.agentEmail !== undefined && args.agentEmail !== null) {
+        this.agentEmail = args.agentEmail;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentEmail is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.address = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.city = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.state = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.postalCode = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.type = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.I32) {
+            this.bedrooms = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.DOUBLE) {
+            this.bathrooms = input.readDouble();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.I32) {
+            this.squareFeet = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.seller = new ttypes.Party();
+            this.seller[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 10:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.listPrice = new common_ttypes.Money();
+            this.listPrice[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 11:
+          if (ftype == Thrift.Type.STRING) {
+            this.agentEmail = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('RegisterPropertyRequest');
+      if (this.address !== null && this.address !== undefined) {
+        output.writeFieldBegin('address', Thrift.Type.STRING, 1);
+        output.writeString(this.address);
+        output.writeFieldEnd();
+      }
+      if (this.city !== null && this.city !== undefined) {
+        output.writeFieldBegin('city', Thrift.Type.STRING, 2);
+        output.writeString(this.city);
+        output.writeFieldEnd();
+      }
+      if (this.state !== null && this.state !== undefined) {
+        output.writeFieldBegin('state', Thrift.Type.STRING, 3);
+        output.writeString(this.state);
+        output.writeFieldEnd();
+      }
+      if (this.postalCode !== null && this.postalCode !== undefined) {
+        output.writeFieldBegin('postalCode', Thrift.Type.STRING, 4);
+        output.writeString(this.postalCode);
+        output.writeFieldEnd();
+      }
+      if (this.type !== null && this.type !== undefined) {
+        output.writeFieldBegin('type', Thrift.Type.I32, 5);
+        output.writeI32(this.type);
+        output.writeFieldEnd();
+      }
+      if (this.bedrooms !== null && this.bedrooms !== undefined) {
+        output.writeFieldBegin('bedrooms', Thrift.Type.I32, 6);
+        output.writeI32(this.bedrooms);
+        output.writeFieldEnd();
+      }
+      if (this.bathrooms !== null && this.bathrooms !== undefined) {
+        output.writeFieldBegin('bathrooms', Thrift.Type.DOUBLE, 7);
+        output.writeDouble(this.bathrooms);
+        output.writeFieldEnd();
+      }
+      if (this.squareFeet !== null && this.squareFeet !== undefined) {
+        output.writeFieldBegin('squareFeet', Thrift.Type.I32, 8);
+        output.writeI32(this.squareFeet);
+        output.writeFieldEnd();
+      }
+      if (this.seller !== null && this.seller !== undefined) {
+        output.writeFieldBegin('seller', Thrift.Type.STRUCT, 9);
+        this.seller[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.listPrice !== null && this.listPrice !== undefined) {
+        output.writeFieldBegin('listPrice', Thrift.Type.STRUCT, 10);
+        this.listPrice[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.agentEmail !== null && this.agentEmail !== undefined) {
+        output.writeFieldBegin('agentEmail', Thrift.Type.STRING, 11);
+        output.writeString(this.agentEmail);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const RecordOfferRequest = module.exports.RecordOfferRequest = class {
+  constructor(args) {
+    this.listingId = null;
+    this.buyer = null;
+    this.amount = null;
+    if (args) {
+      if (args.listingId !== undefined && args.listingId !== null) {
+        this.listingId = args.listingId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field listingId is unset!');
+      }
+      if (args.buyer !== undefined && args.buyer !== null) {
+        this.buyer = new ttypes.Party(args.buyer);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field buyer is unset!');
+      }
+      if (args.amount !== undefined && args.amount !== null) {
+        this.amount = new common_ttypes.Money(args.amount);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field amount is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.listingId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.buyer = new ttypes.Party();
+            this.buyer[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.amount = new common_ttypes.Money();
+            this.amount[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('RecordOfferRequest');
+      if (this.listingId !== null && this.listingId !== undefined) {
+        output.writeFieldBegin('listingId', Thrift.Type.STRING, 1);
+        output.writeString(this.listingId);
+        output.writeFieldEnd();
+      }
+      if (this.buyer !== null && this.buyer !== undefined) {
+        output.writeFieldBegin('buyer', Thrift.Type.STRUCT, 2);
+        this.buyer[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.amount !== null && this.amount !== undefined) {
+        output.writeFieldBegin('amount', Thrift.Type.STRUCT, 3);
+        this.amount[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ListingFilter = module.exports.ListingFilter = class {
+  constructor(args) {
+    this.status = null;
+    this.query = null;
+    if (args) {
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      }
+      if (args.query !== undefined && args.query !== null) {
+        this.query = args.query;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.query = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ListingFilter');
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 1);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.query !== null && this.query !== undefined) {
+        output.writeFieldBegin('query', Thrift.Type.STRING, 2);
+        output.writeString(this.query);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const ListingPage = module.exports.ListingPage = class {
+  constructor(args) {
+    this.items = null;
+    this.page = null;
+    if (args) {
+      if (args.items !== undefined && args.items !== null) {
+        this.items = Thrift.copyList(args.items, [ttypes.Listing]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field items is unset!');
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageInfo(args.page);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field page is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.LIST) {
+            this.items = [];
+            const _rtmp36 = input.readListBegin();
+            const _size5 = _rtmp36.size || 0;
+            for (let _i7 = 0; _i7 < _size5; ++_i7) {
+              let elem8 = null;
+              elem8 = new ttypes.Listing();
+              elem8[Symbol.for("read")](input);
+              this.items.push(elem8);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageInfo();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ListingPage');
+      if (this.items !== null && this.items !== undefined) {
+        output.writeFieldBegin('items', Thrift.Type.LIST, 1);
+        output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
+        for (let iter9 in this.items) {
+          if (this.items.hasOwnProperty(iter9)) {
+            iter9 = this.items[iter9];
+            iter9[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const OfferWithListing = module.exports.OfferWithListing = class {
+  constructor(args) {
+    this.offer = null;
+    this.listing = null;
+    if (args) {
+      if (args.offer !== undefined && args.offer !== null) {
+        this.offer = new ttypes.Offer(args.offer);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field offer is unset!');
+      }
+      if (args.listing !== undefined && args.listing !== null) {
+        this.listing = new ttypes.Listing(args.listing);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field listing is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.offer = new ttypes.Offer();
+            this.offer[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.listing = new ttypes.Listing();
+            this.listing[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('OfferWithListing');
+      if (this.offer !== null && this.offer !== undefined) {
+        output.writeFieldBegin('offer', Thrift.Type.STRUCT, 1);
+        this.offer[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.listing !== null && this.listing !== undefined) {
+        output.writeFieldBegin('listing', Thrift.Type.STRUCT, 2);
+        this.listing[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const OfferPage = module.exports.OfferPage = class {
+  constructor(args) {
+    this.items = null;
+    this.page = null;
+    if (args) {
+      if (args.items !== undefined && args.items !== null) {
+        this.items = Thrift.copyList(args.items, [ttypes.OfferWithListing]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field items is unset!');
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageInfo(args.page);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field page is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.LIST) {
+            this.items = [];
+            const _rtmp311 = input.readListBegin();
+            const _size10 = _rtmp311.size || 0;
+            for (let _i12 = 0; _i12 < _size10; ++_i12) {
+              let elem13 = null;
+              elem13 = new ttypes.OfferWithListing();
+              elem13[Symbol.for("read")](input);
+              this.items.push(elem13);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageInfo();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('OfferPage');
+      if (this.items !== null && this.items !== undefined) {
+        output.writeFieldBegin('items', Thrift.Type.LIST, 1);
+        output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
+        for (let iter14 in this.items) {
+          if (this.items.hasOwnProperty(iter14)) {
+            iter14 = this.items[iter14];
+            iter14[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};

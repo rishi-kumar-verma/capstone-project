@@ -5,6 +5,7 @@ package backoffice
 import (
 	"bytes"
 	"context"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"iter"
@@ -33,8 +34,2426 @@ var _ = strings.Contains
 var _ = regexp.MatchString
 var _ = common.GoUnusedProtection__
 
+type AgentStatus int64
+
+const (
+	AgentStatus_ONBOARDING AgentStatus = 1
+	AgentStatus_ACTIVE     AgentStatus = 2
+)
+
+var knownAgentStatusValues = []AgentStatus{
+	AgentStatus_ONBOARDING,
+	AgentStatus_ACTIVE,
+}
+
+func AgentStatusValues() iter.Seq[AgentStatus] {
+	return func(yield func(AgentStatus) bool) {
+		for _, v := range knownAgentStatusValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p AgentStatus) String() string {
+	switch p {
+	case AgentStatus_ONBOARDING:
+		return "ONBOARDING"
+	case AgentStatus_ACTIVE:
+		return "ACTIVE"
+	}
+	return fmt.Sprintf("AgentStatus(%d)", p)
+}
+
+func AgentStatusFromString(s string) (AgentStatus, error) {
+	switch s {
+	case "ONBOARDING":
+		return AgentStatus_ONBOARDING, nil
+	case "ACTIVE":
+		return AgentStatus_ACTIVE, nil
+	}
+	return AgentStatus(0), fmt.Errorf("not a valid AgentStatus string")
+}
+
+func (p AgentStatus) IsDefined() bool {
+	switch p {
+	case AgentStatus_ONBOARDING:
+		return true
+	case AgentStatus_ACTIVE:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func AgentStatusPtr(v AgentStatus) *AgentStatus { return new(v) }
+
+func (p AgentStatus) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *AgentStatus) UnmarshalText(text []byte) error {
+	q, err := AgentStatusFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *AgentStatus) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = AgentStatus(v)
+	return nil
+}
+
+func (p *AgentStatus) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type LicenseStatus int64
+
+const (
+	LicenseStatus_PENDING  LicenseStatus = 1
+	LicenseStatus_VERIFIED LicenseStatus = 2
+	LicenseStatus_REJECTED LicenseStatus = 3
+)
+
+var knownLicenseStatusValues = []LicenseStatus{
+	LicenseStatus_PENDING,
+	LicenseStatus_VERIFIED,
+	LicenseStatus_REJECTED,
+}
+
+func LicenseStatusValues() iter.Seq[LicenseStatus] {
+	return func(yield func(LicenseStatus) bool) {
+		for _, v := range knownLicenseStatusValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p LicenseStatus) String() string {
+	switch p {
+	case LicenseStatus_PENDING:
+		return "PENDING"
+	case LicenseStatus_VERIFIED:
+		return "VERIFIED"
+	case LicenseStatus_REJECTED:
+		return "REJECTED"
+	}
+	return fmt.Sprintf("LicenseStatus(%d)", p)
+}
+
+func LicenseStatusFromString(s string) (LicenseStatus, error) {
+	switch s {
+	case "PENDING":
+		return LicenseStatus_PENDING, nil
+	case "VERIFIED":
+		return LicenseStatus_VERIFIED, nil
+	case "REJECTED":
+		return LicenseStatus_REJECTED, nil
+	}
+	return LicenseStatus(0), fmt.Errorf("not a valid LicenseStatus string")
+}
+
+func (p LicenseStatus) IsDefined() bool {
+	switch p {
+	case LicenseStatus_PENDING:
+		return true
+	case LicenseStatus_VERIFIED:
+		return true
+	case LicenseStatus_REJECTED:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func LicenseStatusPtr(v LicenseStatus) *LicenseStatus { return new(v) }
+
+func (p LicenseStatus) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *LicenseStatus) UnmarshalText(text []byte) error {
+	q, err := LicenseStatusFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *LicenseStatus) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = LicenseStatus(v)
+	return nil
+}
+
+func (p *LicenseStatus) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+// Attributes:
+//   - ID
+//   - Name
+//   - Region
+type Office struct {
+	ID     string `thrift:"id,1,required" db:"id" json:"id"`
+	Name   string `thrift:"name,2,required" db:"name" json:"name"`
+	Region string `thrift:"region,3,required" db:"region" json:"region"`
+}
+
+func NewOffice() *Office {
+	return &Office{}
+}
+
+func (p *Office) GetID() string {
+	return p.ID
+}
+
+func (p *Office) GetName() string {
+	return p.Name
+}
+
+func (p *Office) GetRegion() string {
+	return p.Region
+}
+
+func (p *Office) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetName bool = false
+	var issetRegion bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetRegion = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	if !issetRegion {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Region is not set"))
+	}
+	return nil
+}
+
+func (p *Office) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Office) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *Office) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Region = v
+	}
+	return nil
+}
+
+func (p *Office) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Office"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Office) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Office) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:name: ", p), err)
+	}
+	return err
+}
+
+func (p *Office) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "region", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:region: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Region)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.region (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:region: ", p), err)
+	}
+	return err
+}
+
+func (p *Office) Equals(other *Office) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.Region != other.Region {
+		return false
+	}
+	return true
+}
+
+func (p *Office) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Office(%+v)", *p)
+}
+
+func (p *Office) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.Office",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Office)(nil)
+
+func (p *Office) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - State
+//   - Number
+//   - ExpiresOn
+type LicenseInput struct {
+	State     string         `thrift:"state,1,required" db:"state" json:"state"`
+	Number    string         `thrift:"number,2,required" db:"number" json:"number"`
+	ExpiresOn common.ISODate `thrift:"expiresOn,3,required" db:"expiresOn" json:"expiresOn"`
+}
+
+func NewLicenseInput() *LicenseInput {
+	return &LicenseInput{}
+}
+
+func (p *LicenseInput) GetState() string {
+	return p.State
+}
+
+func (p *LicenseInput) GetNumber() string {
+	return p.Number
+}
+
+func (p *LicenseInput) GetExpiresOn() common.ISODate {
+	return p.ExpiresOn
+}
+
+func (p *LicenseInput) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetState bool = false
+	var issetNumber bool = false
+	var issetExpiresOn bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetState = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetNumber = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetExpiresOn = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetState {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field State is not set"))
+	}
+	if !issetNumber {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Number is not set"))
+	}
+	if !issetExpiresOn {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ExpiresOn is not set"))
+	}
+	return nil
+}
+
+func (p *LicenseInput) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.State = v
+	}
+	return nil
+}
+
+func (p *LicenseInput) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Number = v
+	}
+	return nil
+}
+
+func (p *LicenseInput) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := common.ISODate(v)
+		p.ExpiresOn = temp
+	}
+	return nil
+}
+
+func (p *LicenseInput) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "LicenseInput"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *LicenseInput) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "state", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:state: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.State)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.state (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:state: ", p), err)
+	}
+	return err
+}
+
+func (p *LicenseInput) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "number", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:number: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Number)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.number (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:number: ", p), err)
+	}
+	return err
+}
+
+func (p *LicenseInput) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "expiresOn", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:expiresOn: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ExpiresOn)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.expiresOn (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:expiresOn: ", p), err)
+	}
+	return err
+}
+
+func (p *LicenseInput) Equals(other *LicenseInput) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.State != other.State {
+		return false
+	}
+	if p.Number != other.Number {
+		return false
+	}
+	if p.ExpiresOn != other.ExpiresOn {
+		return false
+	}
+	return true
+}
+
+func (p *LicenseInput) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("LicenseInput(%+v)", *p)
+}
+
+func (p *LicenseInput) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.LicenseInput",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*LicenseInput)(nil)
+
+func (p *LicenseInput) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - State
+//   - Number
+//   - ExpiresOn
+//   - Status
+//   - DecidedBy
+//   - DecidedAt
+//   - RejectionReason
+type License struct {
+	State           string         `thrift:"state,1,required" db:"state" json:"state"`
+	Number          string         `thrift:"number,2,required" db:"number" json:"number"`
+	ExpiresOn       common.ISODate `thrift:"expiresOn,3,required" db:"expiresOn" json:"expiresOn"`
+	Status          LicenseStatus  `thrift:"status,4,required" db:"status" json:"status"`
+	DecidedBy       *string        `thrift:"decidedBy,5" db:"decidedBy" json:"decidedBy,omitempty"`
+	DecidedAt       *string        `thrift:"decidedAt,6" db:"decidedAt" json:"decidedAt,omitempty"`
+	RejectionReason *string        `thrift:"rejectionReason,7" db:"rejectionReason" json:"rejectionReason,omitempty"`
+}
+
+func NewLicense() *License {
+	return &License{}
+}
+
+func (p *License) GetState() string {
+	return p.State
+}
+
+func (p *License) GetNumber() string {
+	return p.Number
+}
+
+func (p *License) GetExpiresOn() common.ISODate {
+	return p.ExpiresOn
+}
+
+func (p *License) GetStatus() LicenseStatus {
+	return p.Status
+}
+
+var License_DecidedBy_DEFAULT string
+
+func (p *License) GetDecidedBy() string {
+	if !p.IsSetDecidedBy() {
+		return License_DecidedBy_DEFAULT
+	}
+	return *p.DecidedBy
+}
+
+var License_DecidedAt_DEFAULT string
+
+func (p *License) GetDecidedAt() string {
+	if !p.IsSetDecidedAt() {
+		return License_DecidedAt_DEFAULT
+	}
+	return *p.DecidedAt
+}
+
+var License_RejectionReason_DEFAULT string
+
+func (p *License) GetRejectionReason() string {
+	if !p.IsSetRejectionReason() {
+		return License_RejectionReason_DEFAULT
+	}
+	return *p.RejectionReason
+}
+
+func (p *License) IsSetDecidedBy() bool {
+	return p.DecidedBy != nil
+}
+
+func (p *License) IsSetDecidedAt() bool {
+	return p.DecidedAt != nil
+}
+
+func (p *License) IsSetRejectionReason() bool {
+	return p.RejectionReason != nil
+}
+
+func (p *License) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetState bool = false
+	var issetNumber bool = false
+	var issetExpiresOn bool = false
+	var issetStatus bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetState = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetNumber = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetExpiresOn = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetStatus = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetState {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field State is not set"))
+	}
+	if !issetNumber {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Number is not set"))
+	}
+	if !issetExpiresOn {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ExpiresOn is not set"))
+	}
+	if !issetStatus {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"))
+	}
+	return nil
+}
+
+func (p *License) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.State = v
+	}
+	return nil
+}
+
+func (p *License) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Number = v
+	}
+	return nil
+}
+
+func (p *License) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := common.ISODate(v)
+		p.ExpiresOn = temp
+	}
+	return nil
+}
+
+func (p *License) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		temp := LicenseStatus(v)
+		p.Status = temp
+	}
+	return nil
+}
+
+func (p *License) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.DecidedBy = &v
+	}
+	return nil
+}
+
+func (p *License) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.DecidedAt = &v
+	}
+	return nil
+}
+
+func (p *License) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.RejectionReason = &v
+	}
+	return nil
+}
+
+func (p *License) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "License"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *License) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "state", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:state: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.State)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.state (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:state: ", p), err)
+	}
+	return err
+}
+
+func (p *License) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "number", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:number: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Number)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.number (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:number: ", p), err)
+	}
+	return err
+}
+
+func (p *License) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "expiresOn", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:expiresOn: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ExpiresOn)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.expiresOn (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:expiresOn: ", p), err)
+	}
+	return err
+}
+
+func (p *License) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:status: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Status)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.status (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:status: ", p), err)
+	}
+	return err
+}
+
+func (p *License) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetDecidedBy() {
+		if err := oprot.WriteFieldBegin(ctx, "decidedBy", thrift.STRING, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:decidedBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.DecidedBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.decidedBy (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:decidedBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *License) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetDecidedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "decidedAt", thrift.STRING, 6); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:decidedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.DecidedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.decidedAt (6) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 6:decidedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *License) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRejectionReason() {
+		if err := oprot.WriteFieldBegin(ctx, "rejectionReason", thrift.STRING, 7); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:rejectionReason: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.RejectionReason)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.rejectionReason (7) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 7:rejectionReason: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *License) Equals(other *License) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.State != other.State {
+		return false
+	}
+	if p.Number != other.Number {
+		return false
+	}
+	if p.ExpiresOn != other.ExpiresOn {
+		return false
+	}
+	if p.Status != other.Status {
+		return false
+	}
+	if p.DecidedBy != other.DecidedBy {
+		if p.DecidedBy == nil || other.DecidedBy == nil {
+			return false
+		}
+		if *p.DecidedBy != *other.DecidedBy {
+			return false
+		}
+	}
+	if p.DecidedAt != other.DecidedAt {
+		if p.DecidedAt == nil || other.DecidedAt == nil {
+			return false
+		}
+		if *p.DecidedAt != *other.DecidedAt {
+			return false
+		}
+	}
+	if p.RejectionReason != other.RejectionReason {
+		if p.RejectionReason == nil || other.RejectionReason == nil {
+			return false
+		}
+		if *p.RejectionReason != *other.RejectionReason {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *License) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("License(%+v)", *p)
+}
+
+func (p *License) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.License",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*License)(nil)
+
+func (p *License) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - ID
+//   - Name
+//   - Email
+//   - Office
+//   - Status
+//   - License
+//   - CreatedAt
+//   - MayList: Active, verified and unexpired today: the agent's listings can be published.
+type Agent struct {
+	ID        string      `thrift:"id,1,required" db:"id" json:"id"`
+	Name      string      `thrift:"name,2,required" db:"name" json:"name"`
+	Email     string      `thrift:"email,3,required" db:"email" json:"email"`
+	Office    *Office     `thrift:"office,4,required" db:"office" json:"office"`
+	Status    AgentStatus `thrift:"status,5,required" db:"status" json:"status"`
+	License   *License    `thrift:"license,6,required" db:"license" json:"license"`
+	CreatedAt string      `thrift:"createdAt,7,required" db:"createdAt" json:"createdAt"`
+	MayList   bool        `thrift:"mayList,8,required" db:"mayList" json:"mayList"`
+}
+
+func NewAgent() *Agent {
+	return &Agent{}
+}
+
+func (p *Agent) GetID() string {
+	return p.ID
+}
+
+func (p *Agent) GetName() string {
+	return p.Name
+}
+
+func (p *Agent) GetEmail() string {
+	return p.Email
+}
+
+var Agent_Office_DEFAULT *Office
+
+func (p *Agent) GetOffice() *Office {
+	if !p.IsSetOffice() {
+		return Agent_Office_DEFAULT
+	}
+	return p.Office
+}
+
+func (p *Agent) GetStatus() AgentStatus {
+	return p.Status
+}
+
+var Agent_License_DEFAULT *License
+
+func (p *Agent) GetLicense() *License {
+	if !p.IsSetLicense() {
+		return Agent_License_DEFAULT
+	}
+	return p.License
+}
+
+func (p *Agent) GetCreatedAt() string {
+	return p.CreatedAt
+}
+
+func (p *Agent) GetMayList() bool {
+	return p.MayList
+}
+
+func (p *Agent) IsSetOffice() bool {
+	return p.Office != nil
+}
+
+func (p *Agent) IsSetLicense() bool {
+	return p.License != nil
+}
+
+func (p *Agent) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetName bool = false
+	var issetEmail bool = false
+	var issetOffice bool = false
+	var issetStatus bool = false
+	var issetLicense bool = false
+	var issetCreatedAt bool = false
+	var issetMayList bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetEmail = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetOffice = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetStatus = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetLicense = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetCreatedAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.BOOL {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+				issetMayList = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	if !issetEmail {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Email is not set"))
+	}
+	if !issetOffice {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Office is not set"))
+	}
+	if !issetStatus {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"))
+	}
+	if !issetLicense {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field License is not set"))
+	}
+	if !issetCreatedAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field CreatedAt is not set"))
+	}
+	if !issetMayList {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field MayList is not set"))
+	}
+	return nil
+}
+
+func (p *Agent) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Agent) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *Agent) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Email = v
+	}
+	return nil
+}
+
+func (p *Agent) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Office = &Office{}
+	if err := p.Office.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Office), err)
+	}
+	return nil
+}
+
+func (p *Agent) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		temp := AgentStatus(v)
+		p.Status = temp
+	}
+	return nil
+}
+
+func (p *Agent) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	p.License = &License{}
+	if err := p.License.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.License), err)
+	}
+	return nil
+}
+
+func (p *Agent) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.CreatedAt = v
+	}
+	return nil
+}
+
+func (p *Agent) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadBool(ctx); err != nil {
+		return thrift.PrependError("error reading field 8: ", err)
+	} else {
+		p.MayList = v
+	}
+	return nil
+}
+
+func (p *Agent) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Agent"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Agent) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:name: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "email", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:email: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Email)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.email (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:email: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "office", thrift.STRUCT, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:office: ", p), err)
+	}
+	if err := p.Office.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Office), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:office: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:status: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Status)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.status (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:status: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "license", thrift.STRUCT, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:license: ", p), err)
+	}
+	if err := p.License.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.License), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:license: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "createdAt", thrift.STRING, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:createdAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.CreatedAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.createdAt (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:createdAt: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "mayList", thrift.BOOL, 8); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:mayList: ", p), err)
+	}
+	if err := oprot.WriteBool(ctx, bool(p.MayList)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.mayList (8) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 8:mayList: ", p), err)
+	}
+	return err
+}
+
+func (p *Agent) Equals(other *Agent) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.Email != other.Email {
+		return false
+	}
+	if !p.Office.Equals(other.Office) {
+		return false
+	}
+	if p.Status != other.Status {
+		return false
+	}
+	if !p.License.Equals(other.License) {
+		return false
+	}
+	if p.CreatedAt != other.CreatedAt {
+		return false
+	}
+	if p.MayList != other.MayList {
+		return false
+	}
+	return true
+}
+
+func (p *Agent) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Agent(%+v)", *p)
+}
+
+func (p *Agent) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.Agent",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Agent)(nil)
+
+func (p *Agent) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Name
+//   - Email
+//   - OfficeId
+//   - License
+type OnboardAgentRequest struct {
+	Name     string        `thrift:"name,1,required" db:"name" json:"name"`
+	Email    string        `thrift:"email,2,required" db:"email" json:"email"`
+	OfficeId string        `thrift:"officeId,3,required" db:"officeId" json:"officeId"`
+	License  *LicenseInput `thrift:"license,4,required" db:"license" json:"license"`
+}
+
+func NewOnboardAgentRequest() *OnboardAgentRequest {
+	return &OnboardAgentRequest{}
+}
+
+func (p *OnboardAgentRequest) GetName() string {
+	return p.Name
+}
+
+func (p *OnboardAgentRequest) GetEmail() string {
+	return p.Email
+}
+
+func (p *OnboardAgentRequest) GetOfficeId() string {
+	return p.OfficeId
+}
+
+var OnboardAgentRequest_License_DEFAULT *LicenseInput
+
+func (p *OnboardAgentRequest) GetLicense() *LicenseInput {
+	if !p.IsSetLicense() {
+		return OnboardAgentRequest_License_DEFAULT
+	}
+	return p.License
+}
+
+func (p *OnboardAgentRequest) IsSetLicense() bool {
+	return p.License != nil
+}
+
+func (p *OnboardAgentRequest) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetName bool = false
+	var issetEmail bool = false
+	var issetOfficeId bool = false
+	var issetLicense bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetEmail = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetOfficeId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetLicense = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	if !issetEmail {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Email is not set"))
+	}
+	if !issetOfficeId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field OfficeId is not set"))
+	}
+	if !issetLicense {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field License is not set"))
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Email = v
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.OfficeId = v
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.License = &LicenseInput{}
+	if err := p.License.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.License), err)
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "OnboardAgentRequest"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *OnboardAgentRequest) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:name: ", p), err)
+	}
+	return err
+}
+
+func (p *OnboardAgentRequest) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "email", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:email: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Email)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.email (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:email: ", p), err)
+	}
+	return err
+}
+
+func (p *OnboardAgentRequest) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "officeId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:officeId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.OfficeId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.officeId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:officeId: ", p), err)
+	}
+	return err
+}
+
+func (p *OnboardAgentRequest) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "license", thrift.STRUCT, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:license: ", p), err)
+	}
+	if err := p.License.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.License), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:license: ", p), err)
+	}
+	return err
+}
+
+func (p *OnboardAgentRequest) Equals(other *OnboardAgentRequest) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.Email != other.Email {
+		return false
+	}
+	if p.OfficeId != other.OfficeId {
+		return false
+	}
+	if !p.License.Equals(other.License) {
+		return false
+	}
+	return true
+}
+
+func (p *OnboardAgentRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("OnboardAgentRequest(%+v)", *p)
+}
+
+func (p *OnboardAgentRequest) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.OnboardAgentRequest",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*OnboardAgentRequest)(nil)
+
+func (p *OnboardAgentRequest) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Status
+//   - Query
+type AgentFilter struct {
+	Status *AgentStatus `thrift:"status,1" db:"status" json:"status,omitempty"`
+	Query  *string      `thrift:"query,2" db:"query" json:"query,omitempty"`
+}
+
+func NewAgentFilter() *AgentFilter {
+	return &AgentFilter{}
+}
+
+var AgentFilter_Status_DEFAULT AgentStatus
+
+func (p *AgentFilter) GetStatus() AgentStatus {
+	if !p.IsSetStatus() {
+		return AgentFilter_Status_DEFAULT
+	}
+	return *p.Status
+}
+
+var AgentFilter_Query_DEFAULT string
+
+func (p *AgentFilter) GetQuery() string {
+	if !p.IsSetQuery() {
+		return AgentFilter_Query_DEFAULT
+	}
+	return *p.Query
+}
+
+func (p *AgentFilter) IsSetStatus() bool {
+	return p.Status != nil
+}
+
+func (p *AgentFilter) IsSetQuery() bool {
+	return p.Query != nil
+}
+
+func (p *AgentFilter) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *AgentFilter) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		temp := AgentStatus(v)
+		p.Status = &temp
+	}
+	return nil
+}
+
+func (p *AgentFilter) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Query = &v
+	}
+	return nil
+}
+
+func (p *AgentFilter) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "AgentFilter"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *AgentFilter) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetStatus() {
+		if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(*p.Status)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.status (1) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AgentFilter) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetQuery() {
+		if err := oprot.WriteFieldBegin(ctx, "query", thrift.STRING, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:query: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Query)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.query (2) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:query: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *AgentFilter) Equals(other *AgentFilter) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Status != other.Status {
+		if p.Status == nil || other.Status == nil {
+			return false
+		}
+		if *p.Status != *other.Status {
+			return false
+		}
+	}
+	if p.Query != other.Query {
+		if p.Query == nil || other.Query == nil {
+			return false
+		}
+		if *p.Query != *other.Query {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *AgentFilter) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("AgentFilter(%+v)", *p)
+}
+
+func (p *AgentFilter) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.AgentFilter",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*AgentFilter)(nil)
+
+func (p *AgentFilter) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Items
+//   - Page
+type AgentPage struct {
+	Items []*Agent         `thrift:"items,1,required" db:"items" json:"items"`
+	Page  *common.PageInfo `thrift:"page,2,required" db:"page" json:"page"`
+}
+
+func NewAgentPage() *AgentPage {
+	return &AgentPage{}
+}
+
+func (p *AgentPage) GetItems() []*Agent {
+	return p.Items
+}
+
+var AgentPage_Page_DEFAULT *common.PageInfo
+
+func (p *AgentPage) GetPage() *common.PageInfo {
+	if !p.IsSetPage() {
+		return AgentPage_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *AgentPage) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *AgentPage) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetItems bool = false
+	var issetPage bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPage = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Items is not set"))
+	}
+	if !issetPage {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Page is not set"))
+	}
+	return nil
+}
+
+func (p *AgentPage) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Agent, 0, thrift.PreallocSize(size))
+	p.Items = tSlice
+	for i := 0; i < size; i++ {
+		_elem0 := &Agent{}
+		if err := _elem0.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem0), err)
+		}
+		p.Items = append(p.Items, _elem0)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *AgentPage) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageInfo{}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *AgentPage) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "AgentPage"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *AgentPage) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "items", thrift.LIST, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:items: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Items)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Items {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:items: ", p), err)
+	}
+	return err
+}
+
+func (p *AgentPage) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:page: ", p), err)
+	}
+	if err := p.Page.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:page: ", p), err)
+	}
+	return err
+}
+
+func (p *AgentPage) Equals(other *AgentPage) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if len(p.Items) != len(other.Items) {
+		return false
+	}
+	for i, _tgt := range p.Items {
+		_src1 := other.Items[i]
+		if !_tgt.Equals(_src1) {
+			return false
+		}
+	}
+	if !p.Page.Equals(other.Page) {
+		return false
+	}
+	return true
+}
+
+func (p *AgentPage) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("AgentPage(%+v)", *p)
+}
+
+func (p *AgentPage) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.AgentPage",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*AgentPage)(nil)
+
+func (p *AgentPage) Validate() error {
+	return nil
+}
+
 type BackofficeService interface {
 	common.HealthService
+	// By name.
+	//
+	// Parameters:
+	//   - Rc
+	ListOffices(ctx context.Context, rc *common.RequestContext) (_r []*Office, _err error)
+	// A new agent starts Onboarding with a Pending license. A taken email or license number is a field error.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Req
+	OnboardAgent(ctx context.Context, rc *common.RequestContext, req *OnboardAgentRequest) (_r *Agent, _err error)
+	// Newest first.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Filter
+	//   - Page
+	ListAgents(ctx context.Context, rc *common.RequestContext, filter *AgentFilter, page *common.PageRequest) (_r *AgentPage, _err error)
+	// Parameters:
+	//   - Rc
+	//   - AgentId
+	GetAgent(ctx context.Context, rc *common.RequestContext, agentId string) (_r *Agent, _err error)
+	// Trimmed and case-insensitive. property-go reads the listing agent with it.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Email
+	FindAgentByEmail(ctx context.Context, rc *common.RequestContext, email string) (_r *Agent, _err error)
+	// Pending -> Verified; the agent becomes Active.
+	//
+	// Parameters:
+	//   - Rc
+	//   - AgentId
+	VerifyLicense(ctx context.Context, rc *common.RequestContext, agentId string) (_r *Agent, _err error)
+	// Pending -> Rejected, with a reason of 1-500 characters.
+	//
+	// Parameters:
+	//   - Rc
+	//   - AgentId
+	//   - Reason
+	RejectLicense(ctx context.Context, rc *common.RequestContext, agentId string, reason string) (_r *Agent, _err error)
+	// Rejected -> Pending, with the corrected license.
+	//
+	// Parameters:
+	//   - Rc
+	//   - AgentId
+	//   - License
+	UpdateLicense(ctx context.Context, rc *common.RequestContext, agentId string, license *LicenseInput) (_r *Agent, _err error)
 }
 
 type BackofficeServiceClient struct {
@@ -55,13 +2474,4391 @@ func NewBackofficeServiceClient(c thrift.TClient) *BackofficeServiceClient {
 	}
 }
 
+// By name.
+//
+// Parameters:
+//   - Rc
+func (p *BackofficeServiceClient) ListOffices(ctx context.Context, rc *common.RequestContext) (_r []*Office, _err error) {
+	var _args2 BackofficeServiceListOfficesArgs
+	_args2.Rc = rc
+	var _result4 BackofficeServiceListOfficesResult
+	var _meta3 thrift.ResponseMeta
+	_meta3, _err = p.Client_().Call(ctx, "listOffices", &_args2, &_result4)
+	p.SetLastResponseMeta_(_meta3)
+	if _err != nil {
+		return
+	}
+	return _result4.GetSuccess(), nil
+}
+
+// A new agent starts Onboarding with a Pending license. A taken email or license number is a field error.
+//
+// Parameters:
+//   - Rc
+//   - Req
+func (p *BackofficeServiceClient) OnboardAgent(ctx context.Context, rc *common.RequestContext, req *OnboardAgentRequest) (_r *Agent, _err error) {
+	var _args5 BackofficeServiceOnboardAgentArgs
+	_args5.Rc = rc
+	_args5.Req = req
+	var _result7 BackofficeServiceOnboardAgentResult
+	var _meta6 thrift.ResponseMeta
+	_meta6, _err = p.Client_().Call(ctx, "onboardAgent", &_args5, &_result7)
+	p.SetLastResponseMeta_(_meta6)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result7.Invalid != nil:
+		return _r, _result7.Invalid
+	case _result7.Conflict != nil:
+		return _r, _result7.Conflict
+	}
+
+	if _ret8 := _result7.GetSuccess(); _ret8 != nil {
+		return _ret8, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "onboardAgent failed: unknown result")
+}
+
+// Newest first.
+//
+// Parameters:
+//   - Rc
+//   - Filter
+//   - Page
+func (p *BackofficeServiceClient) ListAgents(ctx context.Context, rc *common.RequestContext, filter *AgentFilter, page *common.PageRequest) (_r *AgentPage, _err error) {
+	var _args9 BackofficeServiceListAgentsArgs
+	_args9.Rc = rc
+	_args9.Filter = filter
+	_args9.Page = page
+	var _result11 BackofficeServiceListAgentsResult
+	var _meta10 thrift.ResponseMeta
+	_meta10, _err = p.Client_().Call(ctx, "listAgents", &_args9, &_result11)
+	p.SetLastResponseMeta_(_meta10)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result11.Invalid != nil:
+		return _r, _result11.Invalid
+	}
+
+	if _ret12 := _result11.GetSuccess(); _ret12 != nil {
+		return _ret12, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listAgents failed: unknown result")
+}
+
+// Parameters:
+//   - Rc
+//   - AgentId
+func (p *BackofficeServiceClient) GetAgent(ctx context.Context, rc *common.RequestContext, agentId string) (_r *Agent, _err error) {
+	var _args13 BackofficeServiceGetAgentArgs
+	_args13.Rc = rc
+	_args13.AgentId = agentId
+	var _result15 BackofficeServiceGetAgentResult
+	var _meta14 thrift.ResponseMeta
+	_meta14, _err = p.Client_().Call(ctx, "getAgent", &_args13, &_result15)
+	p.SetLastResponseMeta_(_meta14)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result15.NotFound != nil:
+		return _r, _result15.NotFound
+	}
+
+	if _ret16 := _result15.GetSuccess(); _ret16 != nil {
+		return _ret16, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getAgent failed: unknown result")
+}
+
+// Trimmed and case-insensitive. property-go reads the listing agent with it.
+//
+// Parameters:
+//   - Rc
+//   - Email
+func (p *BackofficeServiceClient) FindAgentByEmail(ctx context.Context, rc *common.RequestContext, email string) (_r *Agent, _err error) {
+	var _args17 BackofficeServiceFindAgentByEmailArgs
+	_args17.Rc = rc
+	_args17.Email = email
+	var _result19 BackofficeServiceFindAgentByEmailResult
+	var _meta18 thrift.ResponseMeta
+	_meta18, _err = p.Client_().Call(ctx, "findAgentByEmail", &_args17, &_result19)
+	p.SetLastResponseMeta_(_meta18)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result19.NotFound != nil:
+		return _r, _result19.NotFound
+	}
+
+	if _ret20 := _result19.GetSuccess(); _ret20 != nil {
+		return _ret20, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "findAgentByEmail failed: unknown result")
+}
+
+// Pending -> Verified; the agent becomes Active.
+//
+// Parameters:
+//   - Rc
+//   - AgentId
+func (p *BackofficeServiceClient) VerifyLicense(ctx context.Context, rc *common.RequestContext, agentId string) (_r *Agent, _err error) {
+	var _args21 BackofficeServiceVerifyLicenseArgs
+	_args21.Rc = rc
+	_args21.AgentId = agentId
+	var _result23 BackofficeServiceVerifyLicenseResult
+	var _meta22 thrift.ResponseMeta
+	_meta22, _err = p.Client_().Call(ctx, "verifyLicense", &_args21, &_result23)
+	p.SetLastResponseMeta_(_meta22)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result23.NotFound != nil:
+		return _r, _result23.NotFound
+	case _result23.Conflict != nil:
+		return _r, _result23.Conflict
+	}
+
+	if _ret24 := _result23.GetSuccess(); _ret24 != nil {
+		return _ret24, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "verifyLicense failed: unknown result")
+}
+
+// Pending -> Rejected, with a reason of 1-500 characters.
+//
+// Parameters:
+//   - Rc
+//   - AgentId
+//   - Reason
+func (p *BackofficeServiceClient) RejectLicense(ctx context.Context, rc *common.RequestContext, agentId string, reason string) (_r *Agent, _err error) {
+	var _args25 BackofficeServiceRejectLicenseArgs
+	_args25.Rc = rc
+	_args25.AgentId = agentId
+	_args25.Reason = reason
+	var _result27 BackofficeServiceRejectLicenseResult
+	var _meta26 thrift.ResponseMeta
+	_meta26, _err = p.Client_().Call(ctx, "rejectLicense", &_args25, &_result27)
+	p.SetLastResponseMeta_(_meta26)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result27.NotFound != nil:
+		return _r, _result27.NotFound
+	case _result27.Invalid != nil:
+		return _r, _result27.Invalid
+	case _result27.Conflict != nil:
+		return _r, _result27.Conflict
+	}
+
+	if _ret28 := _result27.GetSuccess(); _ret28 != nil {
+		return _ret28, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "rejectLicense failed: unknown result")
+}
+
+// Rejected -> Pending, with the corrected license.
+//
+// Parameters:
+//   - Rc
+//   - AgentId
+//   - License
+func (p *BackofficeServiceClient) UpdateLicense(ctx context.Context, rc *common.RequestContext, agentId string, license *LicenseInput) (_r *Agent, _err error) {
+	var _args29 BackofficeServiceUpdateLicenseArgs
+	_args29.Rc = rc
+	_args29.AgentId = agentId
+	_args29.License = license
+	var _result31 BackofficeServiceUpdateLicenseResult
+	var _meta30 thrift.ResponseMeta
+	_meta30, _err = p.Client_().Call(ctx, "updateLicense", &_args29, &_result31)
+	p.SetLastResponseMeta_(_meta30)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result31.NotFound != nil:
+		return _r, _result31.NotFound
+	case _result31.Invalid != nil:
+		return _r, _result31.Invalid
+	case _result31.Conflict != nil:
+		return _r, _result31.Conflict
+	}
+
+	if _ret32 := _result31.GetSuccess(); _ret32 != nil {
+		return _ret32, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "updateLicense failed: unknown result")
+}
+
 type BackofficeServiceProcessor struct {
 	*common.HealthServiceProcessor
 }
 
 func NewBackofficeServiceProcessor(handler BackofficeService) *BackofficeServiceProcessor {
-	self0 := &BackofficeServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	return self0
+	self33 := &BackofficeServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self33.AddToProcessorMap("listOffices", &backofficeServiceProcessorListOffices{handler: handler})
+	self33.AddToProcessorMap("onboardAgent", &backofficeServiceProcessorOnboardAgent{handler: handler})
+	self33.AddToProcessorMap("listAgents", &backofficeServiceProcessorListAgents{handler: handler})
+	self33.AddToProcessorMap("getAgent", &backofficeServiceProcessorGetAgent{handler: handler})
+	self33.AddToProcessorMap("findAgentByEmail", &backofficeServiceProcessorFindAgentByEmail{handler: handler})
+	self33.AddToProcessorMap("verifyLicense", &backofficeServiceProcessorVerifyLicense{handler: handler})
+	self33.AddToProcessorMap("rejectLicense", &backofficeServiceProcessorRejectLicense{handler: handler})
+	self33.AddToProcessorMap("updateLicense", &backofficeServiceProcessorUpdateLicense{handler: handler})
+	return self33
+}
+
+type backofficeServiceProcessorListOffices struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorListOffices) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err34 thrift.TException
+	args := BackofficeServiceListOfficesArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listOffices", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceListOfficesResult{}
+	if retval, err2 := p.handler.ListOffices(ctx, args.Rc); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		if errors.Is(err2, thrift.ErrAbandonRequest) {
+			return false, &thrift.ProcessorError{
+				WriteError:    thrift.WrapTException(err2),
+				EndpointError: err,
+			}
+		}
+		if errors.Is(err2, context.Canceled) {
+			if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err3),
+					EndpointError: err,
+				}
+			}
+		}
+		_exc35 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listOffices: "+err2.Error())
+		if err2 := oprot.WriteMessageBegin(ctx, "listOffices", thrift.EXCEPTION, seqId); err2 != nil {
+			_write_err34 = thrift.WrapTException(err2)
+		}
+		if err2 := _exc35.Write(ctx, oprot); _write_err34 == nil && err2 != nil {
+			_write_err34 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err34 == nil && err2 != nil {
+			_write_err34 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.Flush(ctx); _write_err34 == nil && err2 != nil {
+			_write_err34 = thrift.WrapTException(err2)
+		}
+		if _write_err34 != nil {
+			return false, &thrift.ProcessorError{
+				WriteError:    _write_err34,
+				EndpointError: err,
+			}
+		}
+		return true, err
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listOffices", thrift.REPLY, seqId); err2 != nil {
+		_write_err34 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err34 == nil && err2 != nil {
+		_write_err34 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err34 == nil && err2 != nil {
+		_write_err34 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err34 == nil && err2 != nil {
+		_write_err34 = thrift.WrapTException(err2)
+	}
+	if _write_err34 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err34,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorOnboardAgent struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorOnboardAgent) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err36 thrift.TException
+	args := BackofficeServiceOnboardAgentArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "onboardAgent", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceOnboardAgentResult{}
+	if retval, err2 := p.handler.OnboardAgent(ctx, args.Rc, args.Req); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc37 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing onboardAgent: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "onboardAgent", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err36 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc37.Write(ctx, oprot); _write_err36 == nil && err2 != nil {
+				_write_err36 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err36 == nil && err2 != nil {
+				_write_err36 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err36 == nil && err2 != nil {
+				_write_err36 = thrift.WrapTException(err2)
+			}
+			if _write_err36 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err36,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "onboardAgent", thrift.REPLY, seqId); err2 != nil {
+		_write_err36 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err36 == nil && err2 != nil {
+		_write_err36 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err36 == nil && err2 != nil {
+		_write_err36 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err36 == nil && err2 != nil {
+		_write_err36 = thrift.WrapTException(err2)
+	}
+	if _write_err36 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err36,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorListAgents struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorListAgents) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err38 thrift.TException
+	args := BackofficeServiceListAgentsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listAgents", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceListAgentsResult{}
+	if retval, err2 := p.handler.ListAgents(ctx, args.Rc, args.Filter, args.Page); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc39 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAgents: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "listAgents", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err38 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc39.Write(ctx, oprot); _write_err38 == nil && err2 != nil {
+				_write_err38 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err38 == nil && err2 != nil {
+				_write_err38 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err38 == nil && err2 != nil {
+				_write_err38 = thrift.WrapTException(err2)
+			}
+			if _write_err38 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err38,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listAgents", thrift.REPLY, seqId); err2 != nil {
+		_write_err38 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err38 == nil && err2 != nil {
+		_write_err38 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err38 == nil && err2 != nil {
+		_write_err38 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err38 == nil && err2 != nil {
+		_write_err38 = thrift.WrapTException(err2)
+	}
+	if _write_err38 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err38,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorGetAgent struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorGetAgent) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err40 thrift.TException
+	args := BackofficeServiceGetAgentArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "getAgent", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceGetAgentResult{}
+	if retval, err2 := p.handler.GetAgent(ctx, args.Rc, args.AgentId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc41 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getAgent: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "getAgent", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err40 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc41.Write(ctx, oprot); _write_err40 == nil && err2 != nil {
+				_write_err40 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err40 == nil && err2 != nil {
+				_write_err40 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err40 == nil && err2 != nil {
+				_write_err40 = thrift.WrapTException(err2)
+			}
+			if _write_err40 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err40,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "getAgent", thrift.REPLY, seqId); err2 != nil {
+		_write_err40 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err40 == nil && err2 != nil {
+		_write_err40 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err40 == nil && err2 != nil {
+		_write_err40 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err40 == nil && err2 != nil {
+		_write_err40 = thrift.WrapTException(err2)
+	}
+	if _write_err40 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err40,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorFindAgentByEmail struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorFindAgentByEmail) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err42 thrift.TException
+	args := BackofficeServiceFindAgentByEmailArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "findAgentByEmail", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceFindAgentByEmailResult{}
+	if retval, err2 := p.handler.FindAgentByEmail(ctx, args.Rc, args.Email); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc43 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing findAgentByEmail: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "findAgentByEmail", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err42 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc43.Write(ctx, oprot); _write_err42 == nil && err2 != nil {
+				_write_err42 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err42 == nil && err2 != nil {
+				_write_err42 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err42 == nil && err2 != nil {
+				_write_err42 = thrift.WrapTException(err2)
+			}
+			if _write_err42 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err42,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "findAgentByEmail", thrift.REPLY, seqId); err2 != nil {
+		_write_err42 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err42 == nil && err2 != nil {
+		_write_err42 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err42 == nil && err2 != nil {
+		_write_err42 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err42 == nil && err2 != nil {
+		_write_err42 = thrift.WrapTException(err2)
+	}
+	if _write_err42 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err42,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorVerifyLicense struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorVerifyLicense) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err44 thrift.TException
+	args := BackofficeServiceVerifyLicenseArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "verifyLicense", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceVerifyLicenseResult{}
+	if retval, err2 := p.handler.VerifyLicense(ctx, args.Rc, args.AgentId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc45 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing verifyLicense: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "verifyLicense", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err44 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc45.Write(ctx, oprot); _write_err44 == nil && err2 != nil {
+				_write_err44 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err44 == nil && err2 != nil {
+				_write_err44 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err44 == nil && err2 != nil {
+				_write_err44 = thrift.WrapTException(err2)
+			}
+			if _write_err44 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err44,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "verifyLicense", thrift.REPLY, seqId); err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if _write_err44 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err44,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorRejectLicense struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorRejectLicense) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err46 thrift.TException
+	args := BackofficeServiceRejectLicenseArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "rejectLicense", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceRejectLicenseResult{}
+	if retval, err2 := p.handler.RejectLicense(ctx, args.Rc, args.AgentId, args.Reason); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc47 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing rejectLicense: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "rejectLicense", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc47.Write(ctx, oprot); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if _write_err46 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err46,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "rejectLicense", thrift.REPLY, seqId); err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if _write_err46 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err46,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type backofficeServiceProcessorUpdateLicense struct {
+	handler BackofficeService
+}
+
+func (p *backofficeServiceProcessorUpdateLicense) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err48 thrift.TException
+	args := BackofficeServiceUpdateLicenseArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "updateLicense", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := BackofficeServiceUpdateLicenseResult{}
+	if retval, err2 := p.handler.UpdateLicense(ctx, args.Rc, args.AgentId, args.License); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc49 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing updateLicense: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "updateLicense", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err48 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc49.Write(ctx, oprot); _write_err48 == nil && err2 != nil {
+				_write_err48 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err48 == nil && err2 != nil {
+				_write_err48 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err48 == nil && err2 != nil {
+				_write_err48 = thrift.WrapTException(err2)
+			}
+			if _write_err48 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err48,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "updateLicense", thrift.REPLY, seqId); err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if _write_err48 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err48,
+			EndpointError: err,
+		}
+	}
+	return true, err
 }
 
 // HELPER FUNCTIONS AND STRUCTURES
+
+// Attributes:
+//   - Rc
+type BackofficeServiceListOfficesArgs struct {
+	Rc *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+}
+
+func NewBackofficeServiceListOfficesArgs() *BackofficeServiceListOfficesArgs {
+	return &BackofficeServiceListOfficesArgs{}
+}
+
+var BackofficeServiceListOfficesArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceListOfficesArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceListOfficesArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceListOfficesArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceListOfficesArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listOffices_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListOfficesArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceListOfficesArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceListOfficesArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceListOfficesArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceListOfficesArgs)(nil)
+
+// Attributes:
+//   - Success
+type BackofficeServiceListOfficesResult struct {
+	Success []*Office `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewBackofficeServiceListOfficesResult() *BackofficeServiceListOfficesResult {
+	return &BackofficeServiceListOfficesResult{}
+}
+
+var BackofficeServiceListOfficesResult_Success_DEFAULT []*Office
+
+func (p *BackofficeServiceListOfficesResult) GetSuccess() []*Office {
+	return p.Success
+}
+
+func (p *BackofficeServiceListOfficesResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceListOfficesResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Office, 0, thrift.PreallocSize(size))
+	p.Success = tSlice
+	for i := 0; i < size; i++ {
+		_elem50 := &Office{}
+		if err := _elem50.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem50), err)
+		}
+		p.Success = append(p.Success, _elem50)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listOffices_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListOfficesResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.LIST, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Success)); err != nil {
+			return thrift.PrependError("error writing list begin: ", err)
+		}
+		for _, v := range p.Success {
+			if err := v.Write(ctx, oprot); err != nil {
+				return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+			}
+		}
+		if err := oprot.WriteListEnd(ctx); err != nil {
+			return thrift.PrependError("error writing list end: ", err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListOfficesResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceListOfficesResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceListOfficesResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceListOfficesResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceListOfficesResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Req
+type BackofficeServiceOnboardAgentArgs struct {
+	Rc  *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Req *OnboardAgentRequest   `thrift:"req,2" db:"req" json:"req"`
+}
+
+func NewBackofficeServiceOnboardAgentArgs() *BackofficeServiceOnboardAgentArgs {
+	return &BackofficeServiceOnboardAgentArgs{}
+}
+
+var BackofficeServiceOnboardAgentArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceOnboardAgentArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceOnboardAgentArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var BackofficeServiceOnboardAgentArgs_Req_DEFAULT *OnboardAgentRequest
+
+func (p *BackofficeServiceOnboardAgentArgs) GetReq() *OnboardAgentRequest {
+	if !p.IsSetReq() {
+		return BackofficeServiceOnboardAgentArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Req = &OnboardAgentRequest{}
+	if err := p.Req.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "onboardAgent_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReq() {
+		if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:req: ", p), err)
+		}
+		if err := p.Req.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:req: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceOnboardAgentArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceOnboardAgentArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceOnboardAgentArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceOnboardAgentArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+//   - Conflict
+type BackofficeServiceOnboardAgentResult struct {
+	Success  *Agent                  `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid  *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+	Conflict *common.Conflict        `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewBackofficeServiceOnboardAgentResult() *BackofficeServiceOnboardAgentResult {
+	return &BackofficeServiceOnboardAgentResult{}
+}
+
+var BackofficeServiceOnboardAgentResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceOnboardAgentResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceOnboardAgentResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceOnboardAgentResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *BackofficeServiceOnboardAgentResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return BackofficeServiceOnboardAgentResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var BackofficeServiceOnboardAgentResult_Conflict_DEFAULT *common.Conflict
+
+func (p *BackofficeServiceOnboardAgentResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return BackofficeServiceOnboardAgentResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *BackofficeServiceOnboardAgentResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "onboardAgent_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceOnboardAgentResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceOnboardAgentResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceOnboardAgentResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceOnboardAgentResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceOnboardAgentResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceOnboardAgentResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceOnboardAgentResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceOnboardAgentResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Filter
+//   - Page
+type BackofficeServiceListAgentsArgs struct {
+	Rc     *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Filter *AgentFilter           `thrift:"filter,2" db:"filter" json:"filter"`
+	Page   *common.PageRequest    `thrift:"page,3" db:"page" json:"page"`
+}
+
+func NewBackofficeServiceListAgentsArgs() *BackofficeServiceListAgentsArgs {
+	return &BackofficeServiceListAgentsArgs{}
+}
+
+var BackofficeServiceListAgentsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceListAgentsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceListAgentsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var BackofficeServiceListAgentsArgs_Filter_DEFAULT *AgentFilter
+
+func (p *BackofficeServiceListAgentsArgs) GetFilter() *AgentFilter {
+	if !p.IsSetFilter() {
+		return BackofficeServiceListAgentsArgs_Filter_DEFAULT
+	}
+	return p.Filter
+}
+
+var BackofficeServiceListAgentsArgs_Page_DEFAULT *common.PageRequest
+
+func (p *BackofficeServiceListAgentsArgs) GetPage() *common.PageRequest {
+	if !p.IsSetPage() {
+		return BackofficeServiceListAgentsArgs_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *BackofficeServiceListAgentsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) IsSetFilter() bool {
+	return p.Filter != nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Filter = &AgentFilter{}
+	if err := p.Filter.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Filter), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageRequest{
+		Page:     1,
+		PageSize: 20,
+	}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listAgents_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListAgentsArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetFilter() {
+		if err := oprot.WriteFieldBegin(ctx, "filter", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:filter: ", p), err)
+		}
+		if err := p.Filter.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Filter), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:filter: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListAgentsArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPage() {
+		if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:page: ", p), err)
+		}
+		if err := p.Page.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:page: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListAgentsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceListAgentsArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceListAgentsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceListAgentsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceListAgentsArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+type BackofficeServiceListAgentsResult struct {
+	Success *AgentPage              `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+}
+
+func NewBackofficeServiceListAgentsResult() *BackofficeServiceListAgentsResult {
+	return &BackofficeServiceListAgentsResult{}
+}
+
+var BackofficeServiceListAgentsResult_Success_DEFAULT *AgentPage
+
+func (p *BackofficeServiceListAgentsResult) GetSuccess() *AgentPage {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceListAgentsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceListAgentsResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *BackofficeServiceListAgentsResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return BackofficeServiceListAgentsResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+func (p *BackofficeServiceListAgentsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceListAgentsResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *BackofficeServiceListAgentsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &AgentPage{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listAgents_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceListAgentsResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListAgentsResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceListAgentsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceListAgentsResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceListAgentsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceListAgentsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceListAgentsResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - AgentId
+type BackofficeServiceGetAgentArgs struct {
+	Rc      *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	AgentId string                 `thrift:"agentId,2" db:"agentId" json:"agentId"`
+}
+
+func NewBackofficeServiceGetAgentArgs() *BackofficeServiceGetAgentArgs {
+	return &BackofficeServiceGetAgentArgs{}
+}
+
+var BackofficeServiceGetAgentArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceGetAgentArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceGetAgentArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceGetAgentArgs) GetAgentId() string {
+	return p.AgentId
+}
+
+func (p *BackofficeServiceGetAgentArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceGetAgentArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.AgentId = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getAgent_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceGetAgentArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:agentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:agentId: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceGetAgentArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceGetAgentArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceGetAgentArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceGetAgentArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceGetAgentArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+type BackofficeServiceGetAgentResult struct {
+	Success  *Agent           `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+}
+
+func NewBackofficeServiceGetAgentResult() *BackofficeServiceGetAgentResult {
+	return &BackofficeServiceGetAgentResult{}
+}
+
+var BackofficeServiceGetAgentResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceGetAgentResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceGetAgentResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceGetAgentResult_NotFound_DEFAULT *common.NotFound
+
+func (p *BackofficeServiceGetAgentResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return BackofficeServiceGetAgentResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+func (p *BackofficeServiceGetAgentResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceGetAgentResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *BackofficeServiceGetAgentResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getAgent_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceGetAgentResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceGetAgentResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceGetAgentResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceGetAgentResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceGetAgentResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceGetAgentResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceGetAgentResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Email
+type BackofficeServiceFindAgentByEmailArgs struct {
+	Rc    *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Email string                 `thrift:"email,2" db:"email" json:"email"`
+}
+
+func NewBackofficeServiceFindAgentByEmailArgs() *BackofficeServiceFindAgentByEmailArgs {
+	return &BackofficeServiceFindAgentByEmailArgs{}
+}
+
+var BackofficeServiceFindAgentByEmailArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceFindAgentByEmailArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceFindAgentByEmailArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) GetEmail() string {
+	return p.Email
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Email = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "findAgentByEmail_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "email", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:email: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Email)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.email (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:email: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceFindAgentByEmailArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceFindAgentByEmailArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceFindAgentByEmailArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceFindAgentByEmailArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+type BackofficeServiceFindAgentByEmailResult struct {
+	Success  *Agent           `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+}
+
+func NewBackofficeServiceFindAgentByEmailResult() *BackofficeServiceFindAgentByEmailResult {
+	return &BackofficeServiceFindAgentByEmailResult{}
+}
+
+var BackofficeServiceFindAgentByEmailResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceFindAgentByEmailResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceFindAgentByEmailResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceFindAgentByEmailResult_NotFound_DEFAULT *common.NotFound
+
+func (p *BackofficeServiceFindAgentByEmailResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return BackofficeServiceFindAgentByEmailResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "findAgentByEmail_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceFindAgentByEmailResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceFindAgentByEmailResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceFindAgentByEmailResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceFindAgentByEmailResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - AgentId
+type BackofficeServiceVerifyLicenseArgs struct {
+	Rc      *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	AgentId string                 `thrift:"agentId,2" db:"agentId" json:"agentId"`
+}
+
+func NewBackofficeServiceVerifyLicenseArgs() *BackofficeServiceVerifyLicenseArgs {
+	return &BackofficeServiceVerifyLicenseArgs{}
+}
+
+var BackofficeServiceVerifyLicenseArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceVerifyLicenseArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceVerifyLicenseArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) GetAgentId() string {
+	return p.AgentId
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.AgentId = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "verifyLicense_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:agentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:agentId: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceVerifyLicenseArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceVerifyLicenseArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceVerifyLicenseArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceVerifyLicenseArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type BackofficeServiceVerifyLicenseResult struct {
+	Success  *Agent           `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewBackofficeServiceVerifyLicenseResult() *BackofficeServiceVerifyLicenseResult {
+	return &BackofficeServiceVerifyLicenseResult{}
+}
+
+var BackofficeServiceVerifyLicenseResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceVerifyLicenseResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceVerifyLicenseResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceVerifyLicenseResult_NotFound_DEFAULT *common.NotFound
+
+func (p *BackofficeServiceVerifyLicenseResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return BackofficeServiceVerifyLicenseResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var BackofficeServiceVerifyLicenseResult_Conflict_DEFAULT *common.Conflict
+
+func (p *BackofficeServiceVerifyLicenseResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return BackofficeServiceVerifyLicenseResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "verifyLicense_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceVerifyLicenseResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceVerifyLicenseResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceVerifyLicenseResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceVerifyLicenseResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - AgentId
+//   - Reason
+type BackofficeServiceRejectLicenseArgs struct {
+	Rc      *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	AgentId string                 `thrift:"agentId,2" db:"agentId" json:"agentId"`
+	Reason  string                 `thrift:"reason,3" db:"reason" json:"reason"`
+}
+
+func NewBackofficeServiceRejectLicenseArgs() *BackofficeServiceRejectLicenseArgs {
+	return &BackofficeServiceRejectLicenseArgs{}
+}
+
+var BackofficeServiceRejectLicenseArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceRejectLicenseArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceRejectLicenseArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) GetAgentId() string {
+	return p.AgentId
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) GetReason() string {
+	return p.Reason
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.AgentId = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Reason = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "rejectLicense_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:agentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:agentId: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "reason", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:reason: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Reason)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.reason (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:reason: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceRejectLicenseArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceRejectLicenseArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceRejectLicenseArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceRejectLicenseArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Invalid
+//   - Conflict
+type BackofficeServiceRejectLicenseResult struct {
+	Success  *Agent                  `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound        `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Invalid  *common.ValidationError `thrift:"invalid,2" db:"invalid" json:"invalid,omitempty"`
+	Conflict *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewBackofficeServiceRejectLicenseResult() *BackofficeServiceRejectLicenseResult {
+	return &BackofficeServiceRejectLicenseResult{}
+}
+
+var BackofficeServiceRejectLicenseResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceRejectLicenseResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceRejectLicenseResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceRejectLicenseResult_NotFound_DEFAULT *common.NotFound
+
+func (p *BackofficeServiceRejectLicenseResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return BackofficeServiceRejectLicenseResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var BackofficeServiceRejectLicenseResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *BackofficeServiceRejectLicenseResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return BackofficeServiceRejectLicenseResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var BackofficeServiceRejectLicenseResult_Conflict_DEFAULT *common.Conflict
+
+func (p *BackofficeServiceRejectLicenseResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return BackofficeServiceRejectLicenseResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *BackofficeServiceRejectLicenseResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "rejectLicense_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceRejectLicenseResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceRejectLicenseResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceRejectLicenseResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceRejectLicenseResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceRejectLicenseResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceRejectLicenseResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - AgentId
+//   - License
+type BackofficeServiceUpdateLicenseArgs struct {
+	Rc      *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	AgentId string                 `thrift:"agentId,2" db:"agentId" json:"agentId"`
+	License *LicenseInput          `thrift:"license,3" db:"license" json:"license"`
+}
+
+func NewBackofficeServiceUpdateLicenseArgs() *BackofficeServiceUpdateLicenseArgs {
+	return &BackofficeServiceUpdateLicenseArgs{}
+}
+
+var BackofficeServiceUpdateLicenseArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *BackofficeServiceUpdateLicenseArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return BackofficeServiceUpdateLicenseArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) GetAgentId() string {
+	return p.AgentId
+}
+
+var BackofficeServiceUpdateLicenseArgs_License_DEFAULT *LicenseInput
+
+func (p *BackofficeServiceUpdateLicenseArgs) GetLicense() *LicenseInput {
+	if !p.IsSetLicense() {
+		return BackofficeServiceUpdateLicenseArgs_License_DEFAULT
+	}
+	return p.License
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) IsSetLicense() bool {
+	return p.License != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.AgentId = v
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.License = &LicenseInput{}
+	if err := p.License.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.License), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "updateLicense_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:agentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:agentId: ", p), err)
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetLicense() {
+		if err := oprot.WriteFieldBegin(ctx, "license", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:license: ", p), err)
+		}
+		if err := p.License.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.License), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:license: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceUpdateLicenseArgs(%+v)", *p)
+}
+
+func (p *BackofficeServiceUpdateLicenseArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceUpdateLicenseArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceUpdateLicenseArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Invalid
+//   - Conflict
+type BackofficeServiceUpdateLicenseResult struct {
+	Success  *Agent                  `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound        `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Invalid  *common.ValidationError `thrift:"invalid,2" db:"invalid" json:"invalid,omitempty"`
+	Conflict *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewBackofficeServiceUpdateLicenseResult() *BackofficeServiceUpdateLicenseResult {
+	return &BackofficeServiceUpdateLicenseResult{}
+}
+
+var BackofficeServiceUpdateLicenseResult_Success_DEFAULT *Agent
+
+func (p *BackofficeServiceUpdateLicenseResult) GetSuccess() *Agent {
+	if !p.IsSetSuccess() {
+		return BackofficeServiceUpdateLicenseResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var BackofficeServiceUpdateLicenseResult_NotFound_DEFAULT *common.NotFound
+
+func (p *BackofficeServiceUpdateLicenseResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return BackofficeServiceUpdateLicenseResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var BackofficeServiceUpdateLicenseResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *BackofficeServiceUpdateLicenseResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return BackofficeServiceUpdateLicenseResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var BackofficeServiceUpdateLicenseResult_Conflict_DEFAULT *common.Conflict
+
+func (p *BackofficeServiceUpdateLicenseResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return BackofficeServiceUpdateLicenseResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Agent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "updateLicense_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackofficeServiceUpdateLicenseResult(%+v)", *p)
+}
+
+func (p *BackofficeServiceUpdateLicenseResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*backoffice.BackofficeServiceUpdateLicenseResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*BackofficeServiceUpdateLicenseResult)(nil)

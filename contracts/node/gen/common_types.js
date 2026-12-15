@@ -701,6 +701,83 @@ const Conflict = module.exports.Conflict = class extends Thrift.TException {
   }
 
 };
+const Unavailable = module.exports.Unavailable = class extends Thrift.TException {
+  constructor(args) {
+    super("Unavailable");
+    this.name = "Unavailable";
+    this.message = null;
+    this.dependency = null;
+    if (args) {
+      if (args.message !== undefined && args.message !== null) {
+        this.message = args.message;
+      }
+      if (args.dependency !== undefined && args.dependency !== null) {
+        this.dependency = args.dependency;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.message = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.dependency = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Unavailable');
+      if (this.message !== null && this.message !== undefined) {
+        output.writeFieldBegin('message', Thrift.Type.STRING, 1);
+        output.writeString(this.message);
+        output.writeFieldEnd();
+      }
+      if (this.dependency !== null && this.dependency !== undefined) {
+        output.writeFieldBegin('dependency', Thrift.Type.STRING, 2);
+        output.writeString(this.dependency);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const HealthStatus = module.exports.HealthStatus = class {
   constructor(args) {
     this.service = null;

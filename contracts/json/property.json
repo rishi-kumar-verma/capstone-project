@@ -8,10 +8,581 @@
     "common"
   ],
   "enums": [
+    {
+      "name": "PropertyType",
+      "members": [
+        {
+          "name": "SINGLE_FAMILY",
+          "value": 1
+        },
+        {
+          "name": "CONDO",
+          "value": 2
+        },
+        {
+          "name": "TOWNHOUSE",
+          "value": 3
+        },
+        {
+          "name": "MULTI_FAMILY",
+          "value": 4
+        },
+        {
+          "name": "LAND",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "ListingStatus",
+      "members": [
+        {
+          "name": "DRAFT",
+          "value": 1
+        },
+        {
+          "name": "ACTIVE",
+          "value": 2
+        },
+        {
+          "name": "UNDER_CONTRACT",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "OfferStatus",
+      "members": [
+        {
+          "name": "RECEIVED",
+          "value": 1
+        },
+        {
+          "name": "ACCEPTED",
+          "value": 2
+        },
+        {
+          "name": "REJECTED",
+          "value": 3
+        }
+      ]
+    }
   ],
   "typedefs": [
   ],
   "structs": [
+    {
+      "name": "Property",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "address",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "city",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "state",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "postalCode",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "type",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PropertyType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "bedrooms",
+          "typeId": "i32",
+          "required": "optional"
+        },
+        {
+          "key": 8,
+          "name": "bathrooms",
+          "typeId": "double",
+          "required": "optional"
+        },
+        {
+          "key": 9,
+          "name": "squareFeet",
+          "typeId": "i32",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Party",
+      "doc": "A buyer or a seller.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "email",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "ListingAgent",
+      "doc": "The agent's record in backoffice-go, copied when the property is registered.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "agentId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "email",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "office",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "Offer",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "listingId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "buyer",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Party"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "amount",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "OfferStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "receivedAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "decidedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 8,
+          "name": "decisionReason",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Listing",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "property",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Property"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "agent",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "ListingAgent"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "seller",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Party"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "listPrice",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ListingStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "offerCount",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "createdAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 9,
+          "name": "publishedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 10,
+          "name": "offers",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Offer"
+            }
+          },
+          "doc": "Newest first. Filled by getListing and the operations that change a listing; empty in lists.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "RegisterPropertyRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "address",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "city",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "state",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "postalCode",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "type",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PropertyType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "bedrooms",
+          "typeId": "i32",
+          "required": "optional"
+        },
+        {
+          "key": 7,
+          "name": "bathrooms",
+          "typeId": "double",
+          "required": "optional"
+        },
+        {
+          "key": 8,
+          "name": "squareFeet",
+          "typeId": "i32",
+          "required": "optional"
+        },
+        {
+          "key": 9,
+          "name": "seller",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Party"
+          },
+          "required": "required"
+        },
+        {
+          "key": 10,
+          "name": "listPrice",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 11,
+          "name": "agentEmail",
+          "typeId": "string",
+          "doc": "The listing agent's email. With \"own\" scope it must be the caller's.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "RecordOfferRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "listingId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "buyer",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Party"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "amount",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "ListingFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ListingStatus"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 2,
+          "name": "query",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "ListingPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Listing"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "OfferWithListing",
+      "doc": "An offer with its listing; the listing's offers list is empty.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "offer",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Offer"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "listing",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "OfferPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "OfferWithListing"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    }
   ],
   "constants": [
   ],
@@ -19,7 +590,478 @@
     {
       "name": "PropertyService",
       "extends": "common.HealthService",
+      "doc": "With \"own\" scope (agents), only listings whose agent has the caller's email exist; others answer NotFound.\nRegistering and publishing read the agent from backoffice-go and answer Unavailable when it does not answer.\n",
       "functions": [
+        {
+          "name": "registerProperty",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "Saves a Draft listing. An unknown listing agent is a field error on agentEmail.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "RegisterPropertyRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listListings",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ListingPage"
+          },
+          "oneway": false,
+          "doc": "Newest first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "ListingFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getListing",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "listingId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "publishListing",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "Draft -> Active, when backoffice-go says the listing agent may list.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "listingId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "recordOffer",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "On an Active listing only.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "RecordOfferRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "acceptOffer",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "The listing goes under contract; its other received offers are rejected (\"Another offer was accepted\").\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "offerId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "rejectOffer",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "With a reason of 1-500 characters.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "offerId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "reason",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listAcceptedOffers",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "OfferPage"
+          },
+          "oneway": false,
+          "doc": "Accepted offers, most recently accepted first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "getOffer",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "OfferWithListing"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "offerId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        }
       ]
     }
   ]

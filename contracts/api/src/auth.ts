@@ -17,7 +17,18 @@ export const DEMO_DIRECTORY: readonly { username: string; name: string; role: Ro
   { username: "admin", name: "Quinn Admin", role: "admin" },
 ];
 
-export const PERMISSIONS = ["transaction:read", "transaction:create", "milestone:complete", "system:health", "audit:read"] as const;
+export const PERMISSIONS = [
+  "transaction:read",
+  "transaction:create",
+  "milestone:complete",
+  "system:health",
+  "audit:read",
+  "agent:read",
+  "agent:onboard",
+  "license:verify",
+  "listing:read",
+  "listing:write",
+] as const;
 export const Permission = z.enum(PERMISSIONS);
 export type Permission = z.infer<typeof Permission>;
 

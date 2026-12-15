@@ -8,11 +8,13 @@ import {
   CloseIcon,
   CollapseIcon,
   ExpandIcon,
+  HomeIcon,
   ListIcon,
   MenuIcon,
   PlusIcon,
   PulseIcon,
   SignOutIcon,
+  UserIcon,
 } from "./icons";
 import { Logo } from "./Logo";
 
@@ -55,6 +57,8 @@ export function Layout() {
   const links = [
     { to: "/transactions", label: "Transactions", icon: <ListIcon />, show: can("transaction:read"), end: true },
     { to: "/dashboard", label: "Dashboard", icon: <ChartIcon />, show: can("transaction:read") },
+    { to: "/agents", label: "Agents", icon: <UserIcon />, show: can("agent:read") },
+    { to: "/listings", label: "Listings", icon: <HomeIcon />, show: can("listing:read") },
     { to: "/transactions/new", label: "New transaction", icon: <PlusIcon />, show: can("transaction:create") },
     { to: "/audit", label: "Audit log", icon: <AuditIcon />, show: can("audit:read") },
     {

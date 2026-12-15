@@ -28,7 +28,15 @@ describe("login", () => {
     const body = LoginResponse.parse(res.body);
     expect(body.expiresIn).toBe(900);
     expect(body.user).toMatchObject({ username: "broker", role: "managing_broker", email: "broker@brokerflow.example" });
-    expect(body.user.permissions).toEqual({ "transaction:read": "all", "system:health": "all", "audit:read": "all" });
+    expect(body.user.permissions).toEqual({
+      "transaction:read": "all",
+      "system:health": "all",
+      "audit:read": "all",
+      "agent:read": "all",
+      "license:verify": "all",
+      "listing:read": "all",
+      "listing:write": "all",
+    });
 
     const me = await request(app).get("/api/v3/me").set("Authorization", `Bearer ${body.accessToken}`);
     expect(me.body.user.role).toBe("managing_broker");

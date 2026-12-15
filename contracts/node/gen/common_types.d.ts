@@ -81,6 +81,17 @@ declare class Conflict extends Thrift.TException {
       constructor(args?: { message: string; });
   }
 
+/**
+ * A service this call depends on did not answer in time, or failed (ADR-010).
+ * Thrift reserves the word "service", so the field naming it is "dependency".
+ */
+declare class Unavailable extends Thrift.TException {
+    public message: string;
+    public dependency: string;
+
+      constructor(args?: { message: string; dependency: string; });
+  }
+
 declare class HealthStatus {
     public service: string;
     public version: string;
