@@ -122,6 +122,12 @@ jobs:
           command -v buildah >/dev/null || (sudo apt-get update && sudo apt-get install -y buildah)
           podman --version
           buildah --version
+          # Ubuntu's podman package enables a timer that runs `podman image prune -f` as root within 15
+          # minutes of a runner's boot. During the build step it deletes the untagged stage layers Buildah
+          # is reusing ("image not known", "layer not known"). Show when it was due, then turn it off.
+          systemctl list-timers --all --no-pager podman-auto-update.timer || true
+          sudo journalctl --no-pager -u podman-auto-update.service || true
+          sudo systemctl mask --now podman-auto-update.timer podman-auto-update.service
           sudo systemctl start podman.socket
           sudo chmod 0755 /run/podman
           sudo chmod 0666 /run/podman/podman.sock
@@ -144,6 +150,7 @@ jobs:
           exit $status
 
       - name: Start the stack
+        id: stack
         run: |
           cp .env.example .env
           # Pull the third-party images first, with retries: a registry's passing 502 once failed the job.
@@ -163,8 +170,9 @@ jobs:
       - name: Cypress
         run: npm run e2e -w @brokerflow/tests-cypress
 
+      # Compose needs the .env the start step writes. If the job failed before that, there is no stack.
       - name: Stack logs
-        if: failure()
+        if: failure() && steps.stack.outcome != 'skipped'
         run: |
           $COMPOSE logs --no-color > stack.log
           $COMPOSE ps -a
@@ -190,5 +198,5 @@ jobs:
           if-no-files-found: ignore
 
       - name: Stop the stack
-        if: always()
+        if: always() && steps.stack.outcome != 'skipped'
         run: $COMPOSE --profile tests down --volumes
