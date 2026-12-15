@@ -201,6 +201,17 @@ describe("memory store", () => {
     await store.set("k3", { user: 3 }, "session");
     expect(await store.get("k3")).toEqual({ user: 3 });
   });
+
+  it("onlyIfExists renews a live session but never writes back one that has ended", async () => {
+    const store = new MemorySessionStore();
+    await store.set("live", { a: 1 }, 60_000);
+    await expect(store.set("live", { a: 2 }, 60_000, { onlyIfExists: true })).resolves.toBe(true);
+    await expect(store.get("live")).resolves.toEqual({ a: 2 });
+
+    await store.destroy("live");
+    await expect(store.set("live", { a: 3 }, 60_000, { onlyIfExists: true })).resolves.toBe(false);
+    await expect(store.get("live")).resolves.toBeUndefined();
+  });
 });
 
 describe("configuration", () => {

@@ -13,10 +13,16 @@ export interface SessionData {
   createdAt: number;
 }
 
-/** koa-session's external store contract. maxAge is in milliseconds, or "session". */
+export interface SetOptions {
+  /** Update a session only while it exists, so one that has ended (sign-out, expiry) is not written back. */
+  onlyIfExists?: boolean;
+}
+
+/** Where sessions are kept. maxAge is in milliseconds, or "session". */
 export interface SessionStore {
   get(key: string): Promise<unknown>;
-  set(key: string, data: unknown, maxAge?: number | "session"): Promise<void>;
+  /** Resolves to whether the session was written. */
+  set(key: string, data: unknown, maxAge?: number | "session", options?: SetOptions): Promise<boolean>;
   destroy(key: string): Promise<void>;
 }
 
@@ -28,6 +34,10 @@ export class MemorySessionStore implements SessionStore {
   private readonly sessions = new Map<string, { data: unknown; expiresAt: number }>();
 
   async get(key: string): Promise<unknown> {
+    return this.live(key);
+  }
+
+  private live(key: string): unknown {
     const entry = this.sessions.get(key);
     if (!entry) return undefined;
     if (entry.expiresAt <= Date.now()) {
@@ -37,8 +47,10 @@ export class MemorySessionStore implements SessionStore {
     return entry.data;
   }
 
-  async set(key: string, data: unknown, maxAge?: number | "session"): Promise<void> {
+  async set(key: string, data: unknown, maxAge?: number | "session", { onlyIfExists = false }: SetOptions = {}): Promise<boolean> {
+    if (onlyIfExists && this.live(key) === undefined) return false;
     this.sessions.set(key, { data, expiresAt: Date.now() + ttl(maxAge) });
+    return true;
   }
 
   async destroy(key: string): Promise<void> {
@@ -55,8 +67,10 @@ export class RedisSessionStore implements SessionStore {
     return value ? (JSON.parse(value) as unknown) : undefined;
   }
 
-  async set(key: string, data: unknown, maxAge?: number | "session"): Promise<void> {
-    await this.redis.set(`bf:sess:${key}`, JSON.stringify(data), "PX", ttl(maxAge));
+  async set(key: string, data: unknown, maxAge?: number | "session", { onlyIfExists = false }: SetOptions = {}): Promise<boolean> {
+    const args = [`bf:sess:${key}`, JSON.stringify(data), "PX", ttl(maxAge)] as const;
+    // XX checks and writes in one step, so no sign-out on another replica can fall in between.
+    return (onlyIfExists ? await this.redis.set(...args, "XX") : await this.redis.set(...args)) === "OK";
   }
 
   async destroy(key: string): Promise<void> {

@@ -24,6 +24,7 @@ system: coordinator, agent, compliance, finance, office manager, managing broker
   - The cookie holds only the session id: `HttpOnly` and `SameSite=Strict`, plus `Secure` with
     `COOKIE_SECURE=true` (the local stack serves plain HTTP, so it is off there).
   - Idle timeout is 30 minutes (rolling); absolute limit is 8 hours.
+  - Once a session has ended, a request still in flight cannot write it back or send its cookie again.
   - State-changing `/bff` calls must be JSON, a CSRF guard alongside `SameSite`.
 - **Passwords:** scrypt with a random salt, bounded parameters, timing-safe comparison. The seven demo
   users share `DEMO_USER_PASSWORD` (development only).
