@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { buildPlan, commandFor, interpolate } from "./build-images.mjs";
+import { buildPlan, commandFor, interpolate, parseArgs } from "./build-images.mjs";
 
 describe("interpolate", () => {
   it("uses the environment, then the default", () => {
@@ -52,5 +52,15 @@ describe("commandFor", () => {
     assert.deepEqual(commandFor("buildah", item), ["buildah", ["bud", "--layers", "-f", "a/Containerfile", "-t", "x/a:1", "."]]);
     assert.deepEqual(commandFor("podman", item), ["podman", ["build", "-f", "a/Containerfile", "-t", "x/a:1", "."]]);
     assert.throws(() => commandFor("docker", item), /unknown engine/);
+  });
+});
+
+describe("parseArgs", () => {
+  it("keeps every named service, with or without --engine", () => {
+    assert.deepEqual(parseArgs([]), { engine: "podman", list: false, services: [] });
+    assert.deepEqual(parseArgs(["gateway"]), { engine: "podman", list: false, services: ["gateway"] });
+    assert.deepEqual(parseArgs(["gateway", "web-server"]).services, ["gateway", "web-server"]);
+    assert.deepEqual(parseArgs(["--engine", "buildah", "gateway"]), { engine: "buildah", list: false, services: ["gateway"] });
+    assert.deepEqual(parseArgs(["gateway", "--engine", "buildah", "--list"]), { engine: "buildah", list: true, services: ["gateway"] });
   });
 });

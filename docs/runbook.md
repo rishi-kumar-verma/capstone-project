@@ -7,8 +7,12 @@ How to run, check and reset the local stack defined in `compose.yaml` at the rep
 - Node.js 22+ with npm 10.
 - Podman 5 with a running machine. On Windows and macOS: `podman machine init` once, then
   `podman machine start`. Give it at least 4 CPUs and 6 GB of memory; the stack runs 15 containers.
-- A compose provider for `podman compose`: Docker Compose v2+ or `podman-compose`.
-  `podman compose version` prints the one Podman will use. `docker compose` works too.
+- Docker Compose v2+ as the compose provider for `podman compose`. On Windows:
+  `winget install Docker.DockerCompose` (the command-line tool only; Docker Desktop is not needed), then
+  open a new terminal. `podman compose version` prints the provider Podman will use.
+  The Python `podman-compose` cannot build this stack on Windows (see [Troubleshooting](#troubleshooting)).
+- On Windows, a folder outside OneDrive, such as `C:\dev\capstone-project`. OneDrive would sync the tens of
+  thousands of files in `node_modules`.
 
 Go, Python and uv are needed only to run tests outside containers. The images build everything
 themselves.
@@ -204,11 +208,40 @@ podman rm -f -v <id>                                   # remove one, with its an
 |---|---|
 | `copy .env.example to .env first` | There is no `.env` at the repository root: `cp .env.example .env`. |
 | `Cannot connect to Podman` | `podman machine start` |
+| `no Containerfile or Dockerfile specified or found in context directory` | The provider is `podman-compose`, which on Windows takes `C:\...` for a git URL and ignores `dockerfile:` (seen in 1.6.0). Install Docker Compose (see [Prerequisites](#prerequisites)), or build without compose: `npm install`, then `node tools/build-images.mjs`, then start the stack. |
+| `x509: certificate signed by unknown authority` while pulling or building | A company network is re-signing HTTPS traffic. See [Company networks](#company-networks). |
 | A port is already in use (for example Grafana's 3000) | Change that port in `.env` (`GRAFANA_PORT=3001`), then `podman compose up -d --wait`. |
 | The page at `localhost:8080` is some other app | Another program listens on `[::]:8080`. Use http://127.0.0.1:8080 or change `WEB_PORT`. |
+| `input/output error` reading a config file (Prometheus, Collector, Grafana) on Windows | The project is too many folders deep: WSL cannot give non-root containers a file more than 16 levels below `C:\`. Move it to at most 10 levels, such as `C:\dev\capstone-project`. |
 | A service keeps restarting | `podman logs brokerflow-<service>-1`. Services wait 60 s for Postgres and exit on failed migrations. |
 | `compliance-node` never starts | It waits for `minio-init` to create the documents bucket: `podman logs brokerflow-minio-init-1`. |
 | Sign-in fails with the right password | `.env` changed after the gateway started: `npm run stack:up` again. |
 | `password authentication failed` in service logs | A DB password changed after the first start: `npm run stack:reset`, then `npm run stack:up`. |
 | `deploy/podman/.env` from an older checkout | No longer read. Copy any values you want into the root `.env`, then delete it. |
 | No traces in Jaeger | `podman logs brokerflow-otel-collector-1`; the Collector starts once Jaeger is healthy. |
+
+## Company networks
+
+Some company networks decrypt HTTPS and re-sign it with their own root certificate. Windows trusts that
+certificate, but the Podman machine (a Linux VM) does not, so pulls fail with
+`x509: certificate signed by unknown authority`. This PowerShell lists who signed each site the setup uses:
+
+```powershell
+foreach ($h in 'registry-1.docker.io','gcr.io','ghcr.io','registry.npmjs.org','proxy.golang.org','pypi.org') { $c = New-Object Net.Sockets.TcpClient($h, 443); $s = New-Object Net.Security.SslStream($c.GetStream(), $false, { $true }); $s.AuthenticateAsClient($h); '{0,-24} {1}' -f $h, $s.RemoteCertificate.Issuer; $c.Close() }
+```
+
+A line naming your company or a security product (Zscaler, Netskope, Palo Alto, ...) is a re-signed site.
+
+- **`registry-1.docker.io`, `gcr.io`, `ghcr.io`** (image pulls): give the Podman machine the company's root
+  certificate. Ask IT for it as a `.crt` (PEM) file, then:
+
+  ```powershell
+  Get-Content company-root.crt | podman machine ssh "sudo tee /etc/pki/ca-trust/source/anchors/company-root.crt"
+  podman machine ssh "sudo update-ca-trust"
+  ```
+
+- **`registry.npmjs.org`, `proxy.golang.org`, `pypi.org`** (downloads inside the image builds): the build
+  containers do not use the machine's certificates, so the step above is not enough. Ask IT to exempt these
+  sites, or build on another network.
+
+Do not turn certificate checks off instead (`--tls-verify=false`, `strict-ssl=false`).

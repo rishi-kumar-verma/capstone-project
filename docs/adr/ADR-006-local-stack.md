@@ -27,15 +27,15 @@ stack must be safe by default even though it ships known development credentials
   - Host ports bind to `127.0.0.1` only, each configurable.
   - Every container runs as a non-root user.
   - Redis requires a password, read from the environment rather than the command line.
-  - Images are pinned to exact versions; `minio-init` is pinned by digest.
+  - Images are pinned to exact versions.
 - **Readiness.** `--wait` returns when every container with a healthcheck is healthy. The services
   start after Postgres is healthy. `compliance-node` starts after `minio-init` has created the
   documents bucket. The Collector starts after Jaeger.
 - **Image choices.**
   - MinIO's own images (`quay.io/minio`, `docker.io/minio`) no longer allow anonymous pulls, and
     Chainguard's MinIO server fails as non-root under rootless Podman. The stack uses Bitnami's
-    archived build (`bitnamilegacy/minio`, runs as uid 1001) and Chainguard's MinIO client for
-    `minio-init`.
+    archived build (`bitnamilegacy/minio`, runs as uid 1001). `minio-init` runs the `mc` client from
+    the same image; it used Chainguard's client until a company network blocked `cgr.dev`.
   - The Collector image is distroless, so compose has no healthcheck for it; its `health_check`
     extension (port 13133) is there for Kubernetes probes.
 - **Tests use the same images**, through Testcontainers, for Postgres, Redis and MinIO.

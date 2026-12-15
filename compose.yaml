@@ -5,7 +5,7 @@
 #
 # Third-party images are pinned to the tags current when this file was written (2026-12-13):
 #   postgres 16.16-alpine (deploy/podman/postgres/Containerfile), redis 7.4.12-alpine,
-#   bitnamilegacy/minio 2025.7.23-debian-12-r5, chainguard/minio-client (digest below),
+#   bitnamilegacy/minio 2025.7.23-debian-12-r5 (server, and the mc client for minio-init),
 #   otel/opentelemetry-collector-contrib 0.167.0, jaegertracing/jaeger 2.23.0,
 #   prom/prometheus v3.17.0, grafana/grafana 13.4.0.
 # MinIO's own images (quay.io/minio/*) no longer allow anonymous pulls, and Chainguard's MinIO server
@@ -99,11 +99,14 @@ services:
       start_period: 10s
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
 
-  # One-shot: creates the documents bucket, then exits 0.
+  # One-shot: creates the documents bucket, then exits 0. The server image includes the mc client, so
+  # this needs no second image (or registry: company networks may block the less common ones).
   minio-init:
-    image: cgr.dev/chainguard/minio-client@sha256:968e5d0384070b670a1042207aed7f86eece5fb9e0f7cb5cfa81c9decb6b60e3
+    image: docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5
     restart: "no"
+    entrypoint: ["/opt/bitnami/minio-client/bin/mc"]
     environment:
+      MC_CONFIG_DIR: /tmp/.mc
       MC_HOST_local: http://${MINIO_ROOT_USER:-brokerflow}:${MINIO_ROOT_PASSWORD:?}@minio:9000
     command: ["mb", "--ignore-existing", "local/brokerflow-documents"]
     depends_on:

@@ -48,14 +48,20 @@ export function commandFor(engine, item) {
   throw new Error(`unknown engine "${engine}" (podman or buildah)`);
 }
 
-function main(argv) {
+/** The command line: [--engine podman|buildah] [--list] [service ...] */
+export function parseArgs(argv) {
   const engineAt = argv.indexOf("--engine");
   const engine = engineAt >= 0 ? argv[engineAt + 1] : "podman";
-  const wanted = argv.filter((a, i) => !a.startsWith("--") && i !== engineAt + 1);
+  const services = argv.filter((a, i) => !a.startsWith("--") && (engineAt < 0 || i !== engineAt + 1));
+  return { engine, list: argv.includes("--list"), services };
+}
+
+function main(argv) {
+  const { engine, list, services } = parseArgs(argv);
   const plan = buildPlan(readFileSync(join(ROOT, "compose.yaml"), "utf8"), process.env).filter(
-    (item) => wanted.length === 0 || wanted.includes(item.service),
+    (item) => services.length === 0 || services.includes(item.service),
   );
-  if (argv.includes("--list")) {
+  if (list) {
     for (const item of plan) console.log(`${item.service}\t${item.tag}\t${item.file}`);
     return 0;
   }
