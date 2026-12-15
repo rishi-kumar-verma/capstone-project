@@ -32,6 +32,9 @@ stack must be safe by default even though it ships known development credentials
   start after Postgres is healthy. `compliance-node` starts after `minio-init` has created the
   documents bucket. The Collector starts after Jaeger.
 - **Image choices.**
+  - Every image comes from Docker Hub (`tools/base-images.test.mjs` checks it): a company network blocked
+    `cgr.dev` and `gcr.io`. The Go services run from `scratch`, since their static binaries need only CA
+    certificates.
   - MinIO's own images (`quay.io/minio`, `docker.io/minio`) no longer allow anonymous pulls, and
     Chainguard's MinIO server fails as non-root under rootless Podman. The stack uses Bitnami's
     archived build (`bitnamilegacy/minio`, runs as uid 1001). `minio-init` runs the `mc` client from
