@@ -142,3 +142,35 @@ coverage per package, 90% for critical logic (`platform/security`, `services/tra
 
 Local toolchain for running tests outside containers: Go 1.27, Python 3.12 with uv 0.13, Node.js 22.
 Run `uv sync --all-packages` once for the Python workspace.
+
+## Running one container at a time
+
+`npm run stack:up` starts everything. To work with a single container, use its name in the
+[compose file](compose.yaml) with `podman compose`, from the repository root (shown here for `gateway`):
+
+| To | Run |
+|---|---|
+| Start it, and whatever it needs | `podman compose up -d --wait gateway` |
+| Start only it, with what it needs already running | `podman compose up -d --no-deps --wait gateway` |
+| Rebuild it after a code change | `podman compose up -d --build --wait gateway` |
+| Restart it | `podman compose restart gateway` |
+| Stop it / start it again | `podman compose stop gateway` / `podman compose start gateway` |
+| Follow its logs | `podman compose logs -f gateway` |
+| See whether it is healthy | `podman ps --filter name=gateway` (look for `(healthy)`) |
+
+To start the whole stack one container at a time, use `--no-deps` in this order:
+
+| Step | Containers | Need | Reachable at |
+|---|---|---|---|
+| 1 | `postgres`, `redis`, `minio` | nothing | MinIO console: http://127.0.0.1:9001 |
+| 2 | `minio-init` | `minio` | creates the documents bucket, then exits; start it without `-d --wait` |
+| 3 | `transaction-go`, `property-go`, `backoffice-go`, `partner-python`, `commission-node` | `postgres` | only from other containers, on the ports above |
+| 4 | `compliance-node` | `postgres`, `minio-init` | only from other containers |
+| 5 | `gateway` | `redis`, the six services | http://127.0.0.1:8081/healthz |
+| 6 | `web-server` | `redis`, `gateway` | http://127.0.0.1:8080 |
+| Any time | `jaeger`, then `otel-collector` | `otel-collector` needs `jaeger` | http://127.0.0.1:16686 |
+| Any time | `prometheus`, then `grafana` | `grafana` needs `prometheus` | http://127.0.0.1:9090, http://127.0.0.1:3000 |
+
+`podman compose up -d --wait web-server` starts steps 1–6. The app runs without the observability
+containers; `podman compose up -d --wait grafana otel-collector` adds all four. After restarting a
+container, the others reconnect on their own.
