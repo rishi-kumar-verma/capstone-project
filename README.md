@@ -14,7 +14,9 @@ health.
 ## Quick start
 
 Prerequisites: Node.js 22+ (npm 10), Podman 5 with a running machine
-(`podman machine start`) and a compose provider (`podman compose version`).
+(`podman machine start`) and Docker Compose v2+ as its compose provider (`podman compose version`;
+on Windows, `winget install Docker.DockerCompose`). The Python `podman-compose` cannot build this stack on
+Windows. On a company network, see the runbook's [Company networks](docs/runbook.md#company-networks).
 
 ```sh
 cp .env.example .env
@@ -130,9 +132,9 @@ design in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design
 | `npm run stack:up` / `stack:down` / `stack:reset` | Build and start, stop, or stop and wipe the stack |
 | `npm run stack:ps` / `stack:logs` | Container health / follow logs |
 | `npm run env:generate` | Write `.env` with random secrets instead of the dev-only defaults |
-| `npm run test:integration` | API tests against the running stack |
+| `npm run test:integration` | API tests against the running stack, on the ports in `.env` |
 | `npm run test:contract` | IDL compatibility, then conformance inside the compose network |
-| `npm run e2e -w @brokerflow/tests-cypress` | Cypress against http://127.0.0.1:8080 (`npx cypress install` once) |
+| `npm run e2e -w @brokerflow/tests-cypress` | Cypress against the running stack, on `WEB_PORT` in `.env` (`npx cypress install` once) |
 | `node tools/build-images.mjs` | Build every image compose builds (`--engine buildah` in CI) |
 
 Database, Redis and MinIO tests start their own containers with Testcontainers, so the Podman
