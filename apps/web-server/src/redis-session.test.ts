@@ -43,6 +43,17 @@ import { RedisSessionStore } from "./session.js";
     await expect(store.get("gone")).resolves.toBeUndefined();
   });
 
+  test("onlyIfExists renews a live session but never writes back one that has ended", async () => {
+    await store.set("live", { a: 1 }, 1_000);
+    await expect(store.set("live", { a: 2 }, 60_000, { onlyIfExists: true })).resolves.toBe(true);
+    await expect(store.get("live")).resolves.toEqual({ a: 2 });
+    expect(await redis.pttl("bf:sess:live")).toBeGreaterThan(50_000);
+
+    await store.destroy("live");
+    await expect(store.set("live", { a: 3 }, 60_000, { onlyIfExists: true })).resolves.toBe(false);
+    await expect(store.get("live")).resolves.toBeUndefined();
+  });
+
   test("a 'session' max age falls back to the default idle timeout", async () => {
     await store.set("browser-session", { a: 1 }, "session");
     expect(await redis.pttl("bf:sess:browser-session")).toBeGreaterThan(29 * 60 * 1000);

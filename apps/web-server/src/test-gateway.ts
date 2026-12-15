@@ -33,6 +33,8 @@ export interface FakeGateway {
   refreshWorks: boolean;
   /** Milliseconds the refresh endpoint waits before answering. */
   refreshDelayMs: number;
+  /** While set, GET /transactions answers only once this resolves: a request still in flight. */
+  hold?: Promise<void>;
   calls(path: string): Seen[];
   close(): Promise<void>;
 }
@@ -109,7 +111,8 @@ export async function startFakeGateway(): Promise<FakeGateway> {
   router.get("/api/v3/me", (ctx) => {
     ctx.body = { user: USER, permissions: PERMISSIONS, experiments: { "timeline-layout": "compact" } };
   });
-  router.get("/api/v3/transactions", (ctx) => {
+  router.get("/api/v3/transactions", async (ctx) => {
+    await state.hold;
     ctx.set("X-Experiments", "timeline-layout=compact");
     ctx.body = { items: [], page: { page: 1, pageSize: 20, total: 0 } };
   });

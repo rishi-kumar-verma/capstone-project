@@ -19,6 +19,7 @@ export interface BffDeps {
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const SESSION_COOKIE = "bf.sid";
 
 export function createApp({ config, sessions, logger, ready, now = Date.now }: BffDeps): Koa {
   const app = new Koa();
@@ -58,7 +59,7 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
   app.use(
     session(
       {
-        key: "bf.sid",
+        key: SESSION_COOKIE,
         // Idle timeout: each request renews it (rolling).
         maxAge: config.sessionIdleMs,
         rolling: true,
@@ -66,7 +67,24 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
         sameSite: "strict",
         secure: config.secureCookies,
         signed: true,
-        store: sessions,
+        // Every request saves its session again when it finishes. One that is still in flight when the user
+        // signs out must not undo that, so a session that came with the request is only ever updated...
+        store: {
+          get: (key: string) => sessions.get(key),
+          set: async (key: string, data: unknown, maxAge: number | "session", options: { ctx?: Koa.Context }) => {
+            const ctx = options.ctx!; // koa-session always passes it; its types say optional
+            const onlyIfExists = ctx.cookies.get(SESSION_COOKIE) === key;
+            ctx.state.sessionEnded = !(await sessions.set(key, data, maxAge, { onlyIfExists }));
+          },
+          destroy: (key: string) => sessions.destroy(key),
+        },
+        // ...and once it has ended its cookie is not sent again: the browser may hold the next sign-in's by now.
+        externalKey: {
+          get: (ctx: Koa.Context) => ctx.cookies.get(SESSION_COOKIE) ?? "",
+          set: (ctx: Koa.Context, key: string) => {
+            if (!ctx.state.sessionEnded) ctx.cookies.set(SESSION_COOKIE, key, ctx.sessionOptions);
+          },
+        },
       },
       app,
     ),
