@@ -4,7 +4,10 @@ import { afterEach, expect, it, jest } from "@jest/globals";
 import { common, compliance, ComplianceService } from "@brokerflow/contracts";
 import { callThrift, createServiceApp, type ReadyChecks } from "@brokerflow/observability";
 import type { AuditEvent } from "./audit.js";
+import { ComplianceFiles } from "./compliance-files.js";
+import { documentHandlers } from "./documents-handler.js";
 import { createHandler, SERVICE_NAME, type AuditRepository } from "./service.js";
+import { fakes, TRANSACTION } from "./test-files.js";
 
 let server: Server | undefined;
 afterEach(() => {
@@ -23,7 +26,8 @@ function fakeAudit() {
 }
 
 async function call<T>(run: (c: Client) => Promise<T>, audit: AuditRepository = fakeAudit(), checks?: ReadyChecks): Promise<T> {
-  const app = createServiceApp({ processor: new ComplianceService.Processor(createHandler("test", checks, audit)) });
+  const documents = documentHandlers(new ComplianceFiles(fakes().deps));
+  const app = createServiceApp({ processor: new ComplianceService.Processor(createHandler("test", checks, audit, documents)) });
   server = app.listen(0);
   await new Promise((resolve) => server!.once("listening", resolve));
   const url = `http://127.0.0.1:${(server!.address() as AddressInfo).port}/thrift`;
@@ -97,4 +101,8 @@ it("rejects a page size over 100", async () => {
     (e: unknown) => e,
   );
   expect(err).toBeInstanceOf(common.ValidationError);
+});
+
+it("answers the document operations beside the audit trail's", async () => {
+  expect((await call((c) => c.getComplianceFile(rc, TRANSACTION))).items).toHaveLength(6);
 });

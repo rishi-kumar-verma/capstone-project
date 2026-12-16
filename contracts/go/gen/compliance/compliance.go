@@ -125,6 +125,495 @@ func (p *AuditOutcome) Value() (driver.Value, error) {
 	return int64(*p), nil
 }
 
+// The six items of every transaction's checklist.
+type ChecklistItemType int64
+
+const (
+	ChecklistItemType_PURCHASE_AGREEMENT ChecklistItemType = 1
+	ChecklistItemType_SELLER_DISCLOSURE  ChecklistItemType = 2
+	ChecklistItemType_INSPECTION_REPORT  ChecklistItemType = 3
+	ChecklistItemType_APPRAISAL_REPORT   ChecklistItemType = 4
+	ChecklistItemType_LOAN_APPROVAL      ChecklistItemType = 5
+	ChecklistItemType_CLOSING_DISCLOSURE ChecklistItemType = 6
+)
+
+var knownChecklistItemTypeValues = []ChecklistItemType{
+	ChecklistItemType_PURCHASE_AGREEMENT,
+	ChecklistItemType_SELLER_DISCLOSURE,
+	ChecklistItemType_INSPECTION_REPORT,
+	ChecklistItemType_APPRAISAL_REPORT,
+	ChecklistItemType_LOAN_APPROVAL,
+	ChecklistItemType_CLOSING_DISCLOSURE,
+}
+
+func ChecklistItemTypeValues() iter.Seq[ChecklistItemType] {
+	return func(yield func(ChecklistItemType) bool) {
+		for _, v := range knownChecklistItemTypeValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p ChecklistItemType) String() string {
+	switch p {
+	case ChecklistItemType_PURCHASE_AGREEMENT:
+		return "PURCHASE_AGREEMENT"
+	case ChecklistItemType_SELLER_DISCLOSURE:
+		return "SELLER_DISCLOSURE"
+	case ChecklistItemType_INSPECTION_REPORT:
+		return "INSPECTION_REPORT"
+	case ChecklistItemType_APPRAISAL_REPORT:
+		return "APPRAISAL_REPORT"
+	case ChecklistItemType_LOAN_APPROVAL:
+		return "LOAN_APPROVAL"
+	case ChecklistItemType_CLOSING_DISCLOSURE:
+		return "CLOSING_DISCLOSURE"
+	}
+	return fmt.Sprintf("ChecklistItemType(%d)", p)
+}
+
+func ChecklistItemTypeFromString(s string) (ChecklistItemType, error) {
+	switch s {
+	case "PURCHASE_AGREEMENT":
+		return ChecklistItemType_PURCHASE_AGREEMENT, nil
+	case "SELLER_DISCLOSURE":
+		return ChecklistItemType_SELLER_DISCLOSURE, nil
+	case "INSPECTION_REPORT":
+		return ChecklistItemType_INSPECTION_REPORT, nil
+	case "APPRAISAL_REPORT":
+		return ChecklistItemType_APPRAISAL_REPORT, nil
+	case "LOAN_APPROVAL":
+		return ChecklistItemType_LOAN_APPROVAL, nil
+	case "CLOSING_DISCLOSURE":
+		return ChecklistItemType_CLOSING_DISCLOSURE, nil
+	}
+	return ChecklistItemType(0), fmt.Errorf("not a valid ChecklistItemType string")
+}
+
+func (p ChecklistItemType) IsDefined() bool {
+	switch p {
+	case ChecklistItemType_PURCHASE_AGREEMENT:
+		return true
+	case ChecklistItemType_SELLER_DISCLOSURE:
+		return true
+	case ChecklistItemType_INSPECTION_REPORT:
+		return true
+	case ChecklistItemType_APPRAISAL_REPORT:
+		return true
+	case ChecklistItemType_LOAN_APPROVAL:
+		return true
+	case ChecklistItemType_CLOSING_DISCLOSURE:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func ChecklistItemTypePtr(v ChecklistItemType) *ChecklistItemType { return new(v) }
+
+func (p ChecklistItemType) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *ChecklistItemType) UnmarshalText(text []byte) error {
+	q, err := ChecklistItemTypeFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *ChecklistItemType) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = ChecklistItemType(v)
+	return nil
+}
+
+func (p *ChecklistItemType) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+// Worked out from the item's latest version.
+type ItemStatus int64
+
+const (
+	ItemStatus_MISSING             ItemStatus = 1
+	ItemStatus_AWAITING_SIGNATURES ItemStatus = 2
+	ItemStatus_READY_FOR_REVIEW    ItemStatus = 3
+	ItemStatus_ACCEPTED            ItemStatus = 4
+	ItemStatus_REJECTED            ItemStatus = 5
+)
+
+var knownItemStatusValues = []ItemStatus{
+	ItemStatus_MISSING,
+	ItemStatus_AWAITING_SIGNATURES,
+	ItemStatus_READY_FOR_REVIEW,
+	ItemStatus_ACCEPTED,
+	ItemStatus_REJECTED,
+}
+
+func ItemStatusValues() iter.Seq[ItemStatus] {
+	return func(yield func(ItemStatus) bool) {
+		for _, v := range knownItemStatusValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p ItemStatus) String() string {
+	switch p {
+	case ItemStatus_MISSING:
+		return "MISSING"
+	case ItemStatus_AWAITING_SIGNATURES:
+		return "AWAITING_SIGNATURES"
+	case ItemStatus_READY_FOR_REVIEW:
+		return "READY_FOR_REVIEW"
+	case ItemStatus_ACCEPTED:
+		return "ACCEPTED"
+	case ItemStatus_REJECTED:
+		return "REJECTED"
+	}
+	return fmt.Sprintf("ItemStatus(%d)", p)
+}
+
+func ItemStatusFromString(s string) (ItemStatus, error) {
+	switch s {
+	case "MISSING":
+		return ItemStatus_MISSING, nil
+	case "AWAITING_SIGNATURES":
+		return ItemStatus_AWAITING_SIGNATURES, nil
+	case "READY_FOR_REVIEW":
+		return ItemStatus_READY_FOR_REVIEW, nil
+	case "ACCEPTED":
+		return ItemStatus_ACCEPTED, nil
+	case "REJECTED":
+		return ItemStatus_REJECTED, nil
+	}
+	return ItemStatus(0), fmt.Errorf("not a valid ItemStatus string")
+}
+
+func (p ItemStatus) IsDefined() bool {
+	switch p {
+	case ItemStatus_MISSING:
+		return true
+	case ItemStatus_AWAITING_SIGNATURES:
+		return true
+	case ItemStatus_READY_FOR_REVIEW:
+		return true
+	case ItemStatus_ACCEPTED:
+		return true
+	case ItemStatus_REJECTED:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func ItemStatusPtr(v ItemStatus) *ItemStatus { return new(v) }
+
+func (p ItemStatus) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *ItemStatus) UnmarshalText(text []byte) error {
+	q, err := ItemStatusFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *ItemStatus) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = ItemStatus(v)
+	return nil
+}
+
+func (p *ItemStatus) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type FileState int64
+
+const (
+	FileState_NEEDS_REVIEW     FileState = 1
+	FileState_WAITING          FileState = 2
+	FileState_READY_TO_APPROVE FileState = 3
+	FileState_APPROVED         FileState = 4
+)
+
+var knownFileStateValues = []FileState{
+	FileState_NEEDS_REVIEW,
+	FileState_WAITING,
+	FileState_READY_TO_APPROVE,
+	FileState_APPROVED,
+}
+
+func FileStateValues() iter.Seq[FileState] {
+	return func(yield func(FileState) bool) {
+		for _, v := range knownFileStateValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p FileState) String() string {
+	switch p {
+	case FileState_NEEDS_REVIEW:
+		return "NEEDS_REVIEW"
+	case FileState_WAITING:
+		return "WAITING"
+	case FileState_READY_TO_APPROVE:
+		return "READY_TO_APPROVE"
+	case FileState_APPROVED:
+		return "APPROVED"
+	}
+	return fmt.Sprintf("FileState(%d)", p)
+}
+
+func FileStateFromString(s string) (FileState, error) {
+	switch s {
+	case "NEEDS_REVIEW":
+		return FileState_NEEDS_REVIEW, nil
+	case "WAITING":
+		return FileState_WAITING, nil
+	case "READY_TO_APPROVE":
+		return FileState_READY_TO_APPROVE, nil
+	case "APPROVED":
+		return FileState_APPROVED, nil
+	}
+	return FileState(0), fmt.Errorf("not a valid FileState string")
+}
+
+func (p FileState) IsDefined() bool {
+	switch p {
+	case FileState_NEEDS_REVIEW:
+		return true
+	case FileState_WAITING:
+		return true
+	case FileState_READY_TO_APPROVE:
+		return true
+	case FileState_APPROVED:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func FileStatePtr(v FileState) *FileState { return new(v) }
+
+func (p FileState) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *FileState) UnmarshalText(text []byte) error {
+	q, err := FileStateFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *FileState) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = FileState(v)
+	return nil
+}
+
+func (p *FileState) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type SignerRole int64
+
+const (
+	SignerRole_BUYER  SignerRole = 1
+	SignerRole_SELLER SignerRole = 2
+)
+
+var knownSignerRoleValues = []SignerRole{
+	SignerRole_BUYER,
+	SignerRole_SELLER,
+}
+
+func SignerRoleValues() iter.Seq[SignerRole] {
+	return func(yield func(SignerRole) bool) {
+		for _, v := range knownSignerRoleValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p SignerRole) String() string {
+	switch p {
+	case SignerRole_BUYER:
+		return "BUYER"
+	case SignerRole_SELLER:
+		return "SELLER"
+	}
+	return fmt.Sprintf("SignerRole(%d)", p)
+}
+
+func SignerRoleFromString(s string) (SignerRole, error) {
+	switch s {
+	case "BUYER":
+		return SignerRole_BUYER, nil
+	case "SELLER":
+		return SignerRole_SELLER, nil
+	}
+	return SignerRole(0), fmt.Errorf("not a valid SignerRole string")
+}
+
+func (p SignerRole) IsDefined() bool {
+	switch p {
+	case SignerRole_BUYER:
+		return true
+	case SignerRole_SELLER:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func SignerRolePtr(v SignerRole) *SignerRole { return new(v) }
+
+func (p SignerRole) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *SignerRole) UnmarshalText(text []byte) error {
+	q, err := SignerRoleFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *SignerRole) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = SignerRole(v)
+	return nil
+}
+
+func (p *SignerRole) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type ReviewDecision int64
+
+const (
+	ReviewDecision_ACCEPTED ReviewDecision = 1
+	ReviewDecision_REJECTED ReviewDecision = 2
+)
+
+var knownReviewDecisionValues = []ReviewDecision{
+	ReviewDecision_ACCEPTED,
+	ReviewDecision_REJECTED,
+}
+
+func ReviewDecisionValues() iter.Seq[ReviewDecision] {
+	return func(yield func(ReviewDecision) bool) {
+		for _, v := range knownReviewDecisionValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p ReviewDecision) String() string {
+	switch p {
+	case ReviewDecision_ACCEPTED:
+		return "ACCEPTED"
+	case ReviewDecision_REJECTED:
+		return "REJECTED"
+	}
+	return fmt.Sprintf("ReviewDecision(%d)", p)
+}
+
+func ReviewDecisionFromString(s string) (ReviewDecision, error) {
+	switch s {
+	case "ACCEPTED":
+		return ReviewDecision_ACCEPTED, nil
+	case "REJECTED":
+		return ReviewDecision_REJECTED, nil
+	}
+	return ReviewDecision(0), fmt.Errorf("not a valid ReviewDecision string")
+}
+
+func (p ReviewDecision) IsDefined() bool {
+	switch p {
+	case ReviewDecision_ACCEPTED:
+		return true
+	case ReviewDecision_REJECTED:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func ReviewDecisionPtr(v ReviewDecision) *ReviewDecision { return new(v) }
+
+func (p ReviewDecision) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *ReviewDecision) UnmarshalText(text []byte) error {
+	q, err := ReviewDecisionFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *ReviewDecision) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = ReviewDecision(v)
+	return nil
+}
+
+func (p *ReviewDecision) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
 // One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
 //
 // Attributes:
@@ -1696,6 +2185,3866 @@ func (p *AuditPage) Validate() error {
 	return nil
 }
 
+// Attributes:
+//   - ID
+//   - Role
+//   - Name
+//   - SignedAt
+//   - RecordedBy
+type Signer struct {
+	ID         string     `thrift:"id,1,required" db:"id" json:"id"`
+	Role       SignerRole `thrift:"role,2,required" db:"role" json:"role"`
+	Name       string     `thrift:"name,3,required" db:"name" json:"name"`
+	SignedAt   *string    `thrift:"signedAt,4" db:"signedAt" json:"signedAt,omitempty"`
+	RecordedBy *string    `thrift:"recordedBy,5" db:"recordedBy" json:"recordedBy,omitempty"`
+}
+
+func NewSigner() *Signer {
+	return &Signer{}
+}
+
+func (p *Signer) GetID() string {
+	return p.ID
+}
+
+func (p *Signer) GetRole() SignerRole {
+	return p.Role
+}
+
+func (p *Signer) GetName() string {
+	return p.Name
+}
+
+var Signer_SignedAt_DEFAULT string
+
+func (p *Signer) GetSignedAt() string {
+	if !p.IsSetSignedAt() {
+		return Signer_SignedAt_DEFAULT
+	}
+	return *p.SignedAt
+}
+
+var Signer_RecordedBy_DEFAULT string
+
+func (p *Signer) GetRecordedBy() string {
+	if !p.IsSetRecordedBy() {
+		return Signer_RecordedBy_DEFAULT
+	}
+	return *p.RecordedBy
+}
+
+func (p *Signer) IsSetSignedAt() bool {
+	return p.SignedAt != nil
+}
+
+func (p *Signer) IsSetRecordedBy() bool {
+	return p.RecordedBy != nil
+}
+
+func (p *Signer) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetRole bool = false
+	var issetName bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetRole = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetRole {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Role is not set"))
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	return nil
+}
+
+func (p *Signer) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Signer) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		temp := SignerRole(v)
+		p.Role = temp
+	}
+	return nil
+}
+
+func (p *Signer) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *Signer) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.SignedAt = &v
+	}
+	return nil
+}
+
+func (p *Signer) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.RecordedBy = &v
+	}
+	return nil
+}
+
+func (p *Signer) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Signer"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Signer) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Signer) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "role", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:role: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Role)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.role (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:role: ", p), err)
+	}
+	return err
+}
+
+func (p *Signer) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:name: ", p), err)
+	}
+	return err
+}
+
+func (p *Signer) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSignedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "signedAt", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:signedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.SignedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.signedAt (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:signedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Signer) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRecordedBy() {
+		if err := oprot.WriteFieldBegin(ctx, "recordedBy", thrift.STRING, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:recordedBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.RecordedBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.recordedBy (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:recordedBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Signer) Equals(other *Signer) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.Role != other.Role {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.SignedAt != other.SignedAt {
+		if p.SignedAt == nil || other.SignedAt == nil {
+			return false
+		}
+		if *p.SignedAt != *other.SignedAt {
+			return false
+		}
+	}
+	if p.RecordedBy != other.RecordedBy {
+		if p.RecordedBy == nil || other.RecordedBy == nil {
+			return false
+		}
+		if *p.RecordedBy != *other.RecordedBy {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *Signer) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Signer(%+v)", *p)
+}
+
+func (p *Signer) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.Signer",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Signer)(nil)
+
+func (p *Signer) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Decision
+//   - Reason
+//   - ReviewerId
+//   - DecidedAt
+type Review struct {
+	Decision   ReviewDecision `thrift:"decision,1,required" db:"decision" json:"decision"`
+	Reason     *string        `thrift:"reason,2" db:"reason" json:"reason,omitempty"`
+	ReviewerId string         `thrift:"reviewerId,3,required" db:"reviewerId" json:"reviewerId"`
+	DecidedAt  string         `thrift:"decidedAt,4,required" db:"decidedAt" json:"decidedAt"`
+}
+
+func NewReview() *Review {
+	return &Review{}
+}
+
+func (p *Review) GetDecision() ReviewDecision {
+	return p.Decision
+}
+
+var Review_Reason_DEFAULT string
+
+func (p *Review) GetReason() string {
+	if !p.IsSetReason() {
+		return Review_Reason_DEFAULT
+	}
+	return *p.Reason
+}
+
+func (p *Review) GetReviewerId() string {
+	return p.ReviewerId
+}
+
+func (p *Review) GetDecidedAt() string {
+	return p.DecidedAt
+}
+
+func (p *Review) IsSetReason() bool {
+	return p.Reason != nil
+}
+
+func (p *Review) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetDecision bool = false
+	var issetReviewerId bool = false
+	var issetDecidedAt bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetDecision = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetReviewerId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetDecidedAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetDecision {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Decision is not set"))
+	}
+	if !issetReviewerId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ReviewerId is not set"))
+	}
+	if !issetDecidedAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field DecidedAt is not set"))
+	}
+	return nil
+}
+
+func (p *Review) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		temp := ReviewDecision(v)
+		p.Decision = temp
+	}
+	return nil
+}
+
+func (p *Review) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Reason = &v
+	}
+	return nil
+}
+
+func (p *Review) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.ReviewerId = v
+	}
+	return nil
+}
+
+func (p *Review) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.DecidedAt = v
+	}
+	return nil
+}
+
+func (p *Review) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Review"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Review) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "decision", thrift.I32, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:decision: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Decision)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.decision (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:decision: ", p), err)
+	}
+	return err
+}
+
+func (p *Review) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReason() {
+		if err := oprot.WriteFieldBegin(ctx, "reason", thrift.STRING, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:reason: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Reason)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.reason (2) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:reason: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Review) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "reviewerId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:reviewerId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ReviewerId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.reviewerId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:reviewerId: ", p), err)
+	}
+	return err
+}
+
+func (p *Review) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "decidedAt", thrift.STRING, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:decidedAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.DecidedAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.decidedAt (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:decidedAt: ", p), err)
+	}
+	return err
+}
+
+func (p *Review) Equals(other *Review) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Decision != other.Decision {
+		return false
+	}
+	if p.Reason != other.Reason {
+		if p.Reason == nil || other.Reason == nil {
+			return false
+		}
+		if *p.Reason != *other.Reason {
+			return false
+		}
+	}
+	if p.ReviewerId != other.ReviewerId {
+		return false
+	}
+	if p.DecidedAt != other.DecidedAt {
+		return false
+	}
+	return true
+}
+
+func (p *Review) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Review(%+v)", *p)
+}
+
+func (p *Review) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.Review",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Review)(nil)
+
+func (p *Review) Validate() error {
+	return nil
+}
+
+// One uploaded version.
+//
+// Attributes:
+//   - ID
+//   - Version
+//   - FileName
+//   - ContentType
+//   - SizeBytes
+//   - Sha256
+//   - UploadedBy
+//   - UploadedAt
+//   - SentForSignatureAt
+//   - Signers: Empty until it is sent for signature.
+//   - Review: The latest decision.
+type Document struct {
+	ID                 string    `thrift:"id,1,required" db:"id" json:"id"`
+	Version            int32     `thrift:"version,2,required" db:"version" json:"version"`
+	FileName           string    `thrift:"fileName,3,required" db:"fileName" json:"fileName"`
+	ContentType        string    `thrift:"contentType,4,required" db:"contentType" json:"contentType"`
+	SizeBytes          int32     `thrift:"sizeBytes,5,required" db:"sizeBytes" json:"sizeBytes"`
+	Sha256             string    `thrift:"sha256,6,required" db:"sha256" json:"sha256"`
+	UploadedBy         string    `thrift:"uploadedBy,7,required" db:"uploadedBy" json:"uploadedBy"`
+	UploadedAt         string    `thrift:"uploadedAt,8,required" db:"uploadedAt" json:"uploadedAt"`
+	SentForSignatureAt *string   `thrift:"sentForSignatureAt,9" db:"sentForSignatureAt" json:"sentForSignatureAt,omitempty"`
+	Signers            []*Signer `thrift:"signers,10,required" db:"signers" json:"signers"`
+	Review             *Review   `thrift:"review,11" db:"review" json:"review,omitempty"`
+}
+
+func NewDocument() *Document {
+	return &Document{}
+}
+
+func (p *Document) GetID() string {
+	return p.ID
+}
+
+func (p *Document) GetVersion() int32 {
+	return p.Version
+}
+
+func (p *Document) GetFileName() string {
+	return p.FileName
+}
+
+func (p *Document) GetContentType() string {
+	return p.ContentType
+}
+
+func (p *Document) GetSizeBytes() int32 {
+	return p.SizeBytes
+}
+
+func (p *Document) GetSha256() string {
+	return p.Sha256
+}
+
+func (p *Document) GetUploadedBy() string {
+	return p.UploadedBy
+}
+
+func (p *Document) GetUploadedAt() string {
+	return p.UploadedAt
+}
+
+var Document_SentForSignatureAt_DEFAULT string
+
+func (p *Document) GetSentForSignatureAt() string {
+	if !p.IsSetSentForSignatureAt() {
+		return Document_SentForSignatureAt_DEFAULT
+	}
+	return *p.SentForSignatureAt
+}
+
+func (p *Document) GetSigners() []*Signer {
+	return p.Signers
+}
+
+var Document_Review_DEFAULT *Review
+
+func (p *Document) GetReview() *Review {
+	if !p.IsSetReview() {
+		return Document_Review_DEFAULT
+	}
+	return p.Review
+}
+
+func (p *Document) IsSetSentForSignatureAt() bool {
+	return p.SentForSignatureAt != nil
+}
+
+func (p *Document) IsSetReview() bool {
+	return p.Review != nil
+}
+
+func (p *Document) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetVersion bool = false
+	var issetFileName bool = false
+	var issetContentType bool = false
+	var issetSizeBytes bool = false
+	var issetSha256 bool = false
+	var issetUploadedBy bool = false
+	var issetUploadedAt bool = false
+	var issetSigners bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetVersion = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetFileName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetContentType = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetSizeBytes = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetSha256 = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetUploadedBy = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+				issetUploadedAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 9:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField9(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 10:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField10(ctx, iprot); err != nil {
+					return err
+				}
+				issetSigners = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 11:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField11(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetVersion {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Version is not set"))
+	}
+	if !issetFileName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileName is not set"))
+	}
+	if !issetContentType {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ContentType is not set"))
+	}
+	if !issetSizeBytes {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SizeBytes is not set"))
+	}
+	if !issetSha256 {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Sha256 is not set"))
+	}
+	if !issetUploadedBy {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field UploadedBy is not set"))
+	}
+	if !issetUploadedAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field UploadedAt is not set"))
+	}
+	if !issetSigners {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Signers is not set"))
+	}
+	return nil
+}
+
+func (p *Document) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Version = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.FileName = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.ContentType = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.SizeBytes = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.Sha256 = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.UploadedBy = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 8: ", err)
+	} else {
+		p.UploadedAt = v
+	}
+	return nil
+}
+
+func (p *Document) ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 9: ", err)
+	} else {
+		p.SentForSignatureAt = &v
+	}
+	return nil
+}
+
+func (p *Document) ReadField10(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Signer, 0, thrift.PreallocSize(size))
+	p.Signers = tSlice
+	for i := 0; i < size; i++ {
+		_elem5 := &Signer{}
+		if err := _elem5.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem5), err)
+		}
+		p.Signers = append(p.Signers, _elem5)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *Document) ReadField11(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Review = &Review{}
+	if err := p.Review.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Review), err)
+	}
+	return nil
+}
+
+func (p *Document) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Document"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField9(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField10(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField11(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Document) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "version", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:version: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Version)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.version (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:version: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "fileName", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:fileName: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.FileName)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.fileName (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:fileName: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "contentType", thrift.STRING, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:contentType: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ContentType)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.contentType (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:contentType: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "sizeBytes", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:sizeBytes: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.SizeBytes)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.sizeBytes (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:sizeBytes: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "sha256", thrift.STRING, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:sha256: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Sha256)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.sha256 (6) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:sha256: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "uploadedBy", thrift.STRING, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:uploadedBy: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.UploadedBy)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.uploadedBy (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:uploadedBy: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "uploadedAt", thrift.STRING, 8); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:uploadedAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.UploadedAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.uploadedAt (8) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 8:uploadedAt: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSentForSignatureAt() {
+		if err := oprot.WriteFieldBegin(ctx, "sentForSignatureAt", thrift.STRING, 9); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:sentForSignatureAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.SentForSignatureAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.sentForSignatureAt (9) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 9:sentForSignatureAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Document) writeField10(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "signers", thrift.LIST, 10); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 10:signers: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Signers)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Signers {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 10:signers: ", p), err)
+	}
+	return err
+}
+
+func (p *Document) writeField11(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReview() {
+		if err := oprot.WriteFieldBegin(ctx, "review", thrift.STRUCT, 11); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 11:review: ", p), err)
+		}
+		if err := p.Review.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Review), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 11:review: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Document) Equals(other *Document) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.Version != other.Version {
+		return false
+	}
+	if p.FileName != other.FileName {
+		return false
+	}
+	if p.ContentType != other.ContentType {
+		return false
+	}
+	if p.SizeBytes != other.SizeBytes {
+		return false
+	}
+	if p.Sha256 != other.Sha256 {
+		return false
+	}
+	if p.UploadedBy != other.UploadedBy {
+		return false
+	}
+	if p.UploadedAt != other.UploadedAt {
+		return false
+	}
+	if p.SentForSignatureAt != other.SentForSignatureAt {
+		if p.SentForSignatureAt == nil || other.SentForSignatureAt == nil {
+			return false
+		}
+		if *p.SentForSignatureAt != *other.SentForSignatureAt {
+			return false
+		}
+	}
+	if len(p.Signers) != len(other.Signers) {
+		return false
+	}
+	for i, _tgt := range p.Signers {
+		_src6 := other.Signers[i]
+		if !_tgt.Equals(_src6) {
+			return false
+		}
+	}
+	if !p.Review.Equals(other.Review) {
+		return false
+	}
+	return true
+}
+
+func (p *Document) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Document(%+v)", *p)
+}
+
+func (p *Document) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.Document",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Document)(nil)
+
+func (p *Document) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Type
+//   - SignedBy: Who must sign; empty when nobody does.
+//   - Status
+//   - Versions: Newest first.
+type ChecklistItem struct {
+	Type     ChecklistItemType `thrift:"type,1,required" db:"type" json:"type"`
+	SignedBy []SignerRole      `thrift:"signedBy,2,required" db:"signedBy" json:"signedBy"`
+	Status   ItemStatus        `thrift:"status,3,required" db:"status" json:"status"`
+	Versions []*Document       `thrift:"versions,4,required" db:"versions" json:"versions"`
+}
+
+func NewChecklistItem() *ChecklistItem {
+	return &ChecklistItem{}
+}
+
+func (p *ChecklistItem) GetType() ChecklistItemType {
+	return p.Type
+}
+
+func (p *ChecklistItem) GetSignedBy() []SignerRole {
+	return p.SignedBy
+}
+
+func (p *ChecklistItem) GetStatus() ItemStatus {
+	return p.Status
+}
+
+func (p *ChecklistItem) GetVersions() []*Document {
+	return p.Versions
+}
+
+func (p *ChecklistItem) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetType bool = false
+	var issetSignedBy bool = false
+	var issetStatus bool = false
+	var issetVersions bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetType = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetSignedBy = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetStatus = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetVersions = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetType {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Type is not set"))
+	}
+	if !issetSignedBy {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SignedBy is not set"))
+	}
+	if !issetStatus {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"))
+	}
+	if !issetVersions {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Versions is not set"))
+	}
+	return nil
+}
+
+func (p *ChecklistItem) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		temp := ChecklistItemType(v)
+		p.Type = temp
+	}
+	return nil
+}
+
+func (p *ChecklistItem) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]SignerRole, 0, thrift.PreallocSize(size))
+	p.SignedBy = tSlice
+	for i := 0; i < size; i++ {
+		var _elem7 SignerRole
+		if v, err := iprot.ReadI32(ctx); err != nil {
+			return thrift.PrependError("error reading field 0: ", err)
+		} else {
+			temp := SignerRole(v)
+			_elem7 = temp
+		}
+		p.SignedBy = append(p.SignedBy, _elem7)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *ChecklistItem) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := ItemStatus(v)
+		p.Status = temp
+	}
+	return nil
+}
+
+func (p *ChecklistItem) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Document, 0, thrift.PreallocSize(size))
+	p.Versions = tSlice
+	for i := 0; i < size; i++ {
+		_elem8 := &Document{}
+		if err := _elem8.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem8), err)
+		}
+		p.Versions = append(p.Versions, _elem8)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *ChecklistItem) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "ChecklistItem"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ChecklistItem) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "type", thrift.I32, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:type: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Type)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.type (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:type: ", p), err)
+	}
+	return err
+}
+
+func (p *ChecklistItem) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "signedBy", thrift.LIST, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:signedBy: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.I32, len(p.SignedBy)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.SignedBy {
+		if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:signedBy: ", p), err)
+	}
+	return err
+}
+
+func (p *ChecklistItem) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:status: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Status)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.status (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:status: ", p), err)
+	}
+	return err
+}
+
+func (p *ChecklistItem) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "versions", thrift.LIST, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:versions: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Versions)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Versions {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:versions: ", p), err)
+	}
+	return err
+}
+
+func (p *ChecklistItem) Equals(other *ChecklistItem) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Type != other.Type {
+		return false
+	}
+	if len(p.SignedBy) != len(other.SignedBy) {
+		return false
+	}
+	for i, _tgt := range p.SignedBy {
+		_src9 := other.SignedBy[i]
+		if _tgt != _src9 {
+			return false
+		}
+	}
+	if p.Status != other.Status {
+		return false
+	}
+	if len(p.Versions) != len(other.Versions) {
+		return false
+	}
+	for i, _tgt := range p.Versions {
+		_src10 := other.Versions[i]
+		if !_tgt.Equals(_src10) {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *ChecklistItem) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ChecklistItem(%+v)", *p)
+}
+
+func (p *ChecklistItem) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ChecklistItem",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ChecklistItem)(nil)
+
+func (p *ChecklistItem) Validate() error {
+	return nil
+}
+
+// A transaction's checklist, documents, signatures and reviews.
+//
+// Attributes:
+//   - TransactionId
+//   - Items: Always the six items, in checklist order.
+//   - State: The fields below are absent until the checklist is generated.
+//   - GeneratedBy
+//   - GeneratedAt
+//   - ApprovedBy
+//   - ApprovedAt
+type ComplianceFile struct {
+	TransactionId string           `thrift:"transactionId,1,required" db:"transactionId" json:"transactionId"`
+	Items         []*ChecklistItem `thrift:"items,2,required" db:"items" json:"items"`
+	State         *FileState       `thrift:"state,3" db:"state" json:"state,omitempty"`
+	GeneratedBy   *string          `thrift:"generatedBy,4" db:"generatedBy" json:"generatedBy,omitempty"`
+	GeneratedAt   *string          `thrift:"generatedAt,5" db:"generatedAt" json:"generatedAt,omitempty"`
+	ApprovedBy    *string          `thrift:"approvedBy,6" db:"approvedBy" json:"approvedBy,omitempty"`
+	ApprovedAt    *string          `thrift:"approvedAt,7" db:"approvedAt" json:"approvedAt,omitempty"`
+}
+
+func NewComplianceFile() *ComplianceFile {
+	return &ComplianceFile{}
+}
+
+func (p *ComplianceFile) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceFile) GetItems() []*ChecklistItem {
+	return p.Items
+}
+
+var ComplianceFile_State_DEFAULT FileState
+
+func (p *ComplianceFile) GetState() FileState {
+	if !p.IsSetState() {
+		return ComplianceFile_State_DEFAULT
+	}
+	return *p.State
+}
+
+var ComplianceFile_GeneratedBy_DEFAULT string
+
+func (p *ComplianceFile) GetGeneratedBy() string {
+	if !p.IsSetGeneratedBy() {
+		return ComplianceFile_GeneratedBy_DEFAULT
+	}
+	return *p.GeneratedBy
+}
+
+var ComplianceFile_GeneratedAt_DEFAULT string
+
+func (p *ComplianceFile) GetGeneratedAt() string {
+	if !p.IsSetGeneratedAt() {
+		return ComplianceFile_GeneratedAt_DEFAULT
+	}
+	return *p.GeneratedAt
+}
+
+var ComplianceFile_ApprovedBy_DEFAULT string
+
+func (p *ComplianceFile) GetApprovedBy() string {
+	if !p.IsSetApprovedBy() {
+		return ComplianceFile_ApprovedBy_DEFAULT
+	}
+	return *p.ApprovedBy
+}
+
+var ComplianceFile_ApprovedAt_DEFAULT string
+
+func (p *ComplianceFile) GetApprovedAt() string {
+	if !p.IsSetApprovedAt() {
+		return ComplianceFile_ApprovedAt_DEFAULT
+	}
+	return *p.ApprovedAt
+}
+
+func (p *ComplianceFile) IsSetState() bool {
+	return p.State != nil
+}
+
+func (p *ComplianceFile) IsSetGeneratedBy() bool {
+	return p.GeneratedBy != nil
+}
+
+func (p *ComplianceFile) IsSetGeneratedAt() bool {
+	return p.GeneratedAt != nil
+}
+
+func (p *ComplianceFile) IsSetApprovedBy() bool {
+	return p.ApprovedBy != nil
+}
+
+func (p *ComplianceFile) IsSetApprovedAt() bool {
+	return p.ApprovedAt != nil
+}
+
+func (p *ComplianceFile) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetTransactionId bool = false
+	var issetItems bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Items is not set"))
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*ChecklistItem, 0, thrift.PreallocSize(size))
+	p.Items = tSlice
+	for i := 0; i < size; i++ {
+		_elem11 := &ChecklistItem{}
+		if err := _elem11.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem11), err)
+		}
+		p.Items = append(p.Items, _elem11)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := FileState(v)
+		p.State = &temp
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.GeneratedBy = &v
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.GeneratedAt = &v
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.ApprovedBy = &v
+	}
+	return nil
+}
+
+func (p *ComplianceFile) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.ApprovedAt = &v
+	}
+	return nil
+}
+
+func (p *ComplianceFile) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "ComplianceFile"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceFile) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "items", thrift.LIST, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:items: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Items)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Items {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:items: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetState() {
+		if err := oprot.WriteFieldBegin(ctx, "state", thrift.I32, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:state: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(*p.State)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.state (3) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:state: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetGeneratedBy() {
+		if err := oprot.WriteFieldBegin(ctx, "generatedBy", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:generatedBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.GeneratedBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.generatedBy (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:generatedBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetGeneratedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "generatedAt", thrift.STRING, 5); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:generatedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.GeneratedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.generatedAt (5) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 5:generatedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetApprovedBy() {
+		if err := oprot.WriteFieldBegin(ctx, "approvedBy", thrift.STRING, 6); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:approvedBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ApprovedBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.approvedBy (6) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 6:approvedBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceFile) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetApprovedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "approvedAt", thrift.STRING, 7); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:approvedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ApprovedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.approvedAt (7) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 7:approvedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceFile) Equals(other *ComplianceFile) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if len(p.Items) != len(other.Items) {
+		return false
+	}
+	for i, _tgt := range p.Items {
+		_src12 := other.Items[i]
+		if !_tgt.Equals(_src12) {
+			return false
+		}
+	}
+	if p.State != other.State {
+		if p.State == nil || other.State == nil {
+			return false
+		}
+		if *p.State != *other.State {
+			return false
+		}
+	}
+	if p.GeneratedBy != other.GeneratedBy {
+		if p.GeneratedBy == nil || other.GeneratedBy == nil {
+			return false
+		}
+		if *p.GeneratedBy != *other.GeneratedBy {
+			return false
+		}
+	}
+	if p.GeneratedAt != other.GeneratedAt {
+		if p.GeneratedAt == nil || other.GeneratedAt == nil {
+			return false
+		}
+		if *p.GeneratedAt != *other.GeneratedAt {
+			return false
+		}
+	}
+	if p.ApprovedBy != other.ApprovedBy {
+		if p.ApprovedBy == nil || other.ApprovedBy == nil {
+			return false
+		}
+		if *p.ApprovedBy != *other.ApprovedBy {
+			return false
+		}
+	}
+	if p.ApprovedAt != other.ApprovedAt {
+		if p.ApprovedAt == nil || other.ApprovedAt == nil {
+			return false
+		}
+		if *p.ApprovedAt != *other.ApprovedAt {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *ComplianceFile) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceFile(%+v)", *p)
+}
+
+func (p *ComplianceFile) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceFile",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceFile)(nil)
+
+func (p *ComplianceFile) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - TransactionId
+//   - Item
+//   - FileName
+//   - Content
+type UploadDocumentRequest struct {
+	TransactionId string            `thrift:"transactionId,1,required" db:"transactionId" json:"transactionId"`
+	Item          ChecklistItemType `thrift:"item,2,required" db:"item" json:"item"`
+	FileName      string            `thrift:"fileName,3,required" db:"fileName" json:"fileName"`
+	Content       []byte            `thrift:"content,4,required" db:"content" json:"content"`
+}
+
+func NewUploadDocumentRequest() *UploadDocumentRequest {
+	return &UploadDocumentRequest{}
+}
+
+func (p *UploadDocumentRequest) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *UploadDocumentRequest) GetItem() ChecklistItemType {
+	return p.Item
+}
+
+func (p *UploadDocumentRequest) GetFileName() string {
+	return p.FileName
+}
+
+func (p *UploadDocumentRequest) GetContent() []byte {
+	return p.Content
+}
+
+func (p *UploadDocumentRequest) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetTransactionId bool = false
+	var issetItem bool = false
+	var issetFileName bool = false
+	var issetContent bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetItem = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetFileName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetContent = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetItem {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Item is not set"))
+	}
+	if !issetFileName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileName is not set"))
+	}
+	if !issetContent {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Content is not set"))
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		temp := ChecklistItemType(v)
+		p.Item = temp
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.FileName = v
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadBinary(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.Content = v
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "UploadDocumentRequest"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *UploadDocumentRequest) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *UploadDocumentRequest) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "item", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:item: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Item)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.item (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:item: ", p), err)
+	}
+	return err
+}
+
+func (p *UploadDocumentRequest) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "fileName", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:fileName: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.FileName)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.fileName (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:fileName: ", p), err)
+	}
+	return err
+}
+
+func (p *UploadDocumentRequest) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "content", thrift.STRING, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:content: ", p), err)
+	}
+	if err := oprot.WriteBinary(ctx, p.Content); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.content (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:content: ", p), err)
+	}
+	return err
+}
+
+func (p *UploadDocumentRequest) Equals(other *UploadDocumentRequest) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if p.Item != other.Item {
+		return false
+	}
+	if p.FileName != other.FileName {
+		return false
+	}
+	if bytes.Compare(p.Content, other.Content) != 0 {
+		return false
+	}
+	return true
+}
+
+func (p *UploadDocumentRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("UploadDocumentRequest(%+v)", *p)
+}
+
+func (p *UploadDocumentRequest) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.UploadDocumentRequest",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*UploadDocumentRequest)(nil)
+
+func (p *UploadDocumentRequest) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - FileName
+//   - ContentType
+//   - Content
+type DocumentContent struct {
+	FileName    string `thrift:"fileName,1,required" db:"fileName" json:"fileName"`
+	ContentType string `thrift:"contentType,2,required" db:"contentType" json:"contentType"`
+	Content     []byte `thrift:"content,3,required" db:"content" json:"content"`
+}
+
+func NewDocumentContent() *DocumentContent {
+	return &DocumentContent{}
+}
+
+func (p *DocumentContent) GetFileName() string {
+	return p.FileName
+}
+
+func (p *DocumentContent) GetContentType() string {
+	return p.ContentType
+}
+
+func (p *DocumentContent) GetContent() []byte {
+	return p.Content
+}
+
+func (p *DocumentContent) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetFileName bool = false
+	var issetContentType bool = false
+	var issetContent bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetFileName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetContentType = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetContent = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetFileName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileName is not set"))
+	}
+	if !issetContentType {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ContentType is not set"))
+	}
+	if !issetContent {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Content is not set"))
+	}
+	return nil
+}
+
+func (p *DocumentContent) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.FileName = v
+	}
+	return nil
+}
+
+func (p *DocumentContent) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.ContentType = v
+	}
+	return nil
+}
+
+func (p *DocumentContent) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadBinary(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Content = v
+	}
+	return nil
+}
+
+func (p *DocumentContent) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "DocumentContent"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *DocumentContent) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "fileName", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:fileName: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.FileName)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.fileName (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:fileName: ", p), err)
+	}
+	return err
+}
+
+func (p *DocumentContent) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "contentType", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:contentType: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ContentType)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.contentType (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:contentType: ", p), err)
+	}
+	return err
+}
+
+func (p *DocumentContent) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "content", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:content: ", p), err)
+	}
+	if err := oprot.WriteBinary(ctx, p.Content); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.content (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:content: ", p), err)
+	}
+	return err
+}
+
+func (p *DocumentContent) Equals(other *DocumentContent) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.FileName != other.FileName {
+		return false
+	}
+	if p.ContentType != other.ContentType {
+		return false
+	}
+	if bytes.Compare(p.Content, other.Content) != 0 {
+		return false
+	}
+	return true
+}
+
+func (p *DocumentContent) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("DocumentContent(%+v)", *p)
+}
+
+func (p *DocumentContent) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.DocumentContent",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*DocumentContent)(nil)
+
+func (p *DocumentContent) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - TransactionId
+//   - DocumentId
+//   - Decision
+//   - Reason: Required when rejecting.
+type ReviewDocumentRequest struct {
+	TransactionId string         `thrift:"transactionId,1,required" db:"transactionId" json:"transactionId"`
+	DocumentId    string         `thrift:"documentId,2,required" db:"documentId" json:"documentId"`
+	Decision      ReviewDecision `thrift:"decision,3,required" db:"decision" json:"decision"`
+	Reason        *string        `thrift:"reason,4" db:"reason" json:"reason,omitempty"`
+}
+
+func NewReviewDocumentRequest() *ReviewDocumentRequest {
+	return &ReviewDocumentRequest{}
+}
+
+func (p *ReviewDocumentRequest) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ReviewDocumentRequest) GetDocumentId() string {
+	return p.DocumentId
+}
+
+func (p *ReviewDocumentRequest) GetDecision() ReviewDecision {
+	return p.Decision
+}
+
+var ReviewDocumentRequest_Reason_DEFAULT string
+
+func (p *ReviewDocumentRequest) GetReason() string {
+	if !p.IsSetReason() {
+		return ReviewDocumentRequest_Reason_DEFAULT
+	}
+	return *p.Reason
+}
+
+func (p *ReviewDocumentRequest) IsSetReason() bool {
+	return p.Reason != nil
+}
+
+func (p *ReviewDocumentRequest) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetTransactionId bool = false
+	var issetDocumentId bool = false
+	var issetDecision bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetDocumentId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetDecision = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetDocumentId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field DocumentId is not set"))
+	}
+	if !issetDecision {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Decision is not set"))
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.DocumentId = v
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := ReviewDecision(v)
+		p.Decision = temp
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.Reason = &v
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "ReviewDocumentRequest"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ReviewDocumentRequest) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ReviewDocumentRequest) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "documentId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:documentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.DocumentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.documentId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:documentId: ", p), err)
+	}
+	return err
+}
+
+func (p *ReviewDocumentRequest) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "decision", thrift.I32, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:decision: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Decision)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.decision (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:decision: ", p), err)
+	}
+	return err
+}
+
+func (p *ReviewDocumentRequest) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReason() {
+		if err := oprot.WriteFieldBegin(ctx, "reason", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:reason: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.Reason)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.reason (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:reason: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ReviewDocumentRequest) Equals(other *ReviewDocumentRequest) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if p.DocumentId != other.DocumentId {
+		return false
+	}
+	if p.Decision != other.Decision {
+		return false
+	}
+	if p.Reason != other.Reason {
+		if p.Reason == nil || other.Reason == nil {
+			return false
+		}
+		if *p.Reason != *other.Reason {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *ReviewDocumentRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ReviewDocumentRequest(%+v)", *p)
+}
+
+func (p *ReviewDocumentRequest) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ReviewDocumentRequest",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ReviewDocumentRequest)(nil)
+
+func (p *ReviewDocumentRequest) Validate() error {
+	return nil
+}
+
+// A row of the reviewer's list.
+//
+// Attributes:
+//   - TransactionId
+//   - Address
+//   - ClosingDate
+//   - State
+//   - ReadyItems
+//   - AcceptedItems
+//   - TotalItems
+type FileSummary struct {
+	TransactionId string         `thrift:"transactionId,1,required" db:"transactionId" json:"transactionId"`
+	Address       string         `thrift:"address,2,required" db:"address" json:"address"`
+	ClosingDate   common.ISODate `thrift:"closingDate,3,required" db:"closingDate" json:"closingDate"`
+	State         FileState      `thrift:"state,4,required" db:"state" json:"state"`
+	ReadyItems    int32          `thrift:"readyItems,5,required" db:"readyItems" json:"readyItems"`
+	AcceptedItems int32          `thrift:"acceptedItems,6,required" db:"acceptedItems" json:"acceptedItems"`
+	TotalItems    int32          `thrift:"totalItems,7,required" db:"totalItems" json:"totalItems"`
+}
+
+func NewFileSummary() *FileSummary {
+	return &FileSummary{}
+}
+
+func (p *FileSummary) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *FileSummary) GetAddress() string {
+	return p.Address
+}
+
+func (p *FileSummary) GetClosingDate() common.ISODate {
+	return p.ClosingDate
+}
+
+func (p *FileSummary) GetState() FileState {
+	return p.State
+}
+
+func (p *FileSummary) GetReadyItems() int32 {
+	return p.ReadyItems
+}
+
+func (p *FileSummary) GetAcceptedItems() int32 {
+	return p.AcceptedItems
+}
+
+func (p *FileSummary) GetTotalItems() int32 {
+	return p.TotalItems
+}
+
+func (p *FileSummary) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetTransactionId bool = false
+	var issetAddress bool = false
+	var issetClosingDate bool = false
+	var issetState bool = false
+	var issetReadyItems bool = false
+	var issetAcceptedItems bool = false
+	var issetTotalItems bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetAddress = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetClosingDate = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetState = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetReadyItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetAcceptedItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetTotalItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetAddress {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Address is not set"))
+	}
+	if !issetClosingDate {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ClosingDate is not set"))
+	}
+	if !issetState {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field State is not set"))
+	}
+	if !issetReadyItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ReadyItems is not set"))
+	}
+	if !issetAcceptedItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AcceptedItems is not set"))
+	}
+	if !issetTotalItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TotalItems is not set"))
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Address = v
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		temp := common.ISODate(v)
+		p.ClosingDate = temp
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		temp := FileState(v)
+		p.State = temp
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.ReadyItems = v
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.AcceptedItems = v
+	}
+	return nil
+}
+
+func (p *FileSummary) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.TotalItems = v
+	}
+	return nil
+}
+
+func (p *FileSummary) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "FileSummary"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *FileSummary) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "address", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:address: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Address)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.address (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:address: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "closingDate", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:closingDate: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ClosingDate)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.closingDate (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:closingDate: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "state", thrift.I32, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:state: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.State)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.state (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:state: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "readyItems", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:readyItems: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.ReadyItems)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.readyItems (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:readyItems: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "acceptedItems", thrift.I32, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:acceptedItems: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.AcceptedItems)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.acceptedItems (6) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:acceptedItems: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "totalItems", thrift.I32, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:totalItems: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.TotalItems)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.totalItems (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:totalItems: ", p), err)
+	}
+	return err
+}
+
+func (p *FileSummary) Equals(other *FileSummary) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if p.Address != other.Address {
+		return false
+	}
+	if p.ClosingDate != other.ClosingDate {
+		return false
+	}
+	if p.State != other.State {
+		return false
+	}
+	if p.ReadyItems != other.ReadyItems {
+		return false
+	}
+	if p.AcceptedItems != other.AcceptedItems {
+		return false
+	}
+	if p.TotalItems != other.TotalItems {
+		return false
+	}
+	return true
+}
+
+func (p *FileSummary) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("FileSummary(%+v)", *p)
+}
+
+func (p *FileSummary) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.FileSummary",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*FileSummary)(nil)
+
+func (p *FileSummary) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - State
+type FileFilter struct {
+	State *FileState `thrift:"state,1" db:"state" json:"state,omitempty"`
+}
+
+func NewFileFilter() *FileFilter {
+	return &FileFilter{}
+}
+
+var FileFilter_State_DEFAULT FileState
+
+func (p *FileFilter) GetState() FileState {
+	if !p.IsSetState() {
+		return FileFilter_State_DEFAULT
+	}
+	return *p.State
+}
+
+func (p *FileFilter) IsSetState() bool {
+	return p.State != nil
+}
+
+func (p *FileFilter) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *FileFilter) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		temp := FileState(v)
+		p.State = &temp
+	}
+	return nil
+}
+
+func (p *FileFilter) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "FileFilter"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *FileFilter) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetState() {
+		if err := oprot.WriteFieldBegin(ctx, "state", thrift.I32, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:state: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(*p.State)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.state (1) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:state: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *FileFilter) Equals(other *FileFilter) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.State != other.State {
+		if p.State == nil || other.State == nil {
+			return false
+		}
+		if *p.State != *other.State {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *FileFilter) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("FileFilter(%+v)", *p)
+}
+
+func (p *FileFilter) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.FileFilter",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*FileFilter)(nil)
+
+func (p *FileFilter) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Items
+//   - Page
+type FilePage struct {
+	Items []*FileSummary   `thrift:"items,1,required" db:"items" json:"items"`
+	Page  *common.PageInfo `thrift:"page,2,required" db:"page" json:"page"`
+}
+
+func NewFilePage() *FilePage {
+	return &FilePage{}
+}
+
+func (p *FilePage) GetItems() []*FileSummary {
+	return p.Items
+}
+
+var FilePage_Page_DEFAULT *common.PageInfo
+
+func (p *FilePage) GetPage() *common.PageInfo {
+	if !p.IsSetPage() {
+		return FilePage_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *FilePage) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *FilePage) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetItems bool = false
+	var issetPage bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPage = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Items is not set"))
+	}
+	if !issetPage {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Page is not set"))
+	}
+	return nil
+}
+
+func (p *FilePage) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*FileSummary, 0, thrift.PreallocSize(size))
+	p.Items = tSlice
+	for i := 0; i < size; i++ {
+		_elem13 := &FileSummary{}
+		if err := _elem13.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem13), err)
+		}
+		p.Items = append(p.Items, _elem13)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *FilePage) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageInfo{}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *FilePage) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "FilePage"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *FilePage) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "items", thrift.LIST, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:items: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Items)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Items {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:items: ", p), err)
+	}
+	return err
+}
+
+func (p *FilePage) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:page: ", p), err)
+	}
+	if err := p.Page.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:page: ", p), err)
+	}
+	return err
+}
+
+func (p *FilePage) Equals(other *FilePage) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if len(p.Items) != len(other.Items) {
+		return false
+	}
+	for i, _tgt := range p.Items {
+		_src14 := other.Items[i]
+		if !_tgt.Equals(_src14) {
+			return false
+		}
+	}
+	if !p.Page.Equals(other.Page) {
+		return false
+	}
+	return true
+}
+
+func (p *FilePage) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("FilePage(%+v)", *p)
+}
+
+func (p *FilePage) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.FilePage",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*FilePage)(nil)
+
+func (p *FilePage) Validate() error {
+	return nil
+}
+
 type ComplianceService interface {
 	common.HealthService
 	// Stores up to 100 events, all or nothing; an eventId already stored is skipped.
@@ -1711,6 +6060,60 @@ type ComplianceService interface {
 	//   - Filter
 	//   - Page
 	ListAuditEvents(ctx context.Context, rc *common.RequestContext, filter *AuditFilter, page *common.PageRequest) (_r *AuditPage, _err error)
+	// Not scoped: the gateway reads the transaction under the caller's scope first.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	GetComplianceFile(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error)
+	// The bytes of one version. Not scoped, as above.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	//   - DocumentId
+	GetDocumentContent(ctx context.Context, rc *common.RequestContext, transactionId string, documentId string) (_r *DocumentContent, _err error)
+	// Adds the item's next version. The same bytes as the latest version add nothing.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Req
+	UploadDocument(ctx context.Context, rc *common.RequestContext, req *UploadDocumentRequest) (_r *ComplianceFile, _err error)
+	// Once per transaction; generating again answers with the existing file.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	GenerateChecklist(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error)
+	// Asks every matching party for a signature on the item's latest version.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	//   - DocumentId
+	SendForSignature(ctx context.Context, rc *common.RequestContext, transactionId string, documentId string) (_r *ComplianceFile, _err error)
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	//   - SignerId
+	RecordSignature(ctx context.Context, rc *common.RequestContext, transactionId string, signerId string) (_r *ComplianceFile, _err error)
+	// Parameters:
+	//   - Rc
+	//   - Req
+	ReviewDocument(ctx context.Context, rc *common.RequestContext, req *ReviewDocumentRequest) (_r *ComplianceFile, _err error)
+	// Final: an approved file's documents can't change.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	ApproveFile(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error)
+	// Generated checklists, soonest closing date first.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Filter
+	//   - Page
+	ListFiles(ctx context.Context, rc *common.RequestContext, filter *FileFilter, page *common.PageRequest) (_r *FilePage, _err error)
 }
 
 type ComplianceServiceClient struct {
@@ -1737,19 +6140,19 @@ func NewComplianceServiceClient(c thrift.TClient) *ComplianceServiceClient {
 //   - Rc
 //   - Events
 func (p *ComplianceServiceClient) RecordAuditEvents(ctx context.Context, rc *common.RequestContext, events []*AuditEvent) (_err error) {
-	var _args5 ComplianceServiceRecordAuditEventsArgs
-	_args5.Rc = rc
-	_args5.Events = events
-	var _result7 ComplianceServiceRecordAuditEventsResult
-	var _meta6 thrift.ResponseMeta
-	_meta6, _err = p.Client_().Call(ctx, "recordAuditEvents", &_args5, &_result7)
-	p.SetLastResponseMeta_(_meta6)
+	var _args15 ComplianceServiceRecordAuditEventsArgs
+	_args15.Rc = rc
+	_args15.Events = events
+	var _result17 ComplianceServiceRecordAuditEventsResult
+	var _meta16 thrift.ResponseMeta
+	_meta16, _err = p.Client_().Call(ctx, "recordAuditEvents", &_args15, &_result17)
+	p.SetLastResponseMeta_(_meta16)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result7.Invalid != nil:
-		return _result7.Invalid
+	case _result17.Invalid != nil:
+		return _result17.Invalid
 	}
 
 	return nil
@@ -1762,26 +6165,303 @@ func (p *ComplianceServiceClient) RecordAuditEvents(ctx context.Context, rc *com
 //   - Filter
 //   - Page
 func (p *ComplianceServiceClient) ListAuditEvents(ctx context.Context, rc *common.RequestContext, filter *AuditFilter, page *common.PageRequest) (_r *AuditPage, _err error) {
-	var _args8 ComplianceServiceListAuditEventsArgs
-	_args8.Rc = rc
-	_args8.Filter = filter
-	_args8.Page = page
-	var _result10 ComplianceServiceListAuditEventsResult
-	var _meta9 thrift.ResponseMeta
-	_meta9, _err = p.Client_().Call(ctx, "listAuditEvents", &_args8, &_result10)
-	p.SetLastResponseMeta_(_meta9)
+	var _args18 ComplianceServiceListAuditEventsArgs
+	_args18.Rc = rc
+	_args18.Filter = filter
+	_args18.Page = page
+	var _result20 ComplianceServiceListAuditEventsResult
+	var _meta19 thrift.ResponseMeta
+	_meta19, _err = p.Client_().Call(ctx, "listAuditEvents", &_args18, &_result20)
+	p.SetLastResponseMeta_(_meta19)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result10.Invalid != nil:
-		return _r, _result10.Invalid
+	case _result20.Invalid != nil:
+		return _r, _result20.Invalid
 	}
 
-	if _ret11 := _result10.GetSuccess(); _ret11 != nil {
-		return _ret11, nil
+	if _ret21 := _result20.GetSuccess(); _ret21 != nil {
+		return _ret21, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listAuditEvents failed: unknown result")
+}
+
+// Not scoped: the gateway reads the transaction under the caller's scope first.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *ComplianceServiceClient) GetComplianceFile(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error) {
+	var _args22 ComplianceServiceGetComplianceFileArgs
+	_args22.Rc = rc
+	_args22.TransactionId = transactionId
+	var _result24 ComplianceServiceGetComplianceFileResult
+	var _meta23 thrift.ResponseMeta
+	_meta23, _err = p.Client_().Call(ctx, "getComplianceFile", &_args22, &_result24)
+	p.SetLastResponseMeta_(_meta23)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result24.NotFound != nil:
+		return _r, _result24.NotFound
+	}
+
+	if _ret25 := _result24.GetSuccess(); _ret25 != nil {
+		return _ret25, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getComplianceFile failed: unknown result")
+}
+
+// The bytes of one version. Not scoped, as above.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+//   - DocumentId
+func (p *ComplianceServiceClient) GetDocumentContent(ctx context.Context, rc *common.RequestContext, transactionId string, documentId string) (_r *DocumentContent, _err error) {
+	var _args26 ComplianceServiceGetDocumentContentArgs
+	_args26.Rc = rc
+	_args26.TransactionId = transactionId
+	_args26.DocumentId = documentId
+	var _result28 ComplianceServiceGetDocumentContentResult
+	var _meta27 thrift.ResponseMeta
+	_meta27, _err = p.Client_().Call(ctx, "getDocumentContent", &_args26, &_result28)
+	p.SetLastResponseMeta_(_meta27)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result28.NotFound != nil:
+		return _r, _result28.NotFound
+	case _result28.Unavailable != nil:
+		return _r, _result28.Unavailable
+	}
+
+	if _ret29 := _result28.GetSuccess(); _ret29 != nil {
+		return _ret29, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getDocumentContent failed: unknown result")
+}
+
+// Adds the item's next version. The same bytes as the latest version add nothing.
+//
+// Parameters:
+//   - Rc
+//   - Req
+func (p *ComplianceServiceClient) UploadDocument(ctx context.Context, rc *common.RequestContext, req *UploadDocumentRequest) (_r *ComplianceFile, _err error) {
+	var _args30 ComplianceServiceUploadDocumentArgs
+	_args30.Rc = rc
+	_args30.Req = req
+	var _result32 ComplianceServiceUploadDocumentResult
+	var _meta31 thrift.ResponseMeta
+	_meta31, _err = p.Client_().Call(ctx, "uploadDocument", &_args30, &_result32)
+	p.SetLastResponseMeta_(_meta31)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result32.Invalid != nil:
+		return _r, _result32.Invalid
+	case _result32.NotFound != nil:
+		return _r, _result32.NotFound
+	case _result32.Conflict != nil:
+		return _r, _result32.Conflict
+	case _result32.Unavailable != nil:
+		return _r, _result32.Unavailable
+	}
+
+	if _ret33 := _result32.GetSuccess(); _ret33 != nil {
+		return _ret33, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "uploadDocument failed: unknown result")
+}
+
+// Once per transaction; generating again answers with the existing file.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *ComplianceServiceClient) GenerateChecklist(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error) {
+	var _args34 ComplianceServiceGenerateChecklistArgs
+	_args34.Rc = rc
+	_args34.TransactionId = transactionId
+	var _result36 ComplianceServiceGenerateChecklistResult
+	var _meta35 thrift.ResponseMeta
+	_meta35, _err = p.Client_().Call(ctx, "generateChecklist", &_args34, &_result36)
+	p.SetLastResponseMeta_(_meta35)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result36.NotFound != nil:
+		return _r, _result36.NotFound
+	case _result36.Conflict != nil:
+		return _r, _result36.Conflict
+	case _result36.Unavailable != nil:
+		return _r, _result36.Unavailable
+	}
+
+	if _ret37 := _result36.GetSuccess(); _ret37 != nil {
+		return _ret37, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "generateChecklist failed: unknown result")
+}
+
+// Asks every matching party for a signature on the item's latest version.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+//   - DocumentId
+func (p *ComplianceServiceClient) SendForSignature(ctx context.Context, rc *common.RequestContext, transactionId string, documentId string) (_r *ComplianceFile, _err error) {
+	var _args38 ComplianceServiceSendForSignatureArgs
+	_args38.Rc = rc
+	_args38.TransactionId = transactionId
+	_args38.DocumentId = documentId
+	var _result40 ComplianceServiceSendForSignatureResult
+	var _meta39 thrift.ResponseMeta
+	_meta39, _err = p.Client_().Call(ctx, "sendForSignature", &_args38, &_result40)
+	p.SetLastResponseMeta_(_meta39)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result40.NotFound != nil:
+		return _r, _result40.NotFound
+	case _result40.Conflict != nil:
+		return _r, _result40.Conflict
+	case _result40.Unavailable != nil:
+		return _r, _result40.Unavailable
+	}
+
+	if _ret41 := _result40.GetSuccess(); _ret41 != nil {
+		return _ret41, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "sendForSignature failed: unknown result")
+}
+
+// Parameters:
+//   - Rc
+//   - TransactionId
+//   - SignerId
+func (p *ComplianceServiceClient) RecordSignature(ctx context.Context, rc *common.RequestContext, transactionId string, signerId string) (_r *ComplianceFile, _err error) {
+	var _args42 ComplianceServiceRecordSignatureArgs
+	_args42.Rc = rc
+	_args42.TransactionId = transactionId
+	_args42.SignerId = signerId
+	var _result44 ComplianceServiceRecordSignatureResult
+	var _meta43 thrift.ResponseMeta
+	_meta43, _err = p.Client_().Call(ctx, "recordSignature", &_args42, &_result44)
+	p.SetLastResponseMeta_(_meta43)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result44.NotFound != nil:
+		return _r, _result44.NotFound
+	case _result44.Conflict != nil:
+		return _r, _result44.Conflict
+	case _result44.Unavailable != nil:
+		return _r, _result44.Unavailable
+	}
+
+	if _ret45 := _result44.GetSuccess(); _ret45 != nil {
+		return _ret45, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "recordSignature failed: unknown result")
+}
+
+// Parameters:
+//   - Rc
+//   - Req
+func (p *ComplianceServiceClient) ReviewDocument(ctx context.Context, rc *common.RequestContext, req *ReviewDocumentRequest) (_r *ComplianceFile, _err error) {
+	var _args46 ComplianceServiceReviewDocumentArgs
+	_args46.Rc = rc
+	_args46.Req = req
+	var _result48 ComplianceServiceReviewDocumentResult
+	var _meta47 thrift.ResponseMeta
+	_meta47, _err = p.Client_().Call(ctx, "reviewDocument", &_args46, &_result48)
+	p.SetLastResponseMeta_(_meta47)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result48.Invalid != nil:
+		return _r, _result48.Invalid
+	case _result48.NotFound != nil:
+		return _r, _result48.NotFound
+	case _result48.Conflict != nil:
+		return _r, _result48.Conflict
+	case _result48.Unavailable != nil:
+		return _r, _result48.Unavailable
+	}
+
+	if _ret49 := _result48.GetSuccess(); _ret49 != nil {
+		return _ret49, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "reviewDocument failed: unknown result")
+}
+
+// Final: an approved file's documents can't change.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *ComplianceServiceClient) ApproveFile(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *ComplianceFile, _err error) {
+	var _args50 ComplianceServiceApproveFileArgs
+	_args50.Rc = rc
+	_args50.TransactionId = transactionId
+	var _result52 ComplianceServiceApproveFileResult
+	var _meta51 thrift.ResponseMeta
+	_meta51, _err = p.Client_().Call(ctx, "approveFile", &_args50, &_result52)
+	p.SetLastResponseMeta_(_meta51)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result52.NotFound != nil:
+		return _r, _result52.NotFound
+	case _result52.Conflict != nil:
+		return _r, _result52.Conflict
+	case _result52.Unavailable != nil:
+		return _r, _result52.Unavailable
+	}
+
+	if _ret53 := _result52.GetSuccess(); _ret53 != nil {
+		return _ret53, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "approveFile failed: unknown result")
+}
+
+// Generated checklists, soonest closing date first.
+//
+// Parameters:
+//   - Rc
+//   - Filter
+//   - Page
+func (p *ComplianceServiceClient) ListFiles(ctx context.Context, rc *common.RequestContext, filter *FileFilter, page *common.PageRequest) (_r *FilePage, _err error) {
+	var _args54 ComplianceServiceListFilesArgs
+	_args54.Rc = rc
+	_args54.Filter = filter
+	_args54.Page = page
+	var _result56 ComplianceServiceListFilesResult
+	var _meta55 thrift.ResponseMeta
+	_meta55, _err = p.Client_().Call(ctx, "listFiles", &_args54, &_result56)
+	p.SetLastResponseMeta_(_meta55)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result56.Invalid != nil:
+		return _r, _result56.Invalid
+	}
+
+	if _ret57 := _result56.GetSuccess(); _ret57 != nil {
+		return _ret57, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listFiles failed: unknown result")
 }
 
 type ComplianceServiceProcessor struct {
@@ -1789,10 +6469,19 @@ type ComplianceServiceProcessor struct {
 }
 
 func NewComplianceServiceProcessor(handler ComplianceService) *ComplianceServiceProcessor {
-	self12 := &ComplianceServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	self12.AddToProcessorMap("recordAuditEvents", &complianceServiceProcessorRecordAuditEvents{handler: handler})
-	self12.AddToProcessorMap("listAuditEvents", &complianceServiceProcessorListAuditEvents{handler: handler})
-	return self12
+	self58 := &ComplianceServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self58.AddToProcessorMap("recordAuditEvents", &complianceServiceProcessorRecordAuditEvents{handler: handler})
+	self58.AddToProcessorMap("listAuditEvents", &complianceServiceProcessorListAuditEvents{handler: handler})
+	self58.AddToProcessorMap("getComplianceFile", &complianceServiceProcessorGetComplianceFile{handler: handler})
+	self58.AddToProcessorMap("getDocumentContent", &complianceServiceProcessorGetDocumentContent{handler: handler})
+	self58.AddToProcessorMap("uploadDocument", &complianceServiceProcessorUploadDocument{handler: handler})
+	self58.AddToProcessorMap("generateChecklist", &complianceServiceProcessorGenerateChecklist{handler: handler})
+	self58.AddToProcessorMap("sendForSignature", &complianceServiceProcessorSendForSignature{handler: handler})
+	self58.AddToProcessorMap("recordSignature", &complianceServiceProcessorRecordSignature{handler: handler})
+	self58.AddToProcessorMap("reviewDocument", &complianceServiceProcessorReviewDocument{handler: handler})
+	self58.AddToProcessorMap("approveFile", &complianceServiceProcessorApproveFile{handler: handler})
+	self58.AddToProcessorMap("listFiles", &complianceServiceProcessorListFiles{handler: handler})
+	return self58
 }
 
 type complianceServiceProcessorRecordAuditEvents struct {
@@ -1800,7 +6489,7 @@ type complianceServiceProcessorRecordAuditEvents struct {
 }
 
 func (p *complianceServiceProcessorRecordAuditEvents) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err13 thrift.TException
+	var _write_err59 thrift.TException
 	args := ComplianceServiceRecordAuditEventsArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -1861,22 +6550,22 @@ func (p *complianceServiceProcessorRecordAuditEvents) Process(ctx context.Contex
 					}
 				}
 			}
-			_exc14 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordAuditEvents: "+err2.Error())
+			_exc60 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordAuditEvents: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "recordAuditEvents", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err13 = thrift.WrapTException(err2)
+				_write_err59 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc14.Write(ctx, oprot); _write_err13 == nil && err2 != nil {
-				_write_err13 = thrift.WrapTException(err2)
+			if err2 := _exc60.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err13 == nil && err2 != nil {
-				_write_err13 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err13 == nil && err2 != nil {
-				_write_err13 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
 			}
-			if _write_err13 != nil {
+			if _write_err59 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err13,
+					WriteError:    _write_err59,
 					EndpointError: err,
 				}
 			}
@@ -1885,20 +6574,20 @@ func (p *complianceServiceProcessorRecordAuditEvents) Process(ctx context.Contex
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "recordAuditEvents", thrift.REPLY, seqId); err2 != nil {
-		_write_err13 = thrift.WrapTException(err2)
+		_write_err59 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err13 == nil && err2 != nil {
-		_write_err13 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err13 == nil && err2 != nil {
-		_write_err13 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err13 == nil && err2 != nil {
-		_write_err13 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
 	}
-	if _write_err13 != nil {
+	if _write_err59 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err13,
+			WriteError:    _write_err59,
 			EndpointError: err,
 		}
 	}
@@ -1910,7 +6599,7 @@ type complianceServiceProcessorListAuditEvents struct {
 }
 
 func (p *complianceServiceProcessorListAuditEvents) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err15 thrift.TException
+	var _write_err61 thrift.TException
 	args := ComplianceServiceListAuditEventsArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -1971,22 +6660,22 @@ func (p *complianceServiceProcessorListAuditEvents) Process(ctx context.Context,
 					}
 				}
 			}
-			_exc16 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAuditEvents: "+err2.Error())
+			_exc62 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAuditEvents: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "listAuditEvents", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err15 = thrift.WrapTException(err2)
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc16.Write(ctx, oprot); _write_err15 == nil && err2 != nil {
-				_write_err15 = thrift.WrapTException(err2)
+			if err2 := _exc62.Write(ctx, oprot); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err15 == nil && err2 != nil {
-				_write_err15 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err15 == nil && err2 != nil {
-				_write_err15 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if _write_err15 != nil {
+			if _write_err61 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err15,
+					WriteError:    _write_err61,
 					EndpointError: err,
 				}
 			}
@@ -1997,20 +6686,1058 @@ func (p *complianceServiceProcessorListAuditEvents) Process(ctx context.Context,
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "listAuditEvents", thrift.REPLY, seqId); err2 != nil {
-		_write_err15 = thrift.WrapTException(err2)
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err15 == nil && err2 != nil {
-		_write_err15 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err15 == nil && err2 != nil {
-		_write_err15 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err15 == nil && err2 != nil {
-		_write_err15 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if _write_err15 != nil {
+	if _write_err61 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err15,
+			WriteError:    _write_err61,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorGetComplianceFile struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorGetComplianceFile) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err63 thrift.TException
+	args := ComplianceServiceGetComplianceFileArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "getComplianceFile", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceGetComplianceFileResult{}
+	if retval, err2 := p.handler.GetComplianceFile(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc64 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getComplianceFile: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "getComplianceFile", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err63 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc64.Write(ctx, oprot); _write_err63 == nil && err2 != nil {
+				_write_err63 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err63 == nil && err2 != nil {
+				_write_err63 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err63 == nil && err2 != nil {
+				_write_err63 = thrift.WrapTException(err2)
+			}
+			if _write_err63 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err63,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "getComplianceFile", thrift.REPLY, seqId); err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
+	}
+	if _write_err63 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err63,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorGetDocumentContent struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorGetDocumentContent) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err65 thrift.TException
+	args := ComplianceServiceGetDocumentContentArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "getDocumentContent", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceGetDocumentContentResult{}
+	if retval, err2 := p.handler.GetDocumentContent(ctx, args.Rc, args.TransactionId, args.DocumentId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc66 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getDocumentContent: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "getDocumentContent", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc66.Write(ctx, oprot); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
+			}
+			if _write_err65 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err65,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "getDocumentContent", thrift.REPLY, seqId); err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
+	}
+	if _write_err65 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err65,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorUploadDocument struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorUploadDocument) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err67 thrift.TException
+	args := ComplianceServiceUploadDocumentArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "uploadDocument", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceUploadDocumentResult{}
+	if retval, err2 := p.handler.UploadDocument(ctx, args.Rc, args.Req); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc68 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing uploadDocument: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "uploadDocument", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err67 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc68.Write(ctx, oprot); _write_err67 == nil && err2 != nil {
+				_write_err67 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err67 == nil && err2 != nil {
+				_write_err67 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err67 == nil && err2 != nil {
+				_write_err67 = thrift.WrapTException(err2)
+			}
+			if _write_err67 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err67,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "uploadDocument", thrift.REPLY, seqId); err2 != nil {
+		_write_err67 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err67 == nil && err2 != nil {
+		_write_err67 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err67 == nil && err2 != nil {
+		_write_err67 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err67 == nil && err2 != nil {
+		_write_err67 = thrift.WrapTException(err2)
+	}
+	if _write_err67 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err67,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorGenerateChecklist struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorGenerateChecklist) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err69 thrift.TException
+	args := ComplianceServiceGenerateChecklistArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "generateChecklist", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceGenerateChecklistResult{}
+	if retval, err2 := p.handler.GenerateChecklist(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc70 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing generateChecklist: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "generateChecklist", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err69 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc70.Write(ctx, oprot); _write_err69 == nil && err2 != nil {
+				_write_err69 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err69 == nil && err2 != nil {
+				_write_err69 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err69 == nil && err2 != nil {
+				_write_err69 = thrift.WrapTException(err2)
+			}
+			if _write_err69 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err69,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "generateChecklist", thrift.REPLY, seqId); err2 != nil {
+		_write_err69 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err69 == nil && err2 != nil {
+		_write_err69 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err69 == nil && err2 != nil {
+		_write_err69 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err69 == nil && err2 != nil {
+		_write_err69 = thrift.WrapTException(err2)
+	}
+	if _write_err69 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err69,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorSendForSignature struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorSendForSignature) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err71 thrift.TException
+	args := ComplianceServiceSendForSignatureArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "sendForSignature", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceSendForSignatureResult{}
+	if retval, err2 := p.handler.SendForSignature(ctx, args.Rc, args.TransactionId, args.DocumentId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc72 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing sendForSignature: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "sendForSignature", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err71 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc72.Write(ctx, oprot); _write_err71 == nil && err2 != nil {
+				_write_err71 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err71 == nil && err2 != nil {
+				_write_err71 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err71 == nil && err2 != nil {
+				_write_err71 = thrift.WrapTException(err2)
+			}
+			if _write_err71 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err71,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "sendForSignature", thrift.REPLY, seqId); err2 != nil {
+		_write_err71 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err71 == nil && err2 != nil {
+		_write_err71 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err71 == nil && err2 != nil {
+		_write_err71 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err71 == nil && err2 != nil {
+		_write_err71 = thrift.WrapTException(err2)
+	}
+	if _write_err71 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err71,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorRecordSignature struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorRecordSignature) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err73 thrift.TException
+	args := ComplianceServiceRecordSignatureArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "recordSignature", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceRecordSignatureResult{}
+	if retval, err2 := p.handler.RecordSignature(ctx, args.Rc, args.TransactionId, args.SignerId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc74 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordSignature: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "recordSignature", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err73 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc74.Write(ctx, oprot); _write_err73 == nil && err2 != nil {
+				_write_err73 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err73 == nil && err2 != nil {
+				_write_err73 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err73 == nil && err2 != nil {
+				_write_err73 = thrift.WrapTException(err2)
+			}
+			if _write_err73 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err73,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "recordSignature", thrift.REPLY, seqId); err2 != nil {
+		_write_err73 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err73 == nil && err2 != nil {
+		_write_err73 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err73 == nil && err2 != nil {
+		_write_err73 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err73 == nil && err2 != nil {
+		_write_err73 = thrift.WrapTException(err2)
+	}
+	if _write_err73 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err73,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorReviewDocument struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorReviewDocument) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err75 thrift.TException
+	args := ComplianceServiceReviewDocumentArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "reviewDocument", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceReviewDocumentResult{}
+	if retval, err2 := p.handler.ReviewDocument(ctx, args.Rc, args.Req); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc76 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing reviewDocument: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "reviewDocument", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err75 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc76.Write(ctx, oprot); _write_err75 == nil && err2 != nil {
+				_write_err75 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err75 == nil && err2 != nil {
+				_write_err75 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err75 == nil && err2 != nil {
+				_write_err75 = thrift.WrapTException(err2)
+			}
+			if _write_err75 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err75,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "reviewDocument", thrift.REPLY, seqId); err2 != nil {
+		_write_err75 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err75 == nil && err2 != nil {
+		_write_err75 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err75 == nil && err2 != nil {
+		_write_err75 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err75 == nil && err2 != nil {
+		_write_err75 = thrift.WrapTException(err2)
+	}
+	if _write_err75 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err75,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorApproveFile struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorApproveFile) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err77 thrift.TException
+	args := ComplianceServiceApproveFileArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "approveFile", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceApproveFileResult{}
+	if retval, err2 := p.handler.ApproveFile(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc78 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing approveFile: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "approveFile", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err77 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc78.Write(ctx, oprot); _write_err77 == nil && err2 != nil {
+				_write_err77 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err77 == nil && err2 != nil {
+				_write_err77 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err77 == nil && err2 != nil {
+				_write_err77 = thrift.WrapTException(err2)
+			}
+			if _write_err77 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err77,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "approveFile", thrift.REPLY, seqId); err2 != nil {
+		_write_err77 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err77 == nil && err2 != nil {
+		_write_err77 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err77 == nil && err2 != nil {
+		_write_err77 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err77 == nil && err2 != nil {
+		_write_err77 = thrift.WrapTException(err2)
+	}
+	if _write_err77 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err77,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type complianceServiceProcessorListFiles struct {
+	handler ComplianceService
+}
+
+func (p *complianceServiceProcessorListFiles) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err79 thrift.TException
+	args := ComplianceServiceListFilesArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listFiles", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := ComplianceServiceListFilesResult{}
+	if retval, err2 := p.handler.ListFiles(ctx, args.Rc, args.Filter, args.Page); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc80 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listFiles: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "listFiles", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err79 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc80.Write(ctx, oprot); _write_err79 == nil && err2 != nil {
+				_write_err79 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err79 == nil && err2 != nil {
+				_write_err79 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err79 == nil && err2 != nil {
+				_write_err79 = thrift.WrapTException(err2)
+			}
+			if _write_err79 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err79,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listFiles", thrift.REPLY, seqId); err2 != nil {
+		_write_err79 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err79 == nil && err2 != nil {
+		_write_err79 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err79 == nil && err2 != nil {
+		_write_err79 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err79 == nil && err2 != nil {
+		_write_err79 = thrift.WrapTException(err2)
+	}
+	if _write_err79 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err79,
 			EndpointError: err,
 		}
 	}
@@ -2117,11 +7844,11 @@ func (p *ComplianceServiceRecordAuditEventsArgs) ReadField2(ctx context.Context,
 	tSlice := make([]*AuditEvent, 0, thrift.PreallocSize(size))
 	p.Events = tSlice
 	for i := 0; i < size; i++ {
-		_elem17 := &AuditEvent{}
-		if err := _elem17.Read(ctx, iprot); err != nil {
-			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem17), err)
+		_elem81 := &AuditEvent{}
+		if err := _elem81.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem81), err)
 		}
-		p.Events = append(p.Events, _elem17)
+		p.Events = append(p.Events, _elem81)
 	}
 	if err := iprot.ReadListEnd(ctx); err != nil {
 		return thrift.PrependError("error reading list end: ", err)
@@ -2762,3 +8489,4179 @@ func (p *ComplianceServiceListAuditEventsResult) LogValue() slog.Value {
 }
 
 var _ slog.LogValuer = (*ComplianceServiceListAuditEventsResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type ComplianceServiceGetComplianceFileArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewComplianceServiceGetComplianceFileArgs() *ComplianceServiceGetComplianceFileArgs {
+	return &ComplianceServiceGetComplianceFileArgs{}
+}
+
+var ComplianceServiceGetComplianceFileArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceGetComplianceFileArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceGetComplianceFileArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getComplianceFile_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGetComplianceFileArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceGetComplianceFileArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGetComplianceFileArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGetComplianceFileArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+type ComplianceServiceGetComplianceFileResult struct {
+	Success  *ComplianceFile  `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+}
+
+func NewComplianceServiceGetComplianceFileResult() *ComplianceServiceGetComplianceFileResult {
+	return &ComplianceServiceGetComplianceFileResult{}
+}
+
+var ComplianceServiceGetComplianceFileResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceGetComplianceFileResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceGetComplianceFileResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceGetComplianceFileResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceGetComplianceFileResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceGetComplianceFileResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getComplianceFile_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGetComplianceFileResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceGetComplianceFileResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGetComplianceFileResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGetComplianceFileResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+//   - DocumentId
+type ComplianceServiceGetDocumentContentArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+	DocumentId    string                 `thrift:"documentId,3" db:"documentId" json:"documentId"`
+}
+
+func NewComplianceServiceGetDocumentContentArgs() *ComplianceServiceGetDocumentContentArgs {
+	return &ComplianceServiceGetDocumentContentArgs{}
+}
+
+var ComplianceServiceGetDocumentContentArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceGetDocumentContentArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceGetDocumentContentArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) GetDocumentId() string {
+	return p.DocumentId
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.DocumentId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getDocumentContent_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "documentId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:documentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.DocumentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.documentId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:documentId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGetDocumentContentArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceGetDocumentContentArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGetDocumentContentArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGetDocumentContentArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Unavailable
+type ComplianceServiceGetDocumentContentResult struct {
+	Success     *DocumentContent    `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound    *common.NotFound    `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Unavailable *common.Unavailable `thrift:"unavailable,2" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceGetDocumentContentResult() *ComplianceServiceGetDocumentContentResult {
+	return &ComplianceServiceGetDocumentContentResult{}
+}
+
+var ComplianceServiceGetDocumentContentResult_Success_DEFAULT *DocumentContent
+
+func (p *ComplianceServiceGetDocumentContentResult) GetSuccess() *DocumentContent {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceGetDocumentContentResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceGetDocumentContentResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceGetDocumentContentResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceGetDocumentContentResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceGetDocumentContentResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceGetDocumentContentResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceGetDocumentContentResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &DocumentContent{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getDocumentContent_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGetDocumentContentResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceGetDocumentContentResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGetDocumentContentResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGetDocumentContentResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Req
+type ComplianceServiceUploadDocumentArgs struct {
+	Rc  *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Req *UploadDocumentRequest `thrift:"req,2" db:"req" json:"req"`
+}
+
+func NewComplianceServiceUploadDocumentArgs() *ComplianceServiceUploadDocumentArgs {
+	return &ComplianceServiceUploadDocumentArgs{}
+}
+
+var ComplianceServiceUploadDocumentArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceUploadDocumentArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceUploadDocumentArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var ComplianceServiceUploadDocumentArgs_Req_DEFAULT *UploadDocumentRequest
+
+func (p *ComplianceServiceUploadDocumentArgs) GetReq() *UploadDocumentRequest {
+	if !p.IsSetReq() {
+		return ComplianceServiceUploadDocumentArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Req = &UploadDocumentRequest{}
+	if err := p.Req.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "uploadDocument_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReq() {
+		if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:req: ", p), err)
+		}
+		if err := p.Req.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:req: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceUploadDocumentArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceUploadDocumentArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceUploadDocumentArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceUploadDocumentArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceUploadDocumentResult struct {
+	Success     *ComplianceFile         `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid     *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+	NotFound    *common.NotFound        `thrift:"notFound,2" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable     `thrift:"unavailable,4" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceUploadDocumentResult() *ComplianceServiceUploadDocumentResult {
+	return &ComplianceServiceUploadDocumentResult{}
+}
+
+var ComplianceServiceUploadDocumentResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceUploadDocumentResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceUploadDocumentResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceUploadDocumentResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *ComplianceServiceUploadDocumentResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return ComplianceServiceUploadDocumentResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var ComplianceServiceUploadDocumentResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceUploadDocumentResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceUploadDocumentResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceUploadDocumentResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceUploadDocumentResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceUploadDocumentResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceUploadDocumentResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceUploadDocumentResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceUploadDocumentResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceUploadDocumentResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "uploadDocument_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceUploadDocumentResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentResult) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceUploadDocumentResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceUploadDocumentResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceUploadDocumentResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceUploadDocumentResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceUploadDocumentResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type ComplianceServiceGenerateChecklistArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewComplianceServiceGenerateChecklistArgs() *ComplianceServiceGenerateChecklistArgs {
+	return &ComplianceServiceGenerateChecklistArgs{}
+}
+
+var ComplianceServiceGenerateChecklistArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceGenerateChecklistArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceGenerateChecklistArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "generateChecklist_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGenerateChecklistArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceGenerateChecklistArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGenerateChecklistArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGenerateChecklistArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceGenerateChecklistResult struct {
+	Success     *ComplianceFile     `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound    *common.NotFound    `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict    `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable `thrift:"unavailable,3" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceGenerateChecklistResult() *ComplianceServiceGenerateChecklistResult {
+	return &ComplianceServiceGenerateChecklistResult{}
+}
+
+var ComplianceServiceGenerateChecklistResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceGenerateChecklistResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceGenerateChecklistResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceGenerateChecklistResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceGenerateChecklistResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceGenerateChecklistResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceGenerateChecklistResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceGenerateChecklistResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceGenerateChecklistResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceGenerateChecklistResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceGenerateChecklistResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceGenerateChecklistResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "generateChecklist_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceGenerateChecklistResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceGenerateChecklistResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceGenerateChecklistResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceGenerateChecklistResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+//   - DocumentId
+type ComplianceServiceSendForSignatureArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+	DocumentId    string                 `thrift:"documentId,3" db:"documentId" json:"documentId"`
+}
+
+func NewComplianceServiceSendForSignatureArgs() *ComplianceServiceSendForSignatureArgs {
+	return &ComplianceServiceSendForSignatureArgs{}
+}
+
+var ComplianceServiceSendForSignatureArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceSendForSignatureArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceSendForSignatureArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) GetDocumentId() string {
+	return p.DocumentId
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.DocumentId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "sendForSignature_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "documentId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:documentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.DocumentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.documentId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:documentId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceSendForSignatureArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceSendForSignatureArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceSendForSignatureArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceSendForSignatureArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceSendForSignatureResult struct {
+	Success     *ComplianceFile     `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound    *common.NotFound    `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict    `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable `thrift:"unavailable,3" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceSendForSignatureResult() *ComplianceServiceSendForSignatureResult {
+	return &ComplianceServiceSendForSignatureResult{}
+}
+
+var ComplianceServiceSendForSignatureResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceSendForSignatureResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceSendForSignatureResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceSendForSignatureResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceSendForSignatureResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceSendForSignatureResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceSendForSignatureResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceSendForSignatureResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceSendForSignatureResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceSendForSignatureResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceSendForSignatureResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceSendForSignatureResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceSendForSignatureResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "sendForSignature_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceSendForSignatureResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceSendForSignatureResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceSendForSignatureResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceSendForSignatureResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceSendForSignatureResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceSendForSignatureResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+//   - SignerId
+type ComplianceServiceRecordSignatureArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+	SignerId      string                 `thrift:"signerId,3" db:"signerId" json:"signerId"`
+}
+
+func NewComplianceServiceRecordSignatureArgs() *ComplianceServiceRecordSignatureArgs {
+	return &ComplianceServiceRecordSignatureArgs{}
+}
+
+var ComplianceServiceRecordSignatureArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceRecordSignatureArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceRecordSignatureArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) GetSignerId() string {
+	return p.SignerId
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.SignerId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "recordSignature_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "signerId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:signerId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.SignerId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.signerId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:signerId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceRecordSignatureArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceRecordSignatureArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceRecordSignatureArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceRecordSignatureArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceRecordSignatureResult struct {
+	Success     *ComplianceFile     `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound    *common.NotFound    `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict    `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable `thrift:"unavailable,3" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceRecordSignatureResult() *ComplianceServiceRecordSignatureResult {
+	return &ComplianceServiceRecordSignatureResult{}
+}
+
+var ComplianceServiceRecordSignatureResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceRecordSignatureResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceRecordSignatureResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceRecordSignatureResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceRecordSignatureResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceRecordSignatureResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceRecordSignatureResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceRecordSignatureResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceRecordSignatureResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceRecordSignatureResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceRecordSignatureResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceRecordSignatureResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceRecordSignatureResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "recordSignature_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceRecordSignatureResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceRecordSignatureResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceRecordSignatureResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceRecordSignatureResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceRecordSignatureResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceRecordSignatureResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Req
+type ComplianceServiceReviewDocumentArgs struct {
+	Rc  *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Req *ReviewDocumentRequest `thrift:"req,2" db:"req" json:"req"`
+}
+
+func NewComplianceServiceReviewDocumentArgs() *ComplianceServiceReviewDocumentArgs {
+	return &ComplianceServiceReviewDocumentArgs{}
+}
+
+var ComplianceServiceReviewDocumentArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceReviewDocumentArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceReviewDocumentArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var ComplianceServiceReviewDocumentArgs_Req_DEFAULT *ReviewDocumentRequest
+
+func (p *ComplianceServiceReviewDocumentArgs) GetReq() *ReviewDocumentRequest {
+	if !p.IsSetReq() {
+		return ComplianceServiceReviewDocumentArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Req = &ReviewDocumentRequest{}
+	if err := p.Req.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "reviewDocument_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReq() {
+		if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:req: ", p), err)
+		}
+		if err := p.Req.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:req: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceReviewDocumentArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceReviewDocumentArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceReviewDocumentArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceReviewDocumentArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceReviewDocumentResult struct {
+	Success     *ComplianceFile         `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid     *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+	NotFound    *common.NotFound        `thrift:"notFound,2" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable     `thrift:"unavailable,4" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceReviewDocumentResult() *ComplianceServiceReviewDocumentResult {
+	return &ComplianceServiceReviewDocumentResult{}
+}
+
+var ComplianceServiceReviewDocumentResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceReviewDocumentResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceReviewDocumentResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceReviewDocumentResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *ComplianceServiceReviewDocumentResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return ComplianceServiceReviewDocumentResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var ComplianceServiceReviewDocumentResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceReviewDocumentResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceReviewDocumentResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceReviewDocumentResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceReviewDocumentResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceReviewDocumentResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceReviewDocumentResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceReviewDocumentResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceReviewDocumentResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceReviewDocumentResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "reviewDocument_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceReviewDocumentResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentResult) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceReviewDocumentResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceReviewDocumentResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceReviewDocumentResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceReviewDocumentResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceReviewDocumentResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type ComplianceServiceApproveFileArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewComplianceServiceApproveFileArgs() *ComplianceServiceApproveFileArgs {
+	return &ComplianceServiceApproveFileArgs{}
+}
+
+var ComplianceServiceApproveFileArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceApproveFileArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceApproveFileArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *ComplianceServiceApproveFileArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *ComplianceServiceApproveFileArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceApproveFileArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "approveFile_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceApproveFileArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceApproveFileArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceApproveFileArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceApproveFileArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type ComplianceServiceApproveFileResult struct {
+	Success     *ComplianceFile     `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound    *common.NotFound    `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict    `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable `thrift:"unavailable,3" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewComplianceServiceApproveFileResult() *ComplianceServiceApproveFileResult {
+	return &ComplianceServiceApproveFileResult{}
+}
+
+var ComplianceServiceApproveFileResult_Success_DEFAULT *ComplianceFile
+
+func (p *ComplianceServiceApproveFileResult) GetSuccess() *ComplianceFile {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceApproveFileResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceApproveFileResult_NotFound_DEFAULT *common.NotFound
+
+func (p *ComplianceServiceApproveFileResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return ComplianceServiceApproveFileResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var ComplianceServiceApproveFileResult_Conflict_DEFAULT *common.Conflict
+
+func (p *ComplianceServiceApproveFileResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return ComplianceServiceApproveFileResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var ComplianceServiceApproveFileResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *ComplianceServiceApproveFileResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return ComplianceServiceApproveFileResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *ComplianceServiceApproveFileResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceApproveFileResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *ComplianceServiceApproveFileResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *ComplianceServiceApproveFileResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *ComplianceServiceApproveFileResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &ComplianceFile{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "approveFile_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceApproveFileResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceApproveFileResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceApproveFileResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceApproveFileResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceApproveFileResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceApproveFileResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Filter
+//   - Page
+type ComplianceServiceListFilesArgs struct {
+	Rc     *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Filter *FileFilter            `thrift:"filter,2" db:"filter" json:"filter"`
+	Page   *common.PageRequest    `thrift:"page,3" db:"page" json:"page"`
+}
+
+func NewComplianceServiceListFilesArgs() *ComplianceServiceListFilesArgs {
+	return &ComplianceServiceListFilesArgs{}
+}
+
+var ComplianceServiceListFilesArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *ComplianceServiceListFilesArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return ComplianceServiceListFilesArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var ComplianceServiceListFilesArgs_Filter_DEFAULT *FileFilter
+
+func (p *ComplianceServiceListFilesArgs) GetFilter() *FileFilter {
+	if !p.IsSetFilter() {
+		return ComplianceServiceListFilesArgs_Filter_DEFAULT
+	}
+	return p.Filter
+}
+
+var ComplianceServiceListFilesArgs_Page_DEFAULT *common.PageRequest
+
+func (p *ComplianceServiceListFilesArgs) GetPage() *common.PageRequest {
+	if !p.IsSetPage() {
+		return ComplianceServiceListFilesArgs_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *ComplianceServiceListFilesArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *ComplianceServiceListFilesArgs) IsSetFilter() bool {
+	return p.Filter != nil
+}
+
+func (p *ComplianceServiceListFilesArgs) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *ComplianceServiceListFilesArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Filter = &FileFilter{}
+	if err := p.Filter.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Filter), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageRequest{
+		Page:     1,
+		PageSize: 20,
+	}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listFiles_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListFilesArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetFilter() {
+		if err := oprot.WriteFieldBegin(ctx, "filter", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:filter: ", p), err)
+		}
+		if err := p.Filter.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Filter), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:filter: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListFilesArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPage() {
+		if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:page: ", p), err)
+		}
+		if err := p.Page.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:page: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListFilesArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceListFilesArgs(%+v)", *p)
+}
+
+func (p *ComplianceServiceListFilesArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceListFilesArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceListFilesArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+type ComplianceServiceListFilesResult struct {
+	Success *FilePage               `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+}
+
+func NewComplianceServiceListFilesResult() *ComplianceServiceListFilesResult {
+	return &ComplianceServiceListFilesResult{}
+}
+
+var ComplianceServiceListFilesResult_Success_DEFAULT *FilePage
+
+func (p *ComplianceServiceListFilesResult) GetSuccess() *FilePage {
+	if !p.IsSetSuccess() {
+		return ComplianceServiceListFilesResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var ComplianceServiceListFilesResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *ComplianceServiceListFilesResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return ComplianceServiceListFilesResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+func (p *ComplianceServiceListFilesResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ComplianceServiceListFilesResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *ComplianceServiceListFilesResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &FilePage{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listFiles_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *ComplianceServiceListFilesResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListFilesResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *ComplianceServiceListFilesResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ComplianceServiceListFilesResult(%+v)", *p)
+}
+
+func (p *ComplianceServiceListFilesResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*compliance.ComplianceServiceListFilesResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*ComplianceServiceListFilesResult)(nil)

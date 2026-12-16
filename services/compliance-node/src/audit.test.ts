@@ -45,6 +45,34 @@ describe("validateEvents", () => {
     ]);
   });
 
+  // Postgres can't store NUL in text or jsonb. An event let through here would fail there on every retry,
+  // and hold up every event behind it.
+  it.each([
+    ["source", { source: "gate\0way" }, "events[0].source"],
+    ["actorId", { actorId: "u\0" }, "events[0].actorId"],
+    ["role", { role: "\0" }, "events[0].role"],
+    ["resourceType", { resourceType: "a\0b" }, "events[0].resourceType"],
+    ["resourceId", { resourceId: "\0" }, "events[0].resourceId"],
+    ["requestId", { requestId: "r\0" }, "events[0].requestId"],
+    ["correlationId", { correlationId: "c\0" }, "events[0].correlationId"],
+    ["traceId", { traceId: "t\0" }, "events[0].traceId"],
+    ["a detail's name", { details: { "user\0name": "x" } }, "events[0].details"],
+    ["a detail's value", { details: { username: "a\0b" } }, "events[0].details"],
+  ])("refuses a NUL character in %s", (_name, over, field) => {
+    expect(fields(validateEvents([event(over)]))).toEqual([field]);
+  });
+
+  // resource_id is in an index, and Postgres refuses an index entry over about 2,700 bytes.
+  it("refuses a resource id over 200 characters", () => {
+    expect(validateEvents([event({ resourceId: "x".repeat(200) })])).toEqual([]);
+    expect(fields(validateEvents([event({ resourceId: "x".repeat(201) })]))).toEqual(["events[0].resourceId"]);
+  });
+
+  // The caller picks X-Request-Id: refusing a long one would let anyone keep their own changes out of the trail.
+  it("accepts a long request id", () => {
+    expect(validateEvents([event({ requestId: "r".repeat(8000) })])).toEqual([]);
+  });
+
   it("refuses more than 100 events in one call", () => {
     const errors = validateEvents(Array.from({ length: MAX_BATCH + 1 }, () => event()));
     expect(errors).toEqual([expect.objectContaining({ field: "events", message: "At most 100 events per call" })]);

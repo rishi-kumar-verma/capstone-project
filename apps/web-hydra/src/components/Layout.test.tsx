@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { User } from "../api";
-import { admin, agent, coordinator, finance, flags, officeManager, renderAt, signIn } from "../test-utils";
+import { admin, agent, compliance, coordinator, finance, flags, officeManager, renderAt, signIn } from "../test-utils";
 import { Layout } from "./Layout";
 
 function renderLayout(user: User, flagOverrides: Record<string, boolean> = {}) {
@@ -30,6 +30,10 @@ function navLinks(user: User, flagOverrides: Record<string, boolean> = {}) {
 describe("Layout navigation", () => {
   it("follows each role's permissions", () => {
     expect(navLinks(coordinator)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
+  });
+
+  it("the compliance reviewer gets the review list", () => {
+    expect(navLinks(compliance)).toEqual(["Transactions", "Dashboard", "Compliance reviews", "Audit log"]);
   });
 
   it("finance reads only", () => {

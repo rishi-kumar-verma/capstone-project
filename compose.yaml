@@ -206,6 +206,7 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-brokerflow}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?}
       DOCUMENTS_BUCKET: brokerflow-documents
+      TRANSACTION_GO_URL: http://transaction-go:9101/thrift
     depends_on:
       postgres:
         condition: service_healthy

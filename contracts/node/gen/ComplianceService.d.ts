@@ -14,9 +14,25 @@ import common_ttypes = require('./common_types.js');
 
 import ttypes = require('./compliance_types');
 import AuditOutcome = ttypes.AuditOutcome
+import ChecklistItemType = ttypes.ChecklistItemType
+import ItemStatus = ttypes.ItemStatus
+import FileState = ttypes.FileState
+import SignerRole = ttypes.SignerRole
+import ReviewDecision = ttypes.ReviewDecision
 import AuditEvent = ttypes.AuditEvent
 import AuditFilter = ttypes.AuditFilter
 import AuditPage = ttypes.AuditPage
+import Signer = ttypes.Signer
+import Review = ttypes.Review
+import Document = ttypes.Document
+import ChecklistItem = ttypes.ChecklistItem
+import ComplianceFile = ttypes.ComplianceFile
+import UploadDocumentRequest = ttypes.UploadDocumentRequest
+import DocumentContent = ttypes.DocumentContent
+import ReviewDocumentRequest = ttypes.ReviewDocumentRequest
+import FileSummary = ttypes.FileSummary
+import FileFilter = ttypes.FileFilter
+import FilePage = ttypes.FilePage
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {
@@ -41,6 +57,84 @@ declare class Client extends HealthService.Client {
      * Newest first (occurredAt, then insertion order).
      */
     listAuditEvents(rc: common_ttypes.RequestContext, filter: AuditFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: AuditPage)=>void): void;
+
+    /**
+     * Not scoped: the gateway reads the transaction under the caller's scope first.
+     */
+    getComplianceFile(rc: common_ttypes.RequestContext, transactionId: string): Promise<ComplianceFile>;
+
+    /**
+     * Not scoped: the gateway reads the transaction under the caller's scope first.
+     */
+    getComplianceFile(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound, response: ComplianceFile)=>void): void;
+
+    /**
+     * The bytes of one version. Not scoped, as above.
+     */
+    getDocumentContent(rc: common_ttypes.RequestContext, transactionId: string, documentId: string): Promise<DocumentContent>;
+
+    /**
+     * The bytes of one version. Not scoped, as above.
+     */
+    getDocumentContent(rc: common_ttypes.RequestContext, transactionId: string, documentId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Unavailable, response: DocumentContent)=>void): void;
+
+    /**
+     * Adds the item's next version. The same bytes as the latest version add nothing.
+     */
+    uploadDocument(rc: common_ttypes.RequestContext, req: UploadDocumentRequest): Promise<ComplianceFile>;
+
+    /**
+     * Adds the item's next version. The same bytes as the latest version add nothing.
+     */
+    uploadDocument(rc: common_ttypes.RequestContext, req: UploadDocumentRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    /**
+     * Once per transaction; generating again answers with the existing file.
+     */
+    generateChecklist(rc: common_ttypes.RequestContext, transactionId: string): Promise<ComplianceFile>;
+
+    /**
+     * Once per transaction; generating again answers with the existing file.
+     */
+    generateChecklist(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    /**
+     * Asks every matching party for a signature on the item's latest version.
+     */
+    sendForSignature(rc: common_ttypes.RequestContext, transactionId: string, documentId: string): Promise<ComplianceFile>;
+
+    /**
+     * Asks every matching party for a signature on the item's latest version.
+     */
+    sendForSignature(rc: common_ttypes.RequestContext, transactionId: string, documentId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    recordSignature(rc: common_ttypes.RequestContext, transactionId: string, signerId: string): Promise<ComplianceFile>;
+
+    recordSignature(rc: common_ttypes.RequestContext, transactionId: string, signerId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    reviewDocument(rc: common_ttypes.RequestContext, req: ReviewDocumentRequest): Promise<ComplianceFile>;
+
+    reviewDocument(rc: common_ttypes.RequestContext, req: ReviewDocumentRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    /**
+     * Final: an approved file's documents can't change.
+     */
+    approveFile(rc: common_ttypes.RequestContext, transactionId: string): Promise<ComplianceFile>;
+
+    /**
+     * Final: an approved file's documents can't change.
+     */
+    approveFile(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: ComplianceFile)=>void): void;
+
+    /**
+     * Generated checklists, soonest closing date first.
+     */
+    listFiles(rc: common_ttypes.RequestContext, filter: FileFilter, page: common_ttypes.PageRequest): Promise<FilePage>;
+
+    /**
+     * Generated checklists, soonest closing date first.
+     */
+    listFiles(rc: common_ttypes.RequestContext, filter: FileFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: FilePage)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
@@ -48,4 +142,13 @@ declare class Processor extends HealthService.Processor {
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_recordAuditEvents(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_listAuditEvents(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getComplianceFile(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getDocumentContent(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_uploadDocument(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_generateChecklist(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_sendForSignature(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_recordSignature(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_reviewDocument(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_approveFile(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listFiles(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

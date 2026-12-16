@@ -3,6 +3,7 @@
 import { common, compliance } from "@brokerflow/contracts";
 import { healthStatus, type ReadyChecks } from "@brokerflow/observability";
 import { toValidationError, validateEvents, validateQuery, type AuditEvent, type AuditFilter } from "./audit.js";
+import type { documentHandlers } from "./documents-handler.js";
 
 export const SERVICE_NAME = "compliance-node";
 
@@ -14,8 +15,15 @@ export interface AuditRepository {
 
 type PageRequest = InstanceType<typeof common.PageRequest>;
 
-export function createHandler(version: string, checks: ReadyChecks | undefined, audit: AuditRepository) {
+export function createHandler(
+  version: string,
+  checks: ReadyChecks | undefined,
+  audit: AuditRepository,
+  documents: ReturnType<typeof documentHandlers>,
+) {
   return {
+    ...documents,
+
     health: () => healthStatus(SERVICE_NAME, version, checks),
 
     async recordAuditEvents(_rc: unknown, events: AuditEvent[] | null): Promise<void> {

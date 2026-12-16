@@ -6,8 +6,15 @@ import type {
   AuditEntry,
   AuditOutcome,
   AuditPage,
+  ChecklistItem,
+  ChecklistItemType,
+  ComplianceFile,
+  ComplianceFilePage,
+  ComplianceFileSummary,
   CreateFromOfferRequest,
   CreateTransactionInput,
+  DocumentSigner,
+  DocumentVersion,
   FieldError,
   LicenseInput,
   Listing,
@@ -24,6 +31,7 @@ import type {
   ReadyToOpen,
   RecordOfferRequest,
   RegisterPropertyRequest,
+  ReviewDocumentRequest,
   Scope,
   SessionView,
   SystemHealth,
@@ -40,8 +48,15 @@ export type {
   AuditEntry,
   AuditOutcome,
   AuditPage,
+  ChecklistItem,
+  ChecklistItemType,
+  ComplianceFile,
+  ComplianceFilePage,
+  ComplianceFileSummary,
   CreateFromOfferRequest,
   CreateTransactionInput,
+  DocumentSigner,
+  DocumentVersion,
   FieldError,
   LicenseInput,
   Listing,
@@ -102,7 +117,10 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: string;
+  /** Sent as JSON. */
   body?: unknown;
+  /** Sent as it is, in place of a JSON body. Its name travels in a header: URLs end up in logs. */
+  file?: File;
   idempotencyKey?: string;
 }
 
@@ -118,13 +136,17 @@ const SESSION_PATHS = new Set(["/bff/login", "/bff/session"]);
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.file) {
+    headers["Content-Type"] = options.file.type;
+    headers["X-File-Name"] = encodeURIComponent(options.file.name);
+  }
   if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
 
   const res = await fetch(path, {
     method: options.method ?? "GET",
     headers,
     credentials: "same-origin",
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
   });
   const text = await res.text();
   let data: unknown;
@@ -175,6 +197,11 @@ function listParams({ q, status, page = 1, pageSize = 20 }: ListQuery): string {
 }
 
 const enc = encodeURIComponent;
+
+const documentsPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/documents`;
+
+/** Opens one version in the browser. */
+export const documentUrl = (transactionId: string, documentId: string) => `${documentsPath(transactionId)}/${enc(documentId)}/content`;
 
 export const api = {
   session: () => request<SessionView>("/bff/session"),
@@ -229,6 +256,25 @@ export const api = {
   offer: (id: string) => request<OfferWithListing>(`/bff/api/offers/${enc(id)}`),
   openTransaction: (body: CreateFromOfferRequest, idempotencyKey: string) =>
     request<Transaction>("/bff/api/transactions/from-offer", { method: "POST", body, idempotencyKey }),
+  complianceFile: (transactionId: string) => request<ComplianceFile>(documentsPath(transactionId)),
+  uploadDocument: (transactionId: string, item: ChecklistItemType, file: File) =>
+    request<ComplianceFile>(`${documentsPath(transactionId)}?item=${item}`, { method: "POST", file }),
+  generateChecklist: (transactionId: string) =>
+    request<ComplianceFile>(`/bff/api/transactions/${enc(transactionId)}/checklist`, { method: "POST", body: {} }),
+  sendForSignature: (transactionId: string, documentId: string) =>
+    request<ComplianceFile>(`${documentsPath(transactionId)}/${enc(documentId)}/signatures`, { method: "POST", body: {} }),
+  recordSignature: (transactionId: string, signerId: string) =>
+    request<ComplianceFile>(`/bff/api/transactions/${enc(transactionId)}/signers/${enc(signerId)}/sign`, { method: "POST", body: {} }),
+  reviewDocument: (transactionId: string, documentId: string, body: ReviewDocumentRequest) =>
+    request<ComplianceFile>(`${documentsPath(transactionId)}/${enc(documentId)}/review`, { method: "POST", body }),
+  approveFile: (transactionId: string) =>
+    request<ComplianceFile>(`/bff/api/transactions/${enc(transactionId)}/checklist/approve`, { method: "POST", body: {} }),
+  complianceFiles: ({ state, page = 1 }: { state?: string; page?: number }) => {
+    const params = new URLSearchParams(state ? { state } : {});
+    params.set("page", String(page));
+    params.set("pageSize", "20");
+    return request<ComplianceFilePage>(`/bff/api/compliance/files?${params}`);
+  },
 };
 
 export function errorMessage(err: unknown): string {

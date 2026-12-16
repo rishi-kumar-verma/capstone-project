@@ -2,10 +2,10 @@ import { describe, expect, test } from "@jest/globals";
 import request from "supertest";
 import permissions from "@brokerflow/security/permissions.json" with { type: "json" };
 import { ROLES, type Role } from "@brokerflow/security";
-import { authFor, createBodyFor, makeApp, onboardBody, registerBody, userFor } from "./test-helpers.js";
+import { authFor, createBodyFor, makeApp, onboardBody, PDF, registerBody, userFor } from "./test-helpers.js";
 
 type Method = "get" | "post" | "put";
-const ROUTES: { method: Method; path: string; permission: keyof typeof permissions; body?: (role: Role) => object }[] = [
+const ROUTES: { method: Method; path: string; permission: keyof typeof permissions; body?: (role: Role) => object; type?: string }[] = [
   { method: "get", path: "/api/v3/transactions", permission: "transaction:read" },
   { method: "get", path: "/api/v3/transactions/stats", permission: "transaction:read" },
   { method: "get", path: "/api/v3/transactions/t-1", permission: "transaction:read" },
@@ -32,6 +32,15 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   { method: "get", path: "/api/v3/offers/ready-to-open", permission: "transaction:create" },
   { method: "get", path: "/api/v3/offers/o-1", permission: "transaction:create" },
   { method: "post", path: "/api/v3/transactions/from-offer", permission: "transaction:create", body: () => ({ offerId: "o-1", closingDate: "2027-02-15" }) },
+  { method: "get", path: "/api/v3/transactions/t-1/documents", permission: "transaction:read" },
+  { method: "get", path: "/api/v3/transactions/t-1/documents/d-1/content", permission: "transaction:read" },
+  { method: "post", path: "/api/v3/transactions/t-1/documents?item=loan_approval", permission: "document:upload", body: () => PDF, type: "application/pdf" },
+  { method: "post", path: "/api/v3/transactions/t-1/checklist", permission: "checklist:manage", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/documents/d-1/signatures", permission: "checklist:manage", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/signers/s-1/sign", permission: "checklist:manage", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/documents/d-1/review", permission: "compliance:review", body: () => ({ decision: "accepted" }) },
+  { method: "post", path: "/api/v3/transactions/t-1/checklist/approve", permission: "compliance:review", body: () => ({}) },
+  { method: "get", path: "/api/v3/compliance/files", permission: "compliance:review" },
 ];
 
 // One test per role and route, generated from permissions.json: the data is the specification.
@@ -41,7 +50,9 @@ describe("permission matrix", () => {
       const allowed = role in (permissions as Record<string, Record<string, string>>)[route.permission]!;
       test(`${role} ${route.method.toUpperCase()} ${route.path} → ${allowed ? "allowed" : "403"}`, async () => {
         const { app } = makeApp();
-        const res = await request(app)[route.method](route.path).set(await authFor(role)).send(route.body?.(role));
+        const req = request(app)[route.method](route.path).set(await authFor(role));
+        if (route.type) req.type(route.type);
+        const res = await req.send(route.body?.(role));
         if (allowed) {
           expect(res.status).not.toBe(403);
           expect(res.status).toBeLessThan(400);
@@ -57,9 +68,11 @@ describe("permission matrix", () => {
     const { app, audits } = makeApp();
     await request(app).post("/api/v3/transactions").set(await authFor("finance")).send(createBodyFor("finance"));
     await request(app).post("/api/v3/transactions/t-1/milestones/m-1/complete").set(await authFor("finance")).send({});
+    await request(app).post("/api/v3/transactions/t-1/checklist/approve").set(await authFor("coordinator")).send({});
     expect(audits()).toEqual([
       expect.objectContaining({ actorId: "u-finance", role: "finance", action: "transaction.create", outcome: "denied", resourceType: "transaction" }),
       expect.objectContaining({ actorId: "u-finance", action: "milestone.complete", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
+      expect.objectContaining({ actorId: "u-coordinator", action: "compliance.review", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
     ]);
   });
 });
@@ -119,6 +132,7 @@ describe("resource scope", () => {
       "transaction:create": "own",
       "listing:read": "own",
       "listing:write": "own",
+      "document:upload": "own",
     });
   });
 });

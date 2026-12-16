@@ -6,6 +6,7 @@ import { ButtonLink, EmptyState } from "./components/ui";
 import { AgentPage } from "./pages/AgentPage";
 import { AgentsPage } from "./pages/AgentsPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
+import { ComplianceReviewsPage } from "./pages/ComplianceReviewsPage";
 import { ListingPage } from "./pages/ListingPage";
 import { ListingsPage } from "./pages/ListingsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -148,6 +149,14 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="transaction:create" message="Your role can't open new transactions.">
               <OpenTransactionPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/compliance"
+          element={
+            <RequirePermission permission="compliance:review" message="Your role can't review compliance files.">
+              <ComplianceReviewsPage />
             </RequirePermission>
           }
         />

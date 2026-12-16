@@ -24,7 +24,7 @@ await migrate(
   envString("DB_SCHEMA", "commission"),
 );
 
-const pool = createPool(databaseUrl);
+const pool = createPool(databaseUrl, logger);
 const ready = async () => {
   await pool.query("SELECT 1");
 };

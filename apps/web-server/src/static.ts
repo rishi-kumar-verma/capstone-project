@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import type { Middleware } from "koa";
 import send from "koa-send";
+import { isBffPath } from "./paths.js";
 
 /** Serves the built React app; unknown non-API GETs get index.html so client-side routes work. */
 export function staticWebApp(root: string | undefined): Middleware {
@@ -9,7 +10,7 @@ export function staticWebApp(root: string | undefined): Middleware {
   return async (ctx, next) => {
     await next();
     if (!base || ctx.body !== undefined || ctx.status !== 404) return;
-    if (!["GET", "HEAD"].includes(ctx.method) || ctx.path.startsWith("/bff") || ctx.path.startsWith("/api")) return;
+    if (!["GET", "HEAD"].includes(ctx.method) || isBffPath(ctx.path) || ctx.path.startsWith("/api")) return;
     const file = ctx.path.replace(/^\/+/, "");
     // Only paths inside the root are looked up, so a "../" request cannot probe the disk.
     const full = resolve(base, file);

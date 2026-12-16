@@ -32,6 +32,7 @@ spec:
     - MINIO_ACCESS_KEY
     - MINIO_SECRET_KEY
     - DOCUMENTS_BUCKET
+    - TRANSACTION_GO_URL
     - APP_ENV
     - SERVICE_VERSION
     - OTEL_EXPORTER_OTLP_ENDPOINT
@@ -40,5 +41,5 @@ spec:
   secrets: [DATABASE_URL, MINIO_SECRET_KEY]
   resources:
     cpu: 250m
-    memory: 256Mi
+    memory: 512Mi
   routes: []

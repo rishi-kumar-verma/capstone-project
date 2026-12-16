@@ -1,10 +1,11 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import pg from "pg";
 import { compliance } from "@brokerflow/contracts";
 import { migrate } from "@brokerflow/observability";
 import { containersDisabled, startPostgres, type StartedService } from "@brokerflow/observability/testing";
+import { validateEvents } from "./audit.js";
 import { AuditStore } from "./audit-store.js";
 
 const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
@@ -88,6 +89,15 @@ function event(resourceId: string, over: Record<string, unknown> = {}) {
     const r = randomUUID();
     await expect(store.record([event(r), event(r, { outcome: 9 })])).rejects.toThrow(/null value in column "outcome"/);
     expect((await byResource(r)).total).toBe(0);
+  });
+
+  it("can store the longest ids the rules let through", async () => {
+    const wide = () => Array.from({ length: 200 }, () => String.fromCharCode(0x4e00 + Math.floor(Math.random() * 20_000))).join("");
+    const r = wide();
+    const e = event(r, { actorId: wide(), resourceType: wide(), requestId: randomBytes(4000).toString("hex") });
+    expect(validateEvents([e])).toEqual([]);
+    await store.record([e]);
+    expect((await store.list(new AuditFilter({ resourceId: r }), 1, 20)).items).toMatchObject([{ eventId: e.eventId, requestId: e.requestId }]);
   });
 
   it("lists newest first, then by insertion order, a page at a time", async () => {

@@ -1,4 +1,6 @@
 // Document files live in MinIO (S3-compatible); their metadata lives in Postgres.
+import type { Readable } from "node:stream";
+import { buffer } from "node:stream/consumers";
 import { Client } from "minio";
 
 export interface DocumentStorageOptions {
@@ -14,6 +16,10 @@ export interface DocumentStorage {
   bucket: string;
   /** Resolves when the store answers and the documents bucket exists. */
   check(): Promise<void>;
+  put(key: string, content: Buffer, contentType: string): Promise<void>;
+  /** The whole object; rejects when there is none under the key. */
+  get(key: string): Promise<Buffer>;
+  remove(key: string): Promise<void>;
 }
 
 type Env = Record<string, string | undefined>;
@@ -45,7 +51,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 
 export function createDocumentStorage(
   options: DocumentStorageOptions,
-  { timeoutMs = 3000 }: { timeoutMs?: number } = {},
+  { timeoutMs = 3000, fileTimeoutMs = 15_000 }: { timeoutMs?: number; fileTimeoutMs?: number } = {},
 ): DocumentStorage {
   const { bucket, ...connection } = options;
   // Region is fixed so bucketExists makes one request instead of looking the region up first.
@@ -56,6 +62,30 @@ export function createDocumentStorage(
       if (!(await withTimeout(client.bucketExists(bucket), timeoutMs))) {
         throw new Error(`bucket "${bucket}" does not exist`);
       }
+    },
+    async put(key, content, contentType) {
+      await withTimeout(client.putObject(bucket, key, content, content.length, { "Content-Type": contentType }), fileTimeoutMs);
+    },
+    async get(key) {
+      let stream: Readable | undefined;
+      let gaveUp = false;
+      const read = async () => {
+        stream = await client.getObject(bucket, key);
+        if (gaveUp) {
+          // The call has already failed; drop this late answer without reading it.
+          stream.destroy();
+          throw new Error("object store answered after the time limit");
+        }
+        return buffer(stream);
+      };
+      return withTimeout(read(), fileTimeoutMs).catch((err: unknown) => {
+        gaveUp = true;
+        stream?.destroy();
+        throw err;
+      });
+    },
+    async remove(key) {
+      await withTimeout(client.removeObject(bucket, key), fileTimeoutMs);
     },
   };
 }

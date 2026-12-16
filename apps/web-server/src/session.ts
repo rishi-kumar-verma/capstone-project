@@ -23,6 +23,8 @@ export interface SessionStore {
   get(key: string): Promise<unknown>;
   /** Resolves to whether the session was written. */
   set(key: string, data: unknown, maxAge?: number | "session", options?: SetOptions): Promise<boolean>;
+  /** Starts the session's maxAge again and leaves its data alone. Resolves to whether the session still exists. */
+  renew(key: string, maxAge?: number | "session"): Promise<boolean>;
   destroy(key: string): Promise<void>;
 }
 
@@ -53,6 +55,10 @@ export class MemorySessionStore implements SessionStore {
     return true;
   }
 
+  async renew(key: string, maxAge?: number | "session"): Promise<boolean> {
+    return this.set(key, this.live(key), maxAge, { onlyIfExists: true });
+  }
+
   async destroy(key: string): Promise<void> {
     this.sessions.delete(key);
   }
@@ -71,6 +77,11 @@ export class RedisSessionStore implements SessionStore {
     const args = [`bf:sess:${key}`, JSON.stringify(data), "PX", ttl(maxAge)] as const;
     // XX checks and writes in one step, so no sign-out on another replica can fall in between.
     return (onlyIfExists ? await this.redis.set(...args, "XX") : await this.redis.set(...args)) === "OK";
+  }
+
+  async renew(key: string, maxAge?: number | "session"): Promise<boolean> {
+    // One step, as with XX above: 1 when the key was there, 0 when the session has ended.
+    return (await this.redis.pexpire(`bf:sess:${key}`, ttl(maxAge))) === 1;
   }
 
   async destroy(key: string): Promise<void> {

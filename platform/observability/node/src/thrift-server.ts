@@ -1,5 +1,6 @@
-import type { Context, Middleware } from "koa";
+import type { Middleware } from "koa";
 import thrift from "thrift";
+import { readBody } from "./body.js";
 
 /** Anything with the generated Processor `process(input, output)` method. */
 export interface ThriftProcessor {
@@ -30,18 +31,10 @@ export function processThrift(processor: ThriftProcessor, body: Buffer): Promise
   });
 }
 
-async function readBody(ctx: Context): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of ctx.req) {
-    chunks.push(chunk as Buffer);
-  }
-  return Buffer.concat(chunks);
-}
-
-/** Koa middleware for `POST /thrift`. */
-export function thriftMiddleware(processor: ThriftProcessor): Middleware {
+/** Koa middleware for `POST /thrift`. A request over maxBodyBytes answers 413. */
+export function thriftMiddleware(processor: ThriftProcessor, { maxBodyBytes }: { maxBodyBytes?: number } = {}): Middleware {
   return async (ctx) => {
-    const reply = await processThrift(processor, await readBody(ctx));
+    const reply = await processThrift(processor, await readBody(ctx.req, maxBodyBytes));
     ctx.type = "application/x-thrift";
     ctx.body = reply;
   };

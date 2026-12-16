@@ -18,6 +18,46 @@ declare enum AuditOutcome {
 }
 
 /**
+ * The six items of every transaction's checklist.
+ */
+declare enum ChecklistItemType {
+  PURCHASE_AGREEMENT = 1,
+  SELLER_DISCLOSURE = 2,
+  INSPECTION_REPORT = 3,
+  APPRAISAL_REPORT = 4,
+  LOAN_APPROVAL = 5,
+  CLOSING_DISCLOSURE = 6,
+}
+
+/**
+ * Worked out from the item's latest version.
+ */
+declare enum ItemStatus {
+  MISSING = 1,
+  AWAITING_SIGNATURES = 2,
+  READY_FOR_REVIEW = 3,
+  ACCEPTED = 4,
+  REJECTED = 5,
+}
+
+declare enum FileState {
+  NEEDS_REVIEW = 1,
+  WAITING = 2,
+  READY_TO_APPROVE = 3,
+  APPROVED = 4,
+}
+
+declare enum SignerRole {
+  BUYER = 1,
+  SELLER = 2,
+}
+
+declare enum ReviewDecision {
+  ACCEPTED = 1,
+  REJECTED = 2,
+}
+
+/**
  * One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
  */
 declare class AuditEvent {
@@ -55,4 +95,120 @@ declare class AuditPage {
     public page: common_ttypes.PageInfo;
 
       constructor(args?: { items: AuditEvent[]; page: common_ttypes.PageInfo; });
+  }
+
+declare class Signer {
+    public id: string;
+    public role: SignerRole;
+    public name: string;
+    public signedAt?: string;
+    public recordedBy?: string;
+
+      constructor(args?: { id: string; role: SignerRole; name: string; signedAt?: string; recordedBy?: string; });
+  }
+
+declare class Review {
+    public decision: ReviewDecision;
+    public reason?: string;
+    public reviewerId: string;
+    public decidedAt: string;
+
+      constructor(args?: { decision: ReviewDecision; reason?: string; reviewerId: string; decidedAt: string; });
+  }
+
+/**
+ * One uploaded version.
+ */
+declare class Document {
+    public id: string;
+    public version: number;
+    public fileName: string;
+    public contentType: string;
+    public sizeBytes: number;
+    public sha256: string;
+    public uploadedBy: string;
+    public uploadedAt: string;
+    public sentForSignatureAt?: string;
+    public signers: Signer[];
+    public review?: Review;
+
+      constructor(args?: { id: string; version: number; fileName: string; contentType: string; sizeBytes: number; sha256: string; uploadedBy: string; uploadedAt: string; sentForSignatureAt?: string; signers: Signer[]; review?: Review; });
+  }
+
+declare class ChecklistItem {
+    public type: ChecklistItemType;
+    public signedBy: SignerRole[];
+    public status: ItemStatus;
+    public versions: Document[];
+
+      constructor(args?: { type: ChecklistItemType; signedBy: SignerRole[]; status: ItemStatus; versions: Document[]; });
+  }
+
+/**
+ * A transaction's checklist, documents, signatures and reviews.
+ */
+declare class ComplianceFile {
+    public transactionId: string;
+    public items: ChecklistItem[];
+    public state?: FileState;
+    public generatedBy?: string;
+    public generatedAt?: string;
+    public approvedBy?: string;
+    public approvedAt?: string;
+
+      constructor(args?: { transactionId: string; items: ChecklistItem[]; state?: FileState; generatedBy?: string; generatedAt?: string; approvedBy?: string; approvedAt?: string; });
+  }
+
+declare class UploadDocumentRequest {
+    public transactionId: string;
+    public item: ChecklistItemType;
+    public fileName: string;
+    public content: Buffer;
+
+      constructor(args?: { transactionId: string; item: ChecklistItemType; fileName: string; content: Buffer; });
+  }
+
+declare class DocumentContent {
+    public fileName: string;
+    public contentType: string;
+    public content: Buffer;
+
+      constructor(args?: { fileName: string; contentType: string; content: Buffer; });
+  }
+
+declare class ReviewDocumentRequest {
+    public transactionId: string;
+    public documentId: string;
+    public decision: ReviewDecision;
+    public reason?: string;
+
+      constructor(args?: { transactionId: string; documentId: string; decision: ReviewDecision; reason?: string; });
+  }
+
+/**
+ * A row of the reviewer's list.
+ */
+declare class FileSummary {
+    public transactionId: string;
+    public address: string;
+    public closingDate: string;
+    public state: FileState;
+    public readyItems: number;
+    public acceptedItems: number;
+    public totalItems: number;
+
+      constructor(args?: { transactionId: string; address: string; closingDate: string; state: FileState; readyItems: number; acceptedItems: number; totalItems: number; });
+  }
+
+declare class FileFilter {
+    public state?: FileState;
+
+      constructor(args?: { state?: FileState; });
+  }
+
+declare class FilePage {
+    public items: FileSummary[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: FileSummary[]; page: common_ttypes.PageInfo; });
   }

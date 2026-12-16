@@ -47,5 +47,15 @@
     "office_manager": "all",
     "managing_broker": "all",
     "agent": "own"
+  },
+  "document:upload": {
+    "coordinator": "all",
+    "agent": "own"
+  },
+  "checklist:manage": {
+    "coordinator": "all"
+  },
+  "compliance:review": {
+    "compliance": "all"
   }
 }

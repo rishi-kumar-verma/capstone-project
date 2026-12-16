@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeAll, describe, expect, it } from "vitest";
 import { AppRoutes, SessionLoader } from "./App";
-import { admin, coordinator, finance, flags, mockFetch, sampleTransaction, sessionView } from "./test-utils";
+import { admin, compliance, coordinator, finance, flags, mockFetch, sampleTransaction, sessionView } from "./test-utils";
 
 const transactionsPage = { items: [sampleTransaction()], page: { page: 1, pageSize: 20, total: 1 } };
 const unauthorized = { status: 401, body: { error: { code: "unauthorized", message: "Please sign in" } } };
@@ -74,6 +74,19 @@ describe("App", () => {
     mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
     renderApp("/audit");
     expect(await screen.findByText("Your role can't open the audit log.")).toBeInTheDocument();
+  });
+
+  it("opens the review list for the reviewer only", async () => {
+    mockFetch({
+      "GET /bff/session": { body: sessionView(compliance) },
+      "GET /bff/api/compliance/files": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } },
+    });
+    const { unmount } = renderApp("/compliance");
+    expect(await screen.findByRole("heading", { name: "Compliance reviews" })).toBeInTheDocument();
+    unmount();
+    mockFetch({ "GET /bff/session": { body: sessionView(coordinator) } });
+    renderApp("/compliance");
+    expect(await screen.findByText("Your role can't review compliance files.")).toBeInTheDocument();
   });
 
   it("opens the System page for roles with system:health while its flag is on", async () => {

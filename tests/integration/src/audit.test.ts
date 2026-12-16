@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from "node:crypto";
 import { describe, expect, it } from "@jest/globals";
 import type { AuditEntry, Transaction } from "@brokerflow/api-contracts";
 import { create, gateway, login, newTransaction, tokenFor } from "./client.js";
@@ -66,5 +67,27 @@ describe("audit trail", () => {
       });
     expect(await newest("action=auth.login&outcome=success")).toMatchObject({ source: "gateway", actorName: "Avery Finance", resourceType: "session" });
     expect(await newest("action=transaction.create&outcome=denied")).toMatchObject({ role: "finance", resourceType: "transaction" });
+  });
+
+  // Anyone can send these two, the first without an account. Postgres can't store either event.
+  it.each([
+    ["a user name with a NUL character", () => gateway("/auth/login", { body: { username: "a\0b", password: "wrong" } }), 401],
+    [
+      "an id too long for an index",
+      async () =>
+        gateway(`/transactions/${randomBytes(3000).toString("hex")}/milestones/m/complete`, { token: await tokenFor("finance"), body: {} }),
+      403,
+    ],
+  ])("keeps recording after %s", async (_name, send, status) => {
+    expect((await send()).status).toBe(status);
+    const username = `nobody-${randomUUID()}`;
+    expect((await gateway("/auth/login", { body: { username, password: "wrong" } })).status).toBe(401);
+
+    const reader = await tokenFor("compliance");
+    const recorded = await eventually(async () => {
+      const res = await gateway<{ items: AuditEntry[] }>(`/audit?action=auth.login&outcome=failure&from=${today()}`, { token: reader });
+      return res.body.items?.find((e) => e.details.username === username);
+    });
+    expect(recorded).toMatchObject({ source: "gateway", actorId: "anonymous" });
   });
 });

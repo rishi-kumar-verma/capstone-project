@@ -22,6 +22,11 @@ request twice. Calls between services can hang. Retrying blindly can create dupl
     because of the key.
 - **Timeouts everywhere.**
   - Gateway → service calls time out after `SERVICE_TIMEOUT_MS` (5 s); health checks after 2 s.
+  - Calls that carry a document get longer (ADR-011): web server → gateway `GATEWAY_FILE_TIMEOUT_MS` (30 s, against
+    10 s for the rest), gateway → compliance-node `SERVICE_FILE_TIMEOUT_MS` (25 s), compliance-node → MinIO 15 s.
+    On an upload each hop waits longer than the one behind it, so the answer names what really failed. A download is
+    the exception: the gateway first loads the transaction (up to 5 s) and then the file (up to 25 s), together as long
+    as the web server waits. If both run to their limits, the answer may name the gateway instead.
   - Each service waits at most 60 s for Postgres at startup.
   - The object-store check times out after 3 s.
   - A timeout is reported as unavailable, never as success.

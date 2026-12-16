@@ -53,25 +53,61 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "agent.read": { label: "Agents viewed", done: "viewed agents", attempt: "tried to view agents" },
   "listing.read": { label: "Listings viewed", done: "viewed listings", attempt: "tried to view listings" },
   "listing.write": { label: "Listing changed", done: "changed a listing", attempt: "tried to change a listing" },
+  "document.upload": { label: "Document uploaded", done: "uploaded", attempt: "tried to upload" },
+  "checklist.generate": { label: "Checklist generated", done: "generated the checklist", attempt: "tried to generate the checklist" },
+  "signature.request": { label: "Signatures requested", done: "requested signatures on", attempt: "tried to request signatures on" },
+  "signature.record": { label: "Signature recorded", done: "recorded a signature on", attempt: "tried to record a signature on" },
+  "document.accept": { label: "Document accepted", done: "accepted", attempt: "tried to accept" },
+  "document.reject": { label: "Document rejected", done: "rejected", attempt: "tried to reject" },
+  "checklist.approve": { label: "Compliance file approved", done: "approved the compliance file", attempt: "tried to approve the compliance file" },
+  "checklist.manage": { label: "Checklist changed", done: "changed the checklist", attempt: "tried to change the checklist" },
+  "compliance.review": { label: "Documents reviewed", done: "reviewed the documents", attempt: "tried to review the documents" },
 };
+
+/** Each detail an Activity row adds after its sentence. */
+const EXTRAS = [
+  ["evidence", "Evidence"],
+  ["signer", "Signer"],
+  ["reason", "Reason"],
+] as const;
 
 /** "Milestone completed"; an action this screen does not know shows as it is. */
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? action;
 }
 
+/** What a row's action was done to; nothing when the verb already says it. */
+function objectOf({ action, details }: AuditEntry): ReactNode {
+  if (action.startsWith("transaction.")) return "this transaction";
+  if (action === "milestone.complete") return <strong className="font-semibold">{details.milestone ?? "a milestone"}</strong>;
+  if (!action.startsWith("document.") && !action.startsWith("signature.")) return null;
+  // A failure was recorded by the gateway, which may know only the document's id.
+  if (!details.item) return "a document";
+  return (
+    <>
+      <strong className="font-semibold">{details.item}</strong>
+      {details.version && ` (version ${details.version})`}
+    </>
+  );
+}
+
 /** One Activity row: "Casey Coordinator completed Home inspection · Evidence: …". */
 export function ActivitySentence({ entry }: { entry: AuditEntry }) {
   const phrase = ACTIONS[entry.action];
   const verb = phrase ? (entry.outcome === "success" ? phrase.done : phrase.attempt) : entry.action;
-  let object: ReactNode = null;
-  if (entry.action === "milestone.complete") object = <strong className="font-semibold">{entry.details.milestone ?? "a milestone"}</strong>;
-  else if (entry.action.startsWith("transaction.")) object = "this transaction";
+  const object = objectOf(entry);
   return (
     <span>
       <strong className="font-semibold">{entry.actorName}</strong> {verb}
       {object && <> {object}</>}
-      {entry.details.evidence && <span className="text-muted"> · Evidence: {entry.details.evidence}</span>}
+      {EXTRAS.map(
+        ([key, label]) =>
+          entry.details[key] && (
+            <span key={key} className="text-muted">
+              {` · ${label}: ${entry.details[key]}`}
+            </span>
+          ),
+      )}
     </span>
   );
 }

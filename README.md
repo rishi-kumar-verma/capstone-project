@@ -68,8 +68,9 @@ Open http://127.0.0.1:8080 (or the hot-reloading dev server on http://127.0.0.1:
 `compliance`, `finance`, `office`, `broker`, `admin`. Grafana is on http://127.0.0.1:3000,
 Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
-To walk through demo steps 1–7 (onboarding an agent to opening a transaction), see the runbook's
-[Demo: steps 1–7](docs/runbook.md#demo-steps-17).
+To walk through the demo, see the runbook: [steps 1–7](docs/runbook.md#demo-steps-17), from onboarding an agent to
+opening a transaction, and [steps 10–13](docs/runbook.md#demo-steps-1013), from its documents to an approved
+compliance file.
 
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 
@@ -93,9 +94,9 @@ All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; read listings |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent; register, publish and take offers on their own listings |
-| `compliance` | Compliance reviewer | Read all transactions; Audit log |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; upload documents, generate the checklist, record signatures; read listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
+| `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
 | `finance` | Finance | Read all transactions |
 | `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
 | `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
@@ -132,6 +133,7 @@ Decisions are recorded in [docs/adr](docs/adr):
 8. [observability](docs/adr/ADR-008-observability.md)
 9. [audit trail through a transactional outbox](docs/adr/ADR-009-audit-trail-outbox.md)
 10. [agents, listings and reads between services](docs/adr/ADR-010-agents-listings-cross-service-reads.md)
+11. [documents through the gateway](docs/adr/ADR-011-documents-through-the-gateway.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
 design in [docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md](docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md).

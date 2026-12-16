@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { BlockIcon, CheckIcon, ClockIcon, DotIcon, PencilIcon } from "./icons";
+import { FILE_STATES } from "../format";
+import { AlertIcon, BlockIcon, CheckIcon, ClockIcon, DotIcon, PencilIcon } from "./icons";
 import { Chip } from "./ui";
 
 const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }> = {
@@ -12,9 +13,16 @@ const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }>
   accepted: { label: "Accepted", kind: "ok", icon: <CheckIcon size={14} /> },
   under_contract: { label: "Under contract", kind: "ok", icon: <CheckIcon size={14} /> },
   rejected: { label: "Rejected", kind: "down", icon: <BlockIcon size={14} /> },
+  missing: { label: "Missing", kind: "cancelled", icon: <AlertIcon size={14} /> },
+  awaiting_signatures: { label: "Awaiting signatures", kind: "degraded", icon: <PencilIcon size={14} /> },
+  ready_for_review: { label: "Ready for review", kind: "active", icon: <DotIcon size={14} /> },
+  needs_review: { label: FILE_STATES.needs_review!, kind: "active", icon: <DotIcon size={14} /> },
+  waiting: { label: FILE_STATES.waiting!, kind: "degraded", icon: <ClockIcon size={14} /> },
+  ready_to_approve: { label: FILE_STATES.ready_to_approve!, kind: "active", icon: <CheckIcon size={14} /> },
+  approved: { label: FILE_STATES.approved!, kind: "ok", icon: <CheckIcon size={14} /> },
 };
 
-/** An agent, license, listing or offer status as an icon and a word, never colour alone. */
+/** A status of an agent, license, listing, offer, checklist item or compliance file: an icon and a word, never colour alone. */
 export function StatusChip({ status }: { status: string }) {
   const known = STATUSES[status];
   return (

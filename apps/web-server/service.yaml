@@ -23,6 +23,7 @@ spec:
     - COOKIE_SECURE
     - GATEWAY_URL
     - GATEWAY_TIMEOUT_MS
+    - GATEWAY_FILE_TIMEOUT_MS
     - FLAGS_FILE
     - FLAGS_JSON
     - WEB_DIST
@@ -38,7 +39,7 @@ spec:
   dependsOn: [gateway]
   resources:
     cpu: 250m
-    memory: 256Mi
+    memory: 512Mi
   routes:
     - path: /
       public: true

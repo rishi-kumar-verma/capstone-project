@@ -108,6 +108,14 @@ export const AuditIcon = () => (
   </Icon>
 );
 
+export const ReviewIcon = () => (
+  <Icon>
+    <path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3" />
+    <rect x="9" y="3" width="6" height="4" rx="1" />
+    <path d="m9 14 2 2 4-4" />
+  </Icon>
+);
+
 export const ClockIcon = ({ size }: SizedIcon) => (
   <Icon size={size}>
     <circle cx="12" cy="12" r="9" />

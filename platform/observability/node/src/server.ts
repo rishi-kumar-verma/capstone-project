@@ -53,13 +53,15 @@ export interface ServiceAppOptions {
   processor: ThriftProcessor;
   ready?: ReadyCheck;
   logger?: Logger;
+  /** The largest Thrift request accepted; larger ones answer 413. No limit by default. */
+  maxBodyBytes?: number;
 }
 
 /** HTTP surface of a Thrift service: POST /thrift, GET /healthz, GET /readyz. */
 export function createServiceApp(options: ServiceAppOptions): Koa {
   const app = new Koa();
   const router = probeRoutes(options.ready);
-  router.post("/thrift", thriftMiddleware(options.processor));
+  router.post("/thrift", thriftMiddleware(options.processor, { maxBodyBytes: options.maxBodyBytes }));
   app.use(requestIdMiddleware(options.logger));
   app.use(router.routes()).use(router.allowedMethods());
   return app;

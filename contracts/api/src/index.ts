@@ -5,3 +5,5 @@ export * from "./system.js";
 export * from "./transactions.js";
 export * from "./agents.js";
 export * from "./listings.js";
+
+export * from "./documents.js";

@@ -13,6 +13,7 @@ import {
   MenuIcon,
   PlusIcon,
   PulseIcon,
+  ReviewIcon,
   SignOutIcon,
   UserIcon,
 } from "./icons";
@@ -57,6 +58,7 @@ export function Layout() {
   const links = [
     { to: "/transactions", label: "Transactions", icon: <ListIcon />, show: can("transaction:read"), end: true },
     { to: "/dashboard", label: "Dashboard", icon: <ChartIcon />, show: can("transaction:read") },
+    { to: "/compliance", label: "Compliance reviews", icon: <ReviewIcon />, show: can("compliance:review") },
     { to: "/agents", label: "Agents", icon: <UserIcon />, show: can("agent:read") },
     { to: "/listings", label: "Listings", icon: <HomeIcon />, show: can("listing:read") },
     { to: "/transactions/new", label: "New transaction", icon: <PlusIcon />, show: can("transaction:create") },

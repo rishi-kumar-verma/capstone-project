@@ -19,6 +19,7 @@ type HealthStatus = InstanceType<typeof common.HealthStatus>;
 type Transaction = InstanceType<typeof transaction.Transaction>;
 type Agent = InstanceType<typeof backoffice.Agent>;
 type BackofficeClient = InstanceType<typeof BackofficeService.Client>;
+type ComplianceFile = InstanceType<typeof compliance.ComplianceFile>;
 type Listing = InstanceType<typeof property.Listing>;
 type PropertyClient = InstanceType<typeof PropertyService.Client>;
 
@@ -77,6 +78,19 @@ export interface ServiceClients {
       filter: InstanceType<typeof compliance.AuditFilter>,
       page: InstanceType<typeof common.PageRequest>,
     ): Promise<InstanceType<typeof compliance.AuditPage>>;
+    getComplianceFile(rc: RequestContext, transactionId: string): Promise<ComplianceFile>;
+    getDocumentContent(rc: RequestContext, transactionId: string, documentId: string): Promise<InstanceType<typeof compliance.DocumentContent>>;
+    uploadDocument(rc: RequestContext, req: InstanceType<typeof compliance.UploadDocumentRequest>): Promise<ComplianceFile>;
+    generateChecklist(rc: RequestContext, transactionId: string): Promise<ComplianceFile>;
+    sendForSignature(rc: RequestContext, transactionId: string, documentId: string): Promise<ComplianceFile>;
+    recordSignature(rc: RequestContext, transactionId: string, signerId: string): Promise<ComplianceFile>;
+    reviewDocument(rc: RequestContext, req: InstanceType<typeof compliance.ReviewDocumentRequest>): Promise<ComplianceFile>;
+    approveFile(rc: RequestContext, transactionId: string): Promise<ComplianceFile>;
+    listFiles(
+      rc: RequestContext,
+      filter: InstanceType<typeof compliance.FileFilter>,
+      page: InstanceType<typeof common.PageRequest>,
+    ): Promise<InstanceType<typeof compliance.FilePage>>;
   };
   health(service: ServiceName): Promise<HealthStatus>;
 }
@@ -97,16 +111,16 @@ type ComplianceClient = InstanceType<typeof ComplianceService.Client>;
 
 export function createThriftClients(config: GatewayConfig): ServiceClients {
   const transactionUrl = config.serviceUrls["transaction-go"];
-  const options = (rc: RequestContext) => ({
-    timeoutMs: config.timeoutMs,
+  const options = (rc: RequestContext, timeoutMs = config.timeoutMs) => ({
+    timeoutMs,
     requestId: rc.requestId,
     headers: rc.correlationId ? { "X-Correlation-Id": rc.correlationId } : undefined,
   });
   const onTransaction = <T>(rc: RequestContext, call: (c: TransactionClient) => Promise<T>) =>
     callThrift(TransactionService as ServiceModule<TransactionClient>, transactionUrl, call, options(rc));
   const complianceUrl = config.serviceUrls["compliance-node"];
-  const onCompliance = <T>(rc: RequestContext, call: (c: ComplianceClient) => Promise<T>) =>
-    callThrift(ComplianceService as ServiceModule<ComplianceClient>, complianceUrl, call, options(rc));
+  const onCompliance = <T>(rc: RequestContext, call: (c: ComplianceClient) => Promise<T>, timeoutMs?: number) =>
+    callThrift(ComplianceService as ServiceModule<ComplianceClient>, complianceUrl, call, options(rc, timeoutMs));
   const backofficeUrl = config.serviceUrls["backoffice-go"];
   const onBackoffice = <T>(rc: RequestContext, call: (c: BackofficeClient) => Promise<T>) =>
     callThrift(BackofficeService as ServiceModule<BackofficeClient>, backofficeUrl, call, options(rc));
@@ -127,6 +141,15 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
     compliance: {
       recordAuditEvents: (rc, events) => onCompliance(rc, (c) => c.recordAuditEvents(rc, events)),
       listAuditEvents: (rc, filter, page) => onCompliance(rc, (c) => c.listAuditEvents(rc, filter, page)),
+      getComplianceFile: (rc, id) => onCompliance(rc, (c) => c.getComplianceFile(rc, id)),
+      getDocumentContent: (rc, id, documentId) => onCompliance(rc, (c) => c.getDocumentContent(rc, id, documentId), config.fileTimeoutMs),
+      uploadDocument: (rc, req) => onCompliance(rc, (c) => c.uploadDocument(rc, req), config.fileTimeoutMs),
+      generateChecklist: (rc, id) => onCompliance(rc, (c) => c.generateChecklist(rc, id)),
+      sendForSignature: (rc, id, documentId) => onCompliance(rc, (c) => c.sendForSignature(rc, id, documentId)),
+      recordSignature: (rc, id, signerId) => onCompliance(rc, (c) => c.recordSignature(rc, id, signerId)),
+      reviewDocument: (rc, req) => onCompliance(rc, (c) => c.reviewDocument(rc, req)),
+      approveFile: (rc, id) => onCompliance(rc, (c) => c.approveFile(rc, id)),
+      listFiles: (rc, filter, page) => onCompliance(rc, (c) => c.listFiles(rc, filter, page)),
     },
     backoffice: {
       listOffices: (rc) => onBackoffice(rc, (c) => c.listOffices(rc)),

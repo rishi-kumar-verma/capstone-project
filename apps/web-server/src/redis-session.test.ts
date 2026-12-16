@@ -54,6 +54,19 @@ import { RedisSessionStore } from "./session.js";
     await expect(store.get("live")).resolves.toBeUndefined();
   });
 
+  test("renew moves only the end of a live session, and says when there is none", async () => {
+    await store.set("renewed", { a: 1 }, 1_000);
+    await expect(store.renew("renewed", 60_000)).resolves.toBe(true);
+    expect(await redis.pttl("bf:sess:renewed")).toBeGreaterThan(50_000);
+    await expect(store.get("renewed")).resolves.toEqual({ a: 1 });
+
+    await store.destroy("renewed");
+    for (const key of ["renewed", "never-was"]) {
+      await expect(store.renew(key, 60_000)).resolves.toBe(false);
+      expect(await redis.exists(`bf:sess:${key}`)).toBe(0);
+    }
+  });
+
   test("a 'session' max age falls back to the default idle timeout", async () => {
     await store.set("browser-session", { a: 1 }, "session");
     expect(await redis.pttl("bf:sess:browser-session")).toBeGreaterThan(29 * 60 * 1000);

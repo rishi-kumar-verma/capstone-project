@@ -1,7 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test helpers read loosely shaped JSON replies; each test asserts the shape it needs. */
 // Small HTTP helpers for the gateway (bearer tokens) and the web server (cookies).
 import { randomUUID } from "node:crypto";
-import type { Agent, AgentPage, CreateTransactionInput, LoginResponse, Role } from "@brokerflow/api-contracts";
+import type {
+  Agent,
+  AgentPage,
+  ChecklistItemType,
+  ComplianceFile,
+  CreateTransactionInput,
+  LoginResponse,
+  Role,
+} from "@brokerflow/api-contracts";
 import { demoPassword, STACK_URL } from "./env.js";
 
 export interface Reply<T = any> {
@@ -13,19 +21,24 @@ export interface Reply<T = any> {
 export interface CallOptions {
   method?: string;
   token?: string;
+  /** Sent as JSON. */
   body?: unknown;
+  /** Sent as it is, in place of a JSON body. */
+  file?: { content: Buffer; type: string; name: string };
   headers?: Record<string, string>;
 }
 
 export async function call<T = any>(base: string, path: string, options: CallOptions = {}): Promise<Reply<T>> {
   const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.file) {
+    headers["Content-Type"] = options.file.type;
+    headers["X-File-Name"] = encodeURIComponent(options.file.name);
+  }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
-  const res = await fetch(`${base}${path}`, {
-    method: options.method ?? (options.body === undefined ? "GET" : "POST"),
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+  const json = options.body === undefined ? undefined : JSON.stringify(options.body);
+  const body = options.file ? new Uint8Array(options.file.content) : json;
+  const res = await fetch(`${base}${path}`, { method: options.method ?? (body === undefined ? "GET" : "POST"), headers, body });
   const text = await res.text();
   return { status: res.status, body: text ? JSON.parse(text) : undefined, headers: res.headers };
 }
@@ -145,4 +158,18 @@ export async function ensureRileyVerified(): Promise<Agent> {
   }
   if (!agent.mayList) throw new Error(`Riley may not list: ${JSON.stringify(agent)}`);
   return agent;
+}
+
+/** Uploads a file to one of the transaction's checklist items. */
+export async function upload(
+  username: string,
+  transactionId: string,
+  item: ChecklistItemType,
+  content: Buffer,
+  { type = "application/pdf", name = `${item}.pdf` } = {},
+) {
+  return gateway<ComplianceFile>(`/transactions/${transactionId}/documents?item=${item}`, {
+    token: await tokenFor(username),
+    file: { content, type, name },
+  });
 }

@@ -34,8 +34,9 @@ describe("permission matrix", () => {
       "transaction:create": "own",
       "listing:read": "own",
       "listing:write": "own",
+      "document:upload": "own",
     });
-    expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all", "audit:read": "all" });
+    expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all", "audit:read": "all", "compliance:review": "all" });
   });
 
   test("the data only names known roles and scopes", () => {
@@ -79,5 +80,20 @@ describe("permission matrix", () => {
     expect(scopeFor("agent", "listing:read")).toBe("own");
     expect(scopeFor("agent", "listing:write")).toBe("own");
     expect(scopeFor("agent", "agent:read")).toBeUndefined();
+  });
+});
+
+describe("documents", () => {
+  const holders = (permission: "document:upload" | "checklist:manage" | "compliance:review") => ROLES.filter((role) => scopeFor(role, permission));
+
+  test("coordinators upload anywhere, agents on their own transactions", () => {
+    expect(holders("document:upload")).toEqual(["coordinator", "agent"]);
+    expect(scopeFor("coordinator", "document:upload")).toBe("all");
+    expect(scopeFor("agent", "document:upload")).toBe("own");
+  });
+
+  test("the reviewer neither uploads nor manages the checklist, and nobody else reviews", () => {
+    expect(holders("checklist:manage")).toEqual(["coordinator"]);
+    expect(holders("compliance:review")).toEqual(["compliance"]);
   });
 });

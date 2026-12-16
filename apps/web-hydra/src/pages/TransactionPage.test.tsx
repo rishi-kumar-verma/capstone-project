@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
+import { complianceFile, coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
 import { ACTIVITY_RELOAD_MS, TransactionPage } from "./TransactionPage";
 
 function renderPage(user = coordinator) {
@@ -85,6 +85,24 @@ describe("TransactionPage", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("shows the documents between the milestones and Activity, and reloads Activity straight after a change to them", async () => {
+    const fetch = mockFetch({
+      "GET /bff/views/transaction/d-1": { body: view },
+      ...noActivity,
+      "POST /bff/api/transactions/d-1/checklist": { body: complianceFile() },
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Generate checklist" }));
+    await screen.findByText("Checklist generated");
+    await waitFor(() => expect(fetch.mock.calls.filter(([url]) => String(url).includes("/activity"))).toHaveLength(2));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Milestones",
+      "Parties",
+      "Documents & compliance",
+      "Activity",
+    ]);
   });
 
   it("explains conflicts from the service", async () => {
