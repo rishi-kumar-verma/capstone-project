@@ -244,6 +244,16 @@ describe("a body labelled as JSON", () => {
     expect(audits()).toEqual([]);
   });
 
+  test("is refused as unauthenticated on every spelling of the upload path the router takes", async () => {
+    const { app, clients } = makeApp();
+    for (const path of ["/api/v3/transactions/t-1/documents/", "/API/v3/Transactions/t-1/Documents"]) {
+      const req = request(app).post(`${path}?item=loan_approval`).set(json);
+      req.write(PDF);
+      expect((await req).status).toBe(401);
+    }
+    expect(clients.compliance.uploadDocument).not.toHaveBeenCalled();
+  });
+
   test("is refused as the wrong type with a token that may upload, small or above 100 KB", async () => {
     const { app, clients, audits } = makeApp();
     for (const body of [PDF, big]) {

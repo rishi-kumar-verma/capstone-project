@@ -41,7 +41,7 @@ function refuseBody(err: Error): never {
 }
 
 /** A file's route reads it after the token and the type are checked, so the JSON parser must not read it first. */
-const UPLOAD_PATH = /^\/api\/v3\/transactions\/[^/]+\/documents$/;
+const UPLOAD_PATH = /^\/api\/v3\/transactions\/[^/]+\/documents\/?$/i;
 
 export function createApp({ config, clients, logger, refreshStore, ready, now, recordAudit }: AppDeps): Koa {
   const users = new UserDirectory(DEMO_USERS, config.demoPassword);
