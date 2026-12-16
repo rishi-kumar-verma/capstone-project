@@ -228,3 +228,59 @@ test("GET /compliance/files maps the state and the page", async () => {
   expect(clients.compliance.listFiles.mock.calls[1]![1].state ?? undefined).toBeUndefined();
   expect((await request(app).get("/api/v3/compliance/files?state=lost").set(auth)).status).toBe(400);
 });
+
+describe("a body labelled as JSON", () => {
+  const json = { "Content-Type": "application/json", Connection: "keep-alive", "X-File-Name": encodeURIComponent("a.pdf") };
+  const big = Buffer.alloc(100 * 1024 + 1, "x");
+
+  test("is refused as unauthenticated, before it is read, without a token", async () => {
+    const { app, clients, audits } = makeApp();
+    // Written as bytes: superagent would serialise a Buffer sent under a JSON type, and the body would be valid JSON.
+    const req = request(app).post(`${FILE}?item=loan_approval`).set(json);
+    req.write(PDF);
+    const res = await req;
+    expect(res.status).toBe(401);
+    expect(clients.compliance.uploadDocument).not.toHaveBeenCalled();
+    expect(audits()).toEqual([]);
+  });
+
+  test("is refused as the wrong type with a token that may upload, small or above 100 KB", async () => {
+    const { app, clients, audits } = makeApp();
+    for (const body of [PDF, big]) {
+      const req = request(app)
+        .post(`${FILE}?item=loan_approval`)
+        .set({ ...(await authFor("coordinator")), ...json });
+      for (let sent = 0; sent < body.length; sent += 16 * 1024) req.write(body.subarray(sent, sent + 16 * 1024));
+      const res = await req;
+      expect(res.status).toBe(415);
+      expect(res.body.error).toEqual({ code: "unsupported_media_type", message: WRONG_FILE_TYPE });
+    }
+    expect(clients.compliance.uploadDocument).not.toHaveBeenCalled();
+    const refusal = expect.objectContaining({
+      action: "document.upload",
+      outcome: "failure",
+      resourceType: "transaction",
+      resourceId: "t-1",
+      details: { item: "Loan approval", status: "415" },
+    });
+    expect(audits()).toEqual([refusal, refusal]);
+  });
+
+  test("an agent's upload carries the agent's own scope and email", async () => {
+    const { app, clients } = makeApp();
+    const res = await upload(app, PDF, { headers: {} });
+    expect(res.status).toBe(200);
+    expect(clients.compliance.uploadDocument.mock.calls[0]![0]).toMatchObject({ userId: "u-coordinator", scope: "all" });
+    const agent = await request(app)
+      .post(`${FILE}?item=loan_approval`)
+      .set({ ...(await authFor("agent")), "Content-Type": "application/pdf", "X-File-Name": encodeURIComponent("a.pdf") })
+      .send(PDF);
+    expect(agent.status).toBe(200);
+    expect(clients.compliance.uploadDocument.mock.calls[1]![0]).toMatchObject({
+      userId: "u-agent",
+      role: "agent",
+      scope: "own",
+      email: "agent@brokerflow.example",
+    });
+  });
+});

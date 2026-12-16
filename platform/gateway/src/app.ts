@@ -7,7 +7,7 @@ import { createAudit, type AuditRecord } from "./audit.js";
 import { DEMO_USERS, UserDirectory } from "./auth/users.js";
 import type { ServiceClients } from "./clients.js";
 import type { GatewayConfig } from "./config.js";
-import { errorMiddleware } from "./errors.js";
+import { ApiError, errorMiddleware } from "./errors.js";
 import { authenticate } from "./middleware/auth.js";
 import { experimentsMiddleware } from "./middleware/experiments.js";
 import { agentRoutes } from "./routes/agents.js";
@@ -34,6 +34,15 @@ export interface AppDeps {
   recordAudit: (event: AuditRecord) => void;
 }
 
+/** A body the parser refuses. Its own error carries the raw body, so it is never passed on, and never logged. */
+function refuseBody(err: Error): never {
+  if ((err as { status?: number }).status === 413) throw new ApiError(413, "body_too_large", "The request body is too large.");
+  throw new ApiError(400, "bad_request", "The request body isn't valid JSON.");
+}
+
+/** A file's route reads it after the token and the type are checked, so the JSON parser must not read it first. */
+const UPLOAD_PATH = /^\/api\/v3\/transactions\/[^/]+\/documents$/;
+
 export function createApp({ config, clients, logger, refreshStore, ready, now, recordAudit }: AppDeps): Koa {
   const users = new UserDirectory(DEMO_USERS, config.demoPassword);
   const accessTokens = new AccessTokens(config.jwtSecret, config.accessTokenTtlSeconds, now);
@@ -45,7 +54,11 @@ export function createApp({ config, clients, logger, refreshStore, ready, now, r
   app.use(requestIdMiddleware(logger));
   app.use(correlationMiddleware());
   app.use(errorMiddleware(logger));
-  app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "100kb" }));
+  app.use((ctx, next) => {
+    if (ctx.method === "POST" && UPLOAD_PATH.test(ctx.path)) (ctx as typeof ctx & { disableBodyParser: boolean }).disableBodyParser = true;
+    return next();
+  });
+  app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "100kb", onError: refuseBody }));
 
   const api = new Router({ prefix: "/api/v3" });
   api.use(authenticate(accessTokens), experimentsMiddleware(config.experiments));

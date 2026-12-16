@@ -342,7 +342,7 @@ export function makeApp(options: MakeAppOptions = {}) {
   const now = options.clock ? () => options.clock!.now : undefined;
   const audits: AuditRecord[] = [];
   const app = createApp({ config, clients, logger, refreshStore, now, recordAudit: (event) => void audits.push(event) }).callback();
-  return { app, clients, refreshStore, audits: () => audits };
+  return { app, clients, refreshStore, audits: () => audits, logs: () => logLines };
 }
 
 /** An Authorization header for the demo user holding the role, signed like the gateway does. */
