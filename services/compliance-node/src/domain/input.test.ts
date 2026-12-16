@@ -73,9 +73,15 @@ describe("checkVerdict", () => {
     expect(checkVerdict({ decision: "rejected", reason: "  Page 3 is missing " })).toEqual({ decision: "rejected", reason: "Page 3 is missing" });
   });
 
+  it("removes control characters from a rejection's reason (Postgres refuses NUL)", () => {
+    expect(checkVerdict({ decision: "rejected", reason: "\u0000 Page 3\u0000 is missing\u001f \r\n" })).toEqual({ decision: "rejected", reason: "Page 3 is missing" });
+    expect(checkVerdict({ decision: "rejected", reason: `${"x".repeat(500)}\u0000` }).reason).toHaveLength(500);
+  });
+
   it.each([
     [undefined, "Give a reason."],
     ["  ", "Give a reason."],
+    ["\u0000\u0007 \u007f", "Give a reason."],
     ["x".repeat(501), "Use at most 500 characters."],
   ])("refuses a rejection with the reason %j", (reason, message) => {
     expect(problems(() => checkVerdict({ decision: "rejected", reason }))).toEqual([{ field: "reason", message }]);

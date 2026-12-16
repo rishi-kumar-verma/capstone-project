@@ -29,10 +29,12 @@ function contentTypeOf(content: Buffer): string | undefined {
   return SIGNATURES.find(([, firstBytes]) => content.subarray(0, firstBytes.length).equals(firstBytes))?.[0];
 }
 
+/** The text without control characters and outer spaces. Postgres refuses NUL. */
+const cleanText = (text: string) => text.replace(/\p{Cc}/gu, "").trim();
+
 /** The name without any folder path or control characters. */
 function cleanName(fileName: string): string {
-  const afterFolders = fileName.slice(Math.max(fileName.lastIndexOf("/"), fileName.lastIndexOf("\\")) + 1);
-  return afterFolders.replace(/\p{Cc}/gu, "").trim();
+  return cleanText(fileName.slice(Math.max(fileName.lastIndexOf("/"), fileName.lastIndexOf("\\")) + 1));
 }
 
 const characters = (text: string) => Array.from(text).length;
@@ -63,8 +65,8 @@ export interface Verdict {
 
 export function checkVerdict({ decision, reason }: Verdict): Verdict {
   if (decision === "accepted") return { decision };
-  const trimmed = (reason ?? "").trim();
-  if (!trimmed) throw new Invalid([{ field: "reason", message: "Give a reason." }]);
-  if (characters(trimmed) > MAX_REASON) throw new Invalid([{ field: "reason", message: `Use at most ${MAX_REASON} characters.` }]);
-  return { decision, reason: trimmed };
+  const cleaned = cleanText(reason ?? "");
+  if (!cleaned) throw new Invalid([{ field: "reason", message: "Give a reason." }]);
+  if (characters(cleaned) > MAX_REASON) throw new Invalid([{ field: "reason", message: `Use at most ${MAX_REASON} characters.` }]);
+  return { decision, reason: cleaned };
 }
