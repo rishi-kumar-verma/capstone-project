@@ -39,7 +39,7 @@ spec:
   dependsOn: [gateway]
   resources:
     cpu: 250m
-    memory: 256Mi
+    memory: 512Mi
   routes:
     - path: /
       public: true
