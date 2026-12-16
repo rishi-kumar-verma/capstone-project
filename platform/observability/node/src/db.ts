@@ -1,8 +1,25 @@
 import pg from "pg";
 import { runner } from "node-pg-migrate";
+import type { Logger } from "./log.js";
 
-export function createPool(databaseUrl: string): pg.Pool {
-  return new pg.Pool({ connectionString: databaseUrl, max: 10 });
+/**
+ * A pool of connections. A lost connection must not stop the process: pg emits `error` on the client, and Node exits
+ * when nobody listens. pg-pool listens only while a client is idle, so each client gets its own listener, and the pool
+ * gets one for the idle ones it re-emits. The query that was running rejects by itself and the pool replaces the
+ * client, so all there is left to do is log it. The client's listener does that, once, for either case.
+ */
+export function createPool(databaseUrl: string, logger?: Logger): pg.Pool {
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 });
+  pool.on("error", () => undefined); // an idle client's loss: its own listener has logged it
+  pool.on("connect", (client) => {
+    let logged = false; // the server's FATAL and the socket's end are two errors of one loss
+    client.on("error", (err: unknown) => {
+      if (logged) return;
+      logged = true;
+      logger?.warn({ cause: String(err) }, "database connection lost");
+    });
+  });
+  return pool;
 }
 
 /** Retry until the database answers (containers start in any order). */

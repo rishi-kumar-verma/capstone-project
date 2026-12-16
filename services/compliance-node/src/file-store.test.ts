@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import pg from "pg";
-import { compliance } from "@brokerflow/contracts";
-import { migrate } from "@brokerflow/observability";
+import { common, compliance } from "@brokerflow/contracts";
+import { createPool, migrate } from "@brokerflow/observability";
 import { containersDisabled, startPostgres, type StartedService } from "@brokerflow/observability/testing";
+import { ComplianceFiles } from "./compliance-files.js";
 import { AuditStore } from "./audit-store.js";
 import { decideApproval, decideGenerate, decideReview, decideSend, decideSignature, decideUpload, Refused, type Change } from "./domain/changes.js";
 import { ITEMS, type ComplianceFile, type ItemKey } from "./domain/checklist.js";
 import { FileStore, type Actor } from "./file-store.js";
-import { facts, latest, newDocument, stamp } from "./test-files.js";
+import { facts, latest, newDocument, pdfBytes, stamp } from "./test-files.js";
 
 const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
 const casey: Actor = { id: "u-coordinator", role: "coordinator", requestId: "r-1", correlationId: "c-1", traceId: "0af7651916cd43dd8448eb211c80319c" };
@@ -182,6 +183,30 @@ const sorted = (file: ComplianceFile): ComplianceFile => ({
     expect(await store.document(t, randomUUID())).toBeUndefined();
   });
 
+  it("says whether a document was saved, and waits for a change that is still ending", async () => {
+    const t = randomUUID();
+    const document = newDocument("loan_approval");
+    expect(await store.isSaved(t, document.id)).toBe(false);
+
+    // Another change holds the lock and has inserted its row, but has not committed.
+    const holder = await pool.connect();
+    await holder.query("BEGIN");
+    await holder.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [t]);
+    await holder.query(
+      `INSERT INTO documents (id, transaction_id, item, version, file_name, content_type, size_bytes, sha256, object_key, uploaded_by, uploaded_at)
+       VALUES ($1, $2, 'loan_approval', 1, 'a.pdf', 'application/pdf', 10, 'x', $3, 'u', now())`,
+      [document.id, t, document.objectKey + t],
+    );
+    let answered = false;
+    const asked = store.isSaved(t, document.id).then((saved) => ((answered = true), saved));
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(answered).toBe(false);
+    await holder.query("COMMIT");
+    holder.release();
+    expect(await asked).toBe(true);
+    expect(await store.isSaved(randomUUID(), document.id)).toBe(false);
+  });
+
   it("lists generated files by closing date, a page at a time, by state", async () => {
     await pool.query("DELETE FROM checklists");
     const [late, soon, ready] = [randomUUID(), randomUUID(), randomUUID()];
@@ -200,5 +225,75 @@ const sorted = (file: ComplianceFile): ComplianceFile => ({
       total: 1,
       items: [{ transactionId: ready, address: "12 Harbour St", closingDate: "2027-02-01", state: "needs_review", readyItems: 1, acceptedItems: 0 }],
     });
+  });
+});
+
+(containersDisabled ? describe.skip : describe)("a lost database connection during an upload", () => {
+  const rc = new common.RequestContext({ requestId: "r-1", userId: "u-coordinator", role: "coordinator", correlationId: "c-1" });
+  let postgres: StartedService;
+  let admin: pg.Client;
+  let pool: pg.Pool;
+  let store: FileStore;
+  let objects: Map<string, Buffer>;
+  let service: ComplianceFiles;
+
+  beforeAll(async () => {
+    postgres = await startPostgres();
+    admin = new pg.Client({ connectionString: postgres.url });
+    await admin.connect();
+    await admin.query("CREATE SCHEMA compliance");
+    await migrate(postgres.url, MIGRATIONS, "compliance");
+    const url = `${postgres.url}${postgres.url.includes("?") ? "&" : "?"}application_name=lossy&options=-c%20search_path%3Dcompliance`;
+    pool = createPool(url); // the kit's pool: a lost connection must not stop this process
+    store = new FileStore(pool);
+  });
+  afterAll(async () => {
+    await pool?.end();
+    await admin?.end();
+    await postgres?.stop();
+  });
+  beforeEach(() => {
+    objects = new Map();
+    service = new ComplianceFiles({
+      store,
+      storage: {
+        put: async (key, content) => void objects.set(key, content),
+        get: async (key) => objects.get(key)!,
+        remove: async (key) => void objects.delete(key),
+      },
+      readTransaction: async () => facts(),
+    });
+  });
+
+  const request = (transactionId: string) => ({ transactionId, item: "loan_approval" as const, fileName: "loan.pdf", content: pdfBytes() });
+  const rowsOf = async (t: string) => (await store.load(t)).versions.length;
+
+  it("fails the upload, removes the object, and the service lives on", async () => {
+    const t = randomUUID();
+    // The session ends itself as it inserts this transaction's document.
+    await admin.query(`
+      CREATE FUNCTION compliance.lose_connection() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.transaction_id = '${t}' THEN PERFORM pg_terminate_backend(pg_backend_pid()); PERFORM pg_sleep(5); END IF;
+        RETURN NEW;
+      END $$;
+      CREATE TRIGGER lose_connection BEFORE INSERT ON compliance.documents FOR EACH ROW EXECUTE FUNCTION compliance.lose_connection();`);
+    await expect(service.upload(rc, request(t))).rejects.toThrow();
+    expect(objects.size).toBe(0);
+    expect(await rowsOf(t)).toBe(0);
+    expect((await pool.query("SELECT 1 AS n")).rows).toEqual([{ n: 1 }]);
+    await admin.query("DROP TRIGGER lose_connection ON compliance.documents");
+  });
+
+  it("keeps the object when the row was saved and only the answer was lost", async () => {
+    const t = randomUUID();
+    const realChange = store.change.bind(store);
+    jest.spyOn(store, "change").mockImplementationOnce(async (...args) => {
+      await realChange(...args);
+      throw new Error("connection lost during COMMIT");
+    });
+    await expect(service.upload(rc, request(t))).rejects.toThrow("COMMIT");
+    expect(objects.size).toBe(1);
+    expect(await rowsOf(t)).toBe(1);
   });
 });

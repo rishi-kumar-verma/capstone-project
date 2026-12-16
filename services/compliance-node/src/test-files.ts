@@ -114,6 +114,7 @@ export function fakes(over: Partial<ComplianceFilesDeps> = {}) {
         return { file: next, changed: true };
       },
       document: async (t, id) => files.get(t)?.versions.find((v) => v.id === id),
+      isSaved: async (t, id) => files.get(t)?.versions.some((v) => v.id === id) ?? false,
       list: async () => ({ items: [], total: 0 }),
     },
     storage: {

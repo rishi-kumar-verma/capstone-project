@@ -35,7 +35,7 @@ await migrate(
   envString("DB_SCHEMA", "compliance"),
 );
 
-const pool = createPool(databaseUrl);
+const pool = createPool(databaseUrl, logger);
 const checks = {
   database: async () => {
     await pool.query("SELECT 1");

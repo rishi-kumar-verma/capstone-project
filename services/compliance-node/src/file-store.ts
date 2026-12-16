@@ -219,6 +219,9 @@ async function writeSummary(client: pg.ClientBase, file: ComplianceFile): Promis
   );
 }
 
+/** One lock per transaction id: changes to one file run one after the other. */
+const LOCK = "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))";
+
 export class FileStore {
   constructor(private readonly pool: pg.Pool) {}
 
@@ -238,7 +241,7 @@ export class FileStore {
     decide: (file: ComplianceFile, at: string) => Change | undefined,
   ): Promise<{ file: ComplianceFile; changed: boolean }> {
     return this.inTransaction("BEGIN", async (client) => {
-      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [transactionId]);
+      await client.query(LOCK, [transactionId]);
       // The database's clock, read after the lock: one clock for every copy of the service.
       const clock = await client.query<{ at: Date }>("SELECT clock_timestamp() AS at");
       const at = clock.rows[0]!.at.toISOString();
@@ -281,6 +284,20 @@ export class FileStore {
     );
     const row = rows[0];
     return row && { fileName: row.file_name, contentType: row.content_type, objectKey: row.object_key };
+  }
+
+  /**
+   * Whether the document's row exists, once every change to its transaction that is still ending has ended. A COMMIT
+   * whose answer was lost may still be running in Postgres; looking without the lock could see no row for one that
+   * appears a moment later. Waits at most 5 seconds for the lock, then throws.
+   */
+  async isSaved(transactionId: string, documentId: string): Promise<boolean> {
+    return this.inTransaction("BEGIN", async (client) => {
+      await client.query("SET LOCAL lock_timeout = '5s'");
+      await client.query(LOCK, [transactionId]);
+      const { rowCount } = await client.query("SELECT 1 FROM documents WHERE id = $1 AND transaction_id = $2", [documentId, transactionId]);
+      return rowCount === 1;
+    });
   }
 
   /** Generated checklists, soonest closing date first. */

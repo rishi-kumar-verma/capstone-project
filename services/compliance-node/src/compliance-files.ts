@@ -24,7 +24,7 @@ import type { DocumentStorage } from "./storage.js";
 import type { ReadTransaction, RequestContext } from "./transactions.js";
 
 export interface ComplianceFilesDeps {
-  store: Pick<FileStore, "load" | "change" | "document" | "list">;
+  store: Pick<FileStore, "load" | "change" | "document" | "isSaved" | "list">;
   storage: Pick<DocumentStorage, "put" | "get" | "remove">;
   readTransaction: ReadTransaction;
   logger?: Logger;
@@ -159,9 +159,11 @@ export class ComplianceFiles {
   /** Whether the row is there after all: a commit can fail to report back and still have happened. */
   private async isSaved(transactionId: string, documentId: string): Promise<boolean> {
     try {
-      return (await this.deps.store.document(transactionId, documentId)) !== undefined;
-    } catch {
-      return true; // Nobody can tell. Keep the object: one that no row names can't be opened.
+      return await this.deps.store.isSaved(transactionId, documentId);
+    } catch (err) {
+      // Nobody can tell. Keep the object: one that no row names can't be opened. Name it, so a leftover can be found.
+      this.deps.logger?.warn({ object: `transactions/${transactionId}/${documentId}`, cause: String(err) }, "could not tell whether a document was saved");
+      return true;
     }
   }
 

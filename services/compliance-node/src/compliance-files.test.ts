@@ -93,10 +93,12 @@ describe("uploading", () => {
     await expect(new ComplianceFiles(committed.deps).upload(rc, request())).rejects.toThrow("COMMIT");
     expect(committed.objects.size).toBe(1);
 
-    const gone = fakes();
-    gone.deps.store = { ...gone.deps.store, change: down, document: down };
+    const logger = fakeLogger();
+    const gone = fakes({ logger });
+    gone.deps.store = { ...gone.deps.store, change: down, isSaved: down };
     await expect(new ComplianceFiles(gone.deps).upload(rc, request())).rejects.toThrow("ECONNREFUSED");
     expect(gone.objects.size).toBe(1);
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ object: expect.stringContaining(TRANSACTION) }), expect.any(String));
   });
 
   it("logs an object it can't remove, and still gives the real answer", async () => {
