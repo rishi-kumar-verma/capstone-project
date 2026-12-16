@@ -148,7 +148,7 @@ Everything is in compliance-node (schema `compliance`). The migration `179737920
 
 **`signers`** — one row per signer: `id`, `envelope_id`, `position`, `role` (`buyer` or `seller`), `name`, `signed_at`, `recorded_by`. Emails are not copied.
 
-**`reviews`** — one row per decision, never updated: `id`, `document_id`, `decision` (`accepted` or `rejected`), `reason` (required when rejected), `reviewer_id`, `decided_at`. An index on `(document_id, decided_at DESC)`.
+**`reviews`** — one row per decision, never updated: `id`, `document_id`, `decision` (`accepted` or `rejected`), `reason` (required when rejected), `seq` (an identity column: the order of the decisions, since a clock can tie or step back), `reviewer_id`, `decided_at`. An index on `(document_id, seq DESC)`.
 
 Index for the reviewer's list: `checklists (state, closing_date)`.
 

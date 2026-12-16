@@ -60,9 +60,11 @@ CREATE TABLE signers (
     CHECK ((signed_at IS NULL) = (recorded_by IS NULL))
 );
 
--- One row per decision, never updated: the latest counts.
+-- One row per decision, never updated: the latest counts. Decisions are inserted under the transaction's lock, so seq is
+-- the order they were made in, which a clock can't promise: two can share a millisecond, and a clock can be set back.
 CREATE TABLE reviews (
     id          uuid        PRIMARY KEY,
+    seq         bigint      GENERATED ALWAYS AS IDENTITY,
     document_id uuid        NOT NULL REFERENCES documents (id),
     decision    text        NOT NULL CHECK (decision IN ('accepted', 'rejected')),
     reason      text,
@@ -70,7 +72,7 @@ CREATE TABLE reviews (
     decided_at  timestamptz NOT NULL,
     CHECK ((decision = 'rejected') = (reason IS NOT NULL))
 );
-CREATE INDEX reviews_latest ON reviews (document_id, decided_at DESC);
+CREATE INDEX reviews_latest ON reviews (document_id, seq DESC);
 
 -- Down Migration
 DROP TABLE reviews;

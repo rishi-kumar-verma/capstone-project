@@ -84,14 +84,14 @@ interface SummaryRow {
   accepted_items: number;
 }
 
-/** Every version with the time it was sent for signature and the latest decision on it. */
+/** Every version with the time it was sent for signature and the last decision recorded on it (by seq, not by clock). */
 const DOCUMENTS = `
   SELECT d.id, d.item, d.version, d.file_name, d.content_type, d.size_bytes, d.sha256, d.object_key, d.uploaded_by, d.uploaded_at,
          e.sent_at, r.decision, r.reason, r.reviewer_id, r.decided_at
   FROM documents d
   LEFT JOIN envelopes e ON e.document_id = d.id
   LEFT JOIN LATERAL (
-    SELECT decision, reason, reviewer_id, decided_at FROM reviews WHERE document_id = d.id ORDER BY decided_at DESC LIMIT 1
+    SELECT decision, reason, reviewer_id, decided_at FROM reviews WHERE document_id = d.id ORDER BY seq DESC LIMIT 1
   ) r ON true
   WHERE d.transaction_id = $1
   ORDER BY d.item, d.version DESC`;

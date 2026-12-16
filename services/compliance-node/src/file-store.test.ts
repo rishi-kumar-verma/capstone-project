@@ -117,8 +117,25 @@ const sorted = (file: ComplianceFile): ComplianceFile => ({
     await review({ decision: "accepted" });
     const rejected = await review({ decision: "rejected", reason: "Wrong lender" });
     expect(latest(rejected.file, "loan_approval").review).toMatchObject({ decision: "rejected", reason: "Wrong lender" });
-    const { rows } = await pool.query("SELECT decision FROM reviews WHERE document_id = $1 ORDER BY decided_at", [id]);
+    const { rows } = await pool.query("SELECT decision FROM reviews WHERE document_id = $1 ORDER BY seq", [id]);
     expect(rows).toEqual([{ decision: "accepted" }, { decision: "rejected" }]);
+  });
+
+  it("answers the last decision recorded, whatever the clock says", async () => {
+    const t = randomUUID();
+    await generate(t);
+    const { id } = latest((await upload(t, "loan_approval")).file, "loan_approval");
+    const decide = (at: string, verdict: Parameters<typeof decideReview>[4]) =>
+      change(t, morgan, (f) => decideReview(f, facts(), stamp(morgan.id, at), id, verdict));
+    const verdicts = [
+      ["2027-01-10T10:00:00.000Z", { decision: "accepted" }],
+      ["2027-01-10T10:00:00.000Z", { decision: "rejected", reason: "Blurred" }], // the same instant
+      ["2027-01-10T09:00:00.000Z", { decision: "accepted" }], // the clock stepped back
+    ] as const;
+    for (const [at, verdict] of verdicts) {
+      await decide(at, verdict);
+      expect(latest(await store.load(t), "loan_approval").review).toMatchObject({ decision: verdict.decision, decidedAt: at });
+    }
   });
 
   it("a repeat changes nothing and records nothing", async () => {
