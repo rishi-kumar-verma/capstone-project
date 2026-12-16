@@ -9,6 +9,8 @@ export interface BffConfig {
   version: string;
   gatewayUrl: string;
   gatewayTimeoutMs: number;
+  /** For a request that carries a document's bytes. */
+  gatewayFileTimeoutMs: number;
   /** "production" turns on the dev-secret guard and requires Redis. */
   appEnv: string;
   sessionKeys: string[];
@@ -45,6 +47,7 @@ export function loadConfig(env: Env = process.env): BffConfig {
     version: env.SERVICE_VERSION ?? "dev",
     gatewayUrl: (env.GATEWAY_URL ?? "http://gateway:8081").replace(/\/$/, ""),
     gatewayTimeoutMs: Number.parseInt(env.GATEWAY_TIMEOUT_MS ?? "10000", 10),
+    gatewayFileTimeoutMs: Number.parseInt(env.GATEWAY_FILE_TIMEOUT_MS ?? "30000", 10),
     appEnv,
     sessionKeys: [secret],
     sessionIdleMs: Number.parseInt(env.SESSION_IDLE_MS ?? String(30 * 60 * 1000), 10),

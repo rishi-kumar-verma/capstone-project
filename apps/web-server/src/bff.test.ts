@@ -4,11 +4,12 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
+import request from "supertest";
 import { SessionView } from "@brokerflow/api-contracts";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { MemorySessionStore } from "./session.js";
-import { browser, makeConfig, PERMISSIONS, signedIn, startFakeGateway, USER, type FakeGateway } from "./test-gateway.js";
+import { browser, collectingLogger, makeConfig, PERMISSIONS, signedIn, startFakeGateway, USER, type FakeGateway } from "./test-gateway.js";
 
 let gw: FakeGateway;
 beforeAll(async () => {
@@ -231,5 +232,30 @@ describe("configuration", () => {
     );
     expect(() => loadConfig({ ...base, APP_ENV: "production" })).toThrow("REDIS_URL");
     expect(loadConfig({ ...base, APP_ENV: "production", REDIS_URL: "redis://r" }).redisUrl).toBe("redis://r");
+  });
+});
+
+describe("a body the JSON parser refuses", () => {
+  const MARKER = "hunter2-marker";
+  const login = (body: string) => {
+    const { logger, lines } = collectingLogger();
+    const agent = request.agent(createApp({ config: makeConfig(gw.url), sessions: new MemorySessionStore(), logger }).callback());
+    return { lines, send: () => agent.post("/bff/login").set("Content-Type", "application/json").send(body) };
+  };
+
+  it("answers 400 when it is not valid JSON, and logs none of it", async () => {
+    const { lines, send } = login(`{"username":"coordinator","password":"${MARKER}`);
+    const res = await send();
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: { code: "bad_request", message: "The request body isn't valid JSON." }, requestId: expect.any(String) });
+    expect(lines.join("\n")).not.toContain(MARKER);
+  });
+
+  it("answers 413 above 100 KB, and logs none of it", async () => {
+    const { lines, send } = login(JSON.stringify({ username: "coordinator", password: MARKER, padding: "x".repeat(100 * 1024) }));
+    const res = await send();
+    expect(res.status).toBe(413);
+    expect(res.body).toEqual({ error: { code: "body_too_large", message: "The request body is too large." }, requestId: expect.any(String) });
+    expect(lines.join("\n")).not.toContain(MARKER);
   });
 });

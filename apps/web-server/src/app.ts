@@ -1,6 +1,7 @@
 import { bodyParser } from "@koa/bodyparser";
 import Koa from "koa";
 import session from "koa-session";
+import { DOCUMENT_TYPES, WRONG_FILE_TYPE } from "@brokerflow/api-contracts";
 import { correlationMiddleware, probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
 import type { BffConfig } from "./config.js";
 import { GatewayUnavailableError, TokenRefresher } from "./gateway-client.js";
@@ -20,12 +21,32 @@ export interface BffDeps {
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const SESSION_COOKIE = "bf.sid";
+/** The upload route, in every spelling the router takes: any case, with or without a final slash. */
+const UPLOAD_PATH = /^\/bff\/api\/transactions\/[^/]+\/documents\/?$/i;
+
+/** A body the parser refuses, answered as it says. The parser's own error carries the raw body, so it is never passed on. */
+class RefusedBodyError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function refuseBody(err: Error): never {
+  if ((err as { status?: number }).status === 413) throw new RefusedBodyError(413, "body_too_large", "The request body is too large.");
+  throw new RefusedBodyError(400, "bad_request", "The request body isn't valid JSON.");
+}
 
 export function createApp({ config, sessions, logger, ready, now = Date.now }: BffDeps): Koa {
   const app = new Koa();
   app.keys = config.sessionKeys;
   app.proxy = true;
 
+  // What fails after the answer has begun, such as a document that stops in the middle: nothing is left to answer.
+  app.on("error", (err: Error, ctx: Koa.Context) => logger?.warn({ err, request_id: ctx?.state?.requestId }, "a response ended early"));
   app.use(requestIdMiddleware(logger));
   app.use(correlationMiddleware());
   app.use(async (ctx, next) => {
@@ -36,6 +57,11 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
         ctx.body = { error: { code: "not_found", message: "Route not found" }, requestId: ctx.state.requestId };
       }
     } catch (err) {
+      if (err instanceof RefusedBodyError) {
+        ctx.status = err.status;
+        ctx.body = { error: { code: err.code, message: err.message }, requestId: ctx.state.requestId };
+        return;
+      }
       const unavailable = err instanceof GatewayUnavailableError;
       if (!unavailable) logger?.error({ err, request_id: ctx.state.requestId }, "web-server request failed");
       ctx.status = unavailable ? 502 : 500;
@@ -47,12 +73,16 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
       };
     }
   });
-  // CSRF guard: with SameSite=Strict cookies, also require JSON for every state-changing /bff call.
+  // CSRF guard: with SameSite=Strict cookies, also require a type another site's form can't send for every
+  // state-changing /bff call. That is JSON, or for an upload one of the document types (never multipart/form-data).
   app.use(async (ctx, next) => {
-    if (ctx.path.startsWith("/bff") && !SAFE_METHODS.has(ctx.method) && !ctx.is("application/json")) {
-      ctx.status = 415;
-      ctx.body = { error: { code: "unsupported_media_type", message: "Send JSON" }, requestId: ctx.state.requestId };
-      return;
+    if (ctx.path.startsWith("/bff") && !SAFE_METHODS.has(ctx.method)) {
+      const upload = ctx.method === "POST" && UPLOAD_PATH.test(ctx.path);
+      if (!ctx.is(upload ? [...DOCUMENT_TYPES] : ["application/json"])) {
+        ctx.status = 415;
+        ctx.body = { error: { code: "unsupported_media_type", message: upload ? WRONG_FILE_TYPE : "Send JSON" }, requestId: ctx.state.requestId };
+        return;
+      }
     }
     await next();
   });
@@ -95,7 +125,7 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
     if (current?.createdAt && now() - current.createdAt >= config.sessionAbsoluteMs) ctx.session = null;
     await next();
   });
-  app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "100kb" }));
+  app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "100kb", onError: refuseBody }));
   app.use(staticWebApp(config.webDist));
 
   const probes = probeRoutes(ready);

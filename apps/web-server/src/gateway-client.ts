@@ -1,10 +1,15 @@
+import { Readable } from "node:stream";
+import type { ReadableStream } from "node:stream/web";
 import type { Context } from "koa";
 import { LoginResponse } from "@brokerflow/api-contracts";
 import type { SessionData } from "./session.js";
 
 export interface GatewayRequest {
   method?: string;
+  /** Sent as JSON. */
   body?: unknown;
+  /** Sent as it is, in place of a JSON body. The name is percent-encoded. */
+  file?: { content: Buffer; contentType: string; name: string };
   token?: string;
   requestId?: string;
   correlationId?: string;
@@ -19,26 +24,32 @@ export interface GatewayResponse {
 
 export class GatewayUnavailableError extends Error {}
 
-/** APIv3 client used by the web server. Returns the gateway's status and JSON body as-is. */
-export async function callGateway(baseUrl: string, path: string, req: GatewayRequest, timeoutMs: number): Promise<GatewayResponse> {
+async function send(baseUrl: string, path: string, req: GatewayRequest, timeoutMs: number): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (req.body !== undefined) headers["Content-Type"] = "application/json";
+  if (req.file) {
+    headers["Content-Type"] = req.file.contentType;
+    headers["X-File-Name"] = req.file.name;
+  }
   if (req.token) headers.Authorization = `Bearer ${req.token}`;
   if (req.requestId) headers["X-Request-Id"] = req.requestId;
   if (req.correlationId) headers["X-Correlation-Id"] = req.correlationId;
   if (req.idempotencyKey) headers["Idempotency-Key"] = req.idempotencyKey;
 
-  let res: Response;
+  const json = req.body === undefined ? undefined : JSON.stringify(req.body);
   try {
-    res = await fetch(`${baseUrl}${path}`, {
+    return await fetch(`${baseUrl}${path}`, {
       method: req.method ?? "GET",
       headers,
-      body: req.body === undefined ? undefined : JSON.stringify(req.body),
+      body: req.file ? new Uint8Array(req.file.content) : json,
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
     throw new GatewayUnavailableError(err instanceof Error ? err.message : String(err));
   }
+}
+
+async function readJson(res: Response): Promise<GatewayResponse> {
   const text = await res.text();
   let body: unknown = undefined;
   if (text) {
@@ -49,6 +60,23 @@ export async function callGateway(baseUrl: string, path: string, req: GatewayReq
     }
   }
   return { status: res.status, body, headers: res.headers };
+}
+
+/** APIv3 client used by the web server. Returns the gateway's status and JSON body as-is. */
+export async function callGateway(baseUrl: string, path: string, req: GatewayRequest, timeoutMs: number): Promise<GatewayResponse> {
+  return readJson(await send(baseUrl, path, req, timeoutMs));
+}
+
+/** A document's bytes as a stream, so that they need not fit in memory here. Any answer but 200 is JSON, as everywhere. */
+export async function openDocument(
+  baseUrl: string,
+  path: string,
+  req: GatewayRequest,
+  timeoutMs: number,
+): Promise<GatewayResponse & { stream?: Readable }> {
+  const res = await send(baseUrl, path, req, timeoutMs);
+  if (res.status !== 200 || !res.body) return readJson(res);
+  return { status: 200, body: undefined, headers: res.headers, stream: Readable.fromWeb(res.body as ReadableStream) };
 }
 
 /** Parses `X-Experiments: a=x;b=y` into an object. */
@@ -112,11 +140,11 @@ export class TokenRefresher {
  *   - on a 401, refreshes once and retries;
  *   - when a refresh fails, ends the session and returns undefined (the caller answers 401).
  */
-export async function withFreshToken(
+export async function withFreshToken<T extends GatewayResponse>(
   ctx: Context,
   deps: { refresher: TokenRefresher; now: () => number; call: GatewayCall },
-  run: (accessToken: string) => Promise<GatewayResponse>,
-): Promise<GatewayResponse | undefined> {
+  run: (accessToken: string) => Promise<T>,
+): Promise<T | undefined> {
   const current = () => ctx.session as unknown as SessionData | null;
   const refresh = async (): Promise<boolean> => {
     const session = current();

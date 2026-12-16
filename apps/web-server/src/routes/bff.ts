@@ -1,9 +1,11 @@
 import Router from "@koa/router";
 import type { Context } from "koa";
-import { LoginResponse } from "@brokerflow/api-contracts";
+import { FILE_TOO_LARGE, LoginResponse, MAX_DOCUMENT_BYTES } from "@brokerflow/api-contracts";
+import { BodyTooLargeError, readBody } from "@brokerflow/observability";
 import type { BffConfig } from "../config.js";
 import {
   callGateway,
+  openDocument,
   parseExperiments,
   toSession,
   withFreshToken,
@@ -29,24 +31,30 @@ function passThrough(ctx: Context, res: GatewayResponse) {
   if (res.body !== undefined) ctx.body = res.body;
 }
 
+/** The headers a document keeps on its way to the browser. The gateway decides their values. */
+const DOCUMENT_HEADERS = ["Content-Type", "Content-Length", "Content-Disposition", "X-Content-Type-Options", "Cache-Control"];
+
+/** The gateway's path for a /bff/api request, with its query string. */
+const apiPath = (ctx: Context) => `/api/v3${ctx.path.slice("/bff/api".length)}${ctx.search}`;
+
 export function bffRoutes({ config, refresher, now }: BffRouteDeps): Router {
   const router = new Router({ prefix: "/bff" });
 
+  const traced = (ctx: Context, req: GatewayRequest): GatewayRequest => ({
+    ...req,
+    requestId: ctx.state.requestId as string,
+    correlationId: ctx.state.correlationId as string,
+  });
   const gateway = (ctx: Context) => (path: string, req: GatewayRequest) =>
-    callGateway(
-      config.gatewayUrl,
-      path,
-      { ...req, requestId: ctx.state.requestId as string, correlationId: ctx.state.correlationId as string },
-      config.gatewayTimeoutMs,
-    );
+    callGateway(config.gatewayUrl, path, traced(ctx, req), req.file ? config.gatewayFileTimeoutMs : config.gatewayTimeoutMs);
 
   /** A gateway call as the signed-in user, with transparent token refresh. Answers 401 when that fails. */
-  const forUser = async (ctx: Context, path: string, req: GatewayRequest = {}) => {
-    const call = gateway(ctx);
-    const res = await withFreshToken(ctx, { refresher, now, call }, (token) => call(path, { ...req, token }));
+  const asUser = async <T extends GatewayResponse>(ctx: Context, run: (token: string) => Promise<T>) => {
+    const res = await withFreshToken(ctx, { refresher, now, call: gateway(ctx) }, run);
     if (!res) unauthorized(ctx);
     return res;
   };
+  const forUser = (ctx: Context, path: string, req: GatewayRequest = {}) => asUser(ctx, (token) => gateway(ctx)(path, { ...req, token }));
 
   router.post("/login", async (ctx) => {
     const res = await gateway(ctx)("/api/v3/auth/login", { method: "POST", body: ctx.request.body ?? {} });
@@ -98,10 +106,38 @@ export function bffRoutes({ config, refresher, now }: BffRouteDeps): Router {
         : res.body;
   });
 
+  // An upload's body is the file itself (ADR-011); app.ts lets only the three document types this far. It is kept
+  // until the gateway answers, so that it can be sent again after a token refresh.
+  router.post("/api/transactions/:id/documents", async (ctx) => {
+    if (!(ctx.session as unknown as Partial<SessionData> | null)?.accessToken) return unauthorized(ctx);
+    let content: Buffer;
+    try {
+      content = await readBody(ctx.req, MAX_DOCUMENT_BYTES);
+    } catch (err) {
+      if (!(err instanceof BodyTooLargeError)) throw err;
+      ctx.status = 413;
+      ctx.body = { error: { code: "file_too_large", message: FILE_TOO_LARGE }, requestId: ctx.state.requestId };
+      return;
+    }
+    const file = { content, contentType: ctx.get("Content-Type"), name: ctx.get("X-File-Name") };
+    const res = await forUser(ctx, apiPath(ctx), { method: "POST", file });
+    if (res) passThrough(ctx, res);
+  });
+
+  router.get("/api/transactions/:id/documents/:documentId/content", async (ctx) => {
+    const res = await asUser(ctx, (token) => openDocument(config.gatewayUrl, apiPath(ctx), traced(ctx, { token }), config.gatewayFileTimeoutMs));
+    if (!res) return;
+    if (!res.stream) return passThrough(ctx, res);
+    ctx.body = res.stream;
+    for (const name of DOCUMENT_HEADERS) {
+      const value = res.headers.get(name);
+      if (value) ctx.set(name, value);
+    }
+  });
+
   // APIv3 pass-through for the signed-in user.
   router.all("/api/{*path}", async (ctx) => {
-    const path = ctx.path.slice("/bff/api".length);
-    const res = await forUser(ctx, `/api/v3${path}${ctx.search}`, {
+    const res = await forUser(ctx, apiPath(ctx), {
       method: ctx.method,
       body: ["GET", "HEAD"].includes(ctx.method) ? undefined : (ctx.request.body ?? {}),
       idempotencyKey: ctx.get("Idempotency-Key") || undefined,

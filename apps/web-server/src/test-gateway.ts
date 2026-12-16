@@ -5,12 +5,16 @@ import { bodyParser } from "@koa/bodyparser";
 import Router from "@koa/router";
 import Koa from "koa";
 import request from "supertest";
+import { readBody, type Logger } from "@brokerflow/observability";
 import { createApp } from "./app.js";
 import { loadConfig, type BffConfig } from "./config.js";
 import { MemorySessionStore } from "./session.js";
 
 export const USER = { id: "u-coordinator", username: "coordinator", name: "Casey", email: "coordinator@brokerflow.example", role: "coordinator" };
 export const PERMISSIONS = { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all" };
+
+/** What the fake gateway answers for any document's content. */
+export const DOCUMENT = Buffer.from("%PDF-1.4\n\u0000\u0001ÿ\n%%EOF\n", "latin1");
 
 export interface Seen {
   method: string;
@@ -33,6 +37,10 @@ export interface FakeGateway {
   refreshWorks: boolean;
   /** Milliseconds the refresh endpoint waits before answering. */
   refreshDelayMs: number;
+  /** Milliseconds the document routes wait before answering. */
+  fileDelayMs: number;
+  /** How many "stalls" documents the gateway has begun to send whose connection has since closed. */
+  streamsClosed: number;
   /** While set, GET /transactions answers only once this resolves: a request still in flight. */
   hold?: Promise<void>;
   calls(path: string): Seen[];
@@ -42,11 +50,13 @@ export interface FakeGateway {
 export async function startFakeGateway(): Promise<FakeGateway> {
   let issued = 0;
   const state: Omit<FakeGateway, "url" | "close" | "calls"> = {
+    streamsClosed: 0,
     seen: [],
     validAccess: new Set(),
     validRefresh: new Set(),
     refreshWorks: true,
     refreshDelayMs: 0,
+    fileDelayMs: 0,
   };
   const issue = () => {
     issued += 1;
@@ -132,6 +142,35 @@ export async function startFakeGateway(): Promise<FakeGateway> {
     }
     ctx.body = { id: ctx.params.id, milestones: [] };
   });
+  router.post("/api/v3/transactions/:id/documents", async (ctx) => {
+    const content = await readBody(ctx.req);
+    await new Promise((r) => setTimeout(r, state.fileDelayMs));
+    ctx.body = { type: ctx.get("Content-Type"), name: ctx.get("X-File-Name"), content: content.toString("base64") };
+  });
+  router.get("/api/v3/transactions/:id/documents/:documentId/content", (ctx) => {
+    if (ctx.params.documentId === "missing") {
+      ctx.status = 404;
+      ctx.body = { error: { code: "not_found", message: "document missing not found" } };
+      return;
+    }
+    if (ctx.params.documentId === "stalls" || ctx.params.documentId === "cut") {
+      // Promises more than it sends: the first bytes, and then nothing, or the connection dropped.
+      ctx.respond = false;
+      ctx.res.writeHead(200, { "Content-Type": "application/pdf", "Content-Length": "1000" });
+      ctx.res.write(DOCUMENT);
+      ctx.res.on("close", () => (state.streamsClosed += 1));
+      if (ctx.params.documentId === "cut") setTimeout(() => ctx.res.destroy(), 50);
+      return;
+    }
+    ctx.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'inline; filename="deal.pdf"',
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
+      "X-Internal": "not for the browser",
+    });
+    ctx.body = DOCUMENT;
+  });
   app.use(router.routes());
 
   const server: Server = app.listen(0, "127.0.0.1");
@@ -146,6 +185,20 @@ export async function startFakeGateway(): Promise<FakeGateway> {
 
 export function makeConfig(gatewayUrl: string, overrides: Record<string, string> = {}): BffConfig {
   return loadConfig({ SESSION_SECRET: "s".repeat(40), GATEWAY_URL: gatewayUrl, ...overrides });
+}
+
+/** A logger that keeps what it is given, errors with their own fields, so a test can look for what must not be there. */
+export function collectingLogger(): { logger: Logger; lines: string[] } {
+  const lines: string[] = [];
+  const keep = (...args: unknown[]) => {
+    lines.push(
+      JSON.stringify(args, (_key, value: unknown) =>
+        value instanceof Error ? { ...value, name: value.name, message: value.message, stack: value.stack } : value,
+      ),
+    );
+  };
+  const logger = { trace: keep, debug: keep, info: keep, warn: keep, error: keep, fatal: keep };
+  return { logger: logger as unknown as Logger, lines };
 }
 
 /** A browser (cookie jar) against a web server; clock is an injectable epoch-ms clock. */
