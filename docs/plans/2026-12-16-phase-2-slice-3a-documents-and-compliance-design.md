@@ -410,7 +410,7 @@ On phones the rows stack and the table scrolls inside its card. Loading, empty a
 | Stores, compliance-node | Against Postgres and MinIO (Testcontainers): the migration, versions, the lock with two changes at once, the audit event in the same transaction, and a 10 MB file stored and read back unchanged. |
 | Unit, Node kit | `maxBodyBytes`, the dependency helper, and a 10 MB binary field through the Thrift client and server. |
 | Unit, gateway | Every route, and the permission matrix for all seven roles. The body limit, the accepted types and the download headers. |
-| Unit, web server | The upload route's types, limit and session check; that other routes still refuse anything but JSON; sending the file again after a token refresh; streaming a download. |
+| Unit, web server | The upload route's types, limit and session check; that other routes still refuse anything but JSON; sending the file again after a token refresh; reading a download whole from the gateway within its limit before sending it, so that a slow browser can't run into the limit. |
 | Unit, web | The section for each role and status, client-side file checks, and the Compliance reviews page. |
 | Integration | Steps 10–13 through the gateway, and the refusals: an agent on another agent's transaction (404), a wrong type, a stale version (409), and any change after approval (409). |
 | Contract | The compatibility check accepts the additions. Conformance calls the nine new operations. |

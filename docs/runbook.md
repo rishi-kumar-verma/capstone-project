@@ -70,9 +70,9 @@ There is one demo user per role. They all share the password stored as `DEMO_USE
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; read listings |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent; register, publish and take offers on their own listings |
-| `compliance` | Compliance reviewer | Read all transactions; Audit log |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; upload documents, generate the checklist, record signatures; read listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
+| `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
 | `finance` | Finance | Read all transactions |
 | `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
 | `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
@@ -99,7 +99,7 @@ To rebuild one service only: `podman compose up -d --build --wait transaction-go
 ```sh
 npm run stack:ps                          # 15 containers up, minio-init exited (0)
 curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
-npm run test:integration                  # 98 tests
+npm run test:integration                  # 145 tests
 ```
 
 Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
@@ -137,6 +137,60 @@ Over the API, with a token from `POST /api/v3/auth/login`:
 | 6 | `POST /api/v3/offers/{id}/accept`, or `.../reject` `{ reason? }` |
 | 7 | `GET /api/v3/offers/ready-to-open`, then `POST /api/v3/transactions/from-offer` `{ offerId, closingDate }` |
 
+## Demo: steps 10–13
+
+From documents to an approved compliance file, on any active transaction, such as the one from step 7. Have seven
+small PDF, PNG or JPEG files ready: one for each of the six items and a corrected one. Two files with the same
+content count as one.
+
+10. **`coordinator`** (or `agent`, on their own transaction), the transaction → **Documents & compliance** → **Upload** on each of the six items.
+11. **`coordinator`**, **Generate checklist**. Each item now shows its status. Steps 10 and 11 work in either order.
+12. **`coordinator`**, **Send for signature** on the purchase agreement, the seller's disclosure and the closing disclosure, then **Record signature** for each signer. The signatures are recorded by hand: there is no e-sign provider behind them. All six items are Ready for review.
+13. **`compliance`**, **Compliance reviews** → the transaction:
+    - **Open** a document, then **Reject** it with a reason, such as the loan approval with "Wrong lender".
+    - **`coordinator`**, **Upload new version** on that item.
+    - **`compliance`**, **Accept** all six, then **Approve file** and confirm with **Yes, approve file**. Approval is final: the documents still open, and nothing about them can change.
+
+To show the refusals: sign in as `agent` and open a transaction that isn't theirs (not found); upload a text file
+renamed to `.pdf` ("Upload a PDF, PNG or JPEG file."); upload the rejected file again ("This is the file that was
+rejected. Upload a corrected one.").
+
+Every step is in the transaction's **Activity** at once, and in **Audit log**.
+
+Over the API:
+
+| Step | Call |
+|---|---|
+| 10 | `POST /api/v3/transactions/{id}/documents?item=loan_approval`, the file as the body, its type as `Content-Type` and its percent-encoded name in `X-File-Name` |
+| 11 | `POST /api/v3/transactions/{id}/checklist` |
+| 12 | `POST /api/v3/transactions/{id}/documents/{documentId}/signatures`, then `POST /api/v3/transactions/{id}/signers/{signerId}/sign` |
+| 13 | `GET /api/v3/compliance/files?state=needs_review`; `GET .../documents/{documentId}/content`; `POST .../documents/{documentId}/review` `{ decision: "accepted" }` or `{ decision: "rejected", reason }`; `POST .../checklist/approve` |
+
+Items: `purchase_agreement`, `seller_disclosure`, `inspection_report`, `appraisal_report`, `loan_approval`,
+`closing_disclosure`. `GET /api/v3/transactions/{id}/documents` shows the whole file, with its document and signer
+ids; every change answers with the same.
+
+## Documents
+
+Files are in MinIO, in the bucket `brokerflow-documents`, as `transactions/<transaction id>/<document id>`. Everything
+about them (names, versions, signatures, reviews) is in the `compliance` schema (ADR-011). Back up or restore the two
+together: a row without its object can't be opened.
+
+- **"Can't reach document storage right now."** MinIO is down or unreachable. Uploads and opening a document wait for
+  it. The checklist, signatures and reviews keep working. Check `podman compose ps minio` and
+  `podman compose logs minio`; start it with `podman compose up -d --wait minio`. Nothing was saved, so upload again. The page says "Can't reach document storage right now. Try again."
+- **"Can't reach transaction-go right now. Try again."** Every change asks transaction-go about the transaction first. Reading the
+  documents waits for it too.
+- **"Documents aren't available right now"** on the transaction page: compliance-node is down. The rest of the page works.
+- **`could not remove an unused object`** in compliance-node's log: an upload was refused and MinIO didn't answer when
+  its file was removed again. The object named there belongs to no document, and can be deleted in the MinIO console.
+- **`could not tell whether a document was saved`** in compliance-node's log: the database stopped answering while an
+  upload was being saved, so nobody knows whether its row exists. The object stays in MinIO, and the line's `object`
+  field has its key (`transactions/<transaction id>/<document id>`). If the document isn't on the transaction page, the
+  object belongs to no document and can be deleted in the MinIO console.
+- **`database connection lost`** in the log of compliance-node or commission-node (the Node services with a database): Postgres closed an idle or busy connection. The service stays up and connects again by itself;
+  a request that was running on that connection fails, and can be repeated.
+
 ## Database layout
 
 `deploy/podman/postgres/init.sh` runs once on an empty volume. It creates one login role and one
@@ -167,7 +221,8 @@ UPDATE, DELETE and TRUNCATE fail, even for its owner.
 
 - **Where events come from.** transaction-go, backoffice-go and property-go each write a change's event to
   their own `audit_outbox` table (in their own schema) in the same database transaction, and their relays
-  hand the events to compliance-node within about a second. The gateway sends sign-ins, refreshes,
+  hand the events to compliance-node within about a second. compliance-node's own changes (documents, signatures,
+  reviews) go straight into the table, in the same database transaction. The gateway sends sign-ins, refreshes,
   sign-outs, refused requests and failed changes itself.
 - **Reading the trail.** In the app: a transaction's **Activity** section, or **Audit log** in the
   sidebar (compliance, broker, admin). Over the API: `GET /api/v3/transactions/{id}/activity` and
