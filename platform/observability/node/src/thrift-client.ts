@@ -1,4 +1,5 @@
 import thrift from "thrift";
+import { common } from "@brokerflow/contracts";
 
 export type ThriftFailureKind = "timeout" | "transport";
 
@@ -67,4 +68,15 @@ export function callThrift<TClient, TResult>(
       },
     );
   });
+}
+
+/**
+ * What a service answers when its call to another service fails (ADR-010), like the Go kit's DependencyError.
+ * An exception the other service declared (NotFound, Conflict, ...) is passed on as it is. Anything else (a
+ * timeout, a refused connection, the other service's internal error) becomes common.Unavailable.
+ */
+export function dependencyError(dependency: string, err: unknown): Error {
+  const { TApplicationException, TException } = thrift.Thrift;
+  if (err instanceof TException && !(err instanceof TApplicationException)) return err;
+  return new common.Unavailable({ message: `${dependency} did not answer`, dependency });
 }
