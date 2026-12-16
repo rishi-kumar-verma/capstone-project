@@ -53,6 +53,13 @@ export const AGENT_STATUSES: Record<string, string> = { onboarding: "Onboarding"
 export const LICENSE_STATUSES: Record<string, string> = { pending: "Pending", verified: "Verified", rejected: "Rejected" };
 export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract" };
 export const OFFER_STATUSES: Record<string, string> = { received: "Received", accepted: "Accepted", rejected: "Rejected" };
+/** A compliance file's state, in the order the reviewer works through them. */
+export const FILE_STATES: Record<string, string> = {
+  needs_review: "Needs review",
+  waiting: "Waiting on others",
+  ready_to_approve: "Ready to approve",
+  approved: "Approved",
+};
 export const PROPERTY_TYPES: Record<string, string> = {
   single_family: "Single family",
   condo: "Condo",

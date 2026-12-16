@@ -2,7 +2,21 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
-import type { Agent, AuditEntry, Listing, Milestone, Offer, Permissions, SessionView, Transaction, User } from "./api";
+import type {
+  Agent,
+  AuditEntry,
+  ChecklistItem,
+  ChecklistItemType,
+  ComplianceFile,
+  DocumentVersion,
+  Listing,
+  Milestone,
+  Offer,
+  Permissions,
+  SessionView,
+  Transaction,
+  User,
+} from "./api";
 import { useSession } from "./store/session";
 
 export interface MockResponse {
@@ -11,11 +25,12 @@ export interface MockResponse {
   headers?: Record<string, string>;
 }
 
-type Handler = MockResponse | ((init: RequestInit & { url: string }) => MockResponse);
+type Handler = MockResponse | ((init: RequestInit & { url: string }) => MockResponse | Promise<MockResponse>);
 
 /** Routes most pages trigger without a test asking about them. */
 const DEFAULT_ROUTES: Record<string, Handler> = {
   "GET /bff/api/offers/ready-to-open": { body: { items: [] } },
+  "GET /bff/api/transactions/d-1/documents": () => ({ body: complianceFile({ state: undefined }) }),
 };
 
 /** Stubs fetch with "METHOD /path" handlers (the query string is ignored when matching). */
@@ -25,7 +40,7 @@ export function mockFetch(routes: Record<string, Handler>) {
     const key = `${(init.method ?? "GET").toUpperCase()} ${url.split("?")[0]}`;
     const handler = routes[key] ?? DEFAULT_ROUTES[key];
     if (!handler) throw new Error(`unexpected fetch ${key}`);
-    const res = typeof handler === "function" ? handler({ ...init, url }) : handler;
+    const res = typeof handler === "function" ? await handler({ ...init, url }) : handler;
     return new Response(res.body === undefined ? null : JSON.stringify(res.body), {
       status: res.status ?? 200,
       headers: { "Content-Type": "application/json", ...res.headers },
@@ -41,8 +56,15 @@ export function renderAt(ui: ReactElement, path = "/") {
 
 // Mirrors platform/security/src/permissions.json for the roles the tests use.
 const PERMISSIONS: Record<string, Permissions> = {
-  coordinator: { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all", "listing:read": "all" },
-  compliance: { "transaction:read": "all", "audit:read": "all" },
+  coordinator: {
+    "transaction:read": "all",
+    "transaction:create": "all",
+    "milestone:complete": "all",
+    "listing:read": "all",
+    "document:upload": "all",
+    "checklist:manage": "all",
+  },
+  compliance: { "transaction:read": "all", "audit:read": "all", "compliance:review": "all" },
   finance: { "transaction:read": "all" },
   office_manager: {
     "transaction:read": "all",
@@ -61,7 +83,7 @@ const PERMISSIONS: Record<string, Permissions> = {
     "listing:read": "all",
     "listing:write": "all",
   },
-  agent: { "transaction:read": "own", "transaction:create": "own", "listing:read": "own", "listing:write": "own" },
+  agent: { "transaction:read": "own", "transaction:create": "own", "listing:read": "own", "listing:write": "own", "document:upload": "own" },
   admin: { "transaction:read": "all", "system:health": "all", "audit:read": "all", "agent:read": "all", "listing:read": "all" },
 };
 
@@ -118,6 +140,45 @@ export function sampleListing(over: Partial<Listing> = {}): Listing {
     offerCount: 0,
     createdAt: "2027-01-05T09:00:00Z",
     offers: [],
+    ...over,
+  };
+}
+
+export function documentVersion(over: Partial<DocumentVersion> = {}): DocumentVersion {
+  return {
+    id: "doc-1",
+    version: 1,
+    fileName: "deal.pdf",
+    contentType: "application/pdf",
+    sizeBytes: 1000,
+    sha256: "abc",
+    uploadedBy: "u-coordinator",
+    uploadedAt: "2027-01-06T09:00:00.000Z",
+    signers: [],
+    ...over,
+  };
+}
+
+const SIGNED_BY: Record<ChecklistItemType, ChecklistItem["signedBy"]> = {
+  purchase_agreement: ["buyer", "seller"],
+  seller_disclosure: ["seller", "buyer"],
+  inspection_report: [],
+  appraisal_report: [],
+  loan_approval: [],
+  closing_disclosure: ["buyer"],
+};
+
+export function checklistItem(type: ChecklistItemType, over: Partial<ChecklistItem> = {}): ChecklistItem {
+  return { type, signedBy: SIGNED_BY[type], status: "missing", versions: [], ...over };
+}
+
+/** A generated checklist with nothing uploaded; pass the items that differ. */
+export function complianceFile(over: Partial<ComplianceFile> = {}, items: ChecklistItem[] = []): ComplianceFile {
+  const types = Object.keys(SIGNED_BY) as ChecklistItemType[];
+  return {
+    transactionId: "d-1",
+    items: types.map((type) => items.find((item) => item.type === type) ?? checklistItem(type)),
+    state: "waiting",
     ...over,
   };
 }

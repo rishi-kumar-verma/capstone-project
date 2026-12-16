@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { api, ApiError } from "./api";
-import { mockFetch } from "./test-utils";
+import { api, ApiError, documentUrl } from "./api";
+import { complianceFile, mockFetch } from "./test-utils";
 
 describe("api", () => {
   it("sends JSON with the idempotency key and returns the body", async () => {
@@ -38,6 +38,34 @@ describe("api", () => {
     const fetch = mockFetch({ "GET /bff/api/transactions": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } });
     await api.listTransactions({ q: "oak", status: "active", page: 2 });
     expect(String(fetch.mock.calls[0]![0])).toBe("/bff/api/transactions?q=oak&status=active&page=2&pageSize=20");
+  });
+});
+
+describe("documents", () => {
+  it("uploads the file itself, with its name percent-encoded in a header", async () => {
+    const fetch = mockFetch({ "POST /bff/api/transactions/d-1/documents": { body: complianceFile() } });
+    const file = new File(["%PDF-"], "Überweisung 🏠.pdf", { type: "application/pdf" });
+    expect((await api.uploadDocument("d-1", "loan_approval", file)).items).toHaveLength(6);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(String(url)).toBe("/bff/api/transactions/d-1/documents?item=loan_approval"); // never the name: URLs end up in logs
+    expect(init!.body).toBe(file);
+    const headers = new Headers(init!.headers);
+    expect(headers.get("Content-Type")).toBe("application/pdf");
+    expect(headers.get("X-File-Name")).toBe("%C3%9Cberweisung%20%F0%9F%8F%A0.pdf");
+  });
+
+  it("links to a version's content", () => {
+    expect(documentUrl("d-1", "doc-1")).toBe("/bff/api/transactions/d-1/documents/doc-1/content");
+  });
+
+  it("lists the reviewer's files by state, or all of them", async () => {
+    const fetch = mockFetch({ "GET /bff/api/compliance/files": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } });
+    await api.complianceFiles({ state: "needs_review", page: 2 });
+    await api.complianceFiles({});
+    expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+      "/bff/api/compliance/files?state=needs_review&page=2&pageSize=20",
+      "/bff/api/compliance/files?page=1&pageSize=20",
+    ]);
   });
 });
 

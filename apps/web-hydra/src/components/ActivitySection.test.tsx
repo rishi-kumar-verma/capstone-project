@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { AUDIT_ACTIONS } from "@brokerflow/api-contracts";
 import { describe, expect, it } from "vitest";
 import type { AuditEntry } from "../api";
+import { actionLabel } from "../audit-format";
 import { auditEntry, mockFetch, renderAt } from "../test-utils";
 import { ActivitySection } from "./ActivitySection";
 
@@ -23,6 +25,30 @@ describe("ActivitySection", () => {
     const time = within(rows[0]!).getByText(/Dec 13/);
     expect(time).toHaveAttribute("dateTime", "2026-12-13T12:00:00.000Z");
     expect(time).toHaveAttribute("title");
+  });
+
+  it("reads the document events as sentences", async () => {
+    const item = { item: "Purchase agreement", version: "2" };
+    const events: [Partial<AuditEntry>, string][] = [
+      [{ action: "document.upload", details: { ...item, sha256: "abc" } }, "uploaded Purchase agreement (version 2)"],
+      [{ action: "checklist.generate", details: {} }, "generated the checklist"],
+      [{ action: "signature.request", details: { ...item, signers: "3" } }, "requested signatures on Purchase agreement (version 2)"],
+      [{ action: "signature.record", details: { ...item, signer: "Alex Buyer" } }, "recorded a signature on Purchase agreement (version 2) · Signer: Alex Buyer"],
+      [{ action: "document.accept", details: item }, "accepted Purchase agreement (version 2)"],
+      [{ action: "document.reject", details: { ...item, reason: "Blurred" } }, "rejected Purchase agreement (version 2) · Reason: Blurred"],
+      [{ action: "checklist.approve", details: {} }, "approved the compliance file"],
+      // Recorded by the gateway, which knows only the ids.
+      [{ action: "document.accept", outcome: "failure", details: { documentId: "doc-1", status: "409" } }, "tried to accept a document"],
+      [{ action: "compliance.review", outcome: "denied", details: {} }, "tried to review the documents"],
+    ];
+    mockFetch({ [ACTIVITY]: page(events.map(([over], i) => auditEntry({ eventId: `e-${i}`, ...over }))) });
+    renderAt(<ActivitySection transactionId="d-1" />);
+    const rows = within(await screen.findByRole("list", { name: "Activity" })).getAllByRole("listitem");
+    events.forEach(([, sentence], i) => expect(rows[i]).toHaveTextContent(`Casey Coordinator ${sentence}`));
+  });
+
+  it("has a label for every action the Audit log can filter by", () => {
+    expect(AUDIT_ACTIONS.filter((action) => actionLabel(action) === action)).toEqual([]);
   });
 
   it("shows refused and failed events with their outcome in words", async () => {
