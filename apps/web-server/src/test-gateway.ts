@@ -16,6 +16,9 @@ export const PERMISSIONS = { "transaction:read": "all", "transaction:create": "a
 /** What the fake gateway answers for any document's content. */
 export const DOCUMENT = Buffer.from("%PDF-1.4\n\u0000\u0001ÿ\n%%EOF\n", "latin1");
 
+/** The header it names that document with, "José Müller.pdf", as the real gateway writes it. */
+export const DOCUMENT_NAME = "inline; filename=\"Jos? M?ller.pdf\"; filename*=UTF-8''Jos%C3%A9%20M%C3%BCller.pdf";
+
 /** What the fake gateway answers for the document "big": more than a socket buffers, for a browser that reads slowly. */
 export const BIG = Buffer.alloc(8 * 1024 * 1024, "A");
 
@@ -176,7 +179,7 @@ export async function startFakeGateway(): Promise<FakeGateway> {
     }
     ctx.set({
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'inline; filename="deal.pdf"',
+      "Content-Disposition": DOCUMENT_NAME,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
       "X-Internal": "not for the browser",

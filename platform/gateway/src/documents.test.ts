@@ -98,6 +98,22 @@ describe("reading", () => {
     expect(res.headers["content-disposition"]).toMatch(/^inline; /);
     expect(res.headers["content-disposition"]).toContain("filename*=UTF-8''%C3%9Cberweisung%20%F0%9F%8F%A0.pdf");
   });
+
+  test.each([
+    ["deal.pdf", 'inline; filename="deal.pdf"'],
+    ['the "final" deal.pdf', 'inline; filename="the \\"final\\" deal.pdf"'],
+    // Browsers read an accent in a header's bytes differently, so it travels percent-encoded, beside a plain name.
+    ["José Müller.pdf", "inline; filename=\"Jos? M?ller.pdf\"; filename*=UTF-8''Jos%C3%A9%20M%C3%BCller.pdf"],
+    // The name never decides the type: as text/html, an upload would run as a page of the app.
+    ["notes.html", 'inline; filename="notes.html"'],
+  ])("GET …/content names the document %s, and keeps its stored type", async (fileName, disposition) => {
+    const { app, clients } = makeApp();
+    clients.compliance.getDocumentContent.mockResolvedValueOnce(new compliance.DocumentContent({ fileName, contentType: "application/pdf", content: PDF }));
+    const res = await request(app).get(`${FILE}/d-1/content`).set(await authFor("agent")).responseType("blob");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toBe(disposition);
+    expect(res.headers["content-type"]).toBe("application/pdf");
+  });
 });
 
 describe("uploading", () => {

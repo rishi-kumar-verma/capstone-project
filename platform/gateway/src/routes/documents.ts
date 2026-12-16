@@ -71,7 +71,9 @@ export function documentRoutes(clients: ServiceClients, audit: Audit): Router {
     await clients.transaction.getTransaction(rc, id);
     const { fileName, contentType, content } = await clients.compliance.getDocumentContent(rc, id, documentId);
     ctx.set({ "Content-Type": contentType, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" });
-    ctx.attachment(fileName, { type: "inline" });
+    // Left to itself, the library puts é or ü straight into the header, and Node sends those bytes garbled. With an ASCII
+    // fallback the real name goes into filename*, which every browser prefers.
+    ctx.attachment(fileName, { type: "inline", fallback: fileName.replace(/[^\x20-\x7e]/g, "?") });
     ctx.body = content;
   });
 

@@ -6,7 +6,7 @@ import request from "supertest";
 import { FILE_TOO_LARGE, MAX_DOCUMENT_BYTES, WRONG_FILE_TYPE } from "@brokerflow/api-contracts";
 import { createApp } from "./app.js";
 import { MemorySessionStore } from "./session.js";
-import { BIG, browser, collectingLogger, DOCUMENT, makeConfig, signedIn, startFakeGateway, type FakeGateway } from "./test-gateway.js";
+import { BIG, browser, collectingLogger, DOCUMENT, DOCUMENT_NAME, makeConfig, signedIn, startFakeGateway, type FakeGateway } from "./test-gateway.js";
 
 /** The app on a real port, with a signed-in cookie, for what supertest cannot do: raw sockets and slow readers. */
 async function live(config: ReturnType<typeof makeConfig>, logger?: Parameters<typeof createApp>[0]["logger"]) {
@@ -141,7 +141,7 @@ describe("opening a document", () => {
     expect(res.headers).toMatchObject({
       "content-type": "application/pdf",
       "content-length": String(DOCUMENT.length),
-      "content-disposition": 'inline; filename="deal.pdf"',
+      "content-disposition": DOCUMENT_NAME,
       "x-content-type-options": "nosniff",
       "cache-control": "private, no-store",
     });
