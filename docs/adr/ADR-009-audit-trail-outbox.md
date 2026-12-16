@@ -25,6 +25,10 @@ as a "Future Kafka Extension"; the stack has no message broker.
   logged at error level, and are never sent again.
 - **Stored once.** compliance-node inserts each batch in one transaction with
   `ON CONFLICT (event_id) DO NOTHING`: delivery is at least once, each event is stored once.
+- **Refused up front.** Senders retry every failure except "invalid", so compliance-node must call an event
+  invalid when Postgres could never store it (a NUL character, or a resource id over 200 characters). Otherwise one such
+  event, which anyone can cause by a failed sign-in, would hold up every event behind it. The gateway drops a
+  refused event and logs it. A long request id is stored, not refused: the caller picks it.
 - **Events only the gateway sees.** Sign-ins, refreshes, sign-outs, refused requests and failed changes
   change no data, so no service sees them. The gateway sends them directly through a bounded in-memory
   queue (1,000 events, the oldest dropped first, the relay's pauses) and flushes it for up to 5 s at

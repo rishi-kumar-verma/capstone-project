@@ -51,10 +51,19 @@ export interface AuditRow {
 const fieldError = (field: string, message: string) => new common.FieldError({ field, message });
 const isTimestamp = (value: string) =>
   value.length <= 40 && TIMESTAMP_START.test(value) && TIMESTAMP_ZONE.test(value) && !Number.isNaN(Date.parse(value));
+const hasNul = (value: unknown) => String(value ?? "").includes("\0");
 const isText = (value: string | null | undefined): value is string =>
-  typeof value === "string" && value.length > 0 && value.length <= MAX_TEXT;
+  typeof value === "string" && value.length > 0 && value.length <= MAX_TEXT && !hasNul(value);
+const TEXT_RULE = `Must be 1–${MAX_TEXT} characters, without NUL`;
 
-/** Field errors for a batch, named like "events[3].action"; empty when the batch may be stored. */
+/**
+ * Field errors for a batch, named like "events[3].action"; empty when the batch may be stored.
+ *
+ * Senders retry whatever isn't refused here, so anything Postgres can't store must be: one such event
+ * would hold up every event behind it. That means NUL characters, and a resource_id too long for its
+ * index. The length of a request id is not limited, because its caller picks it: refusing a long one
+ * would let them keep their own changes out of the trail.
+ */
 export function validateEvents(events: AuditEvent[]): FieldError[] {
   if (events.length > MAX_BATCH) return [fieldError("events", `At most ${MAX_BATCH} events per call`)];
   const errors: FieldError[] = [];
@@ -63,12 +72,17 @@ export function validateEvents(events: AuditEvent[]): FieldError[] {
     if (!UUID.test(event.eventId ?? "")) errors.push(fieldError(at("eventId"), "Must be a UUID"));
     if (!isTimestamp(event.occurredAt ?? "")) errors.push(fieldError(at("occurredAt"), "Must be an RFC 3339 timestamp"));
     for (const name of ["source", "actorId"] as const) {
-      if (!isText(event[name])) errors.push(fieldError(at(name), `Must be 1–${MAX_TEXT} characters`));
+      if (!isText(event[name])) errors.push(fieldError(at(name), TEXT_RULE));
     }
     if (!isText(event.action) || !ACTION.test(event.action)) errors.push(fieldError(at("action"), "Must look like resource.verb"));
-    if (!isText(event.resourceType)) errors.push(fieldError(at("resourceType"), `Must be 1–${MAX_TEXT} characters`));
+    if (!isText(event.resourceType)) errors.push(fieldError(at("resourceType"), TEXT_RULE));
+    if (event.resourceId && !isText(event.resourceId)) errors.push(fieldError(at("resourceId"), TEXT_RULE));
+    for (const name of ["role", "requestId", "correlationId", "traceId"] as const) {
+      if (hasNul(event[name])) errors.push(fieldError(at(name), "Must not contain NUL"));
+    }
     if (!OUTCOME_NAMES[event.outcome]) errors.push(fieldError(at("outcome"), "Unknown outcome"));
     const details = Object.entries(event.details ?? {});
+    if (details.some(([key, value]) => hasNul(key) || hasNul(value))) errors.push(fieldError(at("details"), "Must not contain NUL"));
     if (details.length > MAX_DETAILS || details.some(([key, value]) => key.length > MAX_TEXT || String(value).length > MAX_DETAIL_VALUE)) {
       errors.push(fieldError(at("details"), `At most ${MAX_DETAILS} entries of up to ${MAX_DETAIL_VALUE} characters`));
     }
