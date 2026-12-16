@@ -36,6 +36,116 @@ class AuditOutcome(object):
     }
 
 
+class ChecklistItemType(object):
+    """
+    The six items of every transaction's checklist.
+
+    """
+    PURCHASE_AGREEMENT = 1
+    SELLER_DISCLOSURE = 2
+    INSPECTION_REPORT = 3
+    APPRAISAL_REPORT = 4
+    LOAN_APPROVAL = 5
+    CLOSING_DISCLOSURE = 6
+
+    _VALUES_TO_NAMES = {
+        1: "PURCHASE_AGREEMENT",
+        2: "SELLER_DISCLOSURE",
+        3: "INSPECTION_REPORT",
+        4: "APPRAISAL_REPORT",
+        5: "LOAN_APPROVAL",
+        6: "CLOSING_DISCLOSURE",
+    }
+
+    _NAMES_TO_VALUES = {
+        "PURCHASE_AGREEMENT": 1,
+        "SELLER_DISCLOSURE": 2,
+        "INSPECTION_REPORT": 3,
+        "APPRAISAL_REPORT": 4,
+        "LOAN_APPROVAL": 5,
+        "CLOSING_DISCLOSURE": 6,
+    }
+
+
+class ItemStatus(object):
+    """
+    Worked out from the item's latest version.
+
+    """
+    MISSING = 1
+    AWAITING_SIGNATURES = 2
+    READY_FOR_REVIEW = 3
+    ACCEPTED = 4
+    REJECTED = 5
+
+    _VALUES_TO_NAMES = {
+        1: "MISSING",
+        2: "AWAITING_SIGNATURES",
+        3: "READY_FOR_REVIEW",
+        4: "ACCEPTED",
+        5: "REJECTED",
+    }
+
+    _NAMES_TO_VALUES = {
+        "MISSING": 1,
+        "AWAITING_SIGNATURES": 2,
+        "READY_FOR_REVIEW": 3,
+        "ACCEPTED": 4,
+        "REJECTED": 5,
+    }
+
+
+class FileState(object):
+    NEEDS_REVIEW = 1
+    WAITING = 2
+    READY_TO_APPROVE = 3
+    APPROVED = 4
+
+    _VALUES_TO_NAMES = {
+        1: "NEEDS_REVIEW",
+        2: "WAITING",
+        3: "READY_TO_APPROVE",
+        4: "APPROVED",
+    }
+
+    _NAMES_TO_VALUES = {
+        "NEEDS_REVIEW": 1,
+        "WAITING": 2,
+        "READY_TO_APPROVE": 3,
+        "APPROVED": 4,
+    }
+
+
+class SignerRole(object):
+    BUYER = 1
+    SELLER = 2
+
+    _VALUES_TO_NAMES = {
+        1: "BUYER",
+        2: "SELLER",
+    }
+
+    _NAMES_TO_VALUES = {
+        "BUYER": 1,
+        "SELLER": 2,
+    }
+
+
+class ReviewDecision(object):
+    ACCEPTED = 1
+    REJECTED = 2
+
+    _VALUES_TO_NAMES = {
+        1: "ACCEPTED",
+        2: "REJECTED",
+    }
+
+    _NAMES_TO_VALUES = {
+        "ACCEPTED": 1,
+        "REJECTED": 2,
+    }
+
+
 class AuditEvent(object):
     """
     One thing a user or service did. Services record it in their outbox; the gateway sends its own directly.
@@ -484,6 +594,1326 @@ class AuditPage(object):
 
     def __ne__(self, other):
         return not (self == other)
+
+
+class Signer(object):
+    """
+    Attributes:
+     - id
+     - role
+     - name
+     - signedAt
+     - recordedBy
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, role = None, name = None, signedAt = None, recordedBy = None,):
+        self.id = id
+        self.role = role
+        self.name = name
+        self.signedAt = signedAt
+        self.recordedBy = recordedBy
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.role = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.name = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.signedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.recordedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Signer')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.role is not None:
+                oprot.writeFieldBegin('role', TType.I32, 2)
+                oprot.writeI32(self.role)
+                oprot.writeFieldEnd()
+            if self.name is not None:
+                oprot.writeFieldBegin('name', TType.STRING, 3)
+                oprot.writeString(self.name.encode('utf-8') if sys.version_info[0] == 2 else self.name)
+                oprot.writeFieldEnd()
+            if self.signedAt is not None:
+                oprot.writeFieldBegin('signedAt', TType.STRING, 4)
+                oprot.writeString(self.signedAt.encode('utf-8') if sys.version_info[0] == 2 else self.signedAt)
+                oprot.writeFieldEnd()
+            if self.recordedBy is not None:
+                oprot.writeFieldBegin('recordedBy', TType.STRING, 5)
+                oprot.writeString(self.recordedBy.encode('utf-8') if sys.version_info[0] == 2 else self.recordedBy)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.role is None:
+            raise TProtocolException(message='Required field role is unset!')
+        if self.name is None:
+            raise TProtocolException(message='Required field name is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Review(object):
+    """
+    Attributes:
+     - decision
+     - reason
+     - reviewerId
+     - decidedAt
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, decision = None, reason = None, reviewerId = None, decidedAt = None,):
+        self.decision = decision
+        self.reason = reason
+        self.reviewerId = reviewerId
+        self.decidedAt = decidedAt
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.decision = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.reason = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.reviewerId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.decidedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Review')
+            if self.decision is not None:
+                oprot.writeFieldBegin('decision', TType.I32, 1)
+                oprot.writeI32(self.decision)
+                oprot.writeFieldEnd()
+            if self.reason is not None:
+                oprot.writeFieldBegin('reason', TType.STRING, 2)
+                oprot.writeString(self.reason.encode('utf-8') if sys.version_info[0] == 2 else self.reason)
+                oprot.writeFieldEnd()
+            if self.reviewerId is not None:
+                oprot.writeFieldBegin('reviewerId', TType.STRING, 3)
+                oprot.writeString(self.reviewerId.encode('utf-8') if sys.version_info[0] == 2 else self.reviewerId)
+                oprot.writeFieldEnd()
+            if self.decidedAt is not None:
+                oprot.writeFieldBegin('decidedAt', TType.STRING, 4)
+                oprot.writeString(self.decidedAt.encode('utf-8') if sys.version_info[0] == 2 else self.decidedAt)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.decision is None:
+            raise TProtocolException(message='Required field decision is unset!')
+        if self.reviewerId is None:
+            raise TProtocolException(message='Required field reviewerId is unset!')
+        if self.decidedAt is None:
+            raise TProtocolException(message='Required field decidedAt is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Document(object):
+    """
+    One uploaded version.
+
+    Attributes:
+     - id
+     - version
+     - fileName
+     - contentType
+     - sizeBytes
+     - sha256
+     - uploadedBy
+     - uploadedAt
+     - sentForSignatureAt
+     - signers: Empty until it is sent for signature.
+     - review: The latest decision.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, version = None, fileName = None, contentType = None, sizeBytes = None, sha256 = None, uploadedBy = None, uploadedAt = None, sentForSignatureAt = None, signers = None, review = None,):
+        self.id = id
+        self.version = version
+        self.fileName = fileName
+        self.contentType = contentType
+        self.sizeBytes = sizeBytes
+        self.sha256 = sha256
+        self.uploadedBy = uploadedBy
+        self.uploadedAt = uploadedAt
+        self.sentForSignatureAt = sentForSignatureAt
+        self.signers = signers
+        self.review = review
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.version = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.fileName = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.contentType = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.sizeBytes = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.sha256 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.uploadedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.uploadedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.STRING:
+                        self.sentForSignatureAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.LIST:
+                        self.signers = []
+                        (_etype19, _size16) = iprot.readListBegin()
+                        for _i20 in range(_size16):
+                            _elem21 = Signer()
+                            _elem21.read(iprot)
+                            self.signers.append(_elem21)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRUCT:
+                        self.review = Review()
+                        self.review.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Document')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.version is not None:
+                oprot.writeFieldBegin('version', TType.I32, 2)
+                oprot.writeI32(self.version)
+                oprot.writeFieldEnd()
+            if self.fileName is not None:
+                oprot.writeFieldBegin('fileName', TType.STRING, 3)
+                oprot.writeString(self.fileName.encode('utf-8') if sys.version_info[0] == 2 else self.fileName)
+                oprot.writeFieldEnd()
+            if self.contentType is not None:
+                oprot.writeFieldBegin('contentType', TType.STRING, 4)
+                oprot.writeString(self.contentType.encode('utf-8') if sys.version_info[0] == 2 else self.contentType)
+                oprot.writeFieldEnd()
+            if self.sizeBytes is not None:
+                oprot.writeFieldBegin('sizeBytes', TType.I32, 5)
+                oprot.writeI32(self.sizeBytes)
+                oprot.writeFieldEnd()
+            if self.sha256 is not None:
+                oprot.writeFieldBegin('sha256', TType.STRING, 6)
+                oprot.writeString(self.sha256.encode('utf-8') if sys.version_info[0] == 2 else self.sha256)
+                oprot.writeFieldEnd()
+            if self.uploadedBy is not None:
+                oprot.writeFieldBegin('uploadedBy', TType.STRING, 7)
+                oprot.writeString(self.uploadedBy.encode('utf-8') if sys.version_info[0] == 2 else self.uploadedBy)
+                oprot.writeFieldEnd()
+            if self.uploadedAt is not None:
+                oprot.writeFieldBegin('uploadedAt', TType.STRING, 8)
+                oprot.writeString(self.uploadedAt.encode('utf-8') if sys.version_info[0] == 2 else self.uploadedAt)
+                oprot.writeFieldEnd()
+            if self.sentForSignatureAt is not None:
+                oprot.writeFieldBegin('sentForSignatureAt', TType.STRING, 9)
+                oprot.writeString(self.sentForSignatureAt.encode('utf-8') if sys.version_info[0] == 2 else self.sentForSignatureAt)
+                oprot.writeFieldEnd()
+            if self.signers is not None:
+                oprot.writeFieldBegin('signers', TType.LIST, 10)
+                oprot.writeListBegin(TType.STRUCT, len(self.signers))
+                for iter22 in self.signers:
+                    iter22.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.review is not None:
+                oprot.writeFieldBegin('review', TType.STRUCT, 11)
+                self.review.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.version is None:
+            raise TProtocolException(message='Required field version is unset!')
+        if self.fileName is None:
+            raise TProtocolException(message='Required field fileName is unset!')
+        if self.contentType is None:
+            raise TProtocolException(message='Required field contentType is unset!')
+        if self.sizeBytes is None:
+            raise TProtocolException(message='Required field sizeBytes is unset!')
+        if self.sha256 is None:
+            raise TProtocolException(message='Required field sha256 is unset!')
+        if self.uploadedBy is None:
+            raise TProtocolException(message='Required field uploadedBy is unset!')
+        if self.uploadedAt is None:
+            raise TProtocolException(message='Required field uploadedAt is unset!')
+        if self.signers is None:
+            raise TProtocolException(message='Required field signers is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ChecklistItem(object):
+    """
+    Attributes:
+     - type
+     - signedBy: Who must sign; empty when nobody does.
+     - status
+     - versions: Newest first.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, type = None, signedBy = None, status = None, versions = None,):
+        self.type = type
+        self.signedBy = signedBy
+        self.status = status
+        self.versions = versions
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.type = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.LIST:
+                        self.signedBy = []
+                        (_etype26, _size23) = iprot.readListBegin()
+                        for _i27 in range(_size23):
+                            _elem28 = iprot.readI32()
+                            self.signedBy.append(_elem28)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.LIST:
+                        self.versions = []
+                        (_etype32, _size29) = iprot.readListBegin()
+                        for _i33 in range(_size29):
+                            _elem34 = Document()
+                            _elem34.read(iprot)
+                            self.versions.append(_elem34)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ChecklistItem')
+            if self.type is not None:
+                oprot.writeFieldBegin('type', TType.I32, 1)
+                oprot.writeI32(self.type)
+                oprot.writeFieldEnd()
+            if self.signedBy is not None:
+                oprot.writeFieldBegin('signedBy', TType.LIST, 2)
+                oprot.writeListBegin(TType.I32, len(self.signedBy))
+                for iter35 in self.signedBy:
+                    oprot.writeI32(iter35)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 3)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.versions is not None:
+                oprot.writeFieldBegin('versions', TType.LIST, 4)
+                oprot.writeListBegin(TType.STRUCT, len(self.versions))
+                for iter36 in self.versions:
+                    iter36.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.type is None:
+            raise TProtocolException(message='Required field type is unset!')
+        if self.signedBy is None:
+            raise TProtocolException(message='Required field signedBy is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.versions is None:
+            raise TProtocolException(message='Required field versions is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ComplianceFile(object):
+    """
+    A transaction's checklist, documents, signatures and reviews.
+
+    Attributes:
+     - transactionId
+     - items: Always the six items, in checklist order.
+     - state: The fields below are absent until the checklist is generated.
+     - generatedBy
+     - generatedAt
+     - approvedBy
+     - approvedAt
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, items = None, state = None, generatedBy = None, generatedAt = None, approvedBy = None, approvedAt = None,):
+        self.transactionId = transactionId
+        self.items = items
+        self.state = state
+        self.generatedBy = generatedBy
+        self.generatedAt = generatedAt
+        self.approvedBy = approvedBy
+        self.approvedAt = approvedAt
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype40, _size37) = iprot.readListBegin()
+                        for _i41 in range(_size37):
+                            _elem42 = ChecklistItem()
+                            _elem42.read(iprot)
+                            self.items.append(_elem42)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.state = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.generatedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.generatedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.approvedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.approvedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ComplianceFile')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 2)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter43 in self.items:
+                    iter43.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.state is not None:
+                oprot.writeFieldBegin('state', TType.I32, 3)
+                oprot.writeI32(self.state)
+                oprot.writeFieldEnd()
+            if self.generatedBy is not None:
+                oprot.writeFieldBegin('generatedBy', TType.STRING, 4)
+                oprot.writeString(self.generatedBy.encode('utf-8') if sys.version_info[0] == 2 else self.generatedBy)
+                oprot.writeFieldEnd()
+            if self.generatedAt is not None:
+                oprot.writeFieldBegin('generatedAt', TType.STRING, 5)
+                oprot.writeString(self.generatedAt.encode('utf-8') if sys.version_info[0] == 2 else self.generatedAt)
+                oprot.writeFieldEnd()
+            if self.approvedBy is not None:
+                oprot.writeFieldBegin('approvedBy', TType.STRING, 6)
+                oprot.writeString(self.approvedBy.encode('utf-8') if sys.version_info[0] == 2 else self.approvedBy)
+                oprot.writeFieldEnd()
+            if self.approvedAt is not None:
+                oprot.writeFieldBegin('approvedAt', TType.STRING, 7)
+                oprot.writeString(self.approvedAt.encode('utf-8') if sys.version_info[0] == 2 else self.approvedAt)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class UploadDocumentRequest(object):
+    """
+    Attributes:
+     - transactionId
+     - item
+     - fileName
+     - content
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, item = None, fileName = None, content = None,):
+        self.transactionId = transactionId
+        self.item = item
+        self.fileName = fileName
+        self.content = content
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.item = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.fileName = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.content = iprot.readBinary()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('UploadDocumentRequest')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.item is not None:
+                oprot.writeFieldBegin('item', TType.I32, 2)
+                oprot.writeI32(self.item)
+                oprot.writeFieldEnd()
+            if self.fileName is not None:
+                oprot.writeFieldBegin('fileName', TType.STRING, 3)
+                oprot.writeString(self.fileName.encode('utf-8') if sys.version_info[0] == 2 else self.fileName)
+                oprot.writeFieldEnd()
+            if self.content is not None:
+                oprot.writeFieldBegin('content', TType.STRING, 4)
+                oprot.writeBinary(self.content)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.item is None:
+            raise TProtocolException(message='Required field item is unset!')
+        if self.fileName is None:
+            raise TProtocolException(message='Required field fileName is unset!')
+        if self.content is None:
+            raise TProtocolException(message='Required field content is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class DocumentContent(object):
+    """
+    Attributes:
+     - fileName
+     - contentType
+     - content
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, fileName = None, contentType = None, content = None,):
+        self.fileName = fileName
+        self.contentType = contentType
+        self.content = content
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.fileName = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.contentType = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.content = iprot.readBinary()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('DocumentContent')
+            if self.fileName is not None:
+                oprot.writeFieldBegin('fileName', TType.STRING, 1)
+                oprot.writeString(self.fileName.encode('utf-8') if sys.version_info[0] == 2 else self.fileName)
+                oprot.writeFieldEnd()
+            if self.contentType is not None:
+                oprot.writeFieldBegin('contentType', TType.STRING, 2)
+                oprot.writeString(self.contentType.encode('utf-8') if sys.version_info[0] == 2 else self.contentType)
+                oprot.writeFieldEnd()
+            if self.content is not None:
+                oprot.writeFieldBegin('content', TType.STRING, 3)
+                oprot.writeBinary(self.content)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.fileName is None:
+            raise TProtocolException(message='Required field fileName is unset!')
+        if self.contentType is None:
+            raise TProtocolException(message='Required field contentType is unset!')
+        if self.content is None:
+            raise TProtocolException(message='Required field content is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class ReviewDocumentRequest(object):
+    """
+    Attributes:
+     - transactionId
+     - documentId
+     - decision
+     - reason: Required when rejecting.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, documentId = None, decision = None, reason = None,):
+        self.transactionId = transactionId
+        self.documentId = documentId
+        self.decision = decision
+        self.reason = reason
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.documentId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.decision = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.reason = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ReviewDocumentRequest')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.documentId is not None:
+                oprot.writeFieldBegin('documentId', TType.STRING, 2)
+                oprot.writeString(self.documentId.encode('utf-8') if sys.version_info[0] == 2 else self.documentId)
+                oprot.writeFieldEnd()
+            if self.decision is not None:
+                oprot.writeFieldBegin('decision', TType.I32, 3)
+                oprot.writeI32(self.decision)
+                oprot.writeFieldEnd()
+            if self.reason is not None:
+                oprot.writeFieldBegin('reason', TType.STRING, 4)
+                oprot.writeString(self.reason.encode('utf-8') if sys.version_info[0] == 2 else self.reason)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.documentId is None:
+            raise TProtocolException(message='Required field documentId is unset!')
+        if self.decision is None:
+            raise TProtocolException(message='Required field decision is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class FileSummary(object):
+    """
+    A row of the reviewer's list.
+
+    Attributes:
+     - transactionId
+     - address
+     - closingDate
+     - state
+     - readyItems
+     - acceptedItems
+     - totalItems
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, address = None, closingDate = None, state = None, readyItems = None, acceptedItems = None, totalItems = None,):
+        self.transactionId = transactionId
+        self.address = address
+        self.closingDate = closingDate
+        self.state = state
+        self.readyItems = readyItems
+        self.acceptedItems = acceptedItems
+        self.totalItems = totalItems
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.address = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.closingDate = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.I32:
+                        self.state = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.readyItems = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.I32:
+                        self.acceptedItems = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.I32:
+                        self.totalItems = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('FileSummary')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.address is not None:
+                oprot.writeFieldBegin('address', TType.STRING, 2)
+                oprot.writeString(self.address.encode('utf-8') if sys.version_info[0] == 2 else self.address)
+                oprot.writeFieldEnd()
+            if self.closingDate is not None:
+                oprot.writeFieldBegin('closingDate', TType.STRING, 3)
+                oprot.writeString(self.closingDate.encode('utf-8') if sys.version_info[0] == 2 else self.closingDate)
+                oprot.writeFieldEnd()
+            if self.state is not None:
+                oprot.writeFieldBegin('state', TType.I32, 4)
+                oprot.writeI32(self.state)
+                oprot.writeFieldEnd()
+            if self.readyItems is not None:
+                oprot.writeFieldBegin('readyItems', TType.I32, 5)
+                oprot.writeI32(self.readyItems)
+                oprot.writeFieldEnd()
+            if self.acceptedItems is not None:
+                oprot.writeFieldBegin('acceptedItems', TType.I32, 6)
+                oprot.writeI32(self.acceptedItems)
+                oprot.writeFieldEnd()
+            if self.totalItems is not None:
+                oprot.writeFieldBegin('totalItems', TType.I32, 7)
+                oprot.writeI32(self.totalItems)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.address is None:
+            raise TProtocolException(message='Required field address is unset!')
+        if self.closingDate is None:
+            raise TProtocolException(message='Required field closingDate is unset!')
+        if self.state is None:
+            raise TProtocolException(message='Required field state is unset!')
+        if self.readyItems is None:
+            raise TProtocolException(message='Required field readyItems is unset!')
+        if self.acceptedItems is None:
+            raise TProtocolException(message='Required field acceptedItems is unset!')
+        if self.totalItems is None:
+            raise TProtocolException(message='Required field totalItems is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class FileFilter(object):
+    """
+    Attributes:
+     - state
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, state = None,):
+        self.state = state
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.state = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('FileFilter')
+            if self.state is not None:
+                oprot.writeFieldBegin('state', TType.I32, 1)
+                oprot.writeI32(self.state)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class FilePage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype47, _size44) = iprot.readListBegin()
+                        for _i48 in range(_size44):
+                            _elem49 = FileSummary()
+                            _elem49.read(iprot)
+                            self.items.append(_elem49)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('FilePage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter50 in self.items:
+                    iter50.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
 all_structs.append(AuditEvent)
 AuditEvent.thrift_spec = (
     None,  # 0
@@ -516,6 +1946,102 @@ all_structs.append(AuditPage)
 AuditPage.thrift_spec = (
     None,  # 0
     (1, TType.LIST, 'items', (TType.STRUCT, [AuditEvent, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
+all_structs.append(Signer)
+Signer.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'role', None, None, ),  # 2
+    (3, TType.STRING, 'name', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'signedAt', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'recordedBy', 'UTF8', None, ),  # 5
+)
+all_structs.append(Review)
+Review.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'decision', None, None, ),  # 1
+    (2, TType.STRING, 'reason', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'reviewerId', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'decidedAt', 'UTF8', None, ),  # 4
+)
+all_structs.append(Document)
+Document.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'version', None, None, ),  # 2
+    (3, TType.STRING, 'fileName', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'contentType', 'UTF8', None, ),  # 4
+    (5, TType.I32, 'sizeBytes', None, None, ),  # 5
+    (6, TType.STRING, 'sha256', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'uploadedBy', 'UTF8', None, ),  # 7
+    (8, TType.STRING, 'uploadedAt', 'UTF8', None, ),  # 8
+    (9, TType.STRING, 'sentForSignatureAt', 'UTF8', None, ),  # 9
+    (10, TType.LIST, 'signers', (TType.STRUCT, [Signer, None], False), None, ),  # 10
+    (11, TType.STRUCT, 'review', [Review, None], None, ),  # 11
+)
+all_structs.append(ChecklistItem)
+ChecklistItem.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'type', None, None, ),  # 1
+    (2, TType.LIST, 'signedBy', (TType.I32, None, False), None, ),  # 2
+    (3, TType.I32, 'status', None, None, ),  # 3
+    (4, TType.LIST, 'versions', (TType.STRUCT, [Document, None], False), None, ),  # 4
+)
+all_structs.append(ComplianceFile)
+ComplianceFile.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.LIST, 'items', (TType.STRUCT, [ChecklistItem, None], False), None, ),  # 2
+    (3, TType.I32, 'state', None, None, ),  # 3
+    (4, TType.STRING, 'generatedBy', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'generatedAt', 'UTF8', None, ),  # 5
+    (6, TType.STRING, 'approvedBy', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'approvedAt', 'UTF8', None, ),  # 7
+)
+all_structs.append(UploadDocumentRequest)
+UploadDocumentRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'item', None, None, ),  # 2
+    (3, TType.STRING, 'fileName', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'content', 'BINARY', None, ),  # 4
+)
+all_structs.append(DocumentContent)
+DocumentContent.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'fileName', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'contentType', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'content', 'BINARY', None, ),  # 3
+)
+all_structs.append(ReviewDocumentRequest)
+ReviewDocumentRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'documentId', 'UTF8', None, ),  # 2
+    (3, TType.I32, 'decision', None, None, ),  # 3
+    (4, TType.STRING, 'reason', 'UTF8', None, ),  # 4
+)
+all_structs.append(FileSummary)
+FileSummary.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'address', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'closingDate', 'UTF8', None, ),  # 3
+    (4, TType.I32, 'state', None, None, ),  # 4
+    (5, TType.I32, 'readyItems', None, None, ),  # 5
+    (6, TType.I32, 'acceptedItems', None, None, ),  # 6
+    (7, TType.I32, 'totalItems', None, None, ),  # 7
+)
+all_structs.append(FileFilter)
+FileFilter.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'state', None, None, ),  # 1
+)
+all_structs.append(FilePage)
+FilePage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [FileSummary, None], False), None, ),  # 1
     (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
 )
 fix_spec(all_structs)

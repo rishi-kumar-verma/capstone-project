@@ -24,6 +24,109 @@
           "value": 3
         }
       ]
+    },
+    {
+      "name": "ChecklistItemType",
+      "doc": "The six items of every transaction's checklist.\n",
+      "members": [
+        {
+          "name": "PURCHASE_AGREEMENT",
+          "value": 1
+        },
+        {
+          "name": "SELLER_DISCLOSURE",
+          "value": 2
+        },
+        {
+          "name": "INSPECTION_REPORT",
+          "value": 3
+        },
+        {
+          "name": "APPRAISAL_REPORT",
+          "value": 4
+        },
+        {
+          "name": "LOAN_APPROVAL",
+          "value": 5
+        },
+        {
+          "name": "CLOSING_DISCLOSURE",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "ItemStatus",
+      "doc": "Worked out from the item's latest version.\n",
+      "members": [
+        {
+          "name": "MISSING",
+          "value": 1
+        },
+        {
+          "name": "AWAITING_SIGNATURES",
+          "value": 2
+        },
+        {
+          "name": "READY_FOR_REVIEW",
+          "value": 3
+        },
+        {
+          "name": "ACCEPTED",
+          "value": 4
+        },
+        {
+          "name": "REJECTED",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "FileState",
+      "members": [
+        {
+          "name": "NEEDS_REVIEW",
+          "value": 1
+        },
+        {
+          "name": "WAITING",
+          "value": 2
+        },
+        {
+          "name": "READY_TO_APPROVE",
+          "value": 3
+        },
+        {
+          "name": "APPROVED",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "name": "SignerRole",
+      "members": [
+        {
+          "name": "BUYER",
+          "value": 1
+        },
+        {
+          "name": "SELLER",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "ReviewDecision",
+      "members": [
+        {
+          "name": "ACCEPTED",
+          "value": 1
+        },
+        {
+          "name": "REJECTED",
+          "value": 2
+        }
+      ]
     }
   ],
   "typedefs": [
@@ -207,6 +310,489 @@
           "required": "required"
         }
       ]
+    },
+    {
+      "name": "Signer",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "role",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "SignerRole"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "signedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 5,
+          "name": "recordedBy",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Review",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "decision",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ReviewDecision"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "reason",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 3,
+          "name": "reviewerId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "decidedAt",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "Document",
+      "doc": "One uploaded version.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "version",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "fileName",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "contentType",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "sizeBytes",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "sha256",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "uploadedBy",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "uploadedAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 9,
+          "name": "sentForSignatureAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 10,
+          "name": "signers",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Signer"
+            }
+          },
+          "doc": "Empty until it is sent for signature.\n",
+          "required": "required"
+        },
+        {
+          "key": 11,
+          "name": "review",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Review"
+          },
+          "doc": "The latest decision.\n",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "ChecklistItem",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "type",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ChecklistItemType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "signedBy",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "enum",
+            "elemType": {
+              "typeId": "enum",
+              "class": "SignerRole"
+            }
+          },
+          "doc": "Who must sign; empty when nobody does.\n",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ItemStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "versions",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Document"
+            }
+          },
+          "doc": "Newest first.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "ComplianceFile",
+      "doc": "A transaction's checklist, documents, signatures and reviews.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "ChecklistItem"
+            }
+          },
+          "doc": "Always the six items, in checklist order.\n",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "state",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "FileState"
+          },
+          "doc": "The fields below are absent until the checklist is generated.\n",
+          "required": "optional"
+        },
+        {
+          "key": 4,
+          "name": "generatedBy",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 5,
+          "name": "generatedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 6,
+          "name": "approvedBy",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 7,
+          "name": "approvedAt",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "UploadDocumentRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "item",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ChecklistItemType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "fileName",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "content",
+          "typeId": "binary",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "DocumentContent",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "fileName",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "contentType",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "content",
+          "typeId": "binary",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "ReviewDocumentRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "documentId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "decision",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "ReviewDecision"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "reason",
+          "typeId": "string",
+          "doc": "Required when rejecting.\n",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "FileSummary",
+      "doc": "A row of the reviewer's list.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "address",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "closingDate",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "state",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "FileState"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "readyItems",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "acceptedItems",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "totalItems",
+          "typeId": "i32",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "FileFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "state",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "FileState"
+          },
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "FilePage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "FileSummary"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
     }
   ],
   "constants": [
@@ -287,6 +873,554 @@
               "type": {
                 "typeId": "struct",
                 "class": "AuditFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getComplianceFile",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "doc": "Not scoped: the gateway reads the transaction under the caller's scope first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getDocumentContent",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "DocumentContent"
+          },
+          "oneway": false,
+          "doc": "The bytes of one version. Not scoped, as above.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "documentId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "uploadDocument",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "doc": "Adds the item's next version. The same bytes as the latest version add nothing.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "UploadDocumentRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 4,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "generateChecklist",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "doc": "Once per transaction; generating again answers with the existing file.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "sendForSignature",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "doc": "Asks every matching party for a signature on the item's latest version.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "documentId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "recordSignature",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "signerId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "reviewDocument",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "ReviewDocumentRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 4,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "approveFile",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ComplianceFile"
+          },
+          "oneway": false,
+          "doc": "Final: an approved file's documents can't change.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listFiles",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "FilePage"
+          },
+          "oneway": false,
+          "doc": "Generated checklists, soonest closing date first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "FileFilter"
               },
               "required": "req_out"
             },
