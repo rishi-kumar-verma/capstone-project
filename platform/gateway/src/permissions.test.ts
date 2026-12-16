@@ -119,6 +119,7 @@ describe("resource scope", () => {
       "transaction:create": "own",
       "listing:read": "own",
       "listing:write": "own",
+      "document:upload": "own",
     });
   });
 });

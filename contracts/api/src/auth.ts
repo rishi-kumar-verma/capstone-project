@@ -28,6 +28,9 @@ export const PERMISSIONS = [
   "license:verify",
   "listing:read",
   "listing:write",
+  "document:upload",
+  "checklist:manage",
+  "compliance:review",
 ] as const;
 export const Permission = z.enum(PERMISSIONS);
 export type Permission = z.infer<typeof Permission>;
