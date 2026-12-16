@@ -27,21 +27,69 @@ const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
     const { rows } = await client.query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'compliance' ORDER BY table_name",
     );
-    expect(rows.map((r) => r.table_name)).toEqual(["audit_events", "checklists", "documents", "pgmigrations", "reviews"]);
+    expect(rows.map((r) => r.table_name)).toEqual([
+      "audit_events",
+      "checklists",
+      "documents",
+      "envelopes",
+      "pgmigrations",
+      "reviews",
+      "signers",
+    ]);
   });
 
-  it("keeps one row per document version", async () => {
-    const insert = `INSERT INTO compliance.documents (id, transaction_id, name, content_type, object_key, version, uploaded_by)
-      VALUES (gen_random_uuid(), 't-1', 'disclosure.pdf', 'application/pdf', $1, $2, 'u-casey')`;
-    await client.query(insert, ["t-1/disclosure.pdf/1", 1]);
-    await client.query(insert, ["t-1/disclosure.pdf/2", 2]);
-    await expect(client.query(insert, ["t-1/disclosure.pdf/2b", 2])).rejects.toThrow(/unique/i);
+  const transaction = randomUUID();
+  const insertDocument = (id: string, version: number, over: { item?: string; type?: string; bytes?: number } = {}) =>
+    client.query(
+      `INSERT INTO compliance.documents
+         (id, transaction_id, item, version, file_name, content_type, size_bytes, sha256, object_key, uploaded_by, uploaded_at)
+       VALUES ($1, $2, $3, $4, 'a.pdf', $5, $6, 'abc', $7, 'u-casey', now())`,
+      [id, transaction, over.item ?? "loan_approval", version, over.type ?? "application/pdf", over.bytes ?? 10, `transactions/${transaction}/${id}`],
+    );
+
+  it("keeps one row per version of an item", async () => {
+    await insertDocument(randomUUID(), 1);
+    await insertDocument(randomUUID(), 2);
+    await insertDocument(randomUUID(), 1, { item: "appraisal_report" });
+    await expect(insertDocument(randomUUID(), 2)).rejects.toThrow(/unique/i);
   });
 
-  it("allows only known review states", async () => {
-    await expect(
-      client.query("INSERT INTO compliance.reviews (id, transaction_id, status) VALUES (gen_random_uuid(), 't-1', 'maybe')"),
-    ).rejects.toThrow(/check constraint/i);
+  it.each([
+    ["an unknown item", { item: "selfie" }],
+    ["another type of file", { type: "text/html" }],
+    ["an empty file", { bytes: 0 }],
+    ["a file over 10 MB", { bytes: 10 * 1024 * 1024 + 1 }],
+  ])("refuses %s", async (_name, over) => {
+    await expect(insertDocument(randomUUID(), 9, over)).rejects.toThrow(/check constraint/i);
+  });
+
+  it("allows only known decisions, and a rejection only with a reason", async () => {
+    const id = randomUUID();
+    await insertDocument(id, 3);
+    const review = (decision: string, reason: string | null) =>
+      client.query(
+        `INSERT INTO compliance.reviews (id, document_id, decision, reason, reviewer_id, decided_at)
+         VALUES (gen_random_uuid(), $1, $2, $3, 'u-compliance', now())`,
+        [id, decision, reason],
+      );
+    await review("accepted", null);
+    await review("rejected", "Blurred");
+    await expect(review("maybe", "x")).rejects.toThrow(/check constraint/i);
+    await expect(review("rejected", null)).rejects.toThrow(/check constraint/i);
+  });
+
+  it("is approved exactly when somebody approved it", async () => {
+    const checklist = (state: string, approvedBy: string | null) =>
+      client.query(
+        `INSERT INTO compliance.checklists
+           (transaction_id, address, closing_date, generated_by, generated_at, approved_by, approved_at, state, ready_items, accepted_items)
+         VALUES (gen_random_uuid(), '12 Harbour St', '2027-02-15', 'u-casey', now(), $2, CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, $1, 0, 0)`,
+        [state, approvedBy],
+      );
+    await checklist("waiting", null);
+    await checklist("approved", "u-compliance");
+    await expect(checklist("approved", null)).rejects.toThrow(/check constraint/i);
+    await expect(checklist("waiting", "u-compliance")).rejects.toThrow(/check constraint/i);
   });
 
   const insertEvent = (eventId: string, outcome = "success") =>

@@ -8,6 +8,25 @@ const INSERT = `INSERT INTO audit_events (${COLUMNS})
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
   ON CONFLICT (event_id) DO NOTHING`;
 
+/** Inserts one event on the caller's connection, so that it can share the transaction of the change it records. */
+export async function insertAuditEvent(client: Pick<pg.ClientBase, "query">, e: AuditEvent): Promise<void> {
+  await client.query(INSERT, [
+    e.eventId,
+    e.occurredAt,
+    e.source,
+    e.actorId,
+    e.role ?? null,
+    e.action,
+    e.resourceType,
+    e.resourceId ?? null,
+    OUTCOME_NAMES[e.outcome] ?? null,
+    e.details ?? {},
+    e.requestId ?? null,
+    e.correlationId ?? null,
+    e.traceId ?? null,
+  ]);
+}
+
 /** audit_events in Postgres. The migration makes it append-only: this class only inserts and reads. */
 export class AuditStore {
   constructor(private readonly pool: pg.Pool) {}
@@ -17,23 +36,7 @@ export class AuditStore {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
-      for (const e of events) {
-        await client.query(INSERT, [
-          e.eventId,
-          e.occurredAt,
-          e.source,
-          e.actorId,
-          e.role ?? null,
-          e.action,
-          e.resourceType,
-          e.resourceId ?? null,
-          OUTCOME_NAMES[e.outcome] ?? null,
-          e.details ?? {},
-          e.requestId ?? null,
-          e.correlationId ?? null,
-          e.traceId ?? null,
-        ]);
-      }
+      for (const event of events) await insertAuditEvent(client, event);
       await client.query("COMMIT");
     } catch (err) {
       await client.query("ROLLBACK");
