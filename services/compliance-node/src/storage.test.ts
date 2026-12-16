@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type AddressInfo, type Socket } from "node:net";
+import { createServer as createHttpServer, type ServerResponse } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { Client } from "minio";
 import { containersDisabled, startMinio, type StartedObjectStorage } from "@brokerflow/observability/testing";
@@ -54,6 +55,83 @@ describe("document storage, unreachable store", () => {
     } finally {
       for (const socket of sockets) socket.destroy();
       silent.close();
+    }
+  });
+});
+
+describe("document storage get, store answers after the time limit", () => {
+  const headers = {
+    "Content-Type": "application/pdf",
+    "Content-Length": "100",
+    ETag: '"etag"',
+    "Last-Modified": new Date().toUTCString(),
+  };
+
+  // Serves every request with `respond`; `closed` holds one promise per connection, settled when the client closes it.
+  async function serve(respond: (response: ServerResponse) => void) {
+    const sockets: Socket[] = [];
+    const closed: Promise<void>[] = [];
+    const server = createHttpServer((_request, response) => respond(response));
+    server.on("connection", (socket: Socket) => {
+      sockets.push(socket);
+      closed.push(new Promise<void>((resolve) => socket.once("close", resolve)));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const stop = () => {
+      for (const socket of sockets) socket.destroy();
+      server.close();
+    };
+    return { port: (server.address() as AddressInfo).port, closed, stop };
+  }
+
+  const storageFor = (port: number) =>
+    createDocumentStorage(
+      { endPoint: "127.0.0.1", port, useSSL: false, accessKey: "a", secretKey: "s", bucket: "documents" },
+      { fileTimeoutMs: 100 },
+    );
+
+  async function closesWithin(closed: Promise<unknown>, ms: number) {
+    let timer: NodeJS.Timeout | undefined;
+    const expired = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("client kept the connection open")), ms);
+    });
+    try {
+      await Promise.race([closed, expired]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  it("drops an answer that comes after the time limit and closes the connection", async () => {
+    let answered = false;
+    let timer: NodeJS.Timeout | undefined;
+    const store = await serve((response) => {
+      timer = setTimeout(() => {
+        answered = true;
+        response.writeHead(200, headers);
+        response.write(Buffer.alloc(10));
+      }, 300);
+    });
+    try {
+      await expect(storageFor(store.port).get("a")).rejects.toThrow("object store did not answer within 100 ms");
+      await closesWithin(Promise.all(store.closed), 2000);
+      expect(answered).toBe(true);
+    } finally {
+      clearTimeout(timer);
+      store.stop();
+    }
+  });
+
+  it("closes the connection when the body stalls past the time limit", async () => {
+    const store = await serve((response) => {
+      response.writeHead(200, headers);
+      response.write(Buffer.alloc(10));
+    });
+    try {
+      await expect(storageFor(store.port).get("a")).rejects.toThrow("object store did not answer within 100 ms");
+      await closesWithin(Promise.all(store.closed), 2000);
+    } finally {
+      store.stop();
     }
   });
 });

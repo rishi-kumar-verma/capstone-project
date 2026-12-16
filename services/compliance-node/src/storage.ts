@@ -68,16 +68,21 @@ export function createDocumentStorage(
     },
     async get(key) {
       let stream: Readable | undefined;
+      let gaveUp = false;
       const read = async () => {
         stream = await client.getObject(bucket, key);
+        if (gaveUp) {
+          // The call has already failed; drop this late answer without reading it.
+          stream.destroy();
+          throw new Error("object store answered after the time limit");
+        }
         return buffer(stream);
       };
-      try {
-        return await withTimeout(read(), fileTimeoutMs);
-      } catch (err) {
+      return withTimeout(read(), fileTimeoutMs).catch((err: unknown) => {
+        gaveUp = true;
         stream?.destroy();
         throw err;
-      }
+      });
     },
     async remove(key) {
       await withTimeout(client.removeObject(bucket, key), fileTimeoutMs);
