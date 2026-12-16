@@ -13,6 +13,7 @@ import { experimentsMiddleware } from "./middleware/experiments.js";
 import { agentRoutes } from "./routes/agents.js";
 import { auditRoutes } from "./routes/audit.js";
 import { authRoutes } from "./routes/auth.js";
+import { documentRoutes } from "./routes/documents.js";
 import { listingRoutes } from "./routes/listings.js";
 import { meRoutes } from "./routes/me.js";
 import { offerRoutes } from "./routes/offers.js";
@@ -52,6 +53,7 @@ export function createApp({ config, clients, logger, refreshStore, ready, now, r
     meRoutes(),
     offerRoutes(clients, audit),
     transactionRoutes(clients, audit),
+    documentRoutes(clients, audit),
     agentRoutes(clients, audit),
     listingRoutes(clients, audit),
     auditRoutes(clients, users, audit),

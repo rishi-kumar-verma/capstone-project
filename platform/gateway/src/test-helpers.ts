@@ -77,6 +77,67 @@ export function sampleAuditEvent(over: Record<string, unknown> = {}): InstanceTy
   });
 }
 
+/** Bytes that start like a PDF. */
+export const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
+
+/** A generated checklist: the purchase agreement is sent and half signed, the loan approval rejected, the rest missing. */
+export function sampleComplianceFile(over: Record<string, unknown> = {}): InstanceType<typeof compliance.ComplianceFile> {
+  const { ChecklistItemType: Item, ItemStatus, SignerRole } = compliance;
+  const document = (id: string, more: Record<string, unknown>) =>
+    new compliance.Document({
+      id,
+      version: 1,
+      fileName: `${id}.pdf`,
+      contentType: "application/pdf",
+      sizeBytes: PDF.length,
+      sha256: "abc",
+      uploadedBy: "u-agent",
+      uploadedAt: "2027-01-06T09:00:00.000Z",
+      signers: [],
+      ...more,
+    } as never);
+  const items = [Item.PURCHASE_AGREEMENT, Item.SELLER_DISCLOSURE, Item.INSPECTION_REPORT, Item.APPRAISAL_REPORT, Item.LOAN_APPROVAL, Item.CLOSING_DISCLOSURE].map(
+    (type) => new compliance.ChecklistItem({ type, signedBy: [], status: ItemStatus.MISSING, versions: [] }),
+  );
+  items[0] = new compliance.ChecklistItem({
+    type: Item.PURCHASE_AGREEMENT,
+    signedBy: [SignerRole.BUYER, SignerRole.SELLER],
+    status: ItemStatus.AWAITING_SIGNATURES,
+    versions: [
+      document("d-1", {
+        sentForSignatureAt: "2027-01-06T10:00:00.000Z",
+        signers: [
+          new compliance.Signer({ id: "s-1", role: SignerRole.BUYER, name: "Alex Buyer", signedAt: "2027-01-07T10:00:00.000Z", recordedBy: "u-coordinator" }),
+          new compliance.Signer({ id: "s-2", role: SignerRole.SELLER, name: "Sam Seller" }),
+        ],
+      }),
+    ],
+  });
+  items[4] = new compliance.ChecklistItem({
+    type: Item.LOAN_APPROVAL,
+    signedBy: [],
+    status: ItemStatus.REJECTED,
+    versions: [
+      document("d-2", {
+        review: new compliance.Review({
+          decision: compliance.ReviewDecision.REJECTED,
+          reason: "Blurred",
+          reviewerId: "u-compliance",
+          decidedAt: "2027-01-07T11:00:00.000Z",
+        }),
+      }),
+    ],
+  });
+  return new compliance.ComplianceFile({
+    transactionId: "t-1",
+    items,
+    state: compliance.FileState.WAITING,
+    generatedBy: "u-coordinator",
+    generatedAt: "2027-01-06T08:00:00.000Z",
+    ...over,
+  });
+}
+
 export function sampleAgent(over: Record<string, unknown> = {}): InstanceType<typeof backoffice.Agent> {
   return new backoffice.Agent({
     id: "a-1",
@@ -198,6 +259,33 @@ export function fakeClients(): FakeClients {
       recordAuditEvents: jest.fn(async () => undefined),
       listAuditEvents: jest.fn(
         async () => new compliance.AuditPage({ items: [sampleAuditEvent()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      getComplianceFile: jest.fn(async () => sampleComplianceFile()),
+      getDocumentContent: jest.fn(
+        async () => new compliance.DocumentContent({ fileName: "Überweisung 🏠.pdf", contentType: "application/pdf", content: PDF }),
+      ),
+      uploadDocument: jest.fn(async () => sampleComplianceFile()),
+      generateChecklist: jest.fn(async () => sampleComplianceFile()),
+      sendForSignature: jest.fn(async () => sampleComplianceFile()),
+      recordSignature: jest.fn(async () => sampleComplianceFile()),
+      reviewDocument: jest.fn(async () => sampleComplianceFile()),
+      approveFile: jest.fn(async () => sampleComplianceFile()),
+      listFiles: jest.fn(
+        async () =>
+          new compliance.FilePage({
+            items: [
+              new compliance.FileSummary({
+                transactionId: "t-1",
+                address: "12 Harbour St",
+                closingDate: "2027-02-15",
+                state: compliance.FileState.NEEDS_REVIEW,
+                readyItems: 2,
+                acceptedItems: 3,
+                totalItems: 6,
+              }),
+            ],
+            page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }),
+          }),
       ),
     },
     backoffice: {
