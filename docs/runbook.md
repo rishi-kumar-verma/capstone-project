@@ -99,7 +99,7 @@ To rebuild one service only: `podman compose up -d --build --wait transaction-go
 ```sh
 npm run stack:ps                          # 15 containers up, minio-init exited (0)
 curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
-npm run test:integration                  # 145 tests
+npm run test:integration                  # 147 tests
 ```
 
 Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
