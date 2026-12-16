@@ -1,6 +1,6 @@
 # BrokerFlow Nexus — Phase 2, Slice 2: Agent to Transaction
 
-Date: 2026-12-14. Requirements: [`docs/requirements/brokerflow-nexus.md`](../../requirements/brokerflow-nexus.md).
+Date: 2026-12-14. Requirements: [`docs/requirements/brokerflow-nexus.md`](../requirements/brokerflow-nexus.md).
 Builds on: [slice 1, the audit trail](2026-12-14-phase-2-slice-1-audit-trail-design.md) (merged).
 
 ## 1. Purpose

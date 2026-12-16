@@ -1,7 +1,7 @@
 # BrokerFlow Nexus — Realignment to the Requirements Doc
 
 Status: draft for review · 2026-12-13
-Source of truth: [`docs/requirements/brokerflow-nexus.md`](../../requirements/brokerflow-nexus.md) (the "doc").
+Source of truth: [`docs/requirements/brokerflow-nexus.md`](../requirements/brokerflow-nexus.md) (the "doc").
 Supersedes: [`2026-12-13-brokerflow-nexus-design.md`](2026-12-13-brokerflow-nexus-design.md), which was built from the screenshot SRS.
 
 ## 1. Purpose

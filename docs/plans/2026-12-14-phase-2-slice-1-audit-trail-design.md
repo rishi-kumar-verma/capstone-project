@@ -1,6 +1,6 @@
 # BrokerFlow Nexus — Phase 2, Slice 1: Audit Trail
 
-Date: 2026-12-14. Requirements: [`docs/requirements/brokerflow-nexus.md`](../../requirements/brokerflow-nexus.md).
+Date: 2026-12-14. Requirements: [`docs/requirements/brokerflow-nexus.md`](../requirements/brokerflow-nexus.md).
 Builds on: [the realignment design](2026-12-13-brokerflow-nexus-realignment-design.md) (phase 1, merged).
 
 ## 1. Purpose
