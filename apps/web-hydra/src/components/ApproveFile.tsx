@@ -35,10 +35,16 @@ export function ApproveFile({ transactionId, busy, onChange }: ApproveFileProps)
             Yes, approve file
           </Button>
           {/* Focused first, so that pressing Enter twice doesn't approve. */}
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => {
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
               cancelled.current = true;
               setConfirming(false);
-            }} autoFocus>
+            }}
+            autoFocus
+          >
             Cancel
           </Button>
         </div>

@@ -41,10 +41,11 @@ export function DocumentItem({ transactionId, item, generated, may, running, pro
   const review = latest?.review;
   const needsSending = item.signedBy.length > 0 && latest !== undefined && !latest.sentForSignatureAt;
 
-  const upload = (file: File) =>
+  const upload = (file: File, origin: Element | null) =>
     onChange({
       item: item.type,
       doing: `Sending ${file.name}…`,
+      origin,
       done: `${title} uploaded`,
       run: async () => {
         checkFile(file);
@@ -57,7 +58,7 @@ export function DocumentItem({ transactionId, item, generated, may, running, pro
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 id={`item-${item.type}`} className="text-[0.9375rem] font-semibold">
+            <h3 id={`item-${item.type}`} tabIndex={-1} className="text-[0.9375rem] font-semibold">
               {title}
             </h3>
             {generated && <StatusChip status={item.status} />}
@@ -72,7 +73,7 @@ export function DocumentItem({ transactionId, item, generated, may, running, pro
         </div>
         {/* Hidden when empty: on a phone it would leave a gap of its own. */}
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {may.upload && <UploadButton title={title} replaces={latest !== undefined} busy={busy} onFile={(file) => void upload(file)} />}
+          {may.upload && <UploadButton title={title} replaces={latest !== undefined} busy={busy} onFile={(file, button) => void upload(file, button)} />}
           {may.manage && generated && needsSending && (
             <Button
               size="sm"
@@ -111,9 +112,9 @@ export function DocumentItem({ transactionId, item, generated, may, running, pro
         </ul>
       )}
 
-      {/* Keyed by the version: a reason typed for one is not for the next. */}
+      {/* Keyed by the version and its decision: a reason typed for one is not for the next, and a new decision closes the form. */}
       {may.review && generated && latest && (
-        <ReviewActions key={latest.id} transactionId={transactionId} item={item} document={latest} busy={busy} onChange={onChange} />
+        <ReviewActions key={`${latest.id}-${review?.decision}-${review?.decidedAt}`} transactionId={transactionId} item={item} document={latest} busy={busy} onChange={onChange} />
       )}
 
       {running?.item === item.type && <p className="mt-2 text-sm text-muted">{running.doing ?? "Saving…"}</p>}
@@ -186,7 +187,7 @@ function Signer({ signer, title, busy, onRecord }: { signer: DocumentSigner; tit
 }
 
 /** A button that opens the file chooser. The input itself stays hidden: it can't be styled or named as well. */
-function UploadButton({ title, replaces, busy, onFile }: { title: string; replaces: boolean; busy: boolean; onFile: (file: File) => void }) {
+function UploadButton({ title, replaces, busy, onFile }: { title: string; replaces: boolean; busy: boolean; onFile: (file: File, button: Element | null) => void }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -198,7 +199,7 @@ function UploadButton({ title, replaces, busy, onFile }: { title: string; replac
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = ""; // so that choosing the same file again counts as a change
-          if (file) onFile(file);
+          if (file) onFile(file, input.current?.nextElementSibling ?? null);
         }}
       />
       <Button

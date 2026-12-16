@@ -43,7 +43,7 @@ export function DocumentsSection({ transactionId, active, onChanged }: Documents
     <section ref={section} id="documents" aria-labelledby="documents-heading" className="scroll-mt-18 lg:scroll-mt-4">
       <Card>
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <h2 id="documents-heading" className="text-lg font-semibold">
+          <h2 id="documents-heading" tabIndex={-1} className="text-lg font-semibold">
             Documents &amp; compliance
           </h2>
           {file?.state && <StatusChip status={file.state} />}

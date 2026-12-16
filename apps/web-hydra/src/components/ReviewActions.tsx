@@ -19,27 +19,24 @@ export function ReviewActions({ transactionId, item, document, busy, onChange }:
   const id = useId();
   const [rejecting, setRejecting] = useState(false);
   const actions = useRef<HTMLDivElement>(null);
-  const returnFocus = useRef<"reject" | "first" | undefined>(undefined);
+  const cancelled = useRef(false);
   const title = CHECKLIST_ITEM_TITLES[item.type];
   const decision = document.review?.decision;
   const unsigned = item.signedBy.length > 0 && !(document.sentForSignatureAt && document.signers.every((s) => s.signedAt));
 
-  // The form unmounts when it closes, which would drop the focus onto the page: hand it back to the buttons.
+  // Cancelling removes the focused button: give the focus back to the one that opened the form.
   useEffect(() => {
-    if (rejecting || !returnFocus.current) return;
-    const buttons = actions.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
-    const reject = [...(buttons ?? [])].find((b) => b.getAttribute("aria-label")?.startsWith("Reject"));
-    (returnFocus.current === "reject" ? (reject ?? buttons?.[0]) : buttons?.[0])?.focus();
-    returnFocus.current = undefined;
+    if (!rejecting && cancelled.current) actions.current?.querySelector<HTMLElement>('button[aria-label^="Reject"]')?.focus();
+    cancelled.current = false;
   }, [rejecting]);
 
-  async function reject(reason: string) {
-    const run = () => api.reviewDocument(transactionId, document.id, { decision: "rejected", reason });
-    if (await onChange({ item: item.type, done: `${title} rejected`, run })) {
-      returnFocus.current = "first";
-      setRejecting(false);
-    }
-  }
+  // A decision starts this component afresh (see its key), which closes the form.
+  const reject = (reason: string) =>
+    onChange({
+      item: item.type,
+      done: `${title} rejected`,
+      run: () => api.reviewDocument(transactionId, document.id, { decision: "rejected", reason }),
+    });
 
   if (rejecting) {
     return (
@@ -50,7 +47,7 @@ export function ReviewActions({ transactionId, item, document, busy, onChange }:
         pending={busy}
         onSubmit={(reason) => void reject(reason)}
         onCancel={() => {
-          returnFocus.current = "reject";
+          cancelled.current = true;
           setRejecting(false);
         }}
       />
