@@ -127,8 +127,8 @@ export function bffRoutes({ config, refresher, now }: BffRouteDeps): Router {
   router.get("/api/transactions/:id/documents/:documentId/content", async (ctx) => {
     const res = await asUser(ctx, (token) => openDocument(config.gatewayUrl, apiPath(ctx), traced(ctx, { token }), config.gatewayFileTimeoutMs));
     if (!res) return;
-    if (!res.stream) return passThrough(ctx, res);
-    ctx.body = res.stream;
+    if (!res.content) return passThrough(ctx, res);
+    ctx.body = res.content;
     for (const name of DOCUMENT_HEADERS) {
       const value = res.headers.get(name);
       if (value) ctx.set(name, value);

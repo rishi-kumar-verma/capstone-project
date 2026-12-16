@@ -4,6 +4,7 @@ import session from "koa-session";
 import { DOCUMENT_TYPES, WRONG_FILE_TYPE } from "@brokerflow/api-contracts";
 import { correlationMiddleware, probeRoutes, requestIdMiddleware, type Logger, type ReadyCheck } from "@brokerflow/observability";
 import type { BffConfig } from "./config.js";
+import { isBffPath } from "./paths.js";
 import { GatewayUnavailableError, TokenRefresher } from "./gateway-client.js";
 import { bffRoutes } from "./routes/bff.js";
 import type { SessionData, SessionStore } from "./session.js";
@@ -45,14 +46,12 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
   app.keys = config.sessionKeys;
   app.proxy = true;
 
-  // What fails after the answer has begun, such as a document that stops in the middle: nothing is left to answer.
-  app.on("error", (err: Error, ctx: Koa.Context) => logger?.warn({ err, request_id: ctx?.state?.requestId }, "a response ended early"));
   app.use(requestIdMiddleware(logger));
   app.use(correlationMiddleware());
   app.use(async (ctx, next) => {
     try {
       await next();
-      if (ctx.status === 404 && ctx.body === undefined && ctx.path.startsWith("/bff")) {
+      if (ctx.status === 404 && ctx.body === undefined && isBffPath(ctx.path)) {
         ctx.status = 404;
         ctx.body = { error: { code: "not_found", message: "Route not found" }, requestId: ctx.state.requestId };
       }
@@ -76,7 +75,7 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
   // CSRF guard: with SameSite=Strict cookies, also require a type another site's form can't send for every
   // state-changing /bff call. That is JSON, or for an upload one of the document types (never multipart/form-data).
   app.use(async (ctx, next) => {
-    if (ctx.path.startsWith("/bff") && !SAFE_METHODS.has(ctx.method)) {
+    if (isBffPath(ctx.path) && !SAFE_METHODS.has(ctx.method)) {
       const upload = ctx.method === "POST" && UPLOAD_PATH.test(ctx.path);
       if (!ctx.is(upload ? [...DOCUMENT_TYPES] : ["application/json"])) {
         ctx.status = 415;

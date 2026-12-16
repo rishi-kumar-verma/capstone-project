@@ -16,6 +16,9 @@ export const PERMISSIONS = { "transaction:read": "all", "transaction:create": "a
 /** What the fake gateway answers for any document's content. */
 export const DOCUMENT = Buffer.from("%PDF-1.4\n\u0000\u0001ÿ\n%%EOF\n", "latin1");
 
+/** What the fake gateway answers for the document "big": more than a socket buffers, for a browser that reads slowly. */
+export const BIG = Buffer.alloc(8 * 1024 * 1024, "A");
+
 export interface Seen {
   method: string;
   url: string;
@@ -37,10 +40,8 @@ export interface FakeGateway {
   refreshWorks: boolean;
   /** Milliseconds the refresh endpoint waits before answering. */
   refreshDelayMs: number;
-  /** Milliseconds the document routes wait before answering. */
+  /** Milliseconds an upload, and a document's content, wait before answering. */
   fileDelayMs: number;
-  /** How many "stalls" documents the gateway has begun to send whose connection has since closed. */
-  streamsClosed: number;
   /** While set, GET /transactions answers only once this resolves: a request still in flight. */
   hold?: Promise<void>;
   calls(path: string): Seen[];
@@ -50,7 +51,6 @@ export interface FakeGateway {
 export async function startFakeGateway(): Promise<FakeGateway> {
   let issued = 0;
   const state: Omit<FakeGateway, "url" | "close" | "calls"> = {
-    streamsClosed: 0,
     seen: [],
     validAccess: new Set(),
     validRefresh: new Set(),
@@ -147,19 +147,24 @@ export async function startFakeGateway(): Promise<FakeGateway> {
     await new Promise((r) => setTimeout(r, state.fileDelayMs));
     ctx.body = { type: ctx.get("Content-Type"), name: ctx.get("X-File-Name"), content: content.toString("base64") };
   });
-  router.get("/api/v3/transactions/:id/documents/:documentId/content", (ctx) => {
+  router.get("/api/v3/transactions/:id/documents/:documentId/content", async (ctx) => {
+    await new Promise((r) => setTimeout(r, state.fileDelayMs));
     if (ctx.params.documentId === "missing") {
       ctx.status = 404;
       ctx.body = { error: { code: "not_found", message: "document missing not found" } };
       return;
     }
     if (ctx.params.documentId === "stalls" || ctx.params.documentId === "cut") {
-      // Promises more than it sends: the first bytes, and then nothing, or the connection dropped.
+      // Promises 1000 bytes and sends a few: then nothing ("stalls"), or the connection dropped ("cut").
       ctx.respond = false;
       ctx.res.writeHead(200, { "Content-Type": "application/pdf", "Content-Length": "1000" });
       ctx.res.write(DOCUMENT);
-      ctx.res.on("close", () => (state.streamsClosed += 1));
       if (ctx.params.documentId === "cut") setTimeout(() => ctx.res.destroy(), 50);
+      return;
+    }
+    if (ctx.params.documentId === "big") {
+      ctx.type = "application/pdf";
+      ctx.body = BIG;
       return;
     }
     ctx.set({
@@ -187,14 +192,17 @@ export function makeConfig(gatewayUrl: string, overrides: Record<string, string>
   return loadConfig({ SESSION_SECRET: "s".repeat(40), GATEWAY_URL: gatewayUrl, ...overrides });
 }
 
-/** A logger that keeps what it is given, errors with their own fields, so a test can look for what must not be there. */
+/** A logger that keeps what it is given, errors with their own fields and buffers as text, so a test can look for what must not be there. */
 export function collectingLogger(): { logger: Logger; lines: string[] } {
   const lines: string[] = [];
   const keep = (...args: unknown[]) => {
     lines.push(
-      JSON.stringify(args, (_key, value: unknown) =>
-        value instanceof Error ? { ...value, name: value.name, message: value.message, stack: value.stack } : value,
-      ),
+      JSON.stringify(args, (_key, value: unknown) => {
+        if (value instanceof Error) return { ...value, name: value.name, message: value.message, stack: value.stack };
+        // A Buffer reaches the replacer already as { type, data }: written out as the text it holds.
+        const bytes = value as { type?: string; data?: number[] } | null;
+        return bytes?.type === "Buffer" && Array.isArray(bytes.data) ? Buffer.from(bytes.data).toString("latin1") : value;
+      }),
     );
   };
   const logger = { trace: keep, debug: keep, info: keep, warn: keep, error: keep, fatal: keep };

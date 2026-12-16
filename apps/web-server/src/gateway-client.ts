@@ -1,5 +1,3 @@
-import { Readable } from "node:stream";
-import type { ReadableStream } from "node:stream/web";
 import type { Context } from "koa";
 import { LoginResponse } from "@brokerflow/api-contracts";
 import type { SessionData } from "./session.js";
@@ -67,16 +65,23 @@ export async function callGateway(baseUrl: string, path: string, req: GatewayReq
   return readJson(await send(baseUrl, path, req, timeoutMs));
 }
 
-/** A document's bytes as a stream, so that they need not fit in memory here. Any answer but 200 is JSON, as everywhere. */
+/**
+ * A document's bytes, read whole within the time limit: the limit is for the gateway, not for the browser's own link.
+ * A gateway that stalls or stops in the middle is unavailable, as for any call. Any answer but 200 is JSON, as everywhere.
+ */
 export async function openDocument(
   baseUrl: string,
   path: string,
   req: GatewayRequest,
   timeoutMs: number,
-): Promise<GatewayResponse & { stream?: Readable }> {
+): Promise<GatewayResponse & { content?: Buffer }> {
   const res = await send(baseUrl, path, req, timeoutMs);
-  if (res.status !== 200 || !res.body) return readJson(res);
-  return { status: 200, body: undefined, headers: res.headers, stream: Readable.fromWeb(res.body as ReadableStream) };
+  if (res.status !== 200) return readJson(res);
+  try {
+    return { status: 200, body: undefined, headers: res.headers, content: Buffer.from(await res.arrayBuffer()) };
+  } catch (err) {
+    throw new GatewayUnavailableError(err instanceof Error ? err.message : String(err));
+  }
 }
 
 /** Parses `X-Experiments: a=x;b=y` into an object. */

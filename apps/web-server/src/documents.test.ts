@@ -1,18 +1,34 @@
 import { once } from "node:events";
 import { createServer, request as httpRequest, type IncomingMessage } from "node:http";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import request from "supertest";
 import { FILE_TOO_LARGE, MAX_DOCUMENT_BYTES, WRONG_FILE_TYPE } from "@brokerflow/api-contracts";
 import { createApp } from "./app.js";
 import { MemorySessionStore } from "./session.js";
-import { browser, collectingLogger, DOCUMENT, makeConfig, signedIn, startFakeGateway, type FakeGateway } from "./test-gateway.js";
+import { BIG, browser, collectingLogger, DOCUMENT, makeConfig, signedIn, startFakeGateway, type FakeGateway } from "./test-gateway.js";
 
-const waitFor = async (done: () => boolean, ms = 3000) => {
-  for (const start = Date.now(); !done(); await new Promise((r) => setTimeout(r, 20))) {
-    if (Date.now() - start > ms) throw new Error("still waiting");
-  }
-};
+/** The app on a real port, with a signed-in cookie, for what supertest cannot do: raw sockets and slow readers. */
+async function live(config: ReturnType<typeof makeConfig>, logger?: Parameters<typeof createApp>[0]["logger"]) {
+  const server = createServer(createApp({ config, sessions: new MemorySessionStore(), logger }).callback()).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const port = (server.address() as AddressInfo).port;
+  const login = await fetch(`http://127.0.0.1:${port}/bff/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "coordinator", password: "pw" }),
+  });
+  const cookie = login.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  return {
+    port,
+    cookie,
+    origin: `http://127.0.0.1:${port}`,
+    close: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
 
 const UPLOAD = "/bff/api/transactions/t-1/documents";
 const CONTENT = `${UPLOAD}/d-1/content`;
@@ -61,7 +77,7 @@ describe("uploading a document", () => {
   it.each(["application/json", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", "text/plain"])("refuses the type %s", async (type) => {
     const { b } = await signedIn(makeConfig(gw.url));
     // The router also takes these spellings of the path, so the guard must too.
-    for (const path of [UPLOAD, `${UPLOAD}/`, UPLOAD.replace("documents", "Documents")]) {
+    for (const path of [UPLOAD, `${UPLOAD}/`, UPLOAD.replace("documents", "Documents"), UPLOAD.replace("/bff", "/BFF")]) {
       const res = await upload(b, "{}", type, path);
       expect(res.status).toBe(415);
       expect(res.body.error).toEqual({ code: "unsupported_media_type", message: WRONG_FILE_TYPE });
@@ -71,12 +87,16 @@ describe("uploading a document", () => {
 
   it("every other change still takes JSON only", async () => {
     const { b } = await signedIn(makeConfig(gw.url));
-    for (const path of ["/bff/api/transactions", "/bff/api/transactions/t-1/checklist", "/bff/api/transactions/t-1/documents/d-1/review", "/bff/logout"]) {
+    for (const path of ["/bff/api/transactions", "/bff/api/transactions/t-1/checklist", "/bff/api/transactions/t-1/documents/d-1/review", "/bff/logout", "/BFF/api/transactions", "/BFF/logout"]) {
       const res = await upload(b, DOCUMENT, "application/pdf", path);
       expect(res.status).toBe(415);
       expect(res.body.error.message).toBe("Send JSON");
     }
     expect((await b.put(UPLOAD).type("application/pdf").send(DOCUMENT)).status).toBe(415);
+    for (const res of [await b.post("/BFF/api/transactions").type("text/plain").send("{}"), await b.post(UPLOAD.replace("/bff", "/BFF")).type("text/plain").send("{}")]) {
+      expect(res.status).toBe(415);
+    }
+    expect(gw.seen.filter((s) => s.method === "POST" && !s.url.includes("/auth"))).toEqual([]);
   });
 
   it("refuses more than 10 MB without calling the gateway", async () => {
@@ -143,30 +163,30 @@ describe("opening a document", () => {
     expect((await browser(makeConfig(gw.url)).get(CONTENT)).status).toBe(401);
   });
 
-  it("lets the gateway go when the browser goes away", async () => {
-    const server = createServer(createApp({ config: makeConfig(gw.url), sessions: new MemorySessionStore() }).callback()).listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const login = await fetch(`${origin}/bff/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "coordinator", password: "pw" }),
-    });
-    const cookie = login.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-    const before = gw.streamsClosed;
-    const res = await fetch(`${origin}${UPLOAD}/stalls/content`, { headers: { cookie } });
-    const reader = res.body!.getReader();
-    await reader.read(); // the first bytes, and then the browser goes away
-    await reader.cancel();
-    await waitFor(() => gw.streamsClosed > before);
-    server.closeAllConnections();
-    server.close();
+  it("waits longer for a document to open than for anything else", async () => {
+    const { b } = await signedIn(makeConfig(gw.url, { GATEWAY_TIMEOUT_MS: "150" }));
+    gw.fileDelayMs = 400;
+    const res = await b.get(CONTENT).responseType("blob");
+    expect(res.status).toBe(200);
+    expect((res.body as Buffer).equals(DOCUMENT)).toBe(true);
   });
 
-  it("ends the answer when the gateway stops in the middle", async () => {
-    const { b } = await signedIn(makeConfig(gw.url));
-    // The promised 1000 bytes never come; the answer must fail, not wait for them.
-    await expect(b.get(`${UPLOAD}/cut/content`).timeout({ deadline: 5000 })).rejects.toThrow(/aborted|socket hang up|ECONNRESET|parse/i);
+  it("answers 502 when the gateway stalls, or stops, in the middle of the file", async () => {
+    const { b } = await signedIn(makeConfig(gw.url, { GATEWAY_FILE_TIMEOUT_MS: "300" }));
+    for (const id of ["stalls", "cut"]) {
+      const res = await b.get(`${UPLOAD}/${id}/content`);
+      expect(res.status).toBe(502);
+      expect(res.body.error.code).toBe("gateway_unavailable");
+    }
+  });
+
+  it("gives every byte to a browser that reads more slowly than the file limit", async () => {
+    const app = await live(makeConfig(gw.url, { GATEWAY_FILE_TIMEOUT_MS: "400" }));
+    const res = await fetch(`${app.origin}${UPLOAD}/big/content`, { headers: { cookie: app.cookie } });
+    expect(res.status).toBe(200);
+    await new Promise((r) => setTimeout(r, 1000));
+    expect(Buffer.from(await res.arrayBuffer()).equals(BIG)).toBe(true);
+    app.close();
   });
 
   it("answers 502 when the gateway is unreachable", async () => {
@@ -177,6 +197,35 @@ describe("opening a document", () => {
       expect(res.status).toBe(502);
       expect(res.body.error.code).toBe("gateway_unavailable");
     }
+  });
+});
+
+describe("a request that breaks the HTTP rules", () => {
+  it("logs none of the packet: not the file, its name, nor the cookie", async () => {
+    const { logger, lines } = collectingLogger();
+    const app = await live(makeConfig(gw.url), logger);
+    const socket = connect(app.port, "127.0.0.1");
+    await once(socket, "connect");
+    const chunk = "marker-in-the-file!!"; // 20 bytes
+    socket.write(
+      [
+        `POST ${UPLOAD}?item=loan_approval HTTP/1.1`,
+        "Host: x",
+        `Cookie: ${app.cookie}`,
+        "Content-Type: application/pdf",
+        "X-File-Name: marker-name.pdf",
+        "Transfer-Encoding: chunked",
+        "",
+        `14\r\n${chunk}\r\n`,
+        "zz\r\n", // not a chunk size
+      ].join("\r\n"),
+    );
+    socket.on("error", () => undefined);
+    await new Promise((r) => setTimeout(r, 500)); // the server answers and drops the connection, or waits: either way, it has logged by now
+    socket.destroy();
+    const log = lines.join("\n");
+    for (const secret of ["marker-in-the-file", "marker-name", app.cookie.split("=")[1]!.slice(0, 20)]) expect(log).not.toContain(secret);
+    app.close();
   });
 });
 

@@ -155,6 +155,12 @@ describe("static web app", () => {
     const unknownApi = await a.get("/bff/nope");
     expect(unknownApi.status).toBe(404);
     expect(unknownApi.body.error.code).toBe("not_found");
+    // The router ignores case, so does the rule that keeps /bff out of the web app.
+    for (const path of ["/BFF/nope", "/Bff/zzz/nope"]) {
+      const res = await a.get(path).set("Accept", "text/html");
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe("not_found");
+    }
   });
 
   it("never looks outside the web root", async () => {
