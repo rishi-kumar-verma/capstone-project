@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { api, ApiError, errorMessage, type TransactionView } from "../api";
 import { ActivitySection } from "../components/ActivitySection";
+import { DocumentsSection } from "../components/DocumentsSection";
 import { Timeline } from "../components/Timeline";
 import { ButtonLink, Card, Chip, EmptyState, noticeClass, PageHeader } from "../components/ui";
 import { formatDate, PARTY_ROLES, plural, TRANSACTION_STATUSES } from "../format";
@@ -26,6 +27,7 @@ export function TransactionPage() {
   const [actionError, setActionError] = useState<string>();
   const [notice, setNotice] = useState("");
   const [activityKey, setActivityKey] = useState(0);
+  const reloadActivity = () => setActivityKey((key) => key + 1);
   const reloadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(reloadTimer.current), []);
 
@@ -72,7 +74,7 @@ export function TransactionPage() {
       const title = updated.milestones.find((m) => m.id === milestoneId)?.title ?? "Milestone";
       setNotice(`${title} marked done`);
       clearTimeout(reloadTimer.current);
-      reloadTimer.current = setTimeout(() => setActivityKey((key) => key + 1), ACTIVITY_RELOAD_MS);
+      reloadTimer.current = setTimeout(reloadActivity, ACTIVITY_RELOAD_MS);
     } catch (err) {
       setActionError(errorMessage(err));
     }
@@ -149,7 +151,9 @@ export function TransactionPage() {
         </section>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 space-y-5">
+        {/* compliance-node stores a document's audit event with the change itself: no relay to wait for. */}
+        <DocumentsSection transactionId={transaction.id} active={transaction.status === "active"} onChanged={reloadActivity} />
         <ActivitySection transactionId={transaction.id} reloadKey={activityKey} />
       </div>
     </>
