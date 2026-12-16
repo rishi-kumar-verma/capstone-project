@@ -8,7 +8,7 @@
 
 **Tech Stack:** Thrift 0.25 (IDL + `npm run codegen`), Go 1.27 + pgx 5 + OpenTelemetry metrics, Node 22 + Koa + `pg` + Jest, React 19 + TanStack Table 9 + Vitest, Testcontainers (Postgres 16), Cypress 16, Grafana.
 
-**Spec:** [`docs/superpowers/specs/2026-12-14-phase-2-slice-1-audit-trail-design.md`](../specs/2026-12-14-phase-2-slice-1-audit-trail-design.md). Read it before starting; this plan argues from it.
+**Spec:** [`docs/plans/2026-12-14-phase-2-slice-1-audit-trail-design.md`](2026-12-14-phase-2-slice-1-audit-trail-design.md). Read it before starting; this plan argues from it.
 
 ## Global Constraints
 

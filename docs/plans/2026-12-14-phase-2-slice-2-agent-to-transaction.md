@@ -19,7 +19,7 @@ A failed read becomes `common.Unavailable`, which the gateway answers with 503. 
 - Web app: React 19, React Hook Form, TanStack Table 9 and Vitest.
 - Tests: Testcontainers (Postgres 16) and Cypress 16.
 
-**Spec:** [`docs/superpowers/specs/2026-12-14-phase-2-slice-2-agent-to-transaction-design.md`](../specs/2026-12-14-phase-2-slice-2-agent-to-transaction-design.md). Read it before starting; this plan argues from it.
+**Spec:** [`docs/plans/2026-12-14-phase-2-slice-2-agent-to-transaction-design.md`](2026-12-14-phase-2-slice-2-agent-to-transaction-design.md). Read it before starting; this plan argues from it.
 
 ## Global Constraints
 

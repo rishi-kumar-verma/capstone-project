@@ -20,7 +20,7 @@ orchestrate every package; Go and Python packages expose their native commands t
 Python 3.12, uv, Starlette + uvicorn, psycopg 3, yoyo-migrations, pytest, ruff; Apache Thrift 0.25.0;
 PostgreSQL 16; Podman 5.8 + compose; Datadog tracing libraries; Cypress; GitHub Actions.
 
-**Spec:** `docs/superpowers/specs/2026-12-13-brokerflow-nexus-design.md`
+**Spec:** `docs/plans/2026-12-13-brokerflow-nexus-design.md`
 
 ## Global Constraints
 

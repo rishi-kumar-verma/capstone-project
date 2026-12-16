@@ -22,7 +22,7 @@
 - **Testing:** Testcontainers (Go, Node, Python), Cypress 16.
 - **Platform and CI:** Podman 5.8 + compose, Buildah, Trivy, gosec, GitHub Actions.
 
-**Spec:** `docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md` (read it with `docs/requirements/brokerflow-nexus.md`).
+**Spec:** `docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md` (read it with `docs/requirements/brokerflow-nexus.md`).
 
 ## Global Constraints
 

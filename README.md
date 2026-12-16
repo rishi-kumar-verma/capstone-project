@@ -11,6 +11,44 @@ builds its six-milestone timeline, the web app tracks each milestone's health (o
 overdue, complete) until closing, and a dashboard charts transactions by status and milestones by
 health.
 
+## What is where
+
+```text
+capstone-project/
+├── apps/                  What the user sees
+│   ├── web-hydra/           The website (React)
+│   └── web-server/          Serves the website, handles sign-in
+├── services/              The business logic, one folder per job
+│   ├── transaction-go/      Deals, milestones and deadlines
+│   ├── property-go/         Properties, listings and offers
+│   ├── backoffice-go/       Agents, licenses and offices
+│   ├── compliance-node/     The audit trail: who did what, and when
+│   ├── commission-node/     Commission splits and payouts (not built yet)
+│   └── partner-python/      Outside partners (not built yet)
+├── platform/              Shared by all services
+│   ├── gateway/             The single entry point to the services
+│   ├── security/            Passwords, tokens and permissions
+│   └── observability/       What every service needs: start-up, logs, traces, health checks, database
+├── contracts/             How the parts talk to each other
+├── tests/                 Tests of the whole system
+├── deploy/                Settings for running it
+├── docs/                  Guides and decisions
+├── tools/                 Helper scripts
+├── compose.yaml           Starts everything
+└── .env.example           The settings to copy to .env
+```
+
+**A request goes:** website → web server → gateway → service → database.
+
+Every folder here has a short README that says what it does, which file to open first, how to run and test it, and
+what it talks to: [web-hydra](apps/web-hydra/README.md), [web-server](apps/web-server/README.md),
+[transaction-go](services/transaction-go/README.md), [property-go](services/property-go/README.md),
+[backoffice-go](services/backoffice-go/README.md), [compliance-node](services/compliance-node/README.md),
+[commission-node](services/commission-node/README.md), [partner-python](services/partner-python/README.md),
+[gateway](platform/gateway/README.md), [security](platform/security/README.md),
+[observability](platform/observability/README.md), [contracts](contracts/README.md), [tests](tests/README.md),
+[deploy](deploy/README.md), [docs](docs/README.md) and [tools](tools/README.md).
+
 ## Quick start
 
 Prerequisites: Node.js 22+ (npm 10), Podman 5 with a running machine
@@ -96,28 +134,7 @@ Decisions are recorded in [docs/adr](docs/adr):
 10. [agents, listings and reads between services](docs/adr/ADR-010-agents-listings-cross-service-reads.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
-design in [docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md](docs/superpowers/specs/2026-12-13-brokerflow-nexus-realignment-design.md).
-
-## Repository map
-
-| Path | Contents |
-|---|---|
-| `apps/web-hydra` | React web app (Vite, Tailwind, Zustand, React Hook Form, TanStack Table, Recharts) |
-| `apps/web-server` | Web server (BFF): sessions, flags, `/bff` API, serves the built web app |
-| `platform/gateway` | REST gateway (`/api/v3`): auth, permissions, JSON ↔ Thrift |
-| `platform/security` | Access tokens, refresh tokens, passwords, the permission matrix, the production secret guard |
-| `platform/observability/{node,go,python}` | Service kits: Thrift-over-HTTP server, probes, JSON logs, OpenTelemetry, database and migrations, Testcontainers helpers |
-| `services/*` | The six domain services, each with `migrations/`, `Containerfile` and `service.yaml` |
-| `contracts/thrift` | Thrift IDL, the source of truth for service contracts |
-| `contracts/{go,python,node,json}` | Generated from the IDL (`npm run codegen`; committed, checked for drift in CI) |
-| `contracts/api` | Zod schemas and types for the REST API, shared by the gateway, web server and web app |
-| `tests/integration` | API tests against the running stack |
-| `tests/contract` | IDL compatibility against `main`, and conformance of the running services |
-| `tests/cypress` | End-to-end tests in the browser |
-| `compose.yaml`, `.env.example` | The local stack and its settings |
-| `deploy/podman` | Postgres bootstrap, Collector, Prometheus and Grafana configuration |
-| `deploy/descriptors` | Service descriptor JSON Schema (input for the phase 3 Helm values) |
-| `tools/` | Codegen, env generator, image builder, descriptor validator, coverage and format gates |
+design in [docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md](docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md).
 
 ## Commands
 
