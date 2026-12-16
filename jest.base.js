@@ -17,7 +17,8 @@ export function jestConfig({ lines = 80, critical = {}, exclude = [], integratio
     },
     // Sources import NodeNext-style ".js" specifiers; map them back to the .ts files.
     moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
-    testMatch: ["<rootDir>/src/**/*.test.ts"],
+    // No <rootDir>: in a checkout under a folder whose name starts with a dot (.claude/worktrees) on Windows, it matches nothing.
+    testMatch: ["**/src/**/*.test.ts"],
     // Container-backed tests start Postgres or Redis; give them time on a cold image cache.
     testTimeout: 120_000,
     coverageProvider: "v8",
