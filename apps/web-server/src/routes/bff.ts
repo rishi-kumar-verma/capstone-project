@@ -13,10 +13,11 @@ import {
   type GatewayResponse,
   type TokenRefresher,
 } from "../gateway-client.js";
-import type { SessionData } from "../session.js";
+import type { SessionData, SessionStore } from "../session.js";
 
 export interface BffRouteDeps {
   config: BffConfig;
+  sessions: SessionStore;
   refresher: TokenRefresher;
   now: () => number;
 }
@@ -37,7 +38,7 @@ const DOCUMENT_HEADERS = ["Content-Type", "Content-Length", "Content-Disposition
 /** The gateway's path for a /bff/api request, with its query string. */
 const apiPath = (ctx: Context) => `/api/v3${ctx.path.slice("/bff/api".length)}${ctx.search}`;
 
-export function bffRoutes({ config, refresher, now }: BffRouteDeps): Router {
+export function bffRoutes({ config, sessions, refresher, now }: BffRouteDeps): Router {
   const router = new Router({ prefix: "/bff" });
 
   const traced = (ctx: Context, req: GatewayRequest): GatewayRequest => ({
@@ -50,7 +51,7 @@ export function bffRoutes({ config, refresher, now }: BffRouteDeps): Router {
 
   /** A gateway call as the signed-in user, with transparent token refresh. Answers 401 when that fails. */
   const asUser = async <T extends GatewayResponse>(ctx: Context, run: (token: string) => Promise<T>) => {
-    const res = await withFreshToken(ctx, { refresher, now, call: gateway(ctx) }, run);
+    const res = await withFreshToken(ctx, { sessions, idleMs: config.sessionIdleMs, refresher, now, call: gateway(ctx) }, run);
     if (!res) unauthorized(ctx);
     return res;
   };

@@ -1,6 +1,6 @@
 import type { Context } from "koa";
 import { LoginResponse } from "@brokerflow/api-contracts";
-import type { SessionData } from "./session.js";
+import type { SessionData, SessionStore } from "./session.js";
 
 export interface GatewayRequest {
   method?: string;
@@ -110,8 +110,12 @@ export function toSession(body: LoginResponse, now: number, createdAt = now): Se
 
 /** Refresh this long before the access token expires. */
 export const REFRESH_EARLY_MS = 60_000;
-/** How long a refresh result is shared with other requests that started with the same token. */
-const SHARE_MS = 30_000;
+/**
+ * How long a refresh result is shared with other requests that present the same token: one that read the session just
+ * before the new tokens were stored, or any, if storing them failed. Longer than a request can go on with the old
+ * token: a refresh, a file call and its retry (10 s + 30 s + 30 s).
+ */
+const SHARE_MS = 90_000;
 
 type GatewayCall = (path: string, req: GatewayRequest) => Promise<GatewayResponse>;
 
@@ -135,6 +139,8 @@ export class TokenRefresher {
       return parsed?.success ? parsed.data : undefined;
     });
     this.recent.set(refreshToken, { at: now, result });
+    // A gateway that couldn't be reached gave no result: the next request asks again.
+    result.catch(() => this.recent.delete(refreshToken));
     return result;
   }
 }
@@ -144,32 +150,44 @@ export class TokenRefresher {
  *   - refreshes first when the token expires within a minute;
  *   - on a 401, refreshes once and retries;
  *   - when a refresh fails, ends the session and returns undefined (the caller answers 401).
+ *
+ * The session was read when the request began. An upload's body can take minutes, and another request of the same
+ * browser may have refreshed since. So the stored session is read again before each refresh, and newer tokens in it
+ * are used as they are. New tokens are stored at once, not when the request ends: by then they may be old.
  */
 export async function withFreshToken<T extends GatewayResponse>(
   ctx: Context,
-  deps: { refresher: TokenRefresher; now: () => number; call: GatewayCall },
+  deps: { sessions: SessionStore; idleMs: number; refresher: TokenRefresher; now: () => number; call: GatewayCall },
   run: (accessToken: string) => Promise<T>,
 ): Promise<T | undefined> {
-  const current = () => ctx.session as unknown as SessionData | null;
+  const loaded = ctx.session as unknown as (SessionData & { externalKey: string }) | null;
+  if (!loaded?.accessToken) return undefined;
+  const key = loaded.externalKey;
+  let held: SessionData = loaded;
+  const due = () => held.accessExpiresAt - deps.now() < REFRESH_EARLY_MS;
+
   const refresh = async (): Promise<boolean> => {
-    const session = current();
-    const tokens = session && (await deps.refresher.refresh(session.refreshToken, deps.call));
-    if (!session || !tokens) {
+    const stored = (await deps.sessions.get(key)) as SessionData | undefined;
+    // Signed out or expired meanwhile. ctx.session stays: null would clear the cookie, by now perhaps the next sign-in's.
+    if (!stored) return false;
+    const replaced = stored.refreshToken !== held.refreshToken;
+    held = stored;
+    if (replaced && !due()) return true;
+    const tokens = await deps.refresher.refresh(held.refreshToken, deps.call);
+    if (!tokens) {
       ctx.session = null;
       return false;
     }
-    ctx.session = toSession(tokens, deps.now(), session.createdAt) as never;
-    return true;
+    held = toSession(tokens, deps.now(), held.createdAt);
+    return deps.sessions.set(key, held, deps.idleMs, { onlyIfExists: true });
   };
 
-  const session = current();
-  if (!session?.accessToken) return undefined;
-  if (session.accessExpiresAt - deps.now() < REFRESH_EARLY_MS && !(await refresh())) return undefined;
+  if (due() && !(await refresh())) return undefined;
 
-  let res = await run(current()!.accessToken);
+  let res = await run(held.accessToken);
   if (res.status === 401) {
     if (!(await refresh())) return undefined;
-    res = await run(current()!.accessToken);
+    res = await run(held.accessToken);
     if (res.status === 401) {
       ctx.session = null;
       return undefined;

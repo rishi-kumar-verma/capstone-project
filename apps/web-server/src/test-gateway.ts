@@ -8,7 +8,7 @@ import request from "supertest";
 import { readBody, type Logger } from "@brokerflow/observability";
 import { createApp } from "./app.js";
 import { loadConfig, type BffConfig } from "./config.js";
-import { MemorySessionStore } from "./session.js";
+import { MemorySessionStore, type SessionStore } from "./session.js";
 
 export const USER = { id: "u-coordinator", username: "coordinator", name: "Casey", email: "coordinator@brokerflow.example", role: "coordinator" };
 export const PERMISSIONS = { "transaction:read": "all", "transaction:create": "all", "milestone:complete": "all" };
@@ -34,7 +34,7 @@ export interface FakeGateway {
   seen: Seen[];
   /** Access tokens the gateway currently accepts; clear it to simulate expiry. */
   validAccess: Set<string>;
-  /** The refresh token the gateway would rotate next; others are refused. */
+  /** The refresh token the gateway would rotate next; others are refused. A used one ends its whole family, as at the real gateway. */
   validRefresh: Set<string>;
   /** Set to false to make every refresh fail. */
   refreshWorks: boolean;
@@ -42,7 +42,7 @@ export interface FakeGateway {
   refreshDelayMs: number;
   /** Milliseconds an upload, and a document's content, wait before answering. */
   fileDelayMs: number;
-  /** While set, GET /transactions answers only once this resolves: a request still in flight. */
+  /** While set, GET /transactions and an upload answer only once this resolves: a request still in flight. */
   hold?: Promise<void>;
   calls(path: string): Seen[];
   close(): Promise<void>;
@@ -58,12 +58,15 @@ export async function startFakeGateway(): Promise<FakeGateway> {
     refreshDelayMs: 0,
     fileDelayMs: 0,
   };
-  const issue = () => {
+  /** Which sign-in each refresh token comes from. */
+  const families = new Map<string, number>();
+  const issue = (family = issued + 1) => {
     issued += 1;
     const accessToken = `at-${issued}`;
     const refreshToken = `rt-${issued}`;
     state.validAccess.add(accessToken);
     state.validRefresh.add(refreshToken);
+    families.set(refreshToken, family);
     return { accessToken, refreshToken, expiresIn: 900, user: { ...USER, permissions: PERMISSIONS } };
   };
   const bearer = (ctx: Koa.Context) => ctx.get("Authorization").replace(/^Bearer /, "");
@@ -99,12 +102,15 @@ export async function startFakeGateway(): Promise<FakeGateway> {
   router.post("/api/v3/auth/refresh", async (ctx) => {
     const { refreshToken } = ctx.request.body as { refreshToken: string };
     if (state.refreshDelayMs) await new Promise((r) => setTimeout(r, state.refreshDelayMs));
+    if (families.has(refreshToken) && !state.validRefresh.has(refreshToken)) {
+      for (const token of state.validRefresh) if (families.get(token) === families.get(refreshToken)) state.validRefresh.delete(token);
+    }
     if (!state.refreshWorks || !state.validRefresh.delete(refreshToken)) {
       ctx.status = 401;
       ctx.body = { error: { code: "invalid_refresh_token", message: "Invalid or expired refresh token" } };
       return;
     }
-    ctx.body = issue();
+    ctx.body = issue(families.get(refreshToken));
   });
   router.post("/api/v3/auth/logout", (ctx) => {
     ctx.status = 204;
@@ -144,6 +150,7 @@ export async function startFakeGateway(): Promise<FakeGateway> {
   });
   router.post("/api/v3/transactions/:id/documents", async (ctx) => {
     const content = await readBody(ctx.req);
+    await state.hold;
     await new Promise((r) => setTimeout(r, state.fileDelayMs));
     ctx.body = { type: ctx.get("Content-Type"), name: ctx.get("X-File-Name"), content: content.toString("base64") };
   });
@@ -210,13 +217,13 @@ export function collectingLogger(): { logger: Logger; lines: string[] } {
 }
 
 /** A browser (cookie jar) against a web server; clock is an injectable epoch-ms clock. */
-export function browser(config: BffConfig, clock?: { now: number }) {
+export function browser(config: BffConfig, clock?: { now: number }, sessions: SessionStore = new MemorySessionStore()) {
   const now = clock ? () => clock.now : undefined;
-  return request.agent(createApp({ config, sessions: new MemorySessionStore(), now }).callback());
+  return request.agent(createApp({ config, sessions, now }).callback());
 }
 
-export async function signedIn(config: BffConfig, clock?: { now: number }) {
-  const b = browser(config, clock);
+export async function signedIn(config: BffConfig, clock?: { now: number }, sessions?: SessionStore) {
+  const b = browser(config, clock, sessions);
   const res = await b.post("/bff/login").send({ username: "coordinator", password: "pw" });
   if (res.status !== 200) throw new Error(`login failed: ${res.status}`);
   return { b, res };

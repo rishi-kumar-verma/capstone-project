@@ -97,17 +97,28 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
         secure: config.secureCookies,
         signed: true,
         // Every request saves its session again when it finishes. One that is still in flight when the user
-        // signs out must not undo that, so a session that came with the request is only ever updated...
+        // signs out must not undo that, so a session that came with the request is only ever updated. And one that
+        // changed nothing only renews the idle timeout: another request may have stored newer tokens by now. (At
+        // sign-in `changed` is false too, but the key is new.)
         store: {
-          get: (key: string) => sessions.get(key),
-          set: async (key: string, data: unknown, maxAge: number | "session", options: { ctx?: Koa.Context }) => {
+          // The idle timeout is the store's own. koa-session keeps a second one in the data, which a renewal doesn't
+          // move: it would end an active session.
+          get: async (key: string) => {
+            const data = (await sessions.get(key)) as object | undefined;
+            return data && { ...data, _expire: undefined };
+          },
+          set: async (key: string, data: unknown, _maxAge: number | "session", options: { ctx?: Koa.Context; changed: boolean }) => {
             const ctx = options.ctx!; // koa-session always passes it; its types say optional
             const onlyIfExists = ctx.cookies.get(SESSION_COOKIE) === key;
-            ctx.state.sessionEnded = !(await sessions.set(key, data, maxAge, { onlyIfExists }));
+            const exists =
+              onlyIfExists && !options.changed
+                ? await sessions.renew(key, config.sessionIdleMs)
+                : await sessions.set(key, data, config.sessionIdleMs, { onlyIfExists });
+            ctx.state.sessionEnded = !exists;
           },
           destroy: (key: string) => sessions.destroy(key),
         },
-        // ...and once it has ended its cookie is not sent again: the browser may hold the next sign-in's by now.
+        // Once a session has ended its cookie is not sent again: the browser may hold the next sign-in's by now.
         externalKey: {
           get: (ctx: Koa.Context) => ctx.cookies.get(SESSION_COOKIE) ?? "",
           set: (ctx: Koa.Context, key: string) => {
@@ -128,7 +139,7 @@ export function createApp({ config, sessions, logger, ready, now = Date.now }: B
   app.use(staticWebApp(config.webDist));
 
   const probes = probeRoutes(ready);
-  const bff = bffRoutes({ config, refresher: new TokenRefresher(now), now });
+  const bff = bffRoutes({ config, sessions, refresher: new TokenRefresher(now), now });
   app.use(probes.routes());
   app.use(bff.routes()).use(bff.allowedMethods());
   return app;

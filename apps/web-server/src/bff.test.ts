@@ -219,6 +219,21 @@ describe("memory store", () => {
     await expect(store.set("live", { a: 3 }, 60_000, { onlyIfExists: true })).resolves.toBe(false);
     await expect(store.get("live")).resolves.toBeUndefined();
   });
+
+  it("renew moves only the end of a live session, and says when there is none", async () => {
+    const store = new MemorySessionStore();
+    await store.set("live", { a: 1 }, 50);
+    await expect(store.renew("live", 60_000)).resolves.toBe(true);
+    await new Promise((r) => setTimeout(r, 80));
+    await expect(store.get("live")).resolves.toEqual({ a: 1 });
+
+    await store.set("over", { a: 1 }, 1);
+    await new Promise((r) => setTimeout(r, 5));
+    for (const key of ["over", "never-was"]) {
+      await expect(store.renew(key, 60_000)).resolves.toBe(false);
+      await expect(store.get(key)).resolves.toBeUndefined();
+    }
+  });
 });
 
 describe("configuration", () => {
