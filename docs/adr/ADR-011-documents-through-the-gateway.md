@@ -55,8 +55,8 @@ matrix, and a check afterwards of what really arrived.
 
 - The web server, the gateway and compliance-node each hold a whole file in memory while it passes: up to 10 MB
   per upload or download. A download is read whole in the web server too, within its 30 s limit for the gateway,
-  and only then sent: a slow browser must not run into a limit meant for the gateway. That fits an office's use. Larger files or many at once would need streaming or
-  presigned links.
+  and only then sent: a slow browser must not run into a limit meant for the gateway. That fits an office's use.
+  Larger files or many at once would need streaming or presigned links.
 - File calls get longer time limits than the rest (ADR-005).
 - Uploads and downloads need MinIO and compliance-node. Every change also needs transaction-go. Each refusal names
   what is missing, and nothing is half saved.

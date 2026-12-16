@@ -140,8 +140,8 @@ Over the API, with a token from `POST /api/v3/auth/login`:
 ## Demo: steps 10–13
 
 From documents to an approved compliance file, on any active transaction, such as the one from step 7. Have seven
-small PDF, PNG or JPEG files ready: one for each of the six items and a corrected one. Two files with the same
-content count as one.
+small PDF, PNG or JPEG files ready: one for each of the six items and a corrected one. Uploading the same file
+twice on one item adds nothing.
 
 10. **`coordinator`** (or `agent`, on their own transaction), the transaction → **Documents & compliance** → **Upload** on each of the six items.
 11. **`coordinator`**, **Generate checklist**. Each item now shows its status. Steps 10 and 11 work in either order.
@@ -151,9 +151,13 @@ content count as one.
     - **`coordinator`**, **Upload new version** on that item.
     - **`compliance`**, **Accept** all six, then **Approve file** and confirm with **Yes, approve file**. Approval is final: the documents still open, and nothing about them can change.
 
-To show the refusals: sign in as `agent` and open a transaction that isn't theirs (not found); upload a text file
-renamed to `.pdf` ("Upload a PDF, PNG or JPEG file."); upload the rejected file again ("This is the file that was
-rejected. Upload a corrected one.").
+Refusals to show, each at its own moment:
+
+- Sign in as `agent` and open a transaction that isn't theirs: not found. Any time.
+- At step 10, upload a text file renamed to `.pdf`: "Upload a PDF, PNG or JPEG file."
+- In step 13, after the rejection and before the new version, upload the rejected file again: "This is the file that
+  was rejected. Upload a corrected one." Once the corrected file is the latest version, the same bytes are just
+  another version, and after the approval every change is refused because the file is approved.
 
 Every step is in the transaction's **Activity** at once, and in **Audit log**.
 
@@ -176,20 +180,23 @@ Files are in MinIO, in the bucket `brokerflow-documents`, as `transactions/<tran
 about them (names, versions, signatures, reviews) is in the `compliance` schema (ADR-011). Back up or restore the two
 together: a row without its object can't be opened.
 
-- **"Can't reach document storage right now."** MinIO is down or unreachable. Uploads and opening a document wait for
+- **"Can't reach document storage right now. Try again."** MinIO is down or unreachable. Uploads and opening a document wait for
   it. The checklist, signatures and reviews keep working. Check `podman compose ps minio` and
-  `podman compose logs minio`; start it with `podman compose up -d --wait minio`. Nothing was saved, so upload again. The page says "Can't reach document storage right now. Try again."
-- **"Can't reach transaction-go right now. Try again."** Every change asks transaction-go about the transaction first. Reading the
-  documents waits for it too.
-- **"Documents aren't available right now"** on the transaction page: compliance-node is down. The rest of the page works.
-- **`could not remove an unused object`** in compliance-node's log: an upload was refused and MinIO didn't answer when
-  its file was removed again. The object named there belongs to no document, and can be deleted in the MinIO console.
+  `podman compose logs minio`; start it with `podman compose up -d --wait minio`. Nothing was saved, so upload again.
+- **"Can't reach transaction-go right now. Try again."** Every change asks transaction-go about the transaction
+  first. Reading the documents waits for it too.
+- **"Documents aren't available right now"** on the transaction page: compliance-node is down. The rest of the page
+  works.
+- **`could not remove an unused object`** in compliance-node's log: an upload was refused or added nothing (the same
+  file again), and MinIO didn't answer when its file was removed again. The object named there belongs to no document,
+  and can be deleted in the MinIO console.
 - **`could not tell whether a document was saved`** in compliance-node's log: the database stopped answering while an
   upload was being saved, so nobody knows whether its row exists. The object stays in MinIO, and the line's `object`
   field has its key (`transactions/<transaction id>/<document id>`). If the document isn't on the transaction page, the
   object belongs to no document and can be deleted in the MinIO console.
-- **`database connection lost`** in the log of compliance-node or commission-node (the Node services with a database): Postgres closed an idle or busy connection. The service stays up and connects again by itself;
-  a request that was running on that connection fails, and can be repeated.
+- **`database connection lost`** in the log of compliance-node or commission-node (the Node services with a
+  database): Postgres closed an idle or busy connection. The service stays up and connects again by itself; a request
+  that was running on that connection fails, and can be repeated.
 
 ## Database layout
 
