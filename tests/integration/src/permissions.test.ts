@@ -4,6 +4,7 @@ import { ROLES, type Role } from "@brokerflow/security";
 import { AGENT_PARTY, gateway, newTransaction, tokenFor, usernameFor } from "./client.js";
 
 const MATRIX = permissions as Record<string, Record<string, string>>;
+const UNKNOWN = "/transactions/00000000-0000-0000-0000-000000000000";
 
 const ROUTES: { method: "GET" | "POST"; path: string; permission: string; body?: (role: Role) => object }[] = [
   { method: "GET", path: "/transactions", permission: "transaction:read" },
@@ -25,6 +26,12 @@ const ROUTES: { method: "GET" | "POST"; path: string; permission: string; body?:
   { method: "GET", path: "/agents", permission: "agent:read" },
   { method: "GET", path: "/listings", permission: "listing:read" },
   { method: "GET", path: "/offers/ready-to-open", permission: "transaction:create" },
+  { method: "GET", path: `${UNKNOWN}/documents`, permission: "transaction:read" },
+  // Past the permission check, JSON is the wrong type for an upload: 415.
+  { method: "POST", path: `${UNKNOWN}/documents?item=loan_approval`, permission: "document:upload", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/checklist`, permission: "checklist:manage", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/checklist/approve`, permission: "compliance:review", body: () => ({}) },
+  { method: "GET", path: "/compliance/files", permission: "compliance:review" },
 ];
 
 // Generated from permissions.json, as the gateway's unit test is, but over HTTP against the real stack.

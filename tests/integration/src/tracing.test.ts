@@ -2,21 +2,24 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "@jest/globals";
 import { newTransaction } from "./client.js";
 import { demoPassword, JAEGER_URL, WEB_URL } from "./env.js";
+import { pdf } from "./files.js";
 
 /** A minimal cookie jar for the web server's session cookies. */
 class Browser {
   private cookies = new Map<string, string>();
 
-  async fetch(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
+  async fetch(path: string, init: { method?: string; body?: unknown; pdf?: Buffer; headers?: Record<string, string> } = {}) {
+    const json = init.body === undefined ? undefined : JSON.stringify(init.body);
+    const body = init.pdf ? new Uint8Array(init.pdf) : json;
     const res = await fetch(`${WEB_URL}${path}`, {
-      method: init.method ?? (init.body === undefined ? "GET" : "POST"),
+      method: init.method ?? (body === undefined ? "GET" : "POST"),
       headers: {
         Accept: "application/json",
-        ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(body === undefined ? {} : { "Content-Type": init.pdf ? "application/pdf" : "application/json" }),
         ...(this.cookies.size ? { Cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {}),
         ...init.headers,
       },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      body,
     });
     for (const cookie of res.headers.getSetCookie()) {
       const [pair] = cookie.split(";");
@@ -34,19 +37,20 @@ interface FoundSpan {
   traceId: string;
   name: string;
   attributes: string[];
+  values: string[];
 }
 
 interface OtlpTraces {
   result?: {
     resourceSpans: {
       resource: { attributes: { key: string; value: { stringValue?: string } }[] };
-      scopeSpans: { spans: { traceId: string; name: string; attributes: { key: string }[] }[] }[];
+      scopeSpans: { spans: { traceId: string; name: string; attributes: { key: string; value?: { stringValue?: string } }[] }[] }[];
     }[];
   };
 }
 
-/** Spans of the traces tagged with this correlation id, once transaction-go's part has arrived. */
-async function findTrace(correlationId: string, timeoutMs = 30_000): Promise<FoundSpan[]> {
+/** Spans of the traces tagged with this correlation id, once every service's part has arrived. */
+async function findTrace(correlationId: string, services: string[], timeoutMs = 30_000): Promise<FoundSpan[]> {
   const deadline = Date.now() + timeoutMs;
   let spans: FoundSpan[] = [];
   while (Date.now() < deadline) {
@@ -62,10 +66,16 @@ async function findTrace(correlationId: string, timeoutMs = 30_000): Promise<Fou
       spans = (body.result?.resourceSpans ?? []).flatMap((rs) => {
         const service = rs.resource.attributes.find((a) => a.key === "service.name")?.value.stringValue ?? "";
         return rs.scopeSpans.flatMap((ss) =>
-          ss.spans.map((s) => ({ service, traceId: s.traceId, name: s.name, attributes: s.attributes.map((a) => a.key) })),
+          ss.spans.map((s) => ({
+            service,
+            traceId: s.traceId,
+            name: s.name,
+            attributes: s.attributes.map((a) => a.key),
+            values: s.attributes.map((a) => a.value?.stringValue ?? ""),
+          })),
         );
       });
-      if (spans.some((s) => s.service === "transaction-go")) return spans;
+      if (services.every((service) => spans.some((s) => s.service === service))) return spans;
     }
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
@@ -85,11 +95,32 @@ describe("one trace from the browser's request to the database", () => {
     });
     expect(created.status).toBe(201);
 
-    const spans = await findTrace(correlationId);
+    const services = ["web-server", "gateway", "transaction-go"];
+    const spans = await findTrace(correlationId, services);
     expect(new Set(spans.map((s) => s.traceId)).size).toBe(1);
-    expect([...new Set(spans.map((s) => s.service))]).toEqual(expect.arrayContaining(["web-server", "gateway", "transaction-go"]));
+    expect([...new Set(spans.map((s) => s.service))]).toEqual(expect.arrayContaining(services));
     // The service's database work is part of the same trace.
     const dbSpans = spans.filter((s) => s.service === "transaction-go" && s.attributes.includes("db.system.name"));
     expect(dbSpans.length).toBeGreaterThan(0);
+  });
+
+  it("follows an upload through compliance-node to transaction-go", async () => {
+    const browser = new Browser();
+    await browser.fetch("/bff/login", { body: { username: "coordinator", password: demoPassword() } });
+    const created = await browser.fetch("/bff/api/transactions", { body: newTransaction(), headers: { "Idempotency-Key": randomUUID() } });
+
+    const correlationId = `it-${randomUUID()}`;
+    const uploaded = await browser.fetch(`/bff/api/transactions/${created.body.id}/documents?item=loan_approval`, {
+      pdf: pdf(`Traced ${correlationId}`),
+      headers: { "X-Correlation-Id": correlationId, "X-File-Name": "secret-name.pdf" },
+    });
+    expect(uploaded.status).toBe(200);
+
+    const services = ["web-server", "gateway", "compliance-node", "transaction-go"];
+    const spans = await findTrace(correlationId, services);
+    expect(new Set(spans.map((s) => s.traceId)).size).toBe(1);
+    expect([...new Set(spans.map((s) => s.service))]).toEqual(expect.arrayContaining(services));
+    expect(spans.some((s) => s.service === "compliance-node" && s.attributes.includes("db.system.name"))).toBe(true);
+    expect(JSON.stringify(spans)).not.toContain("secret-name");
   });
 });
