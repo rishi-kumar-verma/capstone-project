@@ -1,5 +1,5 @@
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api, errorMessage, type ComplianceFileSummary } from "../api";
 import { Pager } from "../components/Pager";
@@ -37,6 +37,8 @@ const th = "px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide 
 /** The URL names every state but the default, so that /compliance opens on the reviewer's work. */
 const DEFAULT_STATE = "needs_review";
 const ALL = "all";
+/** The values the URL may hold; anything else counts as the default. */
+const STATES = [ALL, ...Object.keys(FILE_STATES)];
 const EMPTY: Record<string, string> = {
   [DEFAULT_STATE]: "Nothing needs review right now.",
   [ALL]: "No checklist has been generated yet.",
@@ -71,10 +73,22 @@ function StateFilter({ initial, onApply }: { initial: string; onApply: (state: s
 /** Demo step 13: the files whose checklist is generated, soonest closing first. */
 export function ComplianceReviewsPage() {
   const [params, setParams] = useSearchParams();
-  const state = params.get("state") ?? DEFAULT_STATE;
-  const page = Number(params.get("page")) || 1;
+  const requested = params.get("state") ?? "";
+  const state = STATES.includes(requested) ? requested : DEFAULT_STATE;
+  const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const { data, error, loading } = useLoad(`${state} ${page}`, () => api.complianceFiles({ state: state === ALL ? undefined : state, page }));
   const table = useTable({ features, columns, data: data?.items ?? NO_ROWS });
+
+  // A page past the last one has no rows but files exist: open the last page the answer's total gives.
+  // Each step goes to a smaller page number, so it ends even if the total changes between answers.
+  const lastPage = data && data.page.total > 0 ? Math.ceil(data.page.total / data.page.pageSize) : undefined;
+  const pastEnd = data !== undefined && data.items.length === 0 && lastPage !== undefined && lastPage < page;
+  useEffect(() => {
+    if (!pastEnd) return;
+    const next = new URLSearchParams(params);
+    next.set("page", String(lastPage));
+    setParams(next, { replace: true });
+  }, [pastEnd, lastPage, params, setParams]);
 
   function goTo(nextPage: number) {
     const next = new URLSearchParams(params);
@@ -93,7 +107,7 @@ export function ComplianceReviewsPage() {
       )}
       {loading && !data && <p className="text-muted">Loading compliance files…</p>}
 
-      {data && data.items.length === 0 && (
+      {data && data.items.length === 0 && data.page.total === 0 && (
         <div className="rounded-lg border border-dashed border-line bg-white px-6 py-10 text-center text-muted">
           <p>{EMPTY[state] ?? "No files are in this state."}</p>
         </div>

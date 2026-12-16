@@ -65,6 +65,38 @@ describe("ComplianceReviewsPage", () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
+  it("opens the last page when the page asked for is past the end", async () => {
+    const fetch = mockFetch({
+      [FILES]: ({ url }) => (url.includes("page=2") ? page([], 5, 2) : page([summary()], 5, 1)),
+    });
+    let showedEmpty = false;
+    renderPage("/compliance?page=2");
+    const observer = new MutationObserver(() => {
+      if (screen.queryByText("Nothing needs review right now.")) showedEmpty = true;
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    expect(await screen.findByRole("link", { name: "12 Harbour St" })).toBeInTheDocument();
+    observer.disconnect();
+    expect(showedEmpty).toBe(false);
+    expect(fetch.mock.calls.map((call) => String(call[0]))).toEqual([
+      "/bff/api/compliance/files?state=needs_review&page=2&pageSize=20",
+      "/bff/api/compliance/files?state=needs_review&page=1&pageSize=20",
+    ]);
+  });
+
+  it.each([
+    ["?page=-2"],
+    ["?page=1.5"],
+    ["?state=foo"],
+    ["?state="],
+  ])("asks for a page and state that exist, for %s", async (query) => {
+    const fetch = mockFetch({ [FILES]: page([summary()]) });
+    renderPage(`/compliance${query}`);
+    await screen.findByRole("link", { name: "12 Harbour St" });
+    expect(lastUrl(fetch)).toBe("/bff/api/compliance/files?state=needs_review&page=1&pageSize=20");
+    expect(screen.getByLabelText("State")).toHaveValue("needs_review");
+  });
+
   it("says when the list can't be loaded", async () => {
     mockFetch({ [FILES]: { status: 503, body: { error: { code: "service_unavailable", message: "A backing service is unavailable" } } } });
     renderPage();
