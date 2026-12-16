@@ -11,7 +11,7 @@ const MAX_TEXT = 200;
 const MAX_DETAILS = 20;
 const MAX_DETAIL_VALUE = 2000; // milestone evidence may be up to 2000 characters
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTION = /^[a-z][a-z_]*\.[a-z][a-z_]*$/;
 // RFC 3339: a date and time up front, an explicit zone at the end; Date.parse checks the rest.
 const TIMESTAMP_START = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -76,17 +76,23 @@ export function validateEvents(events: AuditEvent[]): FieldError[] {
   return errors;
 }
 
+/** Field errors for any list's page. */
+export function validatePage(page: number, pageSize: number): FieldError[] {
+  const errors: FieldError[] = [];
+  if (!Number.isInteger(page) || page < 1) errors.push(fieldError("page.page", "Must be 1 or more"));
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    errors.push(fieldError("page.pageSize", `Must be 1–${MAX_PAGE_SIZE}`));
+  }
+  return errors;
+}
+
 /** Field errors for a listAuditEvents call. */
 export function validateQuery(filter: AuditFilter, page: number, pageSize: number): FieldError[] {
   const errors: FieldError[] = [];
   if (filter.from && !isTimestamp(filter.from)) errors.push(fieldError("filter.from", "Must be an RFC 3339 timestamp"));
   if (filter.to && !isTimestamp(filter.to)) errors.push(fieldError("filter.to", "Must be an RFC 3339 timestamp"));
   if (filter.outcome != null && !OUTCOME_NAMES[filter.outcome]) errors.push(fieldError("filter.outcome", "Unknown outcome"));
-  if (!Number.isInteger(page) || page < 1) errors.push(fieldError("page.page", "Must be 1 or more"));
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-    errors.push(fieldError("page.pageSize", `Must be 1–${MAX_PAGE_SIZE}`));
-  }
-  return errors;
+  return [...errors, ...validatePage(page, pageSize)];
 }
 
 export function toValidationError(fields: FieldError[]) {

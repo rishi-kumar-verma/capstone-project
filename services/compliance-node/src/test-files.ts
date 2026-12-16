@@ -14,6 +14,8 @@ import {
   type TransactionFacts,
 } from "./domain/changes.js";
 import { ITEMS, versionsOf, type ComplianceFile, type ItemKey } from "./domain/checklist.js";
+import type { ComplianceFilesDeps } from "./compliance-files.js";
+import type { Actor } from "./file-store.js";
 
 export const TRANSACTION = "11111111-1111-4111-8111-111111111111";
 export const AT = "2027-01-05T10:00:00.000Z";
@@ -92,3 +94,39 @@ export const approvedFile = () => {
 
 /** Bytes that start like a PDF. */
 export const pdfBytes = (text = "hello") => Buffer.from(`%PDF-1.4\n% ${text}\n%%EOF\n`);
+
+/** Everything ComplianceFiles works with, in memory. The store runs the real rules. */
+export function fakes(over: Partial<ComplianceFilesDeps> = {}) {
+  const files = new Map<string, ComplianceFile>();
+  const objects = new Map<string, Buffer>();
+  const actors: Actor[] = [];
+  const load = async (t: string) => files.get(t) ?? emptyFile(t);
+  const deps: ComplianceFilesDeps = {
+    store: {
+      load,
+      change: async (t, actor, decide) => {
+        const file = await load(t);
+        const change = decide(file, AT);
+        if (!change) return { file, changed: false };
+        const next = applyChange(file, change);
+        files.set(t, next);
+        actors.push(actor);
+        return { file: next, changed: true };
+      },
+      document: async (t, id) => files.get(t)?.versions.find((v) => v.id === id),
+      list: async () => ({ items: [], total: 0 }),
+    },
+    storage: {
+      put: async (key, content) => void objects.set(key, content),
+      get: async (key) => {
+        const content = objects.get(key);
+        if (!content) throw new Error("no such key");
+        return content;
+      },
+      remove: async (key) => void objects.delete(key),
+    },
+    readTransaction: async () => facts(),
+    ...over,
+  };
+  return { deps, files, objects, actors };
+}
