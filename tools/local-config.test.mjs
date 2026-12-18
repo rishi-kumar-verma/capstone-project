@@ -184,7 +184,7 @@ test(
       return url.href;
     };
     const psql = (url, args) => {
-      const result = spawnSync("psql", ["-X", "-q", "-At", url, ...args], { encoding: "utf8" });
+      const result = spawnSync("psql", ["-X", "-q", "-At", "-d", url, ...args], { encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
       return result.stdout.trim();
     };
