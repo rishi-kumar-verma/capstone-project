@@ -41,11 +41,21 @@ export function parseEnv(text) {
   return Object.fromEntries(entries);
 }
 
+/** The keys of .env that the launcher reads, and so lets the environment override, as compose and the tests do. */
+const OVERRIDABLE_SETTINGS = [...REQUIRED_SETTINGS, "WEB_PORT", "GATEWAY_PORT"];
+
+/** The parsed .env with the launcher's own keys replaced by non-empty values from `environment`. */
+export function withEnvironment(settings, environment) {
+  const merged = { ...settings };
+  for (const key of OVERRIDABLE_SETTINGS) if (environment[key]) merged[key] = environment[key];
+  return merged;
+}
+
 export function missingSettings(settings) {
   return REQUIRED_SETTINGS.filter((key) => !settings[key]);
 }
 
-/** The gateway's and the web server's ports follow GATEWAY_PORT and WEB_PORT in .env, as the tests expect. */
+/** The gateway's and the web server's ports follow GATEWAY_PORT and WEB_PORT, in the environment or else in .env, as the tests expect. */
 export function portOf(service, settings) {
   const configured = service.portSetting ? Number.parseInt(settings[service.portSetting] ?? "", 10) : Number.NaN;
   return Number.isInteger(configured) && configured > 0 ? configured : service.port;
@@ -70,6 +80,7 @@ export function serviceUrls() {
 export function serviceEnv(service, settings, { root, db }) {
   // Development is the only mode in which the gateway and the web server run without Redis.
   const env = { APP_ENV: "development", HOST: "127.0.0.1", PORT: String(portOf(service, settings)) };
+  if (service.kind === "python") env.PYTHONUNBUFFERED = "1"; // as in the container, so the log shows lines at once
   if (service.role) env.DATABASE_URL = databaseUrl(service.role, settings[passwordKey(service.role)], db);
   if (service.layer === 0 || service.name === "gateway") Object.assign(env, serviceUrls());
   if (service.name === "compliance-node") env.DOCUMENTS_DIR = join(root, ".local", "documents");
@@ -138,7 +149,7 @@ export function setupSql(settings) {
       `ALTER ROLE ${role} WITH LOGIN PASSWORD ${sqlLiteral(password)};`,
       `GRANT CONNECT ON DATABASE ${DATABASE} TO ${role};`,
       `CREATE SCHEMA IF NOT EXISTS ${role} AUTHORIZATION ${role};`,
-      `ALTER ROLE ${role} SET search_path = ${role};`,
+      `ALTER ROLE ${role} IN DATABASE ${DATABASE} SET search_path = ${role};`,
     );
   }
   return `${lines.join("\n")}\n`;

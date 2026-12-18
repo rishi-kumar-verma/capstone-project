@@ -11,6 +11,7 @@ import {
   databaseTarget,
   databaseUrl,
   layersOf,
+  withEnvironment,
   missingSettings,
   parseEnv,
   portOf,
@@ -73,6 +74,27 @@ test("databaseUrl encodes the password", () => {
     databaseUrl("partner", "p@ss:/x", DB),
     "postgresql://partner:p%40ss%3A%2Fx@127.0.0.1:5432/brokerflow?sslmode=disable",
   );
+});
+
+test("serviceEnv: Python output is unbuffered, as in its container; Node and Go are left alone", () => {
+  assert.equal(envOf("partner-python").PYTHONUNBUFFERED, "1");
+  assert.equal(envOf("partner-python").DATABASE_URL, "postgresql://partner:pw-partner@127.0.0.1:5432/brokerflow?sslmode=disable");
+  assert.equal(envOf("gateway").PYTHONUNBUFFERED, undefined);
+  assert.equal(envOf("transaction-go").PYTHONUNBUFFERED, undefined);
+});
+
+test("withEnvironment: a non-empty environment value wins over .env", () => {
+  const merged = withEnvironment({ WEB_PORT: "8080", JWT_SECRET: "from-file" }, { WEB_PORT: "18080" });
+  assert.deepEqual(merged, { WEB_PORT: "18080", JWT_SECRET: "from-file" });
+});
+
+test("withEnvironment: an empty environment value does not hide .env", () => {
+  assert.equal(withEnvironment({ WEB_PORT: "8080" }, { WEB_PORT: "" }).WEB_PORT, "8080");
+});
+
+test("withEnvironment: only the launcher's own keys are taken from the environment", () => {
+  const merged = withEnvironment({ APP_ENV: "development" }, { APP_ENV: "production", PATH: "/bin", GATEWAY_PORT: "1", PARTNER_DB_PASSWORD: "x" });
+  assert.deepEqual(merged, { APP_ENV: "development", GATEWAY_PORT: "1", PARTNER_DB_PASSWORD: "x" });
 });
 
 test("every service listens on 127.0.0.1 in development, on its own port", () => {
@@ -161,7 +183,7 @@ test("setup SQL: each role is created only if missing, and its password, schema 
     assert.ok(sql.includes(`ALTER ROLE ${role} WITH LOGIN PASSWORD 'pw-${role}';`), role);
     assert.ok(sql.includes(`GRANT CONNECT ON DATABASE brokerflow TO ${role};`), role);
     assert.ok(sql.includes(`CREATE SCHEMA IF NOT EXISTS ${role} AUTHORIZATION ${role};`), role);
-    assert.ok(sql.includes(`ALTER ROLE ${role} SET search_path = ${role};`), role);
+    assert.ok(sql.includes(`ALTER ROLE ${role} IN DATABASE brokerflow SET search_path = ${role};`), role);
   }
 });
 
@@ -192,9 +214,11 @@ test(
     const snapshot = () =>
       psql(urlFor("brokerflow"), [
         "-c",
-        `SELECT rolname, rolcanlogin, rolconfig FROM pg_roles WHERE rolname = ANY('{${ROLES}}') ORDER BY rolname`,
+        `SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname = ANY('{${ROLES}}') ORDER BY rolname`,
         "-c",
         `SELECT nspname, nspowner::regrole, nspacl FROM pg_namespace WHERE nspname = ANY('{${ROLES},public}') ORDER BY nspname`,
+        "-c",
+        `SELECT r.rolname, d.datname, s.setconfig FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole LEFT JOIN pg_database d ON d.oid = s.setdatabase WHERE r.rolname = ANY('{${ROLES}}') ORDER BY r.rolname, d.datname`,
         "-c",
         "SELECT datacl FROM pg_database WHERE datname = 'brokerflow'",
       ]);
@@ -207,6 +231,10 @@ test(
       psql(urlFor("postgres"), ["-f", file]);
       assert.equal(snapshot(), first);
       assert.equal(psql(urlFor("brokerflow", "transactions", "pw-transactions"), ["-c", "SHOW search_path"]), "transactions");
+      // search_path is set for brokerflow only: in another database the role keeps the server's default.
+      const elsewhere = psql(urlFor("postgres", "transactions", "pw-transactions"), ["-c", "SHOW search_path"]);
+      assert.notEqual(elsewhere, "transactions");
+      assert.match(psql(urlFor("brokerflow"), ["-c", "SELECT count(*) FROM pg_roles WHERE rolconfig IS NOT NULL AND rolname = ANY('{" + ROLES + "}')"]), /^0$/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

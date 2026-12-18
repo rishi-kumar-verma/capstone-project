@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DATABASE, SERVICES, commandFor, databaseTarget, layersOf, missingSettings, parseEnv, portOf, serviceEnv, setupSql } from "./local-config.mjs";
+import { DATABASE, SERVICES, commandFor, databaseTarget, layersOf, missingSettings, parseEnv, portOf, serviceEnv, setupSql, withEnvironment } from "./local-config.mjs";
 import { Supervisor, portFree } from "./local-run.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,7 +18,8 @@ function readSettings() {
   if (!existsSync(file)) {
     throw new LocalError("There is no .env at the repository root. Create one with: npm run env:generate");
   }
-  const settings = parseEnv(readFileSync(file, "utf8"));
+  // A variable in the environment wins over .env, as in compose and the tests.
+  const settings = withEnvironment(parseEnv(readFileSync(file, "utf8")), process.env);
   const missing = missingSettings(settings);
   if (missing.length > 0) throw new LocalError(`.env has no value for: ${missing.join(", ")}`);
   return settings;
@@ -41,7 +42,12 @@ function setup() {
   writeFileSync(file, setupSql(settings), { mode: 0o600 });
   try {
     console.log(`Setting up database "${DATABASE}" on ${host}:${port} as ${user}. psql asks for ${user}'s password.`);
-    const result = spawnSync("psql", ["-X", "-q", "-h", host, "-p", String(port), "-U", user, "-d", "postgres", "-f", file], { stdio: "inherit" });
+    // Set in the environment, not in the script: \connect starts a new session. Hides the NOTICE per role on a rerun.
+    const options = [process.env.PGOPTIONS, "-c client_min_messages=warning"].filter(Boolean).join(" ");
+    const result = spawnSync("psql", ["-X", "-q", "-h", host, "-p", String(port), "-U", user, "-d", "postgres", "-f", file], {
+      stdio: "inherit",
+      env: { ...process.env, PGOPTIONS: options },
+    });
     if (result.status !== 0) throw new LocalError("Setup failed; psql's message is above.");
   } finally {
     rmSync(file, { force: true });
@@ -76,6 +82,7 @@ async function checkPorts(ports) {
 function run(what, command, args) {
   console.log(`> ${what}`);
   const result = spawnSync(command, args, { cwd: ROOT, stdio: "inherit" });
+  if (result.error?.code === "ENOENT") throw new LocalError(`${what} failed: ${command} is not on the PATH. Install it, then run again.`);
   if (result.error || result.status !== 0) throw new LocalError(`${what} failed; see above.`);
 }
 
@@ -113,12 +120,17 @@ async function up() {
 
   const supervisor = new Supervisor({ logDir: join(LOCAL, "logs") });
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => supervisor.stop(0));
-  const started = await supervisor.startLayers(layersOf(services), { readyUrl: (s) => `http://127.0.0.1:${s.port}/readyz` });
-  if (started) {
-    const web = services.find((s) => s.name === "web-server").port;
-    console.log(`\nBrokerFlow is running: http://127.0.0.1:${web}`);
-    console.log("Sign in as coordinator (or agent, compliance, finance, office, broker, admin). The password is DEMO_USER_PASSWORD in .env.");
-    console.log("Logs are in .local/logs. Press Ctrl+C to stop.\n");
+  try {
+    const started = await supervisor.startLayers(layersOf(services), { readyUrl: (s) => `http://127.0.0.1:${s.port}/readyz` });
+    if (started) {
+      const web = services.find((s) => s.name === "web-server").port;
+      console.log(`\nBrokerFlow is running: http://127.0.0.1:${web}`);
+      console.log("Sign in as coordinator (or agent, compliance, finance, office, broker, admin). The password is DEMO_USER_PASSWORD in .env.");
+      console.log("Logs are in .local/logs. Press Ctrl+C to stop.\n");
+    }
+  } catch (error) {
+    supervisor.stop(1); // Children may be running; do not leave them holding their ports.
+    throw error;
   }
   process.exit(await supervisor.done);
 }
