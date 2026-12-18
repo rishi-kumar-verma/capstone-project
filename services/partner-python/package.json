@@ -6,5 +6,9 @@
   "scripts": {
     "lint": "uv run ruff check . && uv run ruff format --check .",
     "test": "uv run --package partner-python pytest"
+  },
+  "dependencies": {
+    "@brokerflow/contracts-python": "*",
+    "@brokerflow/observability-python": "*"
   }
 }
