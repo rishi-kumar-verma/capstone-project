@@ -7,5 +7,8 @@
     "build": "go build ./...",
     "lint": "go vet ./... && node ../../../tools/gofmt-check.mjs && go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet ./...",
     "test": "go test -coverprofile=coverage.out ./... && node ../../../tools/go-coverage-gate.mjs coverage.out 80 --critical audit=90 --integration db.go,outbox.go"
+  },
+  "dependencies": {
+    "@brokerflow/contracts-go": "*"
   }
 }
