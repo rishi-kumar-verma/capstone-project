@@ -17,7 +17,7 @@ import { ComplianceFiles } from "./compliance-files.js";
 import { documentHandlers } from "./documents-handler.js";
 import { FileStore } from "./file-store.js";
 import { createHandler, SERVICE_NAME } from "./service.js";
-import { createDocumentStorage, storageOptionsFromEnv } from "./storage.js";
+import { documentStorageFromEnv } from "./storage.js";
 import { transactionReader } from "./transactions.js";
 
 /** A 10 MB document and the request around it. */
@@ -26,7 +26,7 @@ const MAX_REQUEST_BYTES = 11 * 1024 * 1024;
 const version = envString("SERVICE_VERSION", "dev");
 const logger = createLogger(SERVICE_NAME, version);
 const databaseUrl = requireEnv("DATABASE_URL");
-const storage = createDocumentStorage(storageOptionsFromEnv(process.env));
+const storage = documentStorageFromEnv(process.env);
 
 await waitForDatabase(databaseUrl);
 await migrate(
