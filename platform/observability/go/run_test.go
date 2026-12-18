@@ -119,3 +119,25 @@ func TestDBHelpersAgainstPostgres(t *testing.T) {
 		t.Fatal("unexpected table name")
 	}
 }
+
+func TestListenAddr(t *testing.T) {
+	t.Setenv("HOST", "")
+	if got := listenAddr(9101); got != ":9101" {
+		t.Errorf("without HOST: %q, want %q", got, ":9101")
+	}
+	t.Setenv("HOST", "127.0.0.1")
+	if got := listenAddr(9101); got != "127.0.0.1:9101" {
+		t.Errorf("with HOST: %q, want %q", got, "127.0.0.1:9101")
+	}
+}
+
+func TestRunListensOnHost(t *testing.T) {
+	// 192.0.2.1 (TEST-NET-1) is never a local address, so Run can only fail if it listens on HOST.
+	t.Setenv("HOST", "192.0.2.1")
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	opts := Options{Name: "probe", Port: freePort(t), Processor: common.NewHealthServiceProcessor(nil)}
+	if err := Run(ctx, opts); err == nil {
+		t.Error("expected Run to fail: it should listen on HOST, which is not a local address")
+	}
+}
