@@ -220,5 +220,6 @@ again after changing a password in `.env`.
 | MinIO | Documents are kept in `.local/documents` |
 | Jaeger, Prometheus, Grafana and the collector | No traces or metrics |
 
-Postgres somewhere else: set `PGHOST` and `PGPORT` (and `PGUSER` for setup). Ports 9101–9106, `WEB_PORT` and
+Postgres somewhere else: set `PGHOST` and `PGPORT` for both `npm run local` and `npm run local:setup`, and `PGUSER`
+for setup. The services connect without TLS, so the server must accept connections without it. Ports 9101–9106, `WEB_PORT` and
 `GATEWAY_PORT` must be free on 127.0.0.1, so stop the container stack first (`npm run stack:down`).

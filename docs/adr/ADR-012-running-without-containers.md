@@ -1,11 +1,11 @@
 # ADR-012: Running without containers
 
-- **Status:** Accepted (experiment, branch `experiment/run-without-containers`)
+- **Status:** Accepted
 - **Date:** 2026-12-18
 
 ## Context
 
-The app runs as fourteen containers under Podman: its eight processes, plus Postgres, Redis, MinIO (and a job that
+The app runs as sixteen containers under Podman: its eight processes, plus Postgres, Redis, MinIO (and a job that
 creates its bucket), and four for monitoring. Where Podman can't run, or runs slowly, nothing runs at all: a
 company laptop without virtualisation rights, or a computer short of memory.
 
@@ -44,5 +44,6 @@ off without `OTEL_EXPORTER_OTLP_ENDPOINT`. Only Postgres and the document store 
   Sorting of text may follow the computer's locale.
 - Setup creates six roles in the installed Postgres. Role names are shared by all its databases, so a role there
   already named `transactions`, `compliance`, `partner`, `commission`, `backoffice` or `property` gets the password
-  from `.env`.
+  from `.env` and the right to log in (`ALTER ROLE … WITH LOGIN`). Setup sets each role's `search_path` only in
+  database `brokerflow`, so the role's settings in other databases are untouched.
 - Tested on Windows only. The launcher is plain Node and should work on Linux and macOS.
