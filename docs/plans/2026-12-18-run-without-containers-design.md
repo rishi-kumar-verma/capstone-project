@@ -67,10 +67,9 @@ Both are off unless their setting is given, so containers behave exactly as toda
    - `check` passes when the folder exists and can be written to. The launcher creates it.
    - The file's type isn't stored, because downloads take it from the document's row.
 2. **A `HOST` setting** in the Node kit's `listen` (used by all five Node processes), the Go kit's `Run`, and
-   partner-python's `main`. When it's
-   set, the service listens there only; without it, on all interfaces, as now. Locally this avoids a Windows
-   firewall prompt for each program and leaves the network out. On this computer another program owns `[::]:8080`,
-   so without it the web server couldn't start at all.
+   partner-python's `main`. When it's set, the service listens there only; without it, on all interfaces, as now.
+   Locally this avoids a Windows firewall prompt for each program and leaves the network out. On this computer
+   another program owns `[::]:8080`, so without it the web server couldn't start at all.
 
 ## 5. The launcher (`tools/local.mjs`)
 
