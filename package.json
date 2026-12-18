@@ -28,6 +28,8 @@
     "validate:descriptors": "node tools/validate-descriptors.mjs",
     "dev": "turbo run dev --filter=@brokerflow/web-hydra",
     "env:generate": "node tools/make-env.mjs",
+    "local": "node tools/local.mjs up",
+    "local:setup": "node tools/local.mjs setup",
     "stack:up": "podman compose up -d --build --wait --wait-timeout 600",
     "stack:down": "podman compose down",
     "stack:reset": "podman compose down --volumes",

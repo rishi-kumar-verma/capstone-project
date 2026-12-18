@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import { createServer as createHttpServer, type ServerResponse } from "node:http";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { Client } from "minio";
 import { containersDisabled, startMinio, type StartedObjectStorage } from "@brokerflow/observability/testing";
-import { createDocumentStorage, storageOptionsFromEnv } from "./storage.js";
+import { createDocumentStorage, documentStorageFromEnv, storageOptionsFromEnv } from "./storage.js";
 
 describe("storageOptionsFromEnv", () => {
   it("reads MINIO_* and DOCUMENTS_BUCKET with defaults", () => {
@@ -31,6 +33,22 @@ describe("storageOptionsFromEnv", () => {
   it("requires the endpoint and the credentials", () => {
     expect(() => storageOptionsFromEnv({ MINIO_ACCESS_KEY: "a", MINIO_SECRET_KEY: "s" })).toThrow("MINIO_ENDPOINT");
     expect(() => storageOptionsFromEnv({ MINIO_ENDPOINT: "m", MINIO_SECRET_KEY: "s" })).toThrow("MINIO_ACCESS_KEY");
+  });
+});
+
+describe("documentStorageFromEnv", () => {
+  it("keeps documents in DOCUMENTS_DIR when it is set, even with MinIO settings", () => {
+    const storage = documentStorageFromEnv({ DOCUMENTS_DIR: tmpdir(), MINIO_ENDPOINT: "minio", MINIO_ACCESS_KEY: "a", MINIO_SECRET_KEY: "s" });
+    expect(storage.bucket).toBe(resolve(tmpdir()));
+  });
+
+  it("uses MinIO without DOCUMENTS_DIR", () => {
+    const storage = documentStorageFromEnv({ MINIO_ENDPOINT: "minio", MINIO_ACCESS_KEY: "a", MINIO_SECRET_KEY: "s" });
+    expect(storage.bucket).toBe("brokerflow-documents");
+  });
+
+  it("without either, asks for MinIO's settings", () => {
+    expect(() => documentStorageFromEnv({})).toThrow("MINIO_ENDPOINT is required");
   });
 });
 

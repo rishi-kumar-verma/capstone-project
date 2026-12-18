@@ -134,6 +134,7 @@ Decisions are recorded in [docs/adr](docs/adr):
 9. [audit trail through a transactional outbox](docs/adr/ADR-009-audit-trail-outbox.md)
 10. [agents, listings and reads between services](docs/adr/ADR-010-agents-listings-cross-service-reads.md)
 11. [documents through the gateway](docs/adr/ADR-011-documents-through-the-gateway.md)
+12. [running without containers](docs/adr/ADR-012-running-without-containers.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
 design in [docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md](docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md).
@@ -150,6 +151,7 @@ design in [docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md](docs/pl
 | `npm run validate:descriptors` / `npm run test:tools` | Validate every `service.yaml` / test the repo tooling |
 | `npm run stack:up` / `stack:down` / `stack:reset` | Build and start, stop, or stop and wipe the stack |
 | `npm run stack:ps` / `stack:logs` | Container health / follow logs |
+| `npm run local:setup` / `npm run local` | Prepare the installed Postgres once / run the app without containers ([below](#running-without-containers)) |
 | `npm run env:generate` | Write `.env` with random secrets instead of the dev-only defaults |
 | `npm run test:integration` | API tests against the running stack, on the ports in `.env` |
 | `npm run test:contract` | IDL compatibility, then conformance inside the compose network |
@@ -195,3 +197,29 @@ To start the whole stack one container at a time, use `--no-deps` in this order:
 `podman compose up -d --wait web-server` starts steps 1–6. The app runs without the observability
 containers; `podman compose up -d --wait grafana otel-collector` adds all four. After restarting a
 container, the others reconnect on their own.
+
+## Running without containers
+
+The app can also run as ordinary programs, with no Podman ([ADR-012](docs/adr/ADR-012-running-without-containers.md)).
+It needs Node.js 22, Go 1.27, uv 0.13 (Python 3.12), and Postgres 15 or later running on this computer, with
+`psql` on the PATH. `.env` at the repository root is the same as for the containers.
+
+```sh
+npm install
+npm run local:setup   # once: the brokerflow database and the six service roles; psql asks for the postgres password
+npm run local         # builds, then starts all eight processes; Ctrl+C stops them all
+```
+
+Open http://127.0.0.1:8080 (`WEB_PORT` in `.env`) and sign in as `coordinator`; the password is
+`DEMO_USER_PASSWORD` in `.env`. Each service's log is also in `.local/logs/<service>.log`. Run `npm run local:setup`
+again after changing a password in `.env`.
+
+| Left out | Instead |
+|---|---|
+| Redis | Sessions and refresh tokens are kept in memory: sign in again after a restart |
+| MinIO | Documents are kept in `.local/documents` |
+| Jaeger, Prometheus, Grafana and the collector | No traces or metrics |
+
+Postgres somewhere else: set `PGHOST` and `PGPORT` for both `npm run local` and `npm run local:setup`, and `PGUSER`
+for setup. The services connect without TLS, so the server must accept connections without it. Ports 9101–9106, `WEB_PORT` and
+`GATEWAY_PORT` must be free on 127.0.0.1, so stop the container stack first (`npm run stack:down`).

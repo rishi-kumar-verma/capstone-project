@@ -25,7 +25,8 @@ def main() -> None:
     migrate(database_url, Path(env_str("MIGRATIONS_DIR", str(DEFAULT_MIGRATIONS))))
     uvicorn.run(
         build_app(database_url),
-        host="0.0.0.0",  # noqa: S104 -- inside its container; compose publishes no host port
+        # HOST limits the server to one address (127.0.0.1 when running without containers).
+        host=env_str("HOST", "0.0.0.0"),  # noqa: S104 -- default inside its container; compose publishes no host port
         port=env_int("PORT", 9103),
         log_config=None,
         access_log=False,

@@ -69,7 +69,10 @@ export function createServiceApp(options: ServiceAppOptions): Koa {
 
 /** Listen and close gracefully on SIGTERM/SIGINT. */
 export function listen(app: Koa, port: number, logger?: Logger, onClose?: () => Promise<void>): Server {
-  const server = app.listen(port, () => logger?.info({ port }, "listening"));
+  // HOST limits the server to one address (127.0.0.1 when running without containers); unset, every interface.
+  const host = process.env.HOST || undefined;
+  const onListening = () => logger?.info({ port, host: host ?? "all interfaces" }, "listening");
+  const server = host ? app.listen(port, host, onListening) : app.listen(port, onListening);
   const shutdown = () => {
     server.close(() => {
       void (onClose?.() ?? Promise.resolve())

@@ -8,8 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/apache/thrift/lib/go/thrift"
@@ -78,10 +80,15 @@ func Health(ctx context.Context, opts Options) *common.HealthStatus {
 	return status
 }
 
+// listenAddr is where Run listens: HOST and the port, or every interface when HOST is unset or empty.
+func listenAddr(port int) string {
+	return net.JoinHostPort(EnvString("HOST", ""), strconv.Itoa(port))
+}
+
 // Run serves until ctx is cancelled, then shuts down gracefully.
 func Run(ctx context.Context, opts Options) error {
 	srv := &http.Server{
-		Addr:              fmt.Sprintf(":%d", opts.Port),
+		Addr:              listenAddr(opts.Port),
 		Handler:           NewHandler(opts),
 		ReadHeaderTimeout: 5 * time.Second,
 	}

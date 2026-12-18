@@ -2,6 +2,7 @@
 import type { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
 import { Client } from "minio";
+import { createFolderStorage } from "./folder-storage.js";
 
 export interface DocumentStorageOptions {
   endPoint: string;
@@ -39,6 +40,11 @@ export function storageOptionsFromEnv(env: Env): DocumentStorageOptions {
     secretKey: required(env, "MINIO_SECRET_KEY"),
     bucket: env.DOCUMENTS_BUCKET ?? "brokerflow-documents",
   };
+}
+
+/** A folder when DOCUMENTS_DIR is set (running without containers, ADR-012); MinIO otherwise. */
+export function documentStorageFromEnv(env: Env): DocumentStorage {
+  return env.DOCUMENTS_DIR ? createFolderStorage(env.DOCUMENTS_DIR) : createDocumentStorage(storageOptionsFromEnv(env));
 }
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
