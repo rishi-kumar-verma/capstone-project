@@ -13,7 +13,10 @@ import (
 	"brokerflow/platform/observability"
 )
 
+// fakeCompliance answers health and the two audit calls. Any other call reaches the nil embedded service and
+// panics, so calls added to compliance.thrift need no change here.
 type fakeCompliance struct {
+	compliance.ComplianceService
 	rc      *common.RequestContext
 	got     []*compliance.AuditEvent
 	invalid *common.ValidationError
