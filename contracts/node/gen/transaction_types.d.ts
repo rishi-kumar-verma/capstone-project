@@ -148,6 +148,19 @@ declare class TransactionStats {
       constructor(args?: { byStatus: { [k: number /*TransactionStatus*/]: number; }; milestonesByHealth: { [k: number /*MilestoneHealth*/]: number; }; });
   }
 
+/**
+ * What a transaction still needs before its Closing milestone can be completed (ADR-013).
+ */
+declare class ClosingReadiness {
+    public ready: boolean;
+    public openMilestones: string[];
+    public documentsApproved: boolean;
+    public openTasks: string[];
+    public totalTasks: number;
+
+      constructor(args?: { ready: boolean; openMilestones: string[]; documentsApproved: boolean; openTasks: string[]; totalTasks: number; });
+  }
+
 declare class CompleteMilestoneRequest {
     public transactionId: string;
     public milestoneId: string;

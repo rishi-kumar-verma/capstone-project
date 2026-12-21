@@ -43,14 +43,14 @@ func newClient(t *testing.T) *transaction.TransactionServiceClient {
 }
 
 func newClientWith(t *testing.T, s store.Store) *transaction.TransactionServiceClient {
-	return newServedClient(t, s, &fakeOffers{})
+	return newServedClient(t, s, &fakeOffers{}, &fakeClosing{approved: true})
 }
 
-// newServedClient serves a handler with the given store and property-go stand-in.
-func newServedClient(t *testing.T, s store.Store, offers Offers) *transaction.TransactionServiceClient {
+// newServedClient serves a handler with the given store and stand-ins for the services it calls.
+func newServedClient(t *testing.T, s store.Store, offers Offers, closing Closing) *transaction.TransactionServiceClient {
 	t.Helper()
 	opts := &observability.Options{Name: "transaction-go", Version: "test"}
-	opts.Processor = transaction.NewTransactionServiceProcessor(New(s, offers, opts, func() time.Time { return today }, nil))
+	opts.Processor = transaction.NewTransactionServiceProcessor(New(s, offers, closing, opts, func() time.Time { return today }, nil))
 	srv := httptest.NewServer(observability.NewHandler(*opts))
 	t.Cleanup(srv.Close)
 	trans, err := thrift.NewTHttpClient(srv.URL + "/thrift")

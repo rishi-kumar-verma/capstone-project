@@ -1270,6 +1270,145 @@ class TransactionStats(object):
         return not (self == other)
 
 
+class ClosingReadiness(object):
+    """
+    What a transaction still needs before its Closing milestone can be completed (ADR-013).
+
+    Attributes:
+     - ready
+     - openMilestones: Titles of the open milestones other than Closing, in template order.
+     - documentsApproved
+     - openTasks: "Title search and commitment (Lone Star Title)", oldest first.
+     - totalTasks: How many tasks there are, open or done.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, ready = None, openMilestones = None, documentsApproved = None, openTasks = None, totalTasks = None,):
+        self.ready = ready
+        self.openMilestones = openMilestones
+        self.documentsApproved = documentsApproved
+        self.openTasks = openTasks
+        self.totalTasks = totalTasks
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.BOOL:
+                        self.ready = iprot.readBool()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.LIST:
+                        self.openMilestones = []
+                        (_etype56, _size53) = iprot.readListBegin()
+                        for _i57 in range(_size53):
+                            _elem58 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            self.openMilestones.append(_elem58)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.BOOL:
+                        self.documentsApproved = iprot.readBool()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.LIST:
+                        self.openTasks = []
+                        (_etype62, _size59) = iprot.readListBegin()
+                        for _i63 in range(_size59):
+                            _elem64 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            self.openTasks.append(_elem64)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.totalTasks = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('ClosingReadiness')
+            if self.ready is not None:
+                oprot.writeFieldBegin('ready', TType.BOOL, 1)
+                oprot.writeBool(self.ready)
+                oprot.writeFieldEnd()
+            if self.openMilestones is not None:
+                oprot.writeFieldBegin('openMilestones', TType.LIST, 2)
+                oprot.writeListBegin(TType.STRING, len(self.openMilestones))
+                for iter65 in self.openMilestones:
+                    oprot.writeString(iter65.encode('utf-8') if sys.version_info[0] == 2 else iter65)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.documentsApproved is not None:
+                oprot.writeFieldBegin('documentsApproved', TType.BOOL, 3)
+                oprot.writeBool(self.documentsApproved)
+                oprot.writeFieldEnd()
+            if self.openTasks is not None:
+                oprot.writeFieldBegin('openTasks', TType.LIST, 4)
+                oprot.writeListBegin(TType.STRING, len(self.openTasks))
+                for iter66 in self.openTasks:
+                    oprot.writeString(iter66.encode('utf-8') if sys.version_info[0] == 2 else iter66)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.totalTasks is not None:
+                oprot.writeFieldBegin('totalTasks', TType.I32, 5)
+                oprot.writeI32(self.totalTasks)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.ready is None:
+            raise TProtocolException(message='Required field ready is unset!')
+        if self.openMilestones is None:
+            raise TProtocolException(message='Required field openMilestones is unset!')
+        if self.documentsApproved is None:
+            raise TProtocolException(message='Required field documentsApproved is unset!')
+        if self.openTasks is None:
+            raise TProtocolException(message='Required field openTasks is unset!')
+        if self.totalTasks is None:
+            raise TProtocolException(message='Required field totalTasks is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
 class CompleteMilestoneRequest(object):
     """
     Attributes:
@@ -1442,6 +1581,15 @@ TransactionStats.thrift_spec = (
     None,  # 0
     (1, TType.MAP, 'byStatus', (TType.I32, None, TType.I32, None, False), None, ),  # 1
     (2, TType.MAP, 'milestonesByHealth', (TType.I32, None, TType.I32, None, False), None, ),  # 2
+)
+all_structs.append(ClosingReadiness)
+ClosingReadiness.thrift_spec = (
+    None,  # 0
+    (1, TType.BOOL, 'ready', None, None, ),  # 1
+    (2, TType.LIST, 'openMilestones', (TType.STRING, 'UTF8', False), None, ),  # 2
+    (3, TType.BOOL, 'documentsApproved', None, None, ),  # 3
+    (4, TType.LIST, 'openTasks', (TType.STRING, 'UTF8', False), None, ),  # 4
+    (5, TType.I32, 'totalTasks', None, None, ),  # 5
 )
 all_structs.append(CompleteMilestoneRequest)
 CompleteMilestoneRequest.thrift_spec = (

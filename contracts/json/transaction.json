@@ -563,6 +563,55 @@
       ]
     },
     {
+      "name": "ClosingReadiness",
+      "doc": "What a transaction still needs before its Closing milestone can be completed (ADR-013).\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "ready",
+          "typeId": "bool",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "openMilestones",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "string"
+          },
+          "doc": "Titles of the open milestones other than Closing, in template order.\n",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "documentsApproved",
+          "typeId": "bool",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "openTasks",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "string"
+          },
+          "doc": "\"Title search and commitment (Lone Star Title)\", oldest first.\n",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "totalTasks",
+          "typeId": "i32",
+          "doc": "How many tasks there are, open or done.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
       "name": "CompleteMilestoneRequest",
       "isException": false,
       "isUnion": false,
@@ -739,6 +788,7 @@
             "class": "Transaction"
           },
           "oneway": false,
+          "doc": "Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold\nin property-go before the sale closes.\n",
           "arguments": [
             {
               "key": 1,
@@ -779,6 +829,66 @@
               "type": {
                 "typeId": "exception",
                 "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getClosingReadiness",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "ClosingReadiness"
+          },
+          "oneway": false,
+          "doc": "Reads compliance-node and partner-python at that moment.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
               },
               "required": "req_out"
             }

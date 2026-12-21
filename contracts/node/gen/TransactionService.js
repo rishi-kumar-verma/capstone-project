@@ -593,12 +593,17 @@ const TransactionService_completeMilestone_result = class {
     this.success = null;
     this.notFound = null;
     this.conflict = null;
+    this.unavailable = null;
     if (args instanceof common_ttypes.NotFound) {
         this.notFound = args;
         return;
     }
     if (args instanceof common_ttypes.Conflict) {
         this.conflict = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
         return;
     }
     if (args) {
@@ -610,6 +615,9 @@ const TransactionService_completeMilestone_result = class {
       }
       if (args.conflict !== undefined && args.conflict !== null) {
         this.conflict = args.conflict;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
       }
     }
   }
@@ -650,6 +658,14 @@ const TransactionService_completeMilestone_result = class {
             input.skip(ftype);
           }
           break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
           default:
             input.skip(ftype);
         }
@@ -679,6 +695,189 @@ const TransactionService_completeMilestone_result = class {
       if (this.conflict !== null && this.conflict !== undefined) {
         output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
         this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 3);
+        this.unavailable[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const TransactionService_getClosingReadiness_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_getClosingReadiness_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const TransactionService_getClosingReadiness_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.unavailable = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.ClosingReadiness(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.ClosingReadiness();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('TransactionService_getClosingReadiness_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 2);
+        this.unavailable[Symbol.for("write")](output);
         output.writeFieldEnd();
       }
       output.writeFieldStop();
@@ -1074,12 +1273,12 @@ const TransactionService_transactionsForOffers_args = class {
           case 2:
           if (ftype == Thrift.Type.LIST) {
             this.offerIds = [];
-            const _rtmp340 = input.readListBegin();
-            const _size39 = _rtmp340.size || 0;
-            for (let _i41 = 0; _i41 < _size39; ++_i41) {
-              let elem42 = null;
-              elem42 = input.readString();
-              this.offerIds.push(elem42);
+            const _rtmp350 = input.readListBegin();
+            const _size49 = _rtmp350.size || 0;
+            for (let _i51 = 0; _i51 < _size49; ++_i51) {
+              let elem52 = null;
+              elem52 = input.readString();
+              this.offerIds.push(elem52);
             }
             input.readListEnd();
           } else {
@@ -1110,10 +1309,10 @@ const TransactionService_transactionsForOffers_args = class {
       if (this.offerIds !== null && this.offerIds !== undefined) {
         output.writeFieldBegin('offerIds', Thrift.Type.LIST, 2);
         output.writeListBegin(Thrift.Type.STRING, this.offerIds.length);
-        for (let iter43 in this.offerIds) {
-          if (this.offerIds.hasOwnProperty(iter43)) {
-            iter43 = this.offerIds[iter43];
-            output.writeString(iter43);
+        for (let iter53 in this.offerIds) {
+          if (this.offerIds.hasOwnProperty(iter53)) {
+            iter53 = this.offerIds[iter53];
+            output.writeString(iter53);
           }
         }
         output.writeListEnd();
@@ -1153,19 +1352,19 @@ const TransactionService_transactionsForOffers_result = class {
           case 0:
           if (ftype == Thrift.Type.MAP) {
             this.success = {};
-            const _rtmp345 = input.readMapBegin();
-            const _size44 = _rtmp345.size || 0;
-            for (let _i46 = 0; _i46 < _size44; ++_i46) {
-              let key47 = null;
-              let val48 = null;
-              key47 = input.readString();
-              val48 = input.readString();
-              if (key47 === "__proto__") {
-                Object.defineProperty(this.success, key47, {
-                  value: val48, writable: true, enumerable: true, configurable: true
+            const _rtmp355 = input.readMapBegin();
+            const _size54 = _rtmp355.size || 0;
+            for (let _i56 = 0; _i56 < _size54; ++_i56) {
+              let key57 = null;
+              let val58 = null;
+              key57 = input.readString();
+              val58 = input.readString();
+              if (key57 === "__proto__") {
+                Object.defineProperty(this.success, key57, {
+                  value: val58, writable: true, enumerable: true, configurable: true
                 });
               } else {
-                this.success[key47] = val48;
+                this.success[key57] = val58;
               }
             }
             input.readMapEnd();
@@ -1195,11 +1394,11 @@ const TransactionService_transactionsForOffers_result = class {
       if (this.success !== null && this.success !== undefined) {
         output.writeFieldBegin('success', Thrift.Type.MAP, 0);
         output.writeMapBegin(Thrift.Type.STRING, Thrift.Type.STRING, Thrift.objectLength(this.success));
-        for (let kiter49 in this.success) {
-          if (this.success.hasOwnProperty(kiter49)) {
-            let viter50 = this.success[kiter49];
-            output.writeString(kiter49);
-            output.writeString(viter50);
+        for (let kiter59 in this.success) {
+          if (this.success.hasOwnProperty(kiter59)) {
+            let viter60 = this.success[kiter59];
+            output.writeString(kiter59);
+            output.writeString(viter60);
           }
         }
         output.writeMapEnd();
@@ -1443,10 +1642,71 @@ const TransactionServiceClient = class TransactionServiceClient extends HealthSe
     if (null !== result.conflict) {
       return callback(result.conflict);
     }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
     if (null !== result.success) {
       return callback(null, result.success);
     }
     return callback('completeMilestone failed: unknown result');
+  }
+
+  getClosingReadiness (rc, transactionId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_getClosingReadiness(rc, transactionId);
+    });
+  }
+
+  send_getClosingReadiness (rc, transactionId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId
+    };
+    const args = new TransactionService_getClosingReadiness_args(params);
+    try {
+      output.writeMessageBegin('getClosingReadiness', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_getClosingReadiness (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new TransactionService_getClosingReadiness_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('getClosingReadiness failed: unknown result');
   }
 
   getStats (rc) {
@@ -1777,7 +2037,7 @@ const TransactionServiceProcessor = class TransactionServiceProcessor extends He
         output.flush();
       }).catch(err => {
         let result;
-        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
           result = new TransactionService_completeMilestone_result(err);
           output.writeMessageBegin("completeMilestone", Thrift.MessageType.REPLY, seqid);
         } else {
@@ -1791,12 +2051,55 @@ const TransactionServiceProcessor = class TransactionServiceProcessor extends He
     } else {
       this._handler.completeMilestone(args.rc, args.req, (err, result) => {
         let result_obj;
-        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
           result_obj = new TransactionService_completeMilestone_result((err !== null || typeof err === 'undefined') ? err : {success: result});
           output.writeMessageBegin("completeMilestone", Thrift.MessageType.REPLY, seqid);
         } else {
           result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
           output.writeMessageBegin("completeMilestone", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_getClosingReadiness (seqid, input, output) {
+    const args = new TransactionService_getClosingReadiness_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.getClosingReadiness.length === 2) {
+      new Promise((resolve) => resolve(this._handler.getClosingReadiness.bind(this._handler)(
+        args.rc,
+        args.transactionId
+      ))).then(result => {
+        const result_obj = new TransactionService_getClosingReadiness_result({success: result});
+        output.writeMessageBegin("getClosingReadiness", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Unavailable) {
+          result = new TransactionService_getClosingReadiness_result(err);
+          output.writeMessageBegin("getClosingReadiness", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getClosingReadiness", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.getClosingReadiness(args.rc, args.transactionId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Unavailable) {
+          result_obj = new TransactionService_getClosingReadiness_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("getClosingReadiness", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getClosingReadiness", Thrift.MessageType.EXCEPTION, seqid);
         }
         result_obj[Symbol.for("write")](output);
         output.writeMessageEnd();

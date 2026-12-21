@@ -1367,6 +1367,169 @@ const TransactionStats = module.exports.TransactionStats = class {
   }
 
 };
+const ClosingReadiness = module.exports.ClosingReadiness = class {
+  constructor(args) {
+    this.ready = null;
+    this.openMilestones = null;
+    this.documentsApproved = null;
+    this.openTasks = null;
+    this.totalTasks = null;
+    if (args) {
+      if (args.ready !== undefined && args.ready !== null) {
+        this.ready = args.ready;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field ready is unset!');
+      }
+      if (args.openMilestones !== undefined && args.openMilestones !== null) {
+        this.openMilestones = Thrift.copyList(args.openMilestones, [null]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field openMilestones is unset!');
+      }
+      if (args.documentsApproved !== undefined && args.documentsApproved !== null) {
+        this.documentsApproved = args.documentsApproved;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field documentsApproved is unset!');
+      }
+      if (args.openTasks !== undefined && args.openTasks !== null) {
+        this.openTasks = Thrift.copyList(args.openTasks, [null]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field openTasks is unset!');
+      }
+      if (args.totalTasks !== undefined && args.totalTasks !== null) {
+        this.totalTasks = args.totalTasks;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field totalTasks is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.BOOL) {
+            this.ready = input.readBool();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.LIST) {
+            this.openMilestones = [];
+            const _rtmp340 = input.readListBegin();
+            const _size39 = _rtmp340.size || 0;
+            for (let _i41 = 0; _i41 < _size39; ++_i41) {
+              let elem42 = null;
+              elem42 = input.readString();
+              this.openMilestones.push(elem42);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.BOOL) {
+            this.documentsApproved = input.readBool();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.LIST) {
+            this.openTasks = [];
+            const _rtmp344 = input.readListBegin();
+            const _size43 = _rtmp344.size || 0;
+            for (let _i45 = 0; _i45 < _size43; ++_i45) {
+              let elem46 = null;
+              elem46 = input.readString();
+              this.openTasks.push(elem46);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.totalTasks = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('ClosingReadiness');
+      if (this.ready !== null && this.ready !== undefined) {
+        output.writeFieldBegin('ready', Thrift.Type.BOOL, 1);
+        output.writeBool(this.ready);
+        output.writeFieldEnd();
+      }
+      if (this.openMilestones !== null && this.openMilestones !== undefined) {
+        output.writeFieldBegin('openMilestones', Thrift.Type.LIST, 2);
+        output.writeListBegin(Thrift.Type.STRING, this.openMilestones.length);
+        for (let iter47 in this.openMilestones) {
+          if (this.openMilestones.hasOwnProperty(iter47)) {
+            iter47 = this.openMilestones[iter47];
+            output.writeString(iter47);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.documentsApproved !== null && this.documentsApproved !== undefined) {
+        output.writeFieldBegin('documentsApproved', Thrift.Type.BOOL, 3);
+        output.writeBool(this.documentsApproved);
+        output.writeFieldEnd();
+      }
+      if (this.openTasks !== null && this.openTasks !== undefined) {
+        output.writeFieldBegin('openTasks', Thrift.Type.LIST, 4);
+        output.writeListBegin(Thrift.Type.STRING, this.openTasks.length);
+        for (let iter48 in this.openTasks) {
+          if (this.openTasks.hasOwnProperty(iter48)) {
+            iter48 = this.openTasks[iter48];
+            output.writeString(iter48);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.totalTasks !== null && this.totalTasks !== undefined) {
+        output.writeFieldBegin('totalTasks', Thrift.Type.I32, 5);
+        output.writeI32(this.totalTasks);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const CompleteMilestoneRequest = module.exports.CompleteMilestoneRequest = class {
   constructor(args) {
     this.transactionId = null;
