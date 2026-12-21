@@ -1,13 +1,9 @@
-import type { Milestone } from "../api";
+import type { Milestone, PartnerTask } from "../api";
+import { TASK_HEALTH } from "../format";
 
-type Health = Milestone["health"];
+type Health = Milestone["health"] | PartnerTask["health"];
 
-const LABELS: Record<Health, string> = {
-  on_track: "On track",
-  at_risk: "At risk",
-  overdue: "Overdue",
-  complete: "Complete",
-};
+const LABELS: Record<string, string> = { ...TASK_HEALTH, at_risk: "At risk", complete: "Complete" };
 
 /**
  * Mark colours (badge icons, timeline markers, the dashboard's health bars), checked with the dataviz
@@ -17,6 +13,7 @@ const LABELS: Record<Health, string> = {
 export const HEALTH_COLORS: Record<Health, string> = {
   on_track: "#0369a1",
   at_risk: "#d97706",
+  due_soon: "#d97706",
   overdue: "#b91c1c",
   complete: "#166534",
 };
@@ -24,12 +21,13 @@ export const HEALTH_COLORS: Record<Health, string> = {
 const STYLES: Record<Health, string> = {
   on_track: "bg-accent-50 text-accent-800 border-accent-100",
   at_risk: "bg-warning-50 text-warning-800 border-warning-200",
+  due_soon: "bg-warning-50 text-warning-800 border-warning-200",
   overdue: "bg-danger-50 text-danger-700 border-danger-200",
   complete: "bg-success-50 text-success-700 border-success-200",
 };
 
 export function healthLabel(health: string): string {
-  return LABELS[health as Health] ?? "Unknown";
+  return LABELS[health] ?? "Unknown";
 }
 
 function Icon({ health }: { health: string }) {
@@ -42,6 +40,7 @@ function Icon({ health }: { health: string }) {
         </svg>
       );
     case "at_risk":
+    case "due_soon":
       return (
         <svg {...svg}>
           <path d="M8 1.5l7 13H1z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -64,7 +63,7 @@ function Icon({ health }: { health: string }) {
   }
 }
 
-/** Milestone health shown as icon + text so it never relies on colour alone. */
+/** A milestone's or partner task's health, shown as icon + text so it never relies on colour alone. */
 export function HealthBadge({ health }: { health: string }) {
   const style = STYLES[health as Health] ?? "bg-subtle text-muted border-line";
   return (

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { api, ApiError, errorMessage, type TransactionView } from "../api";
 import { ActivitySection } from "../components/ActivitySection";
+import { ClosingSection } from "../components/ClosingSection";
 import { DocumentsSection } from "../components/DocumentsSection";
+import { PartnerTasksSection } from "../components/PartnerTasksSection";
 import { Timeline } from "../components/Timeline";
 import { ButtonLink, Card, Chip, EmptyState, noticeClass, PageHeader } from "../components/ui";
 import { formatDate, PARTY_ROLES, plural, TRANSACTION_STATUSES } from "../format";
@@ -30,6 +32,12 @@ export function TransactionPage() {
   const reloadActivity = () => setActivityKey((key) => key + 1);
   const reloadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(reloadTimer.current), []);
+  const reloadActivityLater = () => {
+    clearTimeout(reloadTimer.current);
+    reloadTimer.current = setTimeout(reloadActivity, ACTIVITY_RELOAD_MS);
+  };
+  const [closingKey, setClosingKey] = useState(0);
+  const checkClosing = () => setClosingKey((key) => key + 1);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +64,8 @@ export function TransactionPage() {
   if (!view) return <p className="text-muted">Loading transaction…</p>;
 
   const { transaction, flags, experiments } = view;
-  const canComplete = mayComplete && transaction.status === "active";
+  const active = transaction.status === "active";
+  const canComplete = mayComplete && active;
   const facts = [
     ["Office", transaction.office],
     ["Offer accepted", formatDate(transaction.acceptedDate)],
@@ -73,11 +82,12 @@ export function TransactionPage() {
       setView((v) => (v ? { ...v, transaction: updated } : v));
       const title = updated.milestones.find((m) => m.id === milestoneId)?.title ?? "Milestone";
       setNotice(`${title} marked done`);
-      clearTimeout(reloadTimer.current);
-      reloadTimer.current = setTimeout(reloadActivity, ACTIVITY_RELOAD_MS);
+      reloadActivityLater();
     } catch (err) {
       setActionError(errorMessage(err));
     }
+    // After a refusal too: "Ready to close" must agree with what the user has just read.
+    checkClosing();
   }
 
   return (
@@ -152,8 +162,24 @@ export function TransactionPage() {
       </div>
 
       <div className="mt-5 space-y-5">
-        {/* compliance-node stores a document's audit event with the change itself: no relay to wait for. */}
-        <DocumentsSection transactionId={transaction.id} active={transaction.status === "active"} onChanged={reloadActivity} />
+        {active && <ClosingSection transactionId={transaction.id} reloadKey={closingKey} />}
+        <PartnerTasksSection
+          transactionId={transaction.id}
+          active={active}
+          onChanged={() => {
+            checkClosing();
+            reloadActivityLater();
+          }}
+        />
+        <DocumentsSection
+          transactionId={transaction.id}
+          active={active}
+          onChanged={() => {
+            checkClosing();
+            // compliance-node stores a document's audit event with the change itself: no relay to wait for.
+            reloadActivity();
+          }}
+        />
         <ActivitySection transactionId={transaction.id} reloadKey={activityKey} />
       </div>
     </>

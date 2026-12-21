@@ -60,6 +60,22 @@ export const FILE_STATES: Record<string, string> = {
   ready_to_approve: "Ready to approve",
   approved: "Approved",
 };
+export const PARTNER_TYPES: Record<string, string> = {
+  escrow: "Escrow",
+  title: "Title",
+  mortgage: "Mortgage",
+  inspection: "Inspection",
+  appraisal: "Appraisal",
+};
+export const TASK_STATUSES: Record<string, string> = {
+  assigned: "Assigned",
+  in_progress: "In progress",
+  blocked: "Blocked",
+  escalated: "Escalated",
+  done: "Done",
+};
+/** An open partner task's health, most urgent first. */
+export const TASK_HEALTH: Record<string, string> = { overdue: "Overdue", due_soon: "Due soon", on_track: "On track" };
 export const PROPERTY_TYPES: Record<string, string> = {
   single_family: "Single family",
   condo: "Condo",

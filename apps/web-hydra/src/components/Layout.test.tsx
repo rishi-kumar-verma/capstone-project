@@ -29,7 +29,7 @@ function navLinks(user: User, flagOverrides: Record<string, boolean> = {}) {
 
 describe("Layout navigation", () => {
   it("follows each role's permissions", () => {
-    expect(navLinks(coordinator)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
+    expect(navLinks(coordinator)).toEqual(["Transactions", "Dashboard", "Partner tasks", "Listings", "New transaction"]);
   });
 
   it("the compliance reviewer gets the review list", () => {
@@ -44,16 +44,24 @@ describe("Layout navigation", () => {
     expect(navLinks(agent)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
   });
 
-  it("office managers see agents and listings", () => {
-    expect(navLinks(officeManager)).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "System"]);
+  it("puts Partner tasks after Compliance reviews", () => {
+    signIn(coordinator, { permissions: { "compliance:review": "all", "partner:read": "all", "agent:read": "all" } });
+    renderAt(<Layout />);
+    const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(["Compliance reviews", "Partner tasks", "Agents"]);
+    expect(links[1]).toHaveAttribute("href", "/partner-tasks");
+  });
+
+  it("office managers see partner tasks, agents and listings", () => {
+    expect(navLinks(officeManager)).toEqual(["Transactions", "Dashboard", "Partner tasks", "Agents", "Listings", "System"]);
   });
 
   it("admins see System while its flag is on", () => {
-    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "Audit log", "System"]);
+    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Partner tasks", "Agents", "Listings", "Audit log", "System"]);
   });
 
   it("hides System when its flag is off", () => {
-    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Agents", "Listings", "Audit log"]);
+    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Partner tasks", "Agents", "Listings", "Audit log"]);
   });
 
   it("shows who is signed in, with a skip link to the main content", () => {

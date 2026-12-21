@@ -2,7 +2,19 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { complianceFile, coordinator, finance, flags, milestone, mockFetch, renderAt, sampleTransaction, signIn } from "../test-utils";
+import {
+  closingReadiness,
+  complianceFile,
+  coordinator,
+  finance,
+  flags,
+  milestone,
+  mockFetch,
+  partnerTask,
+  renderAt,
+  sampleTransaction,
+  signIn,
+} from "../test-utils";
 import { ACTIVITY_RELOAD_MS, TransactionPage } from "./TransactionPage";
 
 function renderPage(user = coordinator) {
@@ -87,7 +99,7 @@ describe("TransactionPage", () => {
     }
   });
 
-  it("shows the documents between the milestones and Activity, and reloads Activity straight after a change to them", async () => {
+  it("shows the sections in order, and reloads Activity straight after a change to the documents", async () => {
     const fetch = mockFetch({
       "GET /bff/views/transaction/d-1": { body: view },
       ...noActivity,
@@ -100,9 +112,87 @@ describe("TransactionPage", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Milestones",
       "Parties",
+      "Ready to close",
+      "Partner tasks",
       "Documents & compliance",
       "Activity",
     ]);
+  });
+
+  it("checks what closing needs again after each change to milestones, tasks and documents, and after a refused milestone", async () => {
+    const refusal = "Closing needs 1 partner task done: Loan approval (First Bank).";
+    const answers = [
+      { openMilestones: ["Appraisal"], openTasks: ["Loan approval (First Bank)"], totalTasks: 1 },
+      { openMilestones: [], openTasks: ["Loan approval (First Bank)"], totalTasks: 1 },
+      { openMilestones: [], openTasks: ["Loan approval (First Bank)", "Title search (Lone Star)"], totalTasks: 2 },
+      { openMilestones: [], openTasks: ["Title search (Lone Star)"], totalTasks: 2 },
+      { openMilestones: [], openTasks: ["Title search (Lone Star)"], totalTasks: 2, documentsApproved: true },
+    ];
+    let refuse = false;
+    mockFetch({
+      "GET /bff/views/transaction/d-1": { body: view },
+      ...noActivity,
+      "GET /bff/api/transactions/d-1/closing-readiness": () => ({ body: closingReadiness(answers.shift()) }),
+      "GET /bff/api/transactions/d-1/partner-tasks": { body: { items: [partnerTask()] } },
+      "POST /bff/api/transactions/d-1/milestones/m-inspection/complete": () =>
+        refuse ? { status: 409, body: { error: { code: "conflict", message: refusal } } } : { body: sampleTransaction() },
+      "POST /bff/api/transactions/d-1/partner-tasks/t-1/status": { body: partnerTask({ status: "done" }) },
+      "POST /bff/api/transactions/d-1/checklist": { body: complianceFile() },
+    });
+    renderPage();
+    expect(await screen.findByText("1 milestone still open: Appraisal")).toBeInTheDocument();
+    const row = within(screen.getByRole("heading", { name: "Home inspection" }).closest("li")!);
+
+    await userEvent.click(row.getByRole("button", { name: /mark done/i }));
+    expect(await screen.findByText("All other milestones are done")).toBeInTheDocument();
+
+    refuse = true;
+    await userEvent.click(row.getByRole("button", { name: /mark done/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(await screen.findByText(/^2 partner tasks still open/)).toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Mark done: Loan approval (First Bank)" }));
+    expect(await screen.findByText("1 partner task still open: Title search (Lone Star)")).toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Generate checklist" }));
+    expect(await screen.findByText("The compliance file is approved")).toBeInTheDocument();
+    expect(answers).toEqual([]);
+  });
+
+  it("reloads Activity once, 2 s after a change to a partner task", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const fetch = mockFetch({
+        "GET /bff/views/transaction/d-1": { body: view },
+        ...noActivity,
+        "GET /bff/api/transactions/d-1/partner-tasks": { body: { items: [partnerTask()] } },
+        "POST /bff/api/transactions/d-1/partner-tasks/t-1/status": { body: partnerTask({ status: "in_progress" }) },
+      });
+      renderPage();
+      await userEvent.click(await screen.findByRole("button", { name: "Start: Loan approval (First Bank)" }));
+      await screen.findByText("Loan approval marked in progress");
+      const activityCalls = () => fetch.mock.calls.filter(([url]) => String(url).includes("/activity")).length;
+      expect(activityCalls()).toBe(1);
+      await vi.advanceTimersByTimeAsync(ACTIVITY_RELOAD_MS);
+      await waitFor(() => expect(activityCalls()).toBe(2));
+      await vi.advanceTimersByTimeAsync(ACTIVITY_RELOAD_MS * 2);
+      expect(activityCalls()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a closed transaction has nothing to check and takes no new tasks, but its open tasks can be finished", async () => {
+    const fetch = mockFetch({
+      "GET /bff/views/transaction/d-1": { body: { ...view, transaction: sampleTransaction({ status: "closed" }) } },
+      ...noActivity,
+      "GET /bff/api/transactions/d-1/partner-tasks": { body: { items: [partnerTask()] } },
+    });
+    renderPage();
+    expect(await screen.findByRole("button", { name: "Mark done: Loan approval (First Bank)" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ready to close" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Assign task" })).not.toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([url]) => String(url).includes("closing-readiness"))).toEqual([]);
   });
 
   it("explains conflicts from the service", async () => {

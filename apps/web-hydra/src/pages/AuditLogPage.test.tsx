@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -100,6 +100,22 @@ describe("AuditLogPage", () => {
     mockFetch({ "GET /bff/api/audit": { status: 503, body: { error: { code: "service_unavailable", message: "A backing service is unavailable" } } } });
     renderPage();
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the audit log");
+  });
+
+  it.each([
+    ["listing.sell", "Listing sold"],
+    ["partner.assign", "Partner task assigned"],
+    ["partner.update", "Partner task updated"],
+    ["partner.manage", "Partner tasks changed"],
+    ["partner.read", "Partner tasks viewed"],
+  ])("filters by %s, called %s", async (action, label) => {
+    const fetch = mockFetch({ "GET /bff/api/audit": page([auditEntry({ action, resourceType: "listing", resourceId: "l-1", details: { address: "12 Harbour St" } })]) });
+    renderPage();
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText(label)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Action"), label);
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(String(fetch.mock.calls.at(-1)![0])).toContain(`action=${action}`));
   });
 
   it("links agents and listings, and names the new actions", async () => {
