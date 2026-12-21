@@ -6,6 +6,7 @@ You rarely run these by hand: the `npm run` commands and CI use them. Run them f
 |---|---|---|
 | [`codegen.mjs`](codegen.mjs) | Generates code from the contracts | `npm run codegen` |
 | [`make-env.mjs`](make-env.mjs) | Writes a `.env` with random passwords, if there is none | `npm run env:generate` |
+| [`local.mjs`](local.mjs) | Runs the app without containers, with [`local-config.mjs`](local-config.mjs) and [`local-run.mjs`](local-run.mjs) | `npm run local:setup` once, then `npm run local` |
 | [`build-images.mjs`](build-images.mjs) | Builds the container images without starting them | `node tools/build-images.mjs` |
 | [`validate-descriptors.mjs`](validate-descriptors.mjs) | Checks every `service.yaml` | `npm run validate:descriptors` |
 | [`go-coverage-gate.mjs`](go-coverage-gate.mjs) | Fails if too little Go code is tested | part of `npm test` |

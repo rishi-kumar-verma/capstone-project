@@ -42,7 +42,16 @@ export default tseslint.config(
     // Node scripts outside the TypeScript packages (npm run lint:tools).
     files: ["**/*.mjs", "*.js", "**/jest.config.js"],
     languageOptions: {
-      globals: { console: "readonly", process: "readonly", URL: "readonly", Buffer: "readonly", structuredClone: "readonly" },
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+        Buffer: "readonly",
+        structuredClone: "readonly",
+        fetch: "readonly",
+        AbortSignal: "readonly",
+        setTimeout: "readonly",
+      },
     },
   },
 );
