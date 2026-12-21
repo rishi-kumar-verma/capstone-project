@@ -136,8 +136,9 @@ Decisions are recorded in [docs/adr](docs/adr):
 11. [documents through the gateway](docs/adr/ADR-011-documents-through-the-gateway.md)
 12. [running without containers](docs/adr/ADR-012-running-without-containers.md)
 
-The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md) and the
-design in [docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md](docs/plans/2026-12-13-brokerflow-nexus-realignment-design.md).
+The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md). The design is in
+[docs/BrokerFlow-HLD.docx](docs/BrokerFlow-HLD.docx) (high level) and [docs/BrokerFlow-LLD.docx](docs/BrokerFlow-LLD.docx)
+(details), and the whole flow in simple words in [docs/BrokerFlow-How-It-Works.docx](docs/BrokerFlow-How-It-Works.docx).
 
 ## Commands
 
