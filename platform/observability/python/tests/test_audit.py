@@ -229,6 +229,42 @@ def test_run_survives_an_unexpected_error_and_logs_it(caplog):
     assert "unexpected" in caplog.text
 
 
+def test_the_pause_after_thousands_of_failures_is_still_the_maximum():
+    r = relay(FakeOutbox(0), FakeSender())
+    assert [r._backoff(n) for n in (6, 7, 1025, 1026, 100_000)] == [30, 30, 30, 30, 30]
+
+
+def test_run_keeps_going_past_a_thousand_failures_in_a_row(caplog):
+    caplog.set_level(logging.CRITICAL, logger="brokerflow.audit")  # 1,100 tracebacks are slow
+    outbox, sender = FakeOutbox(1), FakeSender([DOWN] * 1100)
+    stop = StopAfter(1100)
+    relay(outbox, sender).run(stop)
+    assert len(stop.waits) == 1100
+    assert stop.waits[-1] == 30
+
+
+@pytest.mark.parametrize(
+    ("bad", "field"),
+    [
+        (sample(1, details={"n": 31337}), "details"),
+        (sample(1, details={"note": None}), "details"),
+        (sample(1, details={7: "x"}), "details"),
+        (sample(1, outcome="zzz-unknown"), "outcome"),
+    ],
+)
+def test_a_malformed_event_fails_alone_and_does_not_block_the_rest(compliance, bad, field):
+    handler, url = compliance
+    outbox = FakeOutbox(0)
+    good = sample(2)
+    outbox.pending = [bad, good]
+    assert Relay(outbox, ThriftSender(url, "partner-python"), meter=None).once() == 1
+    assert [e.eventId for _, events in handler.calls for e in events] == [good.event_id]
+    assert list(outbox.failed) == [bad.event_id]
+    reason = outbox.failed[bad.event_id]
+    assert field in reason
+    assert "31337" not in reason and "zzz-unknown" not in reason
+
+
 def test_jitter_stays_between_half_and_all():
     for _ in range(200):
         assert 5 <= audit._equal_jitter(10) <= 10

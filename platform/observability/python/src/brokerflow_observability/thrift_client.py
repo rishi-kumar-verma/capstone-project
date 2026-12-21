@@ -45,7 +45,10 @@ class ThriftCaller:
                     span.set_status(trace.StatusCode.ERROR)
                     failure = exc
         finally:
-            transport.close()
+            # A transport that never reached the network has nothing to close, and closing it
+            # would hide the error that stopped the call.
+            if transport.isOpen():
+                transport.close()
         # Raised outside the span's context manager: contextlib sets __traceback__ on what passes
         # through it, and the generated exceptions are immutable.
         raise failure

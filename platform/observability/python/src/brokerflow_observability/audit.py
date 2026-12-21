@@ -226,6 +226,12 @@ class ThriftSender:
 
 
 def _to_thrift(event: Event) -> AuditEvent:
+    # Refused here as compliance-node would refuse it, so the relay fails this event alone. The
+    # reasons name the field, never the value: audit details may hold anything.
+    if event.outcome not in _OUTCOMES:
+        raise Rejected("outcome: not one of success, denied, failure")
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in event.details.items()):
+        raise Rejected("details: every key and value must be a string")
     # RFC 3339 in UTC with the shortest fraction, as the Go kit sends it.
     occurred_at = event.occurred_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S")
     if event.occurred_at.microsecond:
@@ -353,4 +359,10 @@ class Relay:
     def _backoff(self, failures: int) -> float:
         """The pause after failures in a row: interval, doubling each time, up to max_backoff,
         with jitter."""
-        return self._jitter(min(self._interval * 2 ** (failures - 1), self._max_backoff))
+        # Stops doubling at the maximum: 2 ** failures overflows a float after about 1,000 failures.
+        pause = self._interval
+        for _ in range(1, failures):
+            if pause >= self._max_backoff:
+                break
+            pause *= 2
+        return self._jitter(min(pause, self._max_backoff))

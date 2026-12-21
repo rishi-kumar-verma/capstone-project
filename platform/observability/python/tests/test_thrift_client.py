@@ -139,6 +139,13 @@ def test_an_application_exception_becomes_unavailable():
     assert_unavailable(dependency_error("compliance-node", error))
 
 
+def test_a_bad_argument_surfaces_its_own_error(server):
+    url, _, _ = server
+    caller = ThriftCaller(url, ComplianceService.Client, 2.0)
+    with pytest.raises(TypeError):
+        caller.call("health", "one argument too many")
+
+
 def assert_unavailable(error):
     assert isinstance(error, Unavailable)
     assert error.dependency == "compliance-node"
