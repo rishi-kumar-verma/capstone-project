@@ -1,11 +1,25 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
 from fastapi.testclient import TestClient
 
-from brokerflow_contracts.common.ttypes import HealthState
+from brokerflow_contracts.common.ttypes import HealthState, NotFound, RequestContext
 from brokerflow_contracts.partner import PartnerService
+from brokerflow_contracts.partner.ttypes import AssignTaskRequest, PartnerType
+from brokerflow_contracts.transaction import TransactionService
+from brokerflow_contracts.transaction.ttypes import Transaction, TransactionStatus
 from brokerflow_observability.testing import thrift_call
 from partner_service.app import build_app
 
 UNREACHABLE = "postgresql://nobody:nothing@127.0.0.1:1/none"
+RC = RequestContext(requestId="req-1", userId="u-casey", role="coordinator")
+TASK = AssignTaskRequest(
+    transactionId="t-1",
+    partnerType=PartnerType.ESCROW,
+    title="Open escrow",
+    company="Lone Star Title",
+    slaHours=48,
+)
 
 
 def test_health_round_trip():
@@ -36,3 +50,27 @@ def test_openapi_documents_the_rest_surface():
     assert {"/healthz", "/readyz"} <= set(spec["paths"])
     assert "/thrift" not in spec["paths"]  # binary Thrift, not REST
     assert client.get("/docs").status_code == 200
+
+
+def test_transactions_come_from_transaction_go_url(monkeypatch, serve):
+    asked = []
+
+    class TransactionGo:
+        def getTransaction(self, rc, transaction_id):
+            asked.append(transaction_id)
+            raise NotFound(message="transaction t-1 not found")
+
+    monkeypatch.setenv("TRANSACTION_GO_URL", serve(TransactionService.Processor(TransactionGo())))
+    with pytest.raises(NotFound):
+        thrift_call(TestClient(build_app(None)), PartnerService.Client, "assignTask", RC, TASK)
+    assert asked == ["t-1"]
+
+
+def test_a_task_starts_at_the_current_time(store, partner_url):
+    transaction = Transaction(
+        id="t-1", propertyAddress="12 Harbour St", status=TransactionStatus.ACTIVE
+    )
+    client = TestClient(build_app(partner_url, read_transaction=lambda rc, id: transaction))
+    task = thrift_call(client, PartnerService.Client, "assignTask", RC, TASK)
+    age = datetime.now(UTC) - datetime.fromisoformat(task.createdAt)
+    assert timedelta(0) <= age < timedelta(minutes=1)

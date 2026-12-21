@@ -8,10 +8,353 @@
     "common"
   ],
   "enums": [
+    {
+      "name": "PartnerType",
+      "members": [
+        {
+          "name": "ESCROW",
+          "value": 1
+        },
+        {
+          "name": "TITLE",
+          "value": 2
+        },
+        {
+          "name": "MORTGAGE",
+          "value": 3
+        },
+        {
+          "name": "INSPECTION",
+          "value": 4
+        },
+        {
+          "name": "APPRAISAL",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "TaskStatus",
+      "members": [
+        {
+          "name": "ASSIGNED",
+          "value": 1
+        },
+        {
+          "name": "IN_PROGRESS",
+          "value": 2
+        },
+        {
+          "name": "BLOCKED",
+          "value": 3
+        },
+        {
+          "name": "ESCALATED",
+          "value": 4
+        },
+        {
+          "name": "DONE",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "TaskHealth",
+      "doc": "Computed at read time.\n",
+      "members": [
+        {
+          "name": "ON_TRACK",
+          "value": 1
+        },
+        {
+          "name": "DUE_SOON",
+          "value": 2
+        },
+        {
+          "name": "OVERDUE",
+          "value": 3
+        },
+        {
+          "name": "COMPLETE",
+          "value": 4
+        }
+      ]
+    }
   ],
   "typedefs": [
   ],
   "structs": [
+    {
+      "name": "StatusChange",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TaskStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "note",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 3,
+          "name": "recordedBy",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "recordedAt",
+          "typeId": "string",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "PartnerTask",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "address",
+          "typeId": "string",
+          "doc": "The property's address, copied from the transaction when the task is assigned.\n",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "partnerType",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PartnerType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "title",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "company",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "slaHours",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "dueAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 9,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TaskStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 10,
+          "name": "health",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TaskHealth"
+          },
+          "required": "required"
+        },
+        {
+          "key": 11,
+          "name": "createdAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 12,
+          "name": "history",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "StatusChange"
+            }
+          },
+          "doc": "Newest first; the first entry is the current status.\n",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "AssignTaskRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "partnerType",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PartnerType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "title",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "company",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "slaHours",
+          "typeId": "i32",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "UpdateTaskRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "taskId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TaskStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "note",
+          "typeId": "string",
+          "doc": "Required for BLOCKED and ESCALATED.\n",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "TaskFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "partnerType",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PartnerType"
+          },
+          "required": "optional"
+        },
+        {
+          "key": 2,
+          "name": "health",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "TaskHealth"
+          },
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "TaskPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "PartnerTask"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    }
   ],
   "constants": [
   ],
@@ -20,6 +363,222 @@
       "name": "PartnerService",
       "extends": "common.HealthService",
       "functions": [
+        {
+          "name": "listTasks",
+          "returnTypeId": "list",
+          "returnType": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "PartnerTask"
+            }
+          },
+          "oneway": false,
+          "doc": "A transaction's tasks, oldest first. Not scoped: the caller reads the transaction under its own scope first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "assignTask",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "PartnerTask"
+          },
+          "oneway": false,
+          "doc": "On an active transaction, read from transaction-go under the caller's scope. rc.requestId is the idempotency key.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "AssignTaskRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 4,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "updateTask",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "PartnerTask"
+          },
+          "oneway": false,
+          "doc": "Any open status to In progress, Blocked, Escalated or Done. Done is final.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "UpdateTaskRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "listOpenTasks",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "TaskPage"
+          },
+          "oneway": false,
+          "doc": "Tasks that are not done, across all transactions, soonest due first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "TaskFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        }
       ]
     }
   ]

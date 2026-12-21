@@ -16,5 +16,855 @@ import brokerflow_contracts.common.ttypes
 
 from thrift.transport import TTransport
 all_structs = []
+
+
+class PartnerType(object):
+    ESCROW = 1
+    TITLE = 2
+    MORTGAGE = 3
+    INSPECTION = 4
+    APPRAISAL = 5
+
+    _VALUES_TO_NAMES = {
+        1: "ESCROW",
+        2: "TITLE",
+        3: "MORTGAGE",
+        4: "INSPECTION",
+        5: "APPRAISAL",
+    }
+
+    _NAMES_TO_VALUES = {
+        "ESCROW": 1,
+        "TITLE": 2,
+        "MORTGAGE": 3,
+        "INSPECTION": 4,
+        "APPRAISAL": 5,
+    }
+
+
+class TaskStatus(object):
+    ASSIGNED = 1
+    IN_PROGRESS = 2
+    BLOCKED = 3
+    ESCALATED = 4
+    DONE = 5
+
+    _VALUES_TO_NAMES = {
+        1: "ASSIGNED",
+        2: "IN_PROGRESS",
+        3: "BLOCKED",
+        4: "ESCALATED",
+        5: "DONE",
+    }
+
+    _NAMES_TO_VALUES = {
+        "ASSIGNED": 1,
+        "IN_PROGRESS": 2,
+        "BLOCKED": 3,
+        "ESCALATED": 4,
+        "DONE": 5,
+    }
+
+
+class TaskHealth(object):
+    """
+    Computed at read time.
+
+    """
+    ON_TRACK = 1
+    DUE_SOON = 2
+    OVERDUE = 3
+    COMPLETE = 4
+
+    _VALUES_TO_NAMES = {
+        1: "ON_TRACK",
+        2: "DUE_SOON",
+        3: "OVERDUE",
+        4: "COMPLETE",
+    }
+
+    _NAMES_TO_VALUES = {
+        "ON_TRACK": 1,
+        "DUE_SOON": 2,
+        "OVERDUE": 3,
+        "COMPLETE": 4,
+    }
+
+
+class StatusChange(object):
+    """
+    Attributes:
+     - status
+     - note
+     - recordedBy
+     - recordedAt
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, status = None, note = None, recordedBy = None, recordedAt = None,):
+        self.status = status
+        self.note = note
+        self.recordedBy = recordedBy
+        self.recordedAt = recordedAt
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.note = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.recordedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.recordedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('StatusChange')
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 1)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.note is not None:
+                oprot.writeFieldBegin('note', TType.STRING, 2)
+                oprot.writeString(self.note.encode('utf-8') if sys.version_info[0] == 2 else self.note)
+                oprot.writeFieldEnd()
+            if self.recordedBy is not None:
+                oprot.writeFieldBegin('recordedBy', TType.STRING, 3)
+                oprot.writeString(self.recordedBy.encode('utf-8') if sys.version_info[0] == 2 else self.recordedBy)
+                oprot.writeFieldEnd()
+            if self.recordedAt is not None:
+                oprot.writeFieldBegin('recordedAt', TType.STRING, 4)
+                oprot.writeString(self.recordedAt.encode('utf-8') if sys.version_info[0] == 2 else self.recordedAt)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.recordedBy is None:
+            raise TProtocolException(message='Required field recordedBy is unset!')
+        if self.recordedAt is None:
+            raise TProtocolException(message='Required field recordedAt is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class PartnerTask(object):
+    """
+    Attributes:
+     - id
+     - transactionId
+     - address: The property's address, copied from the transaction when the task is assigned.
+     - partnerType
+     - title
+     - company
+     - slaHours
+     - dueAt
+     - status
+     - health
+     - createdAt
+     - history: Newest first; the first entry is the current status.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, transactionId = None, address = None, partnerType = None, title = None, company = None, slaHours = None, dueAt = None, status = None, health = None, createdAt = None, history = None,):
+        self.id = id
+        self.transactionId = transactionId
+        self.address = address
+        self.partnerType = partnerType
+        self.title = title
+        self.company = company
+        self.slaHours = slaHours
+        self.dueAt = dueAt
+        self.status = status
+        self.health = health
+        self.createdAt = createdAt
+        self.history = history
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.address = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.I32:
+                        self.partnerType = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.title = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.company = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.I32:
+                        self.slaHours = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.dueAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.I32:
+                        self.health = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRING:
+                        self.createdAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 12:
+                    if ftype == TType.LIST:
+                        self.history = []
+                        (_etype3, _size0) = iprot.readListBegin()
+                        for _i4 in range(_size0):
+                            _elem5 = StatusChange()
+                            _elem5.read(iprot)
+                            self.history.append(_elem5)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('PartnerTask')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.address is not None:
+                oprot.writeFieldBegin('address', TType.STRING, 3)
+                oprot.writeString(self.address.encode('utf-8') if sys.version_info[0] == 2 else self.address)
+                oprot.writeFieldEnd()
+            if self.partnerType is not None:
+                oprot.writeFieldBegin('partnerType', TType.I32, 4)
+                oprot.writeI32(self.partnerType)
+                oprot.writeFieldEnd()
+            if self.title is not None:
+                oprot.writeFieldBegin('title', TType.STRING, 5)
+                oprot.writeString(self.title.encode('utf-8') if sys.version_info[0] == 2 else self.title)
+                oprot.writeFieldEnd()
+            if self.company is not None:
+                oprot.writeFieldBegin('company', TType.STRING, 6)
+                oprot.writeString(self.company.encode('utf-8') if sys.version_info[0] == 2 else self.company)
+                oprot.writeFieldEnd()
+            if self.slaHours is not None:
+                oprot.writeFieldBegin('slaHours', TType.I32, 7)
+                oprot.writeI32(self.slaHours)
+                oprot.writeFieldEnd()
+            if self.dueAt is not None:
+                oprot.writeFieldBegin('dueAt', TType.STRING, 8)
+                oprot.writeString(self.dueAt.encode('utf-8') if sys.version_info[0] == 2 else self.dueAt)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 9)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.health is not None:
+                oprot.writeFieldBegin('health', TType.I32, 10)
+                oprot.writeI32(self.health)
+                oprot.writeFieldEnd()
+            if self.createdAt is not None:
+                oprot.writeFieldBegin('createdAt', TType.STRING, 11)
+                oprot.writeString(self.createdAt.encode('utf-8') if sys.version_info[0] == 2 else self.createdAt)
+                oprot.writeFieldEnd()
+            if self.history is not None:
+                oprot.writeFieldBegin('history', TType.LIST, 12)
+                oprot.writeListBegin(TType.STRUCT, len(self.history))
+                for iter6 in self.history:
+                    iter6.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.address is None:
+            raise TProtocolException(message='Required field address is unset!')
+        if self.partnerType is None:
+            raise TProtocolException(message='Required field partnerType is unset!')
+        if self.title is None:
+            raise TProtocolException(message='Required field title is unset!')
+        if self.company is None:
+            raise TProtocolException(message='Required field company is unset!')
+        if self.slaHours is None:
+            raise TProtocolException(message='Required field slaHours is unset!')
+        if self.dueAt is None:
+            raise TProtocolException(message='Required field dueAt is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.health is None:
+            raise TProtocolException(message='Required field health is unset!')
+        if self.createdAt is None:
+            raise TProtocolException(message='Required field createdAt is unset!')
+        if self.history is None:
+            raise TProtocolException(message='Required field history is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class AssignTaskRequest(object):
+    """
+    Attributes:
+     - transactionId
+     - partnerType
+     - title
+     - company
+     - slaHours
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, partnerType = None, title = None, company = None, slaHours = None,):
+        self.transactionId = transactionId
+        self.partnerType = partnerType
+        self.title = title
+        self.company = company
+        self.slaHours = slaHours
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.partnerType = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.title = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.company = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.slaHours = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('AssignTaskRequest')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.partnerType is not None:
+                oprot.writeFieldBegin('partnerType', TType.I32, 2)
+                oprot.writeI32(self.partnerType)
+                oprot.writeFieldEnd()
+            if self.title is not None:
+                oprot.writeFieldBegin('title', TType.STRING, 3)
+                oprot.writeString(self.title.encode('utf-8') if sys.version_info[0] == 2 else self.title)
+                oprot.writeFieldEnd()
+            if self.company is not None:
+                oprot.writeFieldBegin('company', TType.STRING, 4)
+                oprot.writeString(self.company.encode('utf-8') if sys.version_info[0] == 2 else self.company)
+                oprot.writeFieldEnd()
+            if self.slaHours is not None:
+                oprot.writeFieldBegin('slaHours', TType.I32, 5)
+                oprot.writeI32(self.slaHours)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.partnerType is None:
+            raise TProtocolException(message='Required field partnerType is unset!')
+        if self.title is None:
+            raise TProtocolException(message='Required field title is unset!')
+        if self.company is None:
+            raise TProtocolException(message='Required field company is unset!')
+        if self.slaHours is None:
+            raise TProtocolException(message='Required field slaHours is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class UpdateTaskRequest(object):
+    """
+    Attributes:
+     - transactionId
+     - taskId
+     - status
+     - note: Required for BLOCKED and ESCALATED.
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, taskId = None, status = None, note = None,):
+        self.transactionId = transactionId
+        self.taskId = taskId
+        self.status = status
+        self.note = note
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.taskId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.note = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('UpdateTaskRequest')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.taskId is not None:
+                oprot.writeFieldBegin('taskId', TType.STRING, 2)
+                oprot.writeString(self.taskId.encode('utf-8') if sys.version_info[0] == 2 else self.taskId)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 3)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.note is not None:
+                oprot.writeFieldBegin('note', TType.STRING, 4)
+                oprot.writeString(self.note.encode('utf-8') if sys.version_info[0] == 2 else self.note)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.taskId is None:
+            raise TProtocolException(message='Required field taskId is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class TaskFilter(object):
+    """
+    Attributes:
+     - partnerType
+     - health
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, partnerType = None, health = None,):
+        self.partnerType = partnerType
+        self.health = health
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.partnerType = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.health = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('TaskFilter')
+            if self.partnerType is not None:
+                oprot.writeFieldBegin('partnerType', TType.I32, 1)
+                oprot.writeI32(self.partnerType)
+                oprot.writeFieldEnd()
+            if self.health is not None:
+                oprot.writeFieldBegin('health', TType.I32, 2)
+                oprot.writeI32(self.health)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class TaskPage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype10, _size7) = iprot.readListBegin()
+                        for _i11 in range(_size7):
+                            _elem12 = PartnerTask()
+                            _elem12.read(iprot)
+                            self.items.append(_elem12)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('TaskPage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter13 in self.items:
+                    iter13.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(StatusChange)
+StatusChange.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'status', None, None, ),  # 1
+    (2, TType.STRING, 'note', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'recordedBy', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'recordedAt', 'UTF8', None, ),  # 4
+)
+all_structs.append(PartnerTask)
+PartnerTask.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'address', 'UTF8', None, ),  # 3
+    (4, TType.I32, 'partnerType', None, None, ),  # 4
+    (5, TType.STRING, 'title', 'UTF8', None, ),  # 5
+    (6, TType.STRING, 'company', 'UTF8', None, ),  # 6
+    (7, TType.I32, 'slaHours', None, None, ),  # 7
+    (8, TType.STRING, 'dueAt', 'UTF8', None, ),  # 8
+    (9, TType.I32, 'status', None, None, ),  # 9
+    (10, TType.I32, 'health', None, None, ),  # 10
+    (11, TType.STRING, 'createdAt', 'UTF8', None, ),  # 11
+    (12, TType.LIST, 'history', (TType.STRUCT, [StatusChange, None], False), None, ),  # 12
+)
+all_structs.append(AssignTaskRequest)
+AssignTaskRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'partnerType', None, None, ),  # 2
+    (3, TType.STRING, 'title', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'company', 'UTF8', None, ),  # 4
+    (5, TType.I32, 'slaHours', None, None, ),  # 5
+)
+all_structs.append(UpdateTaskRequest)
+UpdateTaskRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'taskId', 'UTF8', None, ),  # 2
+    (3, TType.I32, 'status', None, None, ),  # 3
+    (4, TType.STRING, 'note', 'UTF8', None, ),  # 4
+)
+all_structs.append(TaskFilter)
+TaskFilter.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'partnerType', None, None, ),  # 1
+    (2, TType.I32, 'health', None, None, ),  # 2
+)
+all_structs.append(TaskPage)
+TaskPage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [PartnerTask, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
 fix_spec(all_structs)
 del all_structs

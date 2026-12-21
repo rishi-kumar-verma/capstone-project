@@ -240,6 +240,8 @@ services:
       <<: *telemetry-env
       OTEL_SERVICE_NAME: partner-python
       DATABASE_URL: postgresql://partner:${PARTNER_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+      COMPLIANCE_NODE_URL: http://compliance-node:9102/thrift
+      TRANSACTION_GO_URL: http://transaction-go:9101/thrift
     healthcheck:
       <<: *healthcheck-timing
       test: ["CMD", "python", "-m", "brokerflow_observability.healthcheck"]
