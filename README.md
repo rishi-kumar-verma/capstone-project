@@ -201,18 +201,41 @@ container, the others reconnect on their own.
 ## Running without containers
 
 The app can also run as ordinary programs, with no Podman ([ADR-012](docs/adr/ADR-012-running-without-containers.md)).
-It needs Node.js 22, Go 1.27, uv 0.13 (Python 3.12), and Postgres 15 or later running on this computer, with
-`psql` on the PATH. `.env` at the repository root is the same as for the containers.
+It needs Node.js 22, Go 1.27, uv 0.13 (Python 3.12), and Postgres 15 or later running on this computer.
 
-```sh
-npm install
-npm run local:setup   # once: the brokerflow database and the six service roles; psql asks for the postgres password
-npm run local         # builds, then starts all eight processes; Ctrl+C stops them all
-```
+1. Install the packages, and create `.env` at the repository root if you have none yet. It is the same file the
+   containers use.
 
-Open http://127.0.0.1:8080 (`WEB_PORT` in `.env`) and sign in as `coordinator`; the password is
-`DEMO_USER_PASSWORD` in `.env`. Each service's log is also in `.local/logs/<service>.log`. Run `npm run local:setup`
-again after changing a password in `.env`.
+   ```sh
+   npm install
+   npm run env:generate   # random secrets; or: cp .env.example .env
+   ```
+
+2. Put `psql` on the PATH. The Windows installer for Postgres doesn't. In PowerShell, for this window only (use your
+   Postgres version's folder):
+
+   ```powershell
+   $env:Path = "C:\Program Files\PostgreSQL\15\bin;$env:Path"
+   ```
+
+3. Once per computer, create the `brokerflow` database and the six service roles. psql asks for the password of the
+   `postgres` user. Run it again after changing a password in `.env`.
+
+   ```sh
+   npm run local:setup
+   ```
+
+4. Start the app. It builds everything, starts the eight processes, and prints
+   `BrokerFlow is running: http://127.0.0.1:8080` once all of them are ready.
+
+   ```sh
+   npm run local
+   ```
+
+5. Open http://127.0.0.1:8080 and sign in as `coordinator`, or another of the [demo users](#demo-users). The password
+   is `DEMO_USER_PASSWORD` in `.env`.
+
+6. Press Ctrl+C in that window to stop all eight. Each service's log is in `.local/logs/<service>.log`.
 
 | Left out | Instead |
 |---|---|
@@ -222,4 +245,6 @@ again after changing a password in `.env`.
 
 Postgres somewhere else: set `PGHOST` and `PGPORT` for both `npm run local` and `npm run local:setup`, and `PGUSER`
 for setup. The services connect without TLS, so the server must accept connections without it. Ports 9101–9106, `WEB_PORT` and
-`GATEWAY_PORT` must be free on 127.0.0.1, so stop the container stack first (`npm run stack:down`).
+`GATEWAY_PORT` must be free on 127.0.0.1, so stop the container stack first (`npm run stack:down`). To use other ports
+for the web server or the gateway, set `WEB_PORT` or `GATEWAY_PORT` in `.env` or in the environment (a value in the
+environment wins, as it does for the containers).
