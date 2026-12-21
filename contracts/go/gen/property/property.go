@@ -147,12 +147,14 @@ const (
 	ListingStatus_DRAFT          ListingStatus = 1
 	ListingStatus_ACTIVE         ListingStatus = 2
 	ListingStatus_UNDER_CONTRACT ListingStatus = 3
+	ListingStatus_SOLD           ListingStatus = 4
 )
 
 var knownListingStatusValues = []ListingStatus{
 	ListingStatus_DRAFT,
 	ListingStatus_ACTIVE,
 	ListingStatus_UNDER_CONTRACT,
+	ListingStatus_SOLD,
 }
 
 func ListingStatusValues() iter.Seq[ListingStatus] {
@@ -172,6 +174,8 @@ func (p ListingStatus) String() string {
 		return "ACTIVE"
 	case ListingStatus_UNDER_CONTRACT:
 		return "UNDER_CONTRACT"
+	case ListingStatus_SOLD:
+		return "SOLD"
 	}
 	return fmt.Sprintf("ListingStatus(%d)", p)
 }
@@ -184,6 +188,8 @@ func ListingStatusFromString(s string) (ListingStatus, error) {
 		return ListingStatus_ACTIVE, nil
 	case "UNDER_CONTRACT":
 		return ListingStatus_UNDER_CONTRACT, nil
+	case "SOLD":
+		return ListingStatus_SOLD, nil
 	}
 	return ListingStatus(0), fmt.Errorf("not a valid ListingStatus string")
 }
@@ -195,6 +201,8 @@ func (p ListingStatus) IsDefined() bool {
 	case ListingStatus_ACTIVE:
 		return true
 	case ListingStatus_UNDER_CONTRACT:
+		return true
+	case ListingStatus_SOLD:
 		return true
 	}
 	return false
@@ -4422,6 +4430,13 @@ type PropertyService interface {
 	//   - Rc
 	//   - OfferId
 	AcceptOffer(ctx context.Context, rc *common.RequestContext, offerId string) (_r *Listing, _err error)
+	// Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+	// sale closes. Doing it again changes nothing.
+	//
+	// Parameters:
+	//   - Rc
+	//   - OfferId
+	MarkSold(ctx context.Context, rc *common.RequestContext, offerId string) (_r *Listing, _err error)
 	// With a reason of 1-500 characters.
 	//
 	// Parameters:
@@ -4637,20 +4652,19 @@ func (p *PropertyServiceClient) AcceptOffer(ctx context.Context, rc *common.Requ
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "acceptOffer failed: unknown result")
 }
 
-// With a reason of 1-500 characters.
+// Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+// sale closes. Doing it again changes nothing.
 //
 // Parameters:
 //   - Rc
 //   - OfferId
-//   - Reason
-func (p *PropertyServiceClient) RejectOffer(ctx context.Context, rc *common.RequestContext, offerId string, reason string) (_r *Listing, _err error) {
-	var _args30 PropertyServiceRejectOfferArgs
+func (p *PropertyServiceClient) MarkSold(ctx context.Context, rc *common.RequestContext, offerId string) (_r *Listing, _err error) {
+	var _args30 PropertyServiceMarkSoldArgs
 	_args30.Rc = rc
 	_args30.OfferId = offerId
-	_args30.Reason = reason
-	var _result32 PropertyServiceRejectOfferResult
+	var _result32 PropertyServiceMarkSoldResult
 	var _meta31 thrift.ResponseMeta
-	_meta31, _err = p.Client_().Call(ctx, "rejectOffer", &_args30, &_result32)
+	_meta31, _err = p.Client_().Call(ctx, "markSold", &_args30, &_result32)
 	p.SetLastResponseMeta_(_meta31)
 	if _err != nil {
 		return
@@ -4658,14 +4672,45 @@ func (p *PropertyServiceClient) RejectOffer(ctx context.Context, rc *common.Requ
 	switch {
 	case _result32.NotFound != nil:
 		return _r, _result32.NotFound
-	case _result32.Invalid != nil:
-		return _r, _result32.Invalid
 	case _result32.Conflict != nil:
 		return _r, _result32.Conflict
 	}
 
 	if _ret33 := _result32.GetSuccess(); _ret33 != nil {
 		return _ret33, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "markSold failed: unknown result")
+}
+
+// With a reason of 1-500 characters.
+//
+// Parameters:
+//   - Rc
+//   - OfferId
+//   - Reason
+func (p *PropertyServiceClient) RejectOffer(ctx context.Context, rc *common.RequestContext, offerId string, reason string) (_r *Listing, _err error) {
+	var _args34 PropertyServiceRejectOfferArgs
+	_args34.Rc = rc
+	_args34.OfferId = offerId
+	_args34.Reason = reason
+	var _result36 PropertyServiceRejectOfferResult
+	var _meta35 thrift.ResponseMeta
+	_meta35, _err = p.Client_().Call(ctx, "rejectOffer", &_args34, &_result36)
+	p.SetLastResponseMeta_(_meta35)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result36.NotFound != nil:
+		return _r, _result36.NotFound
+	case _result36.Invalid != nil:
+		return _r, _result36.Invalid
+	case _result36.Conflict != nil:
+		return _r, _result36.Conflict
+	}
+
+	if _ret37 := _result36.GetSuccess(); _ret37 != nil {
+		return _ret37, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "rejectOffer failed: unknown result")
 }
@@ -4676,18 +4721,18 @@ func (p *PropertyServiceClient) RejectOffer(ctx context.Context, rc *common.Requ
 //   - Rc
 //   - Page
 func (p *PropertyServiceClient) ListAcceptedOffers(ctx context.Context, rc *common.RequestContext, page *common.PageRequest) (_r *OfferPage, _err error) {
-	var _args34 PropertyServiceListAcceptedOffersArgs
-	_args34.Rc = rc
-	_args34.Page = page
-	var _result36 PropertyServiceListAcceptedOffersResult
-	var _meta35 thrift.ResponseMeta
-	_meta35, _err = p.Client_().Call(ctx, "listAcceptedOffers", &_args34, &_result36)
-	p.SetLastResponseMeta_(_meta35)
+	var _args38 PropertyServiceListAcceptedOffersArgs
+	_args38.Rc = rc
+	_args38.Page = page
+	var _result40 PropertyServiceListAcceptedOffersResult
+	var _meta39 thrift.ResponseMeta
+	_meta39, _err = p.Client_().Call(ctx, "listAcceptedOffers", &_args38, &_result40)
+	p.SetLastResponseMeta_(_meta39)
 	if _err != nil {
 		return
 	}
-	if _ret37 := _result36.GetSuccess(); _ret37 != nil {
-		return _ret37, nil
+	if _ret41 := _result40.GetSuccess(); _ret41 != nil {
+		return _ret41, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listAcceptedOffers failed: unknown result")
 }
@@ -4696,23 +4741,23 @@ func (p *PropertyServiceClient) ListAcceptedOffers(ctx context.Context, rc *comm
 //   - Rc
 //   - OfferId
 func (p *PropertyServiceClient) GetOffer(ctx context.Context, rc *common.RequestContext, offerId string) (_r *OfferWithListing, _err error) {
-	var _args38 PropertyServiceGetOfferArgs
-	_args38.Rc = rc
-	_args38.OfferId = offerId
-	var _result40 PropertyServiceGetOfferResult
-	var _meta39 thrift.ResponseMeta
-	_meta39, _err = p.Client_().Call(ctx, "getOffer", &_args38, &_result40)
-	p.SetLastResponseMeta_(_meta39)
+	var _args42 PropertyServiceGetOfferArgs
+	_args42.Rc = rc
+	_args42.OfferId = offerId
+	var _result44 PropertyServiceGetOfferResult
+	var _meta43 thrift.ResponseMeta
+	_meta43, _err = p.Client_().Call(ctx, "getOffer", &_args42, &_result44)
+	p.SetLastResponseMeta_(_meta43)
 	if _err != nil {
 		return
 	}
 	switch {
-	case _result40.NotFound != nil:
-		return _r, _result40.NotFound
+	case _result44.NotFound != nil:
+		return _r, _result44.NotFound
 	}
 
-	if _ret41 := _result40.GetSuccess(); _ret41 != nil {
-		return _ret41, nil
+	if _ret45 := _result44.GetSuccess(); _ret45 != nil {
+		return _ret45, nil
 	}
 	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getOffer failed: unknown result")
 }
@@ -4722,17 +4767,18 @@ type PropertyServiceProcessor struct {
 }
 
 func NewPropertyServiceProcessor(handler PropertyService) *PropertyServiceProcessor {
-	self42 := &PropertyServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	self42.AddToProcessorMap("registerProperty", &propertyServiceProcessorRegisterProperty{handler: handler})
-	self42.AddToProcessorMap("listListings", &propertyServiceProcessorListListings{handler: handler})
-	self42.AddToProcessorMap("getListing", &propertyServiceProcessorGetListing{handler: handler})
-	self42.AddToProcessorMap("publishListing", &propertyServiceProcessorPublishListing{handler: handler})
-	self42.AddToProcessorMap("recordOffer", &propertyServiceProcessorRecordOffer{handler: handler})
-	self42.AddToProcessorMap("acceptOffer", &propertyServiceProcessorAcceptOffer{handler: handler})
-	self42.AddToProcessorMap("rejectOffer", &propertyServiceProcessorRejectOffer{handler: handler})
-	self42.AddToProcessorMap("listAcceptedOffers", &propertyServiceProcessorListAcceptedOffers{handler: handler})
-	self42.AddToProcessorMap("getOffer", &propertyServiceProcessorGetOffer{handler: handler})
-	return self42
+	self46 := &PropertyServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self46.AddToProcessorMap("registerProperty", &propertyServiceProcessorRegisterProperty{handler: handler})
+	self46.AddToProcessorMap("listListings", &propertyServiceProcessorListListings{handler: handler})
+	self46.AddToProcessorMap("getListing", &propertyServiceProcessorGetListing{handler: handler})
+	self46.AddToProcessorMap("publishListing", &propertyServiceProcessorPublishListing{handler: handler})
+	self46.AddToProcessorMap("recordOffer", &propertyServiceProcessorRecordOffer{handler: handler})
+	self46.AddToProcessorMap("acceptOffer", &propertyServiceProcessorAcceptOffer{handler: handler})
+	self46.AddToProcessorMap("markSold", &propertyServiceProcessorMarkSold{handler: handler})
+	self46.AddToProcessorMap("rejectOffer", &propertyServiceProcessorRejectOffer{handler: handler})
+	self46.AddToProcessorMap("listAcceptedOffers", &propertyServiceProcessorListAcceptedOffers{handler: handler})
+	self46.AddToProcessorMap("getOffer", &propertyServiceProcessorGetOffer{handler: handler})
+	return self46
 }
 
 type propertyServiceProcessorRegisterProperty struct {
@@ -4740,7 +4786,7 @@ type propertyServiceProcessorRegisterProperty struct {
 }
 
 func (p *propertyServiceProcessorRegisterProperty) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err43 thrift.TException
+	var _write_err47 thrift.TException
 	args := PropertyServiceRegisterPropertyArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -4805,22 +4851,22 @@ func (p *propertyServiceProcessorRegisterProperty) Process(ctx context.Context, 
 					}
 				}
 			}
-			_exc44 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing registerProperty: "+err2.Error())
+			_exc48 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing registerProperty: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "registerProperty", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err43 = thrift.WrapTException(err2)
+				_write_err47 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc44.Write(ctx, oprot); _write_err43 == nil && err2 != nil {
-				_write_err43 = thrift.WrapTException(err2)
+			if err2 := _exc48.Write(ctx, oprot); _write_err47 == nil && err2 != nil {
+				_write_err47 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err43 == nil && err2 != nil {
-				_write_err43 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err47 == nil && err2 != nil {
+				_write_err47 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err43 == nil && err2 != nil {
-				_write_err43 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err47 == nil && err2 != nil {
+				_write_err47 = thrift.WrapTException(err2)
 			}
-			if _write_err43 != nil {
+			if _write_err47 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err43,
+					WriteError:    _write_err47,
 					EndpointError: err,
 				}
 			}
@@ -4831,20 +4877,20 @@ func (p *propertyServiceProcessorRegisterProperty) Process(ctx context.Context, 
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "registerProperty", thrift.REPLY, seqId); err2 != nil {
-		_write_err43 = thrift.WrapTException(err2)
+		_write_err47 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err43 == nil && err2 != nil {
-		_write_err43 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err47 == nil && err2 != nil {
+		_write_err47 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err43 == nil && err2 != nil {
-		_write_err43 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err47 == nil && err2 != nil {
+		_write_err47 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err43 == nil && err2 != nil {
-		_write_err43 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err47 == nil && err2 != nil {
+		_write_err47 = thrift.WrapTException(err2)
 	}
-	if _write_err43 != nil {
+	if _write_err47 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err43,
+			WriteError:    _write_err47,
 			EndpointError: err,
 		}
 	}
@@ -4856,7 +4902,7 @@ type propertyServiceProcessorListListings struct {
 }
 
 func (p *propertyServiceProcessorListListings) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err45 thrift.TException
+	var _write_err49 thrift.TException
 	args := PropertyServiceListListingsArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -4917,22 +4963,22 @@ func (p *propertyServiceProcessorListListings) Process(ctx context.Context, seqI
 					}
 				}
 			}
-			_exc46 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listListings: "+err2.Error())
+			_exc50 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listListings: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "listListings", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err45 = thrift.WrapTException(err2)
+				_write_err49 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc46.Write(ctx, oprot); _write_err45 == nil && err2 != nil {
-				_write_err45 = thrift.WrapTException(err2)
+			if err2 := _exc50.Write(ctx, oprot); _write_err49 == nil && err2 != nil {
+				_write_err49 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err45 == nil && err2 != nil {
-				_write_err45 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err49 == nil && err2 != nil {
+				_write_err49 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err45 == nil && err2 != nil {
-				_write_err45 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err49 == nil && err2 != nil {
+				_write_err49 = thrift.WrapTException(err2)
 			}
-			if _write_err45 != nil {
+			if _write_err49 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err45,
+					WriteError:    _write_err49,
 					EndpointError: err,
 				}
 			}
@@ -4943,20 +4989,20 @@ func (p *propertyServiceProcessorListListings) Process(ctx context.Context, seqI
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "listListings", thrift.REPLY, seqId); err2 != nil {
-		_write_err45 = thrift.WrapTException(err2)
+		_write_err49 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err45 == nil && err2 != nil {
-		_write_err45 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err49 == nil && err2 != nil {
+		_write_err49 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err45 == nil && err2 != nil {
-		_write_err45 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err49 == nil && err2 != nil {
+		_write_err49 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err45 == nil && err2 != nil {
-		_write_err45 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err49 == nil && err2 != nil {
+		_write_err49 = thrift.WrapTException(err2)
 	}
-	if _write_err45 != nil {
+	if _write_err49 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err45,
+			WriteError:    _write_err49,
 			EndpointError: err,
 		}
 	}
@@ -4968,7 +5014,7 @@ type propertyServiceProcessorGetListing struct {
 }
 
 func (p *propertyServiceProcessorGetListing) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err47 thrift.TException
+	var _write_err51 thrift.TException
 	args := PropertyServiceGetListingArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5029,22 +5075,22 @@ func (p *propertyServiceProcessorGetListing) Process(ctx context.Context, seqId 
 					}
 				}
 			}
-			_exc48 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getListing: "+err2.Error())
+			_exc52 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getListing: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "getListing", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err47 = thrift.WrapTException(err2)
+				_write_err51 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc48.Write(ctx, oprot); _write_err47 == nil && err2 != nil {
-				_write_err47 = thrift.WrapTException(err2)
+			if err2 := _exc52.Write(ctx, oprot); _write_err51 == nil && err2 != nil {
+				_write_err51 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err47 == nil && err2 != nil {
-				_write_err47 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err51 == nil && err2 != nil {
+				_write_err51 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err47 == nil && err2 != nil {
-				_write_err47 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err51 == nil && err2 != nil {
+				_write_err51 = thrift.WrapTException(err2)
 			}
-			if _write_err47 != nil {
+			if _write_err51 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err47,
+					WriteError:    _write_err51,
 					EndpointError: err,
 				}
 			}
@@ -5055,20 +5101,20 @@ func (p *propertyServiceProcessorGetListing) Process(ctx context.Context, seqId 
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "getListing", thrift.REPLY, seqId); err2 != nil {
-		_write_err47 = thrift.WrapTException(err2)
+		_write_err51 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err47 == nil && err2 != nil {
-		_write_err47 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err51 == nil && err2 != nil {
+		_write_err51 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err47 == nil && err2 != nil {
-		_write_err47 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err51 == nil && err2 != nil {
+		_write_err51 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err47 == nil && err2 != nil {
-		_write_err47 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err51 == nil && err2 != nil {
+		_write_err51 = thrift.WrapTException(err2)
 	}
-	if _write_err47 != nil {
+	if _write_err51 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err47,
+			WriteError:    _write_err51,
 			EndpointError: err,
 		}
 	}
@@ -5080,7 +5126,7 @@ type propertyServiceProcessorPublishListing struct {
 }
 
 func (p *propertyServiceProcessorPublishListing) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err49 thrift.TException
+	var _write_err53 thrift.TException
 	args := PropertyServicePublishListingArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5145,22 +5191,22 @@ func (p *propertyServiceProcessorPublishListing) Process(ctx context.Context, se
 					}
 				}
 			}
-			_exc50 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing publishListing: "+err2.Error())
+			_exc54 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing publishListing: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "publishListing", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err49 = thrift.WrapTException(err2)
+				_write_err53 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc50.Write(ctx, oprot); _write_err49 == nil && err2 != nil {
-				_write_err49 = thrift.WrapTException(err2)
+			if err2 := _exc54.Write(ctx, oprot); _write_err53 == nil && err2 != nil {
+				_write_err53 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err49 == nil && err2 != nil {
-				_write_err49 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err53 == nil && err2 != nil {
+				_write_err53 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err49 == nil && err2 != nil {
-				_write_err49 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err53 == nil && err2 != nil {
+				_write_err53 = thrift.WrapTException(err2)
 			}
-			if _write_err49 != nil {
+			if _write_err53 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err49,
+					WriteError:    _write_err53,
 					EndpointError: err,
 				}
 			}
@@ -5171,20 +5217,20 @@ func (p *propertyServiceProcessorPublishListing) Process(ctx context.Context, se
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "publishListing", thrift.REPLY, seqId); err2 != nil {
-		_write_err49 = thrift.WrapTException(err2)
+		_write_err53 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err49 == nil && err2 != nil {
-		_write_err49 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err53 == nil && err2 != nil {
+		_write_err53 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err49 == nil && err2 != nil {
-		_write_err49 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err53 == nil && err2 != nil {
+		_write_err53 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err49 == nil && err2 != nil {
-		_write_err49 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err53 == nil && err2 != nil {
+		_write_err53 = thrift.WrapTException(err2)
 	}
-	if _write_err49 != nil {
+	if _write_err53 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err49,
+			WriteError:    _write_err53,
 			EndpointError: err,
 		}
 	}
@@ -5196,7 +5242,7 @@ type propertyServiceProcessorRecordOffer struct {
 }
 
 func (p *propertyServiceProcessorRecordOffer) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err51 thrift.TException
+	var _write_err55 thrift.TException
 	args := PropertyServiceRecordOfferArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5261,22 +5307,22 @@ func (p *propertyServiceProcessorRecordOffer) Process(ctx context.Context, seqId
 					}
 				}
 			}
-			_exc52 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordOffer: "+err2.Error())
+			_exc56 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing recordOffer: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "recordOffer", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err51 = thrift.WrapTException(err2)
+				_write_err55 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc52.Write(ctx, oprot); _write_err51 == nil && err2 != nil {
-				_write_err51 = thrift.WrapTException(err2)
+			if err2 := _exc56.Write(ctx, oprot); _write_err55 == nil && err2 != nil {
+				_write_err55 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err51 == nil && err2 != nil {
-				_write_err51 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err55 == nil && err2 != nil {
+				_write_err55 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err51 == nil && err2 != nil {
-				_write_err51 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err55 == nil && err2 != nil {
+				_write_err55 = thrift.WrapTException(err2)
 			}
-			if _write_err51 != nil {
+			if _write_err55 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err51,
+					WriteError:    _write_err55,
 					EndpointError: err,
 				}
 			}
@@ -5287,20 +5333,20 @@ func (p *propertyServiceProcessorRecordOffer) Process(ctx context.Context, seqId
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "recordOffer", thrift.REPLY, seqId); err2 != nil {
-		_write_err51 = thrift.WrapTException(err2)
+		_write_err55 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err51 == nil && err2 != nil {
-		_write_err51 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err55 == nil && err2 != nil {
+		_write_err55 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err51 == nil && err2 != nil {
-		_write_err51 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err55 == nil && err2 != nil {
+		_write_err55 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err51 == nil && err2 != nil {
-		_write_err51 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err55 == nil && err2 != nil {
+		_write_err55 = thrift.WrapTException(err2)
 	}
-	if _write_err51 != nil {
+	if _write_err55 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err51,
+			WriteError:    _write_err55,
 			EndpointError: err,
 		}
 	}
@@ -5312,7 +5358,7 @@ type propertyServiceProcessorAcceptOffer struct {
 }
 
 func (p *propertyServiceProcessorAcceptOffer) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err53 thrift.TException
+	var _write_err57 thrift.TException
 	args := PropertyServiceAcceptOfferArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5375,22 +5421,22 @@ func (p *propertyServiceProcessorAcceptOffer) Process(ctx context.Context, seqId
 					}
 				}
 			}
-			_exc54 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing acceptOffer: "+err2.Error())
+			_exc58 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing acceptOffer: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "acceptOffer", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err53 = thrift.WrapTException(err2)
+				_write_err57 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc54.Write(ctx, oprot); _write_err53 == nil && err2 != nil {
-				_write_err53 = thrift.WrapTException(err2)
+			if err2 := _exc58.Write(ctx, oprot); _write_err57 == nil && err2 != nil {
+				_write_err57 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err53 == nil && err2 != nil {
-				_write_err53 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err57 == nil && err2 != nil {
+				_write_err57 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err53 == nil && err2 != nil {
-				_write_err53 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err57 == nil && err2 != nil {
+				_write_err57 = thrift.WrapTException(err2)
 			}
-			if _write_err53 != nil {
+			if _write_err57 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err53,
+					WriteError:    _write_err57,
 					EndpointError: err,
 				}
 			}
@@ -5401,20 +5447,134 @@ func (p *propertyServiceProcessorAcceptOffer) Process(ctx context.Context, seqId
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "acceptOffer", thrift.REPLY, seqId); err2 != nil {
-		_write_err53 = thrift.WrapTException(err2)
+		_write_err57 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err53 == nil && err2 != nil {
-		_write_err53 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err57 == nil && err2 != nil {
+		_write_err57 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err53 == nil && err2 != nil {
-		_write_err53 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err57 == nil && err2 != nil {
+		_write_err57 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err53 == nil && err2 != nil {
-		_write_err53 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err57 == nil && err2 != nil {
+		_write_err57 = thrift.WrapTException(err2)
 	}
-	if _write_err53 != nil {
+	if _write_err57 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err53,
+			WriteError:    _write_err57,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type propertyServiceProcessorMarkSold struct {
+	handler PropertyService
+}
+
+func (p *propertyServiceProcessorMarkSold) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err59 thrift.TException
+	args := PropertyServiceMarkSoldArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "markSold", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := PropertyServiceMarkSoldResult{}
+	if retval, err2 := p.handler.MarkSold(ctx, args.Rc, args.OfferId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc60 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing markSold: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "markSold", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc60.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
+				_write_err59 = thrift.WrapTException(err2)
+			}
+			if _write_err59 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err59,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "markSold", thrift.REPLY, seqId); err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
+		_write_err59 = thrift.WrapTException(err2)
+	}
+	if _write_err59 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err59,
 			EndpointError: err,
 		}
 	}
@@ -5426,7 +5586,7 @@ type propertyServiceProcessorRejectOffer struct {
 }
 
 func (p *propertyServiceProcessorRejectOffer) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err55 thrift.TException
+	var _write_err61 thrift.TException
 	args := PropertyServiceRejectOfferArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5491,22 +5651,22 @@ func (p *propertyServiceProcessorRejectOffer) Process(ctx context.Context, seqId
 					}
 				}
 			}
-			_exc56 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing rejectOffer: "+err2.Error())
+			_exc62 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing rejectOffer: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "rejectOffer", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err55 = thrift.WrapTException(err2)
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc56.Write(ctx, oprot); _write_err55 == nil && err2 != nil {
-				_write_err55 = thrift.WrapTException(err2)
+			if err2 := _exc62.Write(ctx, oprot); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err55 == nil && err2 != nil {
-				_write_err55 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err55 == nil && err2 != nil {
-				_write_err55 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err61 == nil && err2 != nil {
+				_write_err61 = thrift.WrapTException(err2)
 			}
-			if _write_err55 != nil {
+			if _write_err61 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err55,
+					WriteError:    _write_err61,
 					EndpointError: err,
 				}
 			}
@@ -5517,20 +5677,20 @@ func (p *propertyServiceProcessorRejectOffer) Process(ctx context.Context, seqId
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "rejectOffer", thrift.REPLY, seqId); err2 != nil {
-		_write_err55 = thrift.WrapTException(err2)
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err55 == nil && err2 != nil {
-		_write_err55 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err55 == nil && err2 != nil {
-		_write_err55 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err55 == nil && err2 != nil {
-		_write_err55 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err61 == nil && err2 != nil {
+		_write_err61 = thrift.WrapTException(err2)
 	}
-	if _write_err55 != nil {
+	if _write_err61 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err55,
+			WriteError:    _write_err61,
 			EndpointError: err,
 		}
 	}
@@ -5542,7 +5702,7 @@ type propertyServiceProcessorListAcceptedOffers struct {
 }
 
 func (p *propertyServiceProcessorListAcceptedOffers) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err57 thrift.TException
+	var _write_err63 thrift.TException
 	args := PropertyServiceListAcceptedOffersArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5599,22 +5759,22 @@ func (p *propertyServiceProcessorListAcceptedOffers) Process(ctx context.Context
 				}
 			}
 		}
-		_exc58 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAcceptedOffers: "+err2.Error())
+		_exc64 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listAcceptedOffers: "+err2.Error())
 		if err2 := oprot.WriteMessageBegin(ctx, "listAcceptedOffers", thrift.EXCEPTION, seqId); err2 != nil {
-			_write_err57 = thrift.WrapTException(err2)
+			_write_err63 = thrift.WrapTException(err2)
 		}
-		if err2 := _exc58.Write(ctx, oprot); _write_err57 == nil && err2 != nil {
-			_write_err57 = thrift.WrapTException(err2)
+		if err2 := _exc64.Write(ctx, oprot); _write_err63 == nil && err2 != nil {
+			_write_err63 = thrift.WrapTException(err2)
 		}
-		if err2 := oprot.WriteMessageEnd(ctx); _write_err57 == nil && err2 != nil {
-			_write_err57 = thrift.WrapTException(err2)
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err63 == nil && err2 != nil {
+			_write_err63 = thrift.WrapTException(err2)
 		}
-		if err2 := oprot.Flush(ctx); _write_err57 == nil && err2 != nil {
-			_write_err57 = thrift.WrapTException(err2)
+		if err2 := oprot.Flush(ctx); _write_err63 == nil && err2 != nil {
+			_write_err63 = thrift.WrapTException(err2)
 		}
-		if _write_err57 != nil {
+		if _write_err63 != nil {
 			return false, &thrift.ProcessorError{
-				WriteError:    _write_err57,
+				WriteError:    _write_err63,
 				EndpointError: err,
 			}
 		}
@@ -5624,20 +5784,20 @@ func (p *propertyServiceProcessorListAcceptedOffers) Process(ctx context.Context
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "listAcceptedOffers", thrift.REPLY, seqId); err2 != nil {
-		_write_err57 = thrift.WrapTException(err2)
+		_write_err63 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err57 == nil && err2 != nil {
-		_write_err57 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err57 == nil && err2 != nil {
-		_write_err57 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err57 == nil && err2 != nil {
-		_write_err57 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err63 == nil && err2 != nil {
+		_write_err63 = thrift.WrapTException(err2)
 	}
-	if _write_err57 != nil {
+	if _write_err63 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err57,
+			WriteError:    _write_err63,
 			EndpointError: err,
 		}
 	}
@@ -5649,7 +5809,7 @@ type propertyServiceProcessorGetOffer struct {
 }
 
 func (p *propertyServiceProcessorGetOffer) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
-	var _write_err59 thrift.TException
+	var _write_err65 thrift.TException
 	args := PropertyServiceGetOfferArgs{}
 	if err2 := args.Read(ctx, iprot); err2 != nil {
 		iprot.ReadMessageEnd(ctx)
@@ -5710,22 +5870,22 @@ func (p *propertyServiceProcessorGetOffer) Process(ctx context.Context, seqId in
 					}
 				}
 			}
-			_exc60 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getOffer: "+err2.Error())
+			_exc66 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getOffer: "+err2.Error())
 			if err2 := oprot.WriteMessageBegin(ctx, "getOffer", thrift.EXCEPTION, seqId); err2 != nil {
-				_write_err59 = thrift.WrapTException(err2)
+				_write_err65 = thrift.WrapTException(err2)
 			}
-			if err2 := _exc60.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
-				_write_err59 = thrift.WrapTException(err2)
+			if err2 := _exc66.Write(ctx, oprot); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
-				_write_err59 = thrift.WrapTException(err2)
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
 			}
-			if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
-				_write_err59 = thrift.WrapTException(err2)
+			if err2 := oprot.Flush(ctx); _write_err65 == nil && err2 != nil {
+				_write_err65 = thrift.WrapTException(err2)
 			}
-			if _write_err59 != nil {
+			if _write_err65 != nil {
 				return false, &thrift.ProcessorError{
-					WriteError:    _write_err59,
+					WriteError:    _write_err65,
 					EndpointError: err,
 				}
 			}
@@ -5736,20 +5896,20 @@ func (p *propertyServiceProcessorGetOffer) Process(ctx context.Context, seqId in
 	}
 	tickerCancel()
 	if err2 := oprot.WriteMessageBegin(ctx, "getOffer", thrift.REPLY, seqId); err2 != nil {
-		_write_err59 = thrift.WrapTException(err2)
+		_write_err65 = thrift.WrapTException(err2)
 	}
-	if err2 := result.Write(ctx, oprot); _write_err59 == nil && err2 != nil {
-		_write_err59 = thrift.WrapTException(err2)
+	if err2 := result.Write(ctx, oprot); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.WriteMessageEnd(ctx); _write_err59 == nil && err2 != nil {
-		_write_err59 = thrift.WrapTException(err2)
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
 	}
-	if err2 := oprot.Flush(ctx); _write_err59 == nil && err2 != nil {
-		_write_err59 = thrift.WrapTException(err2)
+	if err2 := oprot.Flush(ctx); _write_err65 == nil && err2 != nil {
+		_write_err65 = thrift.WrapTException(err2)
 	}
-	if _write_err59 != nil {
+	if _write_err65 != nil {
 		return false, &thrift.ProcessorError{
-			WriteError:    _write_err59,
+			WriteError:    _write_err65,
 			EndpointError: err,
 		}
 	}
@@ -8334,6 +8494,413 @@ func (p *PropertyServiceAcceptOfferResult) LogValue() slog.Value {
 }
 
 var _ slog.LogValuer = (*PropertyServiceAcceptOfferResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - OfferId
+type PropertyServiceMarkSoldArgs struct {
+	Rc      *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	OfferId string                 `thrift:"offerId,2" db:"offerId" json:"offerId"`
+}
+
+func NewPropertyServiceMarkSoldArgs() *PropertyServiceMarkSoldArgs {
+	return &PropertyServiceMarkSoldArgs{}
+}
+
+var PropertyServiceMarkSoldArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *PropertyServiceMarkSoldArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return PropertyServiceMarkSoldArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *PropertyServiceMarkSoldArgs) GetOfferId() string {
+	return p.OfferId
+}
+
+func (p *PropertyServiceMarkSoldArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *PropertyServiceMarkSoldArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.OfferId = v
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "markSold_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *PropertyServiceMarkSoldArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "offerId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:offerId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.OfferId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.offerId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:offerId: ", p), err)
+	}
+	return err
+}
+
+func (p *PropertyServiceMarkSoldArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PropertyServiceMarkSoldArgs(%+v)", *p)
+}
+
+func (p *PropertyServiceMarkSoldArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*property.PropertyServiceMarkSoldArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*PropertyServiceMarkSoldArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type PropertyServiceMarkSoldResult struct {
+	Success  *Listing         `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewPropertyServiceMarkSoldResult() *PropertyServiceMarkSoldResult {
+	return &PropertyServiceMarkSoldResult{}
+}
+
+var PropertyServiceMarkSoldResult_Success_DEFAULT *Listing
+
+func (p *PropertyServiceMarkSoldResult) GetSuccess() *Listing {
+	if !p.IsSetSuccess() {
+		return PropertyServiceMarkSoldResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var PropertyServiceMarkSoldResult_NotFound_DEFAULT *common.NotFound
+
+func (p *PropertyServiceMarkSoldResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return PropertyServiceMarkSoldResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var PropertyServiceMarkSoldResult_Conflict_DEFAULT *common.Conflict
+
+func (p *PropertyServiceMarkSoldResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return PropertyServiceMarkSoldResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *PropertyServiceMarkSoldResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *PropertyServiceMarkSoldResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *PropertyServiceMarkSoldResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *PropertyServiceMarkSoldResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Listing{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "markSold_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *PropertyServiceMarkSoldResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *PropertyServiceMarkSoldResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *PropertyServiceMarkSoldResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *PropertyServiceMarkSoldResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PropertyServiceMarkSoldResult(%+v)", *p)
+}
+
+func (p *PropertyServiceMarkSoldResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*property.PropertyServiceMarkSoldResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*PropertyServiceMarkSoldResult)(nil)
 
 // Attributes:
 //   - Rc

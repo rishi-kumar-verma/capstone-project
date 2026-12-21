@@ -314,6 +314,64 @@ func TestRejectOffer(t *testing.T) {
 	}
 }
 
+func TestMarkSold(t *testing.T) {
+	c, mem := newClient(t, newAgents())
+	ctx := context.Background()
+	l := register(t, c, riley, "12 Harbour St", rileyEmail)
+	publish(t, c, riley, l.ID)
+	offerOn(t, c, riley, l.ID, "Alex Buyer", 500_000)
+	withTwo := offerOn(t, c, riley, l.ID, "Blake Buyer", 505_000)
+	alex, blake := withTwo.Offers[1], withTwo.Offers[0]
+
+	if _, err := c.MarkSold(ctx, riley, alex.ID); conflictMessage(err) != "Only a listing under contract can be sold." {
+		t.Errorf("selling an active listing: %v", err)
+	}
+	if _, err := c.AcceptOffer(ctx, riley, alex.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.MarkSold(ctx, riley, blake.ID); conflictMessage(err) != "Only a listing under contract can be sold." {
+		t.Errorf("selling with a rejected offer: %v", err)
+	}
+	if _, err := c.MarkSold(ctx, riley, "6f1c2a4e-0000-4000-8000-000000000009"); !isNotFound(err) {
+		t.Errorf("unknown offer: %v", err)
+	}
+	if _, err := c.MarkSold(ctx, other, alex.ID); !isNotFound(err) {
+		t.Errorf("another agent's offer: %v", err)
+	}
+	before := len(mem.AuditEvents())
+
+	sold, err := c.MarkSold(ctx, riley, alex.ID)
+	if err != nil || sold.Status != property.ListingStatus_SOLD || sold.ID != l.ID || len(sold.Offers) != 2 {
+		t.Fatalf("mark sold = %+v, %v", sold, err)
+	}
+	events := mem.AuditEvents()
+	if len(events) != before+1 {
+		t.Fatalf("events = %d, want %d", len(events), before+1)
+	}
+	if e := events[before]; e.Action != "listing.sell" || e.ResourceType != "listing" || e.ResourceID != l.ID ||
+		e.Details["address"] != "12 Harbour St, Austin, TX 78701" || e.Details["offerId"] != alex.ID ||
+		e.Details["buyer"] != "Alex Buyer" || e.Details["amount"] != "$500,000" {
+		t.Errorf("event = %+v", e)
+	}
+
+	again, err := c.MarkSold(ctx, riley, alex.ID)
+	if err != nil || again.Status != property.ListingStatus_SOLD || again.ID != l.ID {
+		t.Fatalf("mark sold again = %+v, %v", again, err)
+	}
+	if len(mem.AuditEvents()) != before+1 {
+		t.Error("selling again recorded another event")
+	}
+	if _, err := c.MarkSold(ctx, riley, blake.ID); conflictMessage(err) != "Only a listing under contract can be sold." {
+		t.Errorf("selling a sold listing with a rejected offer: %v", err)
+	}
+
+	register(t, c, riley, "2 Elm St", rileyEmail)
+	status := property.ListingStatus_SOLD
+	if got, err := c.ListListings(ctx, riley, &property.ListingFilter{Status: &status}, nil); err != nil || got.Page.Total != 1 || got.Items[0].ID != l.ID {
+		t.Errorf("sold filter = %+v, %v", got, err)
+	}
+}
+
 func TestAcceptedOffers(t *testing.T) {
 	c, _ := newClient(t, newAgents())
 	ctx := context.Background()

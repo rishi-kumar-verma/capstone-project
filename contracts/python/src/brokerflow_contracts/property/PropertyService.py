@@ -91,6 +91,18 @@ class Iface(brokerflow_contracts.common.HealthService.Iface):
         """
         pass
 
+    def markSold(self, rc, offerId):
+        """
+        Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+        sale closes. Doing it again changes nothing.
+
+        Parameters:
+         - rc
+         - offerId
+
+        """
+        pass
+
     def rejectOffer(self, rc, offerId, reason):
         """
         With a reason of 1-500 characters.
@@ -375,6 +387,47 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             raise result.conflict
         raise TApplicationException(TApplicationException.MISSING_RESULT, "acceptOffer failed: unknown result")
 
+    def markSold(self, rc, offerId):
+        """
+        Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+        sale closes. Doing it again changes nothing.
+
+        Parameters:
+         - rc
+         - offerId
+
+        """
+        self.send_markSold(rc, offerId)
+        return self.recv_markSold()
+
+    def send_markSold(self, rc, offerId):
+        self._oprot.writeMessageBegin('markSold', TMessageType.CALL, self._seqid)
+        args = markSold_args()
+        args.rc = rc
+        args.offerId = offerId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_markSold(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = markSold_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "markSold failed: unknown result")
+
     def rejectOffer(self, rc, offerId, reason):
         """
         With a reason of 1-500 characters.
@@ -501,6 +554,7 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
         self._processMap["publishListing"] = Processor.process_publishListing
         self._processMap["recordOffer"] = Processor.process_recordOffer
         self._processMap["acceptOffer"] = Processor.process_acceptOffer
+        self._processMap["markSold"] = Processor.process_markSold
         self._processMap["rejectOffer"] = Processor.process_rejectOffer
         self._processMap["listAcceptedOffers"] = Processor.process_listAcceptedOffers
         self._processMap["getOffer"] = Processor.process_getOffer
@@ -699,6 +753,35 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
         oprot.writeMessageBegin("acceptOffer", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_markSold(self, seqid, iprot, oprot):
+        args = markSold_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = markSold_result()
+        try:
+            result.success = self._handler.markSold(args.rc, args.offerId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("markSold", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
@@ -1895,6 +1978,187 @@ class acceptOffer_result(object):
         return not (self == other)
 all_structs.append(acceptOffer_result)
 acceptOffer_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Listing, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class markSold_args(object):
+    """
+    Attributes:
+     - rc
+     - offerId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, offerId = None,):
+        self.rc = rc
+        self.offerId = offerId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.offerId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('markSold_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.offerId is not None:
+                oprot.writeFieldBegin('offerId', TType.STRING, 2)
+                oprot.writeString(self.offerId.encode('utf-8') if sys.version_info[0] == 2 else self.offerId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(markSold_args)
+markSold_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'offerId', 'UTF8', None, ),  # 2
+)
+
+
+class markSold_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Listing()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('markSold_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(markSold_result)
+markSold_result.thrift_spec = (
     (0, TType.STRUCT, 'success', [Listing, None], None, ),  # 0
     (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
     (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2

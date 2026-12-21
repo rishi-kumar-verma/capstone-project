@@ -47,6 +47,10 @@
         {
           "name": "UNDER_CONTRACT",
           "value": 3
+        },
+        {
+          "name": "SOLD",
+          "value": 4
         }
       ]
     },
@@ -882,6 +886,56 @@
           },
           "oneway": false,
           "doc": "The listing goes under contract; its other received offers are rejected (\"Another offer was accepted\").\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "offerId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "markSold",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Listing"
+          },
+          "oneway": false,
+          "doc": "Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the\nsale closes. Doing it again changes nothing.\n",
           "arguments": [
             {
               "key": 1,

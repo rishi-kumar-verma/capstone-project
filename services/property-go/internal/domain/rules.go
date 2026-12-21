@@ -16,6 +16,8 @@ var (
 	ErrNotActive     = errors.New("listing is not active")
 	ErrOfferNotFound = errors.New("offer not found")
 	ErrOfferDecided  = errors.New("offer already decided")
+	// ErrNotUnderContract also covers an offer that is not the accepted one.
+	ErrNotUnderContract = errors.New("listing is not under contract")
 )
 
 const (
@@ -193,6 +195,24 @@ func Reject(l *Listing, offerID, reason string, now time.Time) error {
 	at := now.UTC()
 	l.Offers[i].Status, l.Offers[i].DecidedAt, l.Offers[i].DecisionReason = Rejected, &at, reason
 	return nil
+}
+
+// Sell marks the listing sold when offerID is its accepted offer. changed is false when it already was, so
+// closing a sale twice is harmless.
+func Sell(l *Listing, offerID string) (changed bool, err error) {
+	o, ok := l.Offer(offerID)
+	switch {
+	case !ok:
+		return false, ErrOfferNotFound
+	case o.Status != Accepted:
+		return false, ErrNotUnderContract
+	case l.Status == Sold:
+		return false, nil
+	case l.Status != UnderContract:
+		return false, ErrNotUnderContract
+	}
+	l.Status = Sold
+	return true, nil
 }
 
 // openOffer finds an offer that can still be decided: Received, on an Active listing.

@@ -163,6 +163,33 @@ func runStoreContract(t *testing.T, newStore func(t *testing.T) (Store, func() [
 		}
 	})
 
+	t.Run("a sold listing is saved and read back", func(t *testing.T) {
+		s, events := newStore(t)
+		l := newListing("12 Harbour St", riley, time.Now())
+		create(t, s, l)
+		update(t, s, l.ID, "listing.publish", publish)
+		o := offerOn(l.ID, "Alex Buyer", time.Now())
+		update(t, s, l.ID, "offer.record", func(l *domain.Listing) error { return domain.RecordOffer(l, o) })
+		update(t, s, l.ID, "offer.accept", func(l *domain.Listing) error {
+			_, err := domain.Accept(l, o.ID, time.Now())
+			return err
+		})
+		update(t, s, l.ID, "listing.sell", func(l *domain.Listing) error {
+			_, err := domain.Sell(l, o.ID)
+			return err
+		})
+		got, err := s.GetListing(ctx, All, l.ID)
+		if err != nil || got.Status != domain.Sold {
+			t.Fatalf("read back = %+v, %v", got, err)
+		}
+		if sold, total, _ := s.ListListings(ctx, All, Filter{Status: domain.Sold}, 1, 10); total != 1 || sold[0].ID != l.ID {
+			t.Errorf("sold list = %v", addresses(sold))
+		}
+		if e := events(); e[len(e)-1].Action != "listing.sell" {
+			t.Errorf("events = %+v", e)
+		}
+	})
+
 	t.Run("accepted offers, most recently accepted first, in scope", func(t *testing.T) {
 		s, _ := newStore(t)
 		acceptOne := func(agent domain.ListingAgent, address string, at time.Time) domain.Offer {

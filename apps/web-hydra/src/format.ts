@@ -51,7 +51,7 @@ export function formatDateTime(value: string): string {
 
 export const AGENT_STATUSES: Record<string, string> = { onboarding: "Onboarding", active: "Active" };
 export const LICENSE_STATUSES: Record<string, string> = { pending: "Pending", verified: "Verified", rejected: "Rejected" };
-export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract" };
+export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract", sold: "Sold" };
 export const OFFER_STATUSES: Record<string, string> = { received: "Received", accepted: "Accepted", rejected: "Rejected" };
 /** A compliance file's state, in the order the reviewer works through them. */
 export const FILE_STATES: Record<string, string> = {

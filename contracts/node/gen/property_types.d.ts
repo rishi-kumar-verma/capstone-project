@@ -23,6 +23,7 @@ declare enum ListingStatus {
   DRAFT = 1,
   ACTIVE = 2,
   UNDER_CONTRACT = 3,
+  SOLD = 4,
 }
 
 declare enum OfferStatus {

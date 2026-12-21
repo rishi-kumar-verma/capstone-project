@@ -12,6 +12,7 @@ const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }>
   verified: { label: "Verified", kind: "ok", icon: <CheckIcon size={14} /> },
   accepted: { label: "Accepted", kind: "ok", icon: <CheckIcon size={14} /> },
   under_contract: { label: "Under contract", kind: "ok", icon: <CheckIcon size={14} /> },
+  sold: { label: "Sold", kind: "closed", icon: <CheckIcon size={14} /> },
   rejected: { label: "Rejected", kind: "down", icon: <BlockIcon size={14} /> },
   missing: { label: "Missing", kind: "cancelled", icon: <AlertIcon size={14} /> },
   awaiting_signatures: { label: "Awaiting signatures", kind: "degraded", icon: <PencilIcon size={14} /> },

@@ -190,6 +190,37 @@ func TestReject(t *testing.T) {
 	}
 }
 
+func TestSell(t *testing.T) {
+	l := listing(UnderContract, offer("o-1", Accepted), offer("o-2", Rejected))
+	if changed, err := Sell(&l, "o-1"); err != nil || !changed || l.Status != Sold {
+		t.Fatalf("sell: changed=%v status=%s err=%v", changed, l.Status, err)
+	}
+	if changed, err := Sell(&l, "o-1"); err != nil || changed || l.Status != Sold {
+		t.Errorf("selling again: changed=%v status=%s err=%v", changed, l.Status, err)
+	}
+}
+
+func TestSell_Refusals(t *testing.T) {
+	cases := []struct {
+		name    string
+		l       Listing
+		offerID string
+		want    error
+	}{
+		{"draft", listing(Draft, offer("o-1", Received)), "o-1", ErrNotUnderContract},
+		{"active", listing(Active, offer("o-1", Received)), "o-1", ErrNotUnderContract},
+		{"a rejected offer", listing(UnderContract, offer("o-1", Accepted), offer("o-2", Rejected)), "o-2", ErrNotUnderContract},
+		{"a sold listing, another offer", listing(Sold, offer("o-1", Accepted), offer("o-2", Rejected)), "o-2", ErrNotUnderContract},
+		{"an unknown offer", listing(UnderContract, offer("o-1", Accepted)), "o-9", ErrOfferNotFound},
+	}
+	for _, c := range cases {
+		before := c.l.Status
+		if changed, err := Sell(&c.l, c.offerID); !errors.Is(err, c.want) || changed || c.l.Status != before {
+			t.Errorf("%s: changed=%v status=%s err=%v, want %v", c.name, changed, c.l.Status, err, c.want)
+		}
+	}
+}
+
 func TestFormatDollars(t *testing.T) {
 	for cents, want := range map[int64]string{
 		0: "$0", 100: "$1", 51_200_000: "$512,000", 10_000_000_000: "$100,000,000", 123_456_789: "$1,234,567.89", -150: "-$1.50",

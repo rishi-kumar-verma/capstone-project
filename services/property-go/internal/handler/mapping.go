@@ -22,6 +22,7 @@ var listingStatuses = map[domain.ListingStatus]property.ListingStatus{
 	domain.Draft:         property.ListingStatus_DRAFT,
 	domain.Active:        property.ListingStatus_ACTIVE,
 	domain.UnderContract: property.ListingStatus_UNDER_CONTRACT,
+	domain.Sold:          property.ListingStatus_SOLD,
 }
 
 var offerStatuses = map[domain.OfferStatus]property.OfferStatus{

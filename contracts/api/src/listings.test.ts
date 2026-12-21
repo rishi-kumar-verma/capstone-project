@@ -99,7 +99,8 @@ describe("offers", () => {
 describe("listing responses", () => {
   test("the filter reads the query string", () => {
     expect(ListingFilter.parse({ status: "under_contract", pageSize: "50" })).toEqual({ status: "under_contract", page: 1, pageSize: 50 });
-    expect(ListingFilter.safeParse({ status: "sold" }).success).toBe(false);
+    expect(ListingFilter.parse({ status: "sold" }).status).toBe("sold");
+    expect(ListingFilter.safeParse({ status: "closed" }).success).toBe(false);
   });
 
   test("a listing carries its property, agent, seller and offers in dollars", () => {

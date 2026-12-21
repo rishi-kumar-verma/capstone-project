@@ -2,7 +2,8 @@
 
 Keeps properties and their listings. A listing starts as a draft and can be published once its agent's license
 is verified. It then takes offers, which are accepted or rejected. An accepted offer can be opened as a
-transaction.
+transaction. When transaction-go closes that sale it asks this service to mark the listing sold (`markSold`);
+marking it twice changes nothing.
 
 A table for showings exists, but nothing uses it yet.
 

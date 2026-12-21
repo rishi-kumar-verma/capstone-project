@@ -48,6 +48,17 @@ describe("ListingsPage", () => {
     expect(String(fetch.mock.calls.at(-1)![0])).toBe("/bff/api/listings?status=draft&page=1&pageSize=20");
   });
 
+  it("shows a sold listing and filters by Sold", async () => {
+    const fetch = mockFetch({ "GET /bff/api/listings": page([sampleListing({ status: "sold" })]) });
+    renderPage();
+    const row = (await screen.findByRole("link", { name: /12 Harbour St/ })).closest("tr")!;
+    expect(within(row).getByText("Sold")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Status"), "sold");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await screen.findByRole("link", { name: /12 Harbour St/ });
+    expect(String(fetch.mock.calls.at(-1)![0])).toBe("/bff/api/listings?status=sold&page=1&pageSize=20");
+  });
+
   it("says so when there are no listings", async () => {
     mockFetch({ "GET /bff/api/listings": page([]) });
     renderPage();

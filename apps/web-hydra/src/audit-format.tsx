@@ -47,6 +47,7 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "license.update": { label: "License corrected", done: "corrected the license of", attempt: "tried to correct the license of" },
   "listing.register": { label: "Property registered", done: "registered", attempt: "tried to register" },
   "listing.publish": { label: "Listing published", done: "published", attempt: "tried to publish" },
+  "listing.sell": { label: "Listing sold", done: "marked sold", attempt: "tried to mark sold" },
   "offer.record": { label: "Offer recorded", done: "recorded an offer on", attempt: "tried to record an offer on" },
   "offer.accept": { label: "Offer accepted", done: "accepted an offer on", attempt: "tried to accept an offer on" },
   "offer.reject": { label: "Offer rejected", done: "rejected an offer on", attempt: "tried to reject an offer on" },

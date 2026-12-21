@@ -19,6 +19,7 @@ enum ListingStatus {
   DRAFT = 1
   ACTIVE = 2
   UNDER_CONTRACT = 3
+  SOLD = 4
 }
 
 enum OfferStatus {
@@ -145,6 +146,13 @@ service PropertyService extends common.HealthService {
 
   /** The listing goes under contract; its other received offers are rejected ("Another offer was accepted"). */
   Listing acceptOffer(1: common.RequestContext rc, 2: string offerId)
+    throws (1: common.NotFound notFound, 2: common.Conflict conflict)
+
+  /**
+   * Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+   * sale closes. Doing it again changes nothing.
+   */
+  Listing markSold(1: common.RequestContext rc, 2: string offerId)
     throws (1: common.NotFound notFound, 2: common.Conflict conflict)
 
   /** With a reason of 1-500 characters. */

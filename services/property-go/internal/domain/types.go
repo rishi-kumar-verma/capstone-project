@@ -34,6 +34,7 @@ const (
 	Active ListingStatus = "active"
 	// UnderContract keeps the listings table's existing value, "pending".
 	UnderContract ListingStatus = "pending"
+	Sold          ListingStatus = "sold"
 )
 
 type OfferStatus string
