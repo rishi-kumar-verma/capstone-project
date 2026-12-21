@@ -5,6 +5,7 @@ import {
   common,
   compliance,
   ComplianceService,
+  partner,
   transaction,
   TransactionService,
   PartnerService,
@@ -22,6 +23,7 @@ type BackofficeClient = InstanceType<typeof BackofficeService.Client>;
 type ComplianceFile = InstanceType<typeof compliance.ComplianceFile>;
 type Listing = InstanceType<typeof property.Listing>;
 type PropertyClient = InstanceType<typeof PropertyService.Client>;
+type PartnerTask = InstanceType<typeof partner.PartnerTask>;
 
 /** The calls the gateway makes; tests replace them with fakes. */
 export interface ServiceClients {
@@ -41,6 +43,18 @@ export interface ServiceClients {
     ): Promise<InstanceType<typeof transaction.OpenedTransaction>>;
     /** offerId -> transactionId, for the offers that already have a transaction. */
     transactionsForOffers(rc: RequestContext, offerIds: string[]): Promise<Record<string, string>>;
+    getClosingReadiness(rc: RequestContext, transactionId: string): Promise<InstanceType<typeof transaction.ClosingReadiness>>;
+  };
+  partner: {
+    /** Not scoped: the caller reads the transaction under their own scope first. */
+    listTasks(rc: RequestContext, transactionId: string): Promise<PartnerTask[]>;
+    assignTask(rc: RequestContext, req: InstanceType<typeof partner.AssignTaskRequest>): Promise<PartnerTask>;
+    updateTask(rc: RequestContext, req: InstanceType<typeof partner.UpdateTaskRequest>): Promise<PartnerTask>;
+    listOpenTasks(
+      rc: RequestContext,
+      filter: InstanceType<typeof partner.TaskFilter>,
+      page: InstanceType<typeof common.PageRequest>,
+    ): Promise<InstanceType<typeof partner.TaskPage>>;
   };
   backoffice: {
     listOffices(rc: RequestContext): Promise<InstanceType<typeof backoffice.Office>[]>;
@@ -108,6 +122,7 @@ const MODULES: Record<ServiceName, ServiceModule<HealthClient>> = {
 
 type TransactionClient = InstanceType<typeof TransactionService.Client>;
 type ComplianceClient = InstanceType<typeof ComplianceService.Client>;
+type PartnerClient = InstanceType<typeof PartnerService.Client>;
 
 export function createThriftClients(config: GatewayConfig): ServiceClients {
   const transactionUrl = config.serviceUrls["transaction-go"];
@@ -121,6 +136,9 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
   const complianceUrl = config.serviceUrls["compliance-node"];
   const onCompliance = <T>(rc: RequestContext, call: (c: ComplianceClient) => Promise<T>, timeoutMs?: number) =>
     callThrift(ComplianceService as ServiceModule<ComplianceClient>, complianceUrl, call, options(rc, timeoutMs));
+  const partnerUrl = config.serviceUrls["partner-python"];
+  const onPartner = <T>(rc: RequestContext, call: (c: PartnerClient) => Promise<T>) =>
+    callThrift(PartnerService as ServiceModule<PartnerClient>, partnerUrl, call, options(rc));
   const backofficeUrl = config.serviceUrls["backoffice-go"];
   const onBackoffice = <T>(rc: RequestContext, call: (c: BackofficeClient) => Promise<T>) =>
     callThrift(BackofficeService as ServiceModule<BackofficeClient>, backofficeUrl, call, options(rc));
@@ -137,6 +155,13 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
       getStats: (rc) => onTransaction(rc, (c) => c.getStats(rc)),
       createTransactionFromOffer: (rc, req) => onTransaction(rc, (c) => c.createTransactionFromOffer(rc, req)),
       transactionsForOffers: (rc, ids) => onTransaction(rc, (c) => c.transactionsForOffers(rc, ids)),
+      getClosingReadiness: (rc, id) => onTransaction(rc, (c) => c.getClosingReadiness(rc, id)),
+    },
+    partner: {
+      listTasks: (rc, id) => onPartner(rc, (c) => c.listTasks(rc, id)),
+      assignTask: (rc, req) => onPartner(rc, (c) => c.assignTask(rc, req)),
+      updateTask: (rc, req) => onPartner(rc, (c) => c.updateTask(rc, req)),
+      listOpenTasks: (rc, filter, page) => onPartner(rc, (c) => c.listOpenTasks(rc, filter, page)),
     },
     compliance: {
       recordAuditEvents: (rc, events) => onCompliance(rc, (c) => c.recordAuditEvents(rc, events)),

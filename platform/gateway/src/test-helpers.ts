@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { pino } from "pino";
 import request from "supertest";
-import { backoffice, common, compliance, property, transaction } from "@brokerflow/contracts";
+import { backoffice, common, compliance, partner, property, transaction } from "@brokerflow/contracts";
 import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
 import { createApp } from "./app.js";
 import type { AuditRecord } from "./audit.js";
@@ -138,6 +138,28 @@ export function sampleComplianceFile(over: Record<string, unknown> = {}): Instan
   });
 }
 
+/** A task for a partner, blocked after it was assigned. */
+export function samplePartnerTask(over: Record<string, unknown> = {}): InstanceType<typeof partner.PartnerTask> {
+  return new partner.PartnerTask({
+    id: "p-1",
+    transactionId: "t-1",
+    address: "12 Harbour St",
+    partnerType: partner.PartnerType.TITLE,
+    title: "Title search and commitment",
+    company: "Lone Star Title",
+    slaHours: 240,
+    dueAt: "2027-01-15T10:00:00Z",
+    status: partner.TaskStatus.BLOCKED,
+    health: partner.TaskHealth.DUE_SOON,
+    createdAt: "2027-01-05T10:00:00Z",
+    history: [
+      new partner.StatusChange({ status: partner.TaskStatus.BLOCKED, note: "Waiting for the county", recordedBy: "u-coordinator", recordedAt: "2027-01-06T10:00:00Z" }),
+      new partner.StatusChange({ status: partner.TaskStatus.ASSIGNED, recordedBy: "u-coordinator", recordedAt: "2027-01-05T10:00:00Z" }),
+    ],
+    ...over,
+  } as never);
+}
+
 export function sampleAgent(over: Record<string, unknown> = {}): InstanceType<typeof backoffice.Agent> {
   return new backoffice.Agent({
     id: "a-1",
@@ -231,6 +253,7 @@ export type FakeClients = {
   compliance: jest.Mocked<ServiceClients["compliance"]>;
   backoffice: jest.Mocked<ServiceClients["backoffice"]>;
   property: jest.Mocked<ServiceClients["property"]>;
+  partner: jest.Mocked<ServiceClients["partner"]>;
   health: jest.MockedFunction<ServiceClients["health"]>;
 };
 
@@ -247,6 +270,16 @@ export function fakeClients(): FakeClients {
       completeMilestone: jest.fn(async () => sampleTransaction()),
       createTransactionFromOffer: jest.fn(async () => new transaction.OpenedTransaction({ transaction: sampleTransaction(), created: true })),
       transactionsForOffers: jest.fn(async () => ({})),
+      getClosingReadiness: jest.fn(
+        async () =>
+          new transaction.ClosingReadiness({
+            ready: false,
+            openMilestones: ["Final walkthrough"],
+            documentsApproved: true,
+            openTasks: ["Title search and commitment (Lone Star Title)"],
+            totalTasks: 2,
+          }),
+      ),
       getStats: jest.fn(
         async () =>
           new transaction.TransactionStats({
@@ -317,6 +350,14 @@ export function fakeClients(): FakeClients {
         async () => new property.OfferPage({ items: [sampleOfferWithListing()], page: new common.PageInfo({ page: 1, pageSize: 100, total: 1 }) }),
       ),
       getOffer: jest.fn(async () => sampleOfferWithListing()),
+    },
+    partner: {
+      listTasks: jest.fn(async () => [samplePartnerTask()]),
+      assignTask: jest.fn(async () => samplePartnerTask({ status: partner.TaskStatus.ASSIGNED, health: partner.TaskHealth.ON_TRACK })),
+      updateTask: jest.fn(async () => samplePartnerTask()),
+      listOpenTasks: jest.fn(
+        async () => new partner.TaskPage({ items: [samplePartnerTask()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
     },
     health: jest.fn(
       async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),

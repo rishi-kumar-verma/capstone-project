@@ -1,4 +1,5 @@
 import type {
+  ClosingReadiness as ClosingReadinessDto,
   CreateTransactionRequest,
   Transaction as TransactionDto,
   TransactionFilter,
@@ -80,5 +81,15 @@ export function toStatsDto(s: InstanceType<typeof transaction.TransactionStats>)
   return {
     byStatus: counts(TransactionStatus.options, transaction.TransactionStatus, s.byStatus),
     milestonesByHealth: counts(MilestoneHealth.options, transaction.MilestoneHealth, s.milestonesByHealth),
+  };
+}
+
+export function toClosingReadinessDto(r: InstanceType<typeof transaction.ClosingReadiness>): ClosingReadinessDto {
+  return {
+    ready: r.ready,
+    openMilestones: r.openMilestones,
+    documentsApproved: r.documentsApproved,
+    openTasks: r.openTasks,
+    totalTasks: r.totalTasks,
   };
 }

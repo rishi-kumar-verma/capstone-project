@@ -120,3 +120,16 @@ export const TransactionStats = z.object({
   milestonesByHealth: z.record(MilestoneHealth, count),
 });
 export type TransactionStats = z.infer<typeof TransactionStats>;
+
+/** GET /transactions/:id/closing-readiness: what the Closing milestone still needs (ADR-013). */
+export const ClosingReadiness = z.object({
+  ready: z.boolean(),
+  /** Titles of the open milestones other than Closing, in template order. */
+  openMilestones: z.array(z.string()),
+  documentsApproved: z.boolean(),
+  /** "Title search and commitment (Lone Star Title)", oldest first. */
+  openTasks: z.array(z.string()),
+  /** How many tasks there are, open or done. */
+  totalTasks: z.number().int().nonnegative(),
+});
+export type ClosingReadiness = z.infer<typeof ClosingReadiness>;
