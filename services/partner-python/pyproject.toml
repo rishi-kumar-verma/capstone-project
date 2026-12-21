@@ -1,7 +1,7 @@
 [project]
 name = "partner-python"
 version = "0.1.0"
-description = "Partner Coordination (Python): partner assignment, callback simulation, SLA monitoring, retry/idempotency handling."
+description = "Partner Coordination (Python): tasks for outside partners, their status and their deadlines."
 requires-python = ">=3.12"
 dependencies = ["brokerflow-observability", "brokerflow-contracts"]
 

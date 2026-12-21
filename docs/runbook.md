@@ -70,13 +70,13 @@ There is one demo user per role. They all share the password stored as `DEMO_USE
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; upload documents, generate the checklist, record signatures; read listings |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones and close the sale; upload documents, generate the checklist, record signatures; assign and update partner tasks; read listings |
 | `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
 | `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
 | `finance` | Finance | Read all transactions |
-| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
-| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
-| `admin` | Administrator | Read all transactions, agents and listings; System status; Audit log |
+| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; Partner tasks; System status |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; System status; Audit log |
 
 The matrix lives in `platform/security/src/permissions.json`; the gateway enforces it.
 
@@ -99,7 +99,7 @@ To rebuild one service only: `podman compose up -d --build --wait transaction-go
 ```sh
 npm run stack:ps                          # 15 containers up, minio-init exited (0)
 curl -s http://127.0.0.1:8081/healthz     # {"status":"ok"}
-npm run test:integration                  # 147 tests
+npm run test:integration                  # 201 tests
 ```
 
 Then sign in at http://127.0.0.1:8080 as `coordinator`, open a transaction and look at it. The timeline
@@ -137,6 +137,34 @@ Over the API, with a token from `POST /api/v3/auth/login`:
 | 6 | `POST /api/v3/offers/{id}/accept`, or `.../reject` `{ reason? }` |
 | 7 | `GET /api/v3/offers/ready-to-open`, then `POST /api/v3/transactions/from-offer` `{ offerId, closingDate }` |
 
+## Demo: step 9
+
+Tasks for outside partners, on any active transaction, such as the one from step 7. Partners don't sign in: the
+coordinator records how their work goes.
+
+9. **`coordinator`**, the transaction → **Partner tasks** → **Assign task**. Choose the partner type, which fills in what to do and the time allowed, add the company, then **Assign**. The task is Assigned, and On track or Due soon (24 hours or less left). Then:
+   - **Blocked**, with a note that says what is blocking it. **Escalate** also needs a note.
+   - **Start** once the work goes on.
+   - **Mark done**. Done is final. To show the refusal in step 14, leave one task open for now.
+
+**Partner tasks** in the sidebar (`coordinator`, `office`, `broker`, `admin`) lists the open tasks of every transaction,
+soonest due first, with filters for the partner type and the health.
+
+Each change is in the transaction's **Activity** within about a second, and in **Audit log**. If assigning says "Can't
+reach transaction-go right now. Try again.", that service is down; nothing was saved.
+
+Over the API:
+
+| To | Call |
+|---|---|
+| Assign | `POST /api/v3/transactions/{id}/partner-tasks` `{ partnerType, title, company, slaHours }` (1 to 2,160 hours) |
+| Update | `POST /api/v3/transactions/{id}/partner-tasks/{taskId}/status` `{ status, note? }` |
+| Read one transaction's tasks | `GET /api/v3/transactions/{id}/partner-tasks` |
+| Read all open tasks | `GET /api/v3/partner-tasks?partnerType=&health=` (leave out a filter you don't use) |
+
+Partner types: `escrow`, `title`, `mortgage`, `inspection`, `appraisal`. Statuses: `in_progress`, `blocked`,
+`escalated`, `done`. Health: `overdue`, `due_soon`, `on_track`.
+
 ## Demo: steps 10–13
 
 From documents to an approved compliance file, on any active transaction, such as the one from step 7. Have seven
@@ -173,6 +201,33 @@ Over the API:
 Items: `purchase_agreement`, `seller_disclosure`, `inspection_report`, `appraisal_report`, `loan_approval`,
 `closing_disclosure`. `GET /api/v3/transactions/{id}/documents` shows the whole file, with its document and signer
 ids; every change answers with the same.
+
+## Demo: step 14
+
+Closing the sale, on the transaction from steps 7 to 13. **Ready to close** on its page shows what is still missing.
+
+14. **`coordinator`**, the transaction:
+    - **Mark done** on the five milestones before Closing.
+    - **Mark done** on Closing while a partner task is open. It is refused: "Closing needs 1 partner task done: …", with the task and its company. Without an approved file it also names the compliance file.
+    - **Mark done** on the last partner task. **Ready to close** now shows that everything is done.
+    - **Mark done** on Closing. The transaction is Closed, and its listing (**Listings**) is Sold.
+
+After that no partner task can be assigned.
+
+The milestones are in the transaction's **Activity**. **Audit log** also has "Listing sold".
+
+Over the API:
+
+| To | Call |
+|---|---|
+| See what is missing | `GET /api/v3/transactions/{id}/closing-readiness` |
+| Complete a milestone | `POST /api/v3/transactions/{id}/milestones/{milestoneId}/complete` `{ evidence? }` |
+
+- **"Can't reach compliance-node (or partner-python, or property-go) right now. Try again."** Closing asks these
+  services ([ADR-013](adr/ADR-013-closing-a-sale.md)). The sale is still open. Complete Closing again once the service is
+  healthy.
+- **The listing is Sold but the transaction is still Active.** Closing stopped half-way. Complete it again: marking the
+  listing sold twice changes nothing.
 
 ## Documents
 
@@ -226,8 +281,8 @@ Requests keep one `X-Correlation-Id` from the browser to the database. It appear
 Every change and sign-in ends up in `compliance.audit_events` (ADR-009). The table is append-only:
 UPDATE, DELETE and TRUNCATE fail, even for its owner.
 
-- **Where events come from.** transaction-go, backoffice-go and property-go each write a change's event to
-  their own `audit_outbox` table (in their own schema) in the same database transaction, and their relays
+- **Where events come from.** transaction-go, backoffice-go, property-go and partner-python each write a change's
+  event to their own `audit_outbox` table (in their own schema) in the same database transaction, and their relays
   hand the events to compliance-node within about a second. compliance-node's own changes (documents, signatures,
   reviews) go straight into the table, in the same database transaction. The gateway sends sign-ins, refreshes,
   sign-outs, refused requests and failed changes itself.
@@ -241,7 +296,7 @@ UPDATE, DELETE and TRUNCATE fail, even for its owner.
   Changes keep working, and the backlog drains by itself once compliance-node is back.
 - **Rejected events.** List them with
   `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`
-  (use `backoffice.audit_outbox` or `property.audit_outbox` for those services).
+  (use `backoffice.audit_outbox`, `property.audit_outbox` or `partner.audit_outbox` for those services).
   The error names the bad field. Fix the code that recorded the event; to send the rows again, set
   their `failed_at` back to NULL.
 - **Gateway drops.** Each one is logged at error level as `audit event dropped`, with the event and the

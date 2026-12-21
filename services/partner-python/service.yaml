@@ -5,7 +5,7 @@ metadata:
   name: partner-python
   owner: partners
   tier: domain
-  description: Partner assignment, callback simulation, SLA monitoring, retries and idempotency.
+  description: Tasks for outside partners, their status and their deadlines.
 spec:
   image: brokerflow/partner-python
   language: python

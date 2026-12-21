@@ -4,10 +4,21 @@ import {
   type AuditEntry,
   type ChecklistItemType,
   type ComplianceFile,
-  type ComplianceFilePage,
   type ComplianceFileSummary,
 } from "@brokerflow/api-contracts";
-import { AGENT_PARTY, create, gateway, newTransaction, tokenFor, upload } from "./client.js";
+import {
+  AGENT_PARTY,
+  checklistItem as item,
+  create,
+  findInPages,
+  getAs as get,
+  latestVersion as latest,
+  newTransaction,
+  postAs,
+  signDocument,
+  tokenFor,
+  upload,
+} from "./client.js";
 import { STACK_URL } from "./env.js";
 import { jpeg, pdf, png } from "./files.js";
 
@@ -19,19 +30,11 @@ async function openTransaction(withAgent = true): Promise<string> {
   return (res.body as { id: string }).id;
 }
 
-const post = async (username: string, path: string, body: object = {}) => gateway<ComplianceFile>(path, { token: await tokenFor(username), body });
-const get = async <T>(username: string, path: string) => gateway<T>(path, { token: await tokenFor(username) });
-const item = (file: ComplianceFile, type: ChecklistItemType) => file.items.find((i) => i.type === type)!;
-const latest = (file: ComplianceFile, type: ChecklistItemType) => item(file, type).versions[0]!;
+const post = (username: string, path: string, body?: object) => postAs<ComplianceFile>(username, path, body);
 
-/** The reviewer's row for a transaction, from whichever page it is on. */
-async function inReviewList(id: string, state: string): Promise<ComplianceFileSummary | undefined> {
-  for (let page = 1; ; page++) {
-    const { body } = await get<ComplianceFilePage>("compliance", `/compliance/files?state=${state}&pageSize=100&page=${page}`);
-    const found = body.items.find((f) => f.transactionId === id);
-    if (found || page * 100 >= body.page.total) return found;
-  }
-}
+/** The reviewer's row for a transaction. */
+const inReviewList = (id: string, state: string) =>
+  findInPages<ComplianceFileSummary>("compliance", `/compliance/files?state=${state}`, (f) => f.transactionId === id);
 
 describe("demo steps 10-13: upload, generate, sign, review, approve", () => {
   let id: string;
@@ -79,10 +82,7 @@ describe("demo steps 10-13: upload, generate, sign, review, approve", () => {
     expect((await review("purchase_agreement", { decision: "accepted" })).body).toMatchObject({ error: { message: "Waiting for 2 more signatures." } });
 
     for (const type of ["purchase_agreement", "seller_disclosure", "closing_disclosure"] as const) {
-      file = (await post("coordinator", `/transactions/${id}/documents/${latest(file, type).id}/signatures`)).body;
-      for (const signer of latest(file, type).signers) {
-        file = (await post("coordinator", `/transactions/${id}/signers/${signer.id}/sign`)).body;
-      }
+      file = await signDocument(id, file, type);
       expect(item(file, type).status).toBe("ready_for_review");
     }
     expect(latest(file, "purchase_agreement").signers.map((s) => [s.role, s.name])).toEqual([

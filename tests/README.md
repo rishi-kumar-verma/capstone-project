@@ -18,5 +18,6 @@ The integration and Cypress tests add records to the running stack. `npm run sta
 | Open | To see |
 |---|---|
 | [`cypress/cypress/e2e/listing-to-transaction.cy.ts`](cypress/cypress/e2e/listing-to-transaction.cy.ts) | The main story: from a listing to an open transaction |
+| [`cypress/cypress/e2e/partner-tasks-and-closing.cy.ts`](cypress/cypress/e2e/partner-tasks-and-closing.cy.ts) | How the story ends: a partner's task, then the closed sale |
 | [`integration/src/transactions.test.ts`](integration/src/transactions.test.ts) | The same area, without a browser |
 | [`contract/src/conformance.test.ts`](contract/src/conformance.test.ts) | How every promised call is tried |

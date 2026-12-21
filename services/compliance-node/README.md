@@ -34,7 +34,7 @@ npx turbo run test --filter=@brokerflow/compliance-node  # its tests (Podman mus
 ## Talks to
 
 - **Called by:** the [gateway](../../platform/gateway), [transaction-go](../transaction-go),
-  [property-go](../property-go) and [backoffice-go](../backoffice-go), on port 9102.
+  [property-go](../property-go), [backoffice-go](../backoffice-go) and [partner-python](../partner-python), on port 9102.
 - **Calls:** [transaction-go](../transaction-go), before every change to a compliance file, and MinIO for the files.
 - **Database schema:** `compliance`.
 - **Contract:** [`compliance.thrift`](../../contracts/thrift/compliance.thrift).

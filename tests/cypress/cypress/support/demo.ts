@@ -1,9 +1,27 @@
 // Demo steps done over the web server's API, for tests that start further along the flow.
+import { isoDate } from "./dates";
+import { pdfFile } from "./documents";
+
 interface AgentRecord {
   id: string;
   name: string;
   email: string;
   license: { state: string; number: string; expiresOn: string; status: string };
+}
+
+interface ListingRecord {
+  id: string;
+  offers: { id: string }[];
+}
+
+interface TransactionRecord {
+  id: string;
+  propertyAddress: string;
+  milestones: { id: string; title: string }[];
+}
+
+interface FileRecord {
+  items: { type: string; signedBy: string[]; versions: { id: string; signers: { id: string }[] }[] }[];
 }
 
 const RILEY = { name: "Riley Agent", email: "agent@brokerflow.example" };
@@ -78,4 +96,79 @@ export function ensureRileyVerified() {
       cy.request("POST", `/bff/api/agents/${agent.id}/license/verify`, {});
       apiLogout();
     });
+}
+
+/**
+ * Riley's listing at this street under contract, and the transaction opened from its accepted offer (demo steps 3-7).
+ * Riley must be verified.
+ */
+export function openSaleByApi(street: string): Cypress.Chainable<{ listingId: string; transaction: TransactionRecord }> {
+  apiLogin("agent");
+  return cy
+    .request<ListingRecord>("POST", "/bff/api/listings", {
+      address: street,
+      city: "Austin",
+      state: "TX",
+      postalCode: "78701",
+      type: "single_family",
+      sellerName: "Sam Seller",
+      listPrice: 512000,
+      agentEmail: RILEY.email,
+    })
+    .then(({ body }) => {
+      cy.request("POST", `/bff/api/listings/${body.id}/publish`, {});
+      return cy.request<ListingRecord>("POST", `/bff/api/listings/${body.id}/offers`, { buyerName: "Alex Buyer", amount: 500000 });
+    })
+    .then(({ body }) => {
+      const offerId = body.offers[0].id;
+      cy.request("POST", `/bff/api/offers/${offerId}/accept`, {});
+      apiLogout();
+      apiLogin("coordinator");
+      return cy
+        .request<TransactionRecord>("POST", "/bff/api/transactions/from-offer", { offerId, closingDate: isoDate(30) })
+        .then((opened) => apiLogout().then(() => ({ listingId: body.id, transaction: opened.body })));
+    });
+}
+
+/** Completes the milestones with these titles, in this order. */
+export function completeMilestonesByApi({ id, milestones }: TransactionRecord, titles: string[]) {
+  apiLogin("coordinator");
+  for (const title of titles) {
+    const milestone = milestones.find((m) => m.title === title)!;
+    cy.request("POST", `/bff/api/transactions/${id}/milestones/${milestone.id}/complete`, {});
+  }
+  apiLogout();
+}
+
+/** Every document uploaded, signed and accepted, and the file approved (demo steps 10-13). */
+export function approveFileByApi(transactionId: string) {
+  const transaction = `/bff/api/transactions/${transactionId}`;
+  apiLogin("coordinator");
+  cy.request<FileRecord>("POST", `${transaction}/checklist`, {}).then(({ body }) => {
+    for (const { type } of body.items) {
+      cy.request({
+        method: "POST",
+        url: `${transaction}/documents?item=${type}`,
+        headers: { "Content-Type": "application/pdf", "X-File-Name": `${type}.pdf` },
+        body: pdfFile(type).contents.toString(),
+      });
+    }
+  });
+  cy.request<FileRecord>(`${transaction}/documents`).then(({ body }) => {
+    for (const { type, versions } of body.items.filter((item) => item.signedBy.length > 0)) {
+      cy.request<FileRecord>("POST", `${transaction}/documents/${versions[0].id}/signatures`, {}).then((sent) => {
+        const { signers } = sent.body.items.find((item) => item.type === type)!.versions[0];
+        for (const signer of signers) cy.request("POST", `${transaction}/signers/${signer.id}/sign`, {});
+      });
+    }
+  });
+  apiLogout();
+  apiLogin("compliance");
+  cy.request<FileRecord>(`${transaction}/documents`).then(({ body }) => {
+    for (const { versions } of body.items) {
+      cy.request("POST", `${transaction}/documents/${versions[0].id}/review`, { decision: "accepted" });
+    }
+  });
+  cy.request("POST", `${transaction}/checklist/approve`, {});
+  apiLogout();
 }

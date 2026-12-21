@@ -31,7 +31,7 @@ Run `uv sync --all-packages` once before the tests.
 
 ## Talks to
 
-- **Called by:** the [gateway](../../platform/gateway), on port 9103.
+- **Called by:** the [gateway](../../platform/gateway) and [transaction-go](../transaction-go), on port 9103.
 - **Calls:** [transaction-go](../transaction-go) to check that a transaction is active before it gets a task, and
   [compliance-node](../compliance-node) to hand over audit events.
 - **Database schema:** `partner`.

@@ -1,17 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import type { Agent, AuditEntry, Listing, ReadyToOpen, Transaction } from "@brokerflow/api-contracts";
-import { ensureRileyVerified, gateway, isoDate, newAgent, newListing, officeId, RILEY, tokenFor } from "./client.js";
-
-/** Polls until probe returns a value: the outbox relay delivers within about a second. */
-async function eventually<T>(probe: () => Promise<T | undefined>, timeoutMs = 5000): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
-  for (;;) {
-    const value = await probe();
-    if (value !== undefined) return value;
-    if (Date.now() > deadline) throw new Error(`not seen within ${timeoutMs} ms`);
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-}
+import { ensureRileyVerified, eventually, gateway, isoDate, newAgent, newListing, officeId, RILEY, tokenFor } from "./client.js";
 
 const days = (n: number) => isoDate(new Date(Date.now() + n * 24 * 3600 * 1000));
 

@@ -1,18 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { describe, expect, it } from "@jest/globals";
 import type { AuditEntry, Transaction } from "@brokerflow/api-contracts";
-import { create, gateway, login, newTransaction, tokenFor } from "./client.js";
-
-/** Polls until probe returns a value: the outbox relay delivers within about a second. */
-async function eventually<T>(probe: () => Promise<T | undefined>, timeoutMs = 5000): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
-  for (;;) {
-    const value = await probe();
-    if (value !== undefined) return value;
-    if (Date.now() > deadline) throw new Error(`not seen within ${timeoutMs} ms`);
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-}
+import { create, eventually, gateway, login, newTransaction, tokenFor } from "./client.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
 

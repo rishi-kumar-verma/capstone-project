@@ -2,7 +2,7 @@
   "name": "@brokerflow/partner-python",
   "version": "0.1.0",
   "private": true,
-  "description": "Partner Coordination (Python): partner assignment, callback simulation, SLA monitoring, retry/idempotency handling.",
+  "description": "Partner Coordination (Python): tasks for outside partners, their status and their deadlines.",
   "scripts": {
     "lint": "uv run ruff check . && uv run ruff format --check .",
     "test": "uv run --package partner-python pytest"
