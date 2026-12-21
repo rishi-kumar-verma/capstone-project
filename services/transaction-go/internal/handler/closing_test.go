@@ -483,3 +483,94 @@ func TestGetClosingReadinessNeedsEveryServiceToAnswer(t *testing.T) {
 		}
 	}
 }
+
+// racingStore runs afterLoad once, right after the first GetTransaction: another request's change landing
+// between the handler's load and its locked update.
+type racingStore struct {
+	store.Store
+	afterLoad func()
+}
+
+func (r *racingStore) GetTransaction(ctx context.Context, scope store.Scope, id string) (domain.Transaction, error) {
+	d, err := r.Store.GetTransaction(ctx, scope, id)
+	if r.afterLoad != nil {
+		hook := r.afterLoad
+		r.afterLoad = nil
+		hook()
+	}
+	return d, err
+}
+
+// The load shows another milestone open, so no checks run; if that milestone is completed before the locked update,
+// Closing must not go through unchecked.
+func TestCloseRefusesWhenTheLastMilestoneCompletesMeanwhile(t *testing.T) {
+	ctx := context.Background()
+	closing := &fakeClosing{open: []string{"Loan approval (First Bank)"}, total: 1} // documents not approved, a task open
+	mem := store.NewMemory()
+	racing := &racingStore{Store: mem}
+	c := newServedClient(t, racing, &fakeOffers{offers: map[string]*property.OfferWithListing{offerID: acceptedOffer(offerID)}}, closing)
+	opened, err := c.CreateTransactionFromOffer(ctx, rc("open"), openRequest(offerID, "2027-02-15"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := opened.Transaction
+	var closingID, lastID string
+	for _, m := range d.Milestones {
+		switch {
+		case m.Type == transaction.MilestoneType_CLOSING:
+			closingID = m.ID
+		case m.Type == transaction.MilestoneType_FINAL_WALKTHROUGH:
+			lastID = m.ID
+		default:
+			if _, err := c.CompleteMilestone(ctx, rc("done-"+m.ID), &transaction.CompleteMilestoneRequest{TransactionId: d.ID, MilestoneId: m.ID}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	racing.afterLoad = func() {
+		_, err := mem.UpdateTransaction(ctx, store.All, d.ID, func(tx *domain.Transaction) (*audit.Event, error) {
+			if _, err := domain.CompleteMilestone(tx, lastID, "coord-2", "", today); err != nil {
+				return nil, err
+			}
+			return &audit.Event{Action: "milestone.complete", ResourceType: "transaction", ResourceID: tx.ID, Details: map[string]string{"milestoneId": lastID}}, nil
+		})
+		if err != nil {
+			t.Error(err)
+		}
+	}
+	eventsBefore := len(mem.AuditEvents())
+
+	closeSale := func(requestID string) (*transaction.Transaction, error) {
+		return c.CompleteMilestone(ctx, rc(requestID), &transaction.CompleteMilestoneRequest{TransactionId: d.ID, MilestoneId: closingID})
+	}
+	_, err = closeSale("close-1")
+	var conflict *common.Conflict
+	if !errors.As(err, &conflict) || conflict.Message != "The transaction changed while it was being closed. Try again." {
+		t.Fatalf("err = %T %v, want the changed-meanwhile Conflict", err, err)
+	}
+	if calls := closing.Calls(); len(calls) != 0 {
+		t.Errorf("calls = %v, want none", calls)
+	}
+	got, err := c.GetTransaction(ctx, rc("read"), d.ID)
+	if err != nil || got.Status != transaction.TransactionStatus_ACTIVE {
+		t.Fatalf("after the refusal: %+v, %v", got, err)
+	}
+	for _, m := range got.Milestones {
+		if m.ID == closingID && m.Status != transaction.MilestoneStatus_PENDING {
+			t.Error("Closing was completed")
+		}
+	}
+	if n := len(mem.AuditEvents()); n != eventsBefore+1 { // only the other request's completion
+		t.Errorf("%d events, want %d: the refused close must record nothing", n, eventsBefore+1)
+	}
+
+	// The next try, with everything ready, runs the checks, marks the listing sold and closes the sale.
+	closing.approved, closing.open = true, []string{}
+	closed, err := closeSale("close-2")
+	if err != nil || closed.Status != transaction.TransactionStatus_CLOSED {
+		t.Fatalf("second try = %+v, %v", closed, err)
+	}
+	if calls := closing.Calls(); len(calls) != 3 || calls[2] != "sold" || !slices.Equal(closing.soldIDs, []string{offerID}) {
+		t.Errorf("calls = %v, sold %v", calls, closing.soldIDs)
+	}
+}

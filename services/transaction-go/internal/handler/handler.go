@@ -19,6 +19,9 @@ import (
 
 const maxPageSize = 100
 
+// errChangedMeanwhile is what the locked update answers when a close was not checked and now needs checking.
+var errChangedMeanwhile = errors.New("transaction changed while it was being closed")
+
 // Handler serves TransactionService.
 type Handler struct {
 	store   store.Store
@@ -145,11 +148,17 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 	if err != nil {
 		return nil, h.internal(ctx, "complete milestone", err)
 	}
-	if err := h.beforeClosing(ctx, rc, loaded, req.MilestoneId); err != nil {
+	checked, err := h.beforeClosing(ctx, rc, loaded, req.MilestoneId)
+	if err != nil {
 		return nil, err
 	}
 	now := h.now()
 	updated, err := h.store.UpdateTransaction(ctx, scope, req.TransactionId, func(d *domain.Transaction) (*audit.Event, error) {
+		// The load above was not locked. If it showed another milestone open, no checks ran, and the last one may
+		// have been completed since: Closing must not go through unchecked.
+		if !checked && closesSale(*d, req.MilestoneId) {
+			return nil, errChangedMeanwhile
+		}
 		changed, err := domain.CompleteMilestone(d, req.MilestoneId, userID(rc), evidence, now)
 		if err != nil || !changed {
 			return nil, err
@@ -165,6 +174,8 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 		return nil, &common.NotFound{Message: "transaction " + req.TransactionId + " not found"}
 	case errors.Is(err, domain.ErrMilestoneNotFound):
 		return nil, &common.NotFound{Message: "milestone " + req.MilestoneId + " not found"}
+	case errors.Is(err, errChangedMeanwhile):
+		return nil, &common.Conflict{Message: "The transaction changed while it was being closed. Try again."}
 	case errors.Is(err, domain.ErrDependenciesOpen), errors.Is(err, domain.ErrTransactionNotActive):
 		return nil, &common.Conflict{Message: err.Error()}
 	case err != nil:

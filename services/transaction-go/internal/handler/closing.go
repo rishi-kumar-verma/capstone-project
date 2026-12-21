@@ -142,33 +142,34 @@ func (h *Handler) readiness(ctx context.Context, rc *common.RequestContext, d do
 }
 
 // beforeClosing runs what completing the Closing milestone needs from other services, before anything is saved:
-// documents and tasks ready, then the listing marked sold. Any other completion needs nothing.
-func (h *Handler) beforeClosing(ctx context.Context, rc *common.RequestContext, d domain.Transaction, milestoneID string) error {
+// documents and tasks ready, then the listing marked sold. Any other completion needs nothing. checked says whether
+// the checks ran: the caller must not let a close through that they did not cover.
+func (h *Handler) beforeClosing(ctx context.Context, rc *common.RequestContext, d domain.Transaction, milestoneID string) (checked bool, err error) {
 	if !closesSale(d, milestoneID) {
-		return nil
+		return false, nil
 	}
 	r, err := h.readiness(ctx, rc, d)
 	if err != nil {
-		return err
+		return true, err
 	}
 	if refusal := r.Refusal(); refusal != "" {
-		return &common.Conflict{Message: refusal}
+		return true, &common.Conflict{Message: refusal}
 	}
 	if d.OfferID == "" {
-		return nil
+		return true, nil
 	}
 	err = h.closing.MarkSold(ctx, rc, d.OfferID)
 	var notFound *common.NotFound
 	var conflict *common.Conflict
 	switch {
 	case errors.As(err, &notFound):
-		return &common.Conflict{Message: "The listing can't be marked sold: " + notFound.Message}
+		return true, &common.Conflict{Message: "The listing can't be marked sold: " + notFound.Message}
 	case errors.As(err, &conflict):
-		return &common.Conflict{Message: "The listing can't be marked sold: " + conflict.Message}
+		return true, &common.Conflict{Message: "The listing can't be marked sold: " + conflict.Message}
 	case err != nil:
-		return h.dependencyFailure(ctx, "mark listing sold", err)
+		return true, h.dependencyFailure(ctx, "mark listing sold", err)
 	}
-	return nil
+	return true, nil
 }
 
 // closesSale reports whether completing the milestone would close an active sale whose other milestones are done.
