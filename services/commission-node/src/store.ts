@@ -239,7 +239,7 @@ async function write(client: pg.ClientBase, c: Calculation, change: Change, acto
       }
       if (change.paid) await client.query("UPDATE calculations SET status = 'paid', paid_at = $2 WHERE id = $1", [c.id, at]);
       else await client.query("UPDATE calculations SET status = 'payouts_generated' WHERE id = $1", [c.id]);
-      return { calculationId, payouts: String(change.payouts.length) };
+      return { calculationId };
     case "markPaid":
       await client.query("UPDATE payouts SET status = 'paid', paid_at = $2, paid_by = $3 WHERE id = $1", [change.payoutId, at, actor]);
       if (change.paid) await client.query("UPDATE calculations SET status = 'paid', paid_at = $2 WHERE id = $1", [c.id, at]);
@@ -377,7 +377,7 @@ export class CommissionStore {
             requestId,
           ],
         );
-        const details = { calculationId: id, planId: draft.planId, rateBps: String(breakdown.rateBps) };
+        const details = { calculationId: id };
         await recordEvent(client, this.event(rc, at, "calculate", draft.transactionId, details));
         return (await readCalculations(client, `${CALCULATIONS} WHERE id = $1`, [id]))[0]!;
       });

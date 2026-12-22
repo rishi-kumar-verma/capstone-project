@@ -98,7 +98,7 @@ const refusal = (promise: Promise<unknown>) =>
         resource_type: "transaction",
         actor_id: "u-finance",
         role: "finance",
-        details: { calculationId: saved.id, planId: STANDARD_ID, rateBps: "300" },
+        details: { calculationId: saved.id },
         request_id: "r-save",
         correlation_id: "c-1",
         source: "commission-node",
@@ -261,10 +261,10 @@ const refusal = (promise: Promise<unknown>) =>
     expect(await paidAt(id)).toEqual(new Date(paid.payouts[1]!.paidAt!));
 
     expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
-      ["commission.calculate", { calculationId: id, planId: STANDARD_ID, rateBps: "300" }],
+      ["commission.calculate", { calculationId: id }],
       ["commission.submit", { calculationId: id }],
       ["commission.approve", { calculationId: id }],
-      ["payout.generate", { calculationId: id, payouts: "2" }],
+      ["payout.generate", { calculationId: id }],
       ["payout.pay", { calculationId: id, payoutId: agent!.id }],
       ["payout.pay", { calculationId: id, payoutId: referral!.id }],
     ]);
@@ -284,10 +284,10 @@ const refusal = (promise: Promise<unknown>) =>
     expect(await paidAt(id)).toBeInstanceOf(Date);
     expect(await store.change(finance(), t, { kind: "generatePayouts" })).toEqual(paid);
     expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
-      ["commission.calculate", { calculationId: id, planId: STANDARD_ID, rateBps: "250" }],
+      ["commission.calculate", { calculationId: id }],
       ["commission.submit", { calculationId: id }],
       ["commission.approve", { calculationId: id }],
-      ["payout.generate", { calculationId: id, payouts: "0" }],
+      ["payout.generate", { calculationId: id }],
     ]);
   });
 

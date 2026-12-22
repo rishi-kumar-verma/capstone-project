@@ -319,10 +319,10 @@ describe("health", () => {
     const transaction = { resource_type: "transaction", resource_id: t, source: "commission-node" };
     const id = draft.id;
     expect(await events(t)).toEqual([
-      { ...transaction, action: "commission.calculate", actor_id: "u-finance", role: "finance", details: { calculationId: id, planId: STANDARD_ID, rateBps: "300" } },
+      { ...transaction, action: "commission.calculate", actor_id: "u-finance", role: "finance", details: { calculationId: id } },
       { ...transaction, action: "commission.submit", actor_id: "u-finance", role: "finance", details: { calculationId: id } },
       { ...transaction, action: "commission.approve", actor_id: "u-broker", role: "managing_broker", details: { calculationId: id } },
-      { ...transaction, action: "payout.generate", actor_id: "u-finance", role: "finance", details: { calculationId: id, payouts: "2" } },
+      { ...transaction, action: "payout.generate", actor_id: "u-finance", role: "finance", details: { calculationId: id } },
       { ...transaction, action: "payout.pay", actor_id: "u-finance", role: "finance", details: { calculationId: id, payoutId: agentPayout!.id } },
       { ...transaction, action: "payout.pay", actor_id: "u-finance", role: "finance", details: { calculationId: id, payoutId: referralPayout!.id } },
     ]);
@@ -339,10 +339,10 @@ describe("health", () => {
     expect(paid).toMatchObject({ status: CommissionStatus.PAID, payouts: [] });
     expect(await call((c) => c.generatePayouts(finance(), t))).toEqual(paid);
     expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
-      ["commission.calculate", { calculationId: draft.id, planId: STANDARD_ID, rateBps: "250" }],
+      ["commission.calculate", { calculationId: draft.id }],
       ["commission.submit", { calculationId: draft.id }],
       ["commission.approve", { calculationId: draft.id }],
-      ["payout.generate", { calculationId: draft.id, payouts: "0" }],
+      ["payout.generate", { calculationId: draft.id }],
     ]);
   });
 

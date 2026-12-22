@@ -47,6 +47,14 @@ const COMMISSIONS = "1797897600000_commissions-and-payouts.sql";
     expect(rows.map((r) => r.table_name)).toEqual(["audit_outbox", "calculation_requests", "calculations", "commission_plans", "payouts"]);
   });
 
+  it("indexes calculations by transaction alone", async () => {
+    const { rows } = await client.query<{ indexdef: string }>(
+      "SELECT indexdef FROM pg_indexes WHERE schemaname = 'commission' AND indexname = 'calculations_transaction'",
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.indexdef).not.toMatch(/WHERE/);
+  });
+
   it("seeds the two plans", async () => {
     const { rows } = await client.query("SELECT name, agent_split_bps, brokerage_fee_minor, referral_bps FROM commission_plans ORDER BY name");
     expect(rows).toEqual([
