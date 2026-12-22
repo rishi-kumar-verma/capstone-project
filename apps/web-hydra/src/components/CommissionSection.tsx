@@ -98,7 +98,7 @@ export function CommissionSection({ transactionId, onChanged }: CommissionSectio
             )}
 
             {commission.payouts.length > 0 && (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[30rem] text-sm">
                   <caption className="sr-only">Payouts</caption>
                   <thead className="border-b border-line text-left text-xs font-semibold uppercase tracking-wide text-muted">

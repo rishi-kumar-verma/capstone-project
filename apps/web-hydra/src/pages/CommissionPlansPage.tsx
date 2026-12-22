@@ -23,7 +23,7 @@ export function CommissionPlansPage() {
 
       {data && (
         <Card flush>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[32rem] text-sm">
               <caption className="sr-only">Commission plans</caption>
               <thead className="border-b border-line bg-canvas">

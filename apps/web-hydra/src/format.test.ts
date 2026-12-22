@@ -12,6 +12,8 @@ describe("commission formats", () => {
     expect(percentToBps("3")).toBe(300);
     expect(percentToBps("3.25")).toBe(325);
     expect(percentToBps(" 0.01 ")).toBe(1);
+    expect(percentToBps("3.255")).toBeUndefined();
+    expect(percentToBps("3.25")).toBe(325);
     expect(percentToBps("abc")).toBeUndefined();
     expect(percentToBps("")).toBeUndefined();
     expect(percentToBps("-1")).toBeUndefined();

@@ -99,7 +99,7 @@ export function CommissionsPage() {
 
       {data && data.items.length > 0 && (
         <Card flush>
-          <div className="overflow-x-auto" aria-busy={loading}>
+          <div className="relative overflow-x-auto" aria-busy={loading}>
             <table className="w-full min-w-[48rem] text-sm">
               <caption className="sr-only">{`Commissions, newest first, page ${data.page.page}.`}</caption>
               <thead className="border-b border-line bg-canvas">

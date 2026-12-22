@@ -17,7 +17,7 @@ export function CommissionBreakdown({ breakdown: b }: { breakdown: Commission["b
     ["Brokerage total", formatDollarsAndCents(b.brokerageTotal), true],
   ];
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[18rem] text-sm">
         <caption className="sr-only">Commission breakdown</caption>
         <tbody className="divide-y divide-line">

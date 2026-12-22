@@ -98,6 +98,8 @@ export function percentToBps(text: string): number | undefined {
   const value = Number(trimmed);
   // Number() also takes "1e2", "0x10" and "Infinity": only digits with at most one point are a percentage.
   if (trimmed === "" || !Number.isFinite(value) || value < 0 || [...trimmed].some((c) => c !== "." && (c < "0" || c > "9"))) return undefined;
+  // More than two decimals is not whole basis points: refuse it rather than round it.
+  if ((trimmed.split(".")[1]?.length ?? 0) > 2) return undefined;
   return Math.round(value * 100);
 }
 
