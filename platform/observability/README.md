@@ -9,10 +9,10 @@ answering calls, reporting its health, writing logs, sending traces and metrics,
 | [`node`](node) | compliance-node, commission-node, the gateway, the web server | [`node/src/server.ts`](node/src/server.ts) |
 | [`python`](python) | partner-python | [`python/src/brokerflow_observability/app.py`](python/src/brokerflow_observability/app.py) |
 
-The Go and Python kits also have an audit outbox ([`go/audit`](go/audit),
+Each kit also has an audit outbox ([`go/audit`](go/audit), [`node/src/audit.ts`](node/src/audit.ts),
 [`audit.py`](python/src/brokerflow_observability/audit.py)), which makes sure that no change is missing from the audit
-trail, even when compliance-node is down. Both kits also have a caller for other services' Thrift endpoints
-([`go/thriftclient.go`](go/thriftclient.go),
+trail, even when compliance-node is down. Each kit also has a caller for other services' Thrift endpoints
+([`go/thriftclient.go`](go/thriftclient.go), [`node/src/thrift-client.ts`](node/src/thrift-client.ts),
 [`thrift_client.py`](python/src/brokerflow_observability/thrift_client.py)).
 
 ## Run and test it

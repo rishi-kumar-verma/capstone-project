@@ -71,12 +71,12 @@ There is one demo user per role. They all share the password stored as `DEMO_USE
 | Username | Role | Can do |
 |---|---|---|
 | `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones and close the sale; upload documents, generate the checklist, record signatures; assign and update partner tasks; read listings |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings; see the commission on their own listings' sales |
 | `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
-| `finance` | Finance | Read all transactions |
+| `finance` | Finance | Read all transactions; calculate commissions, submit them for approval, generate payouts and mark them paid (Commissions) |
 | `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; Partner tasks; System status |
-| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; System status; Audit log |
-| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; System status; Audit log |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; approve or reject commissions, add commission plans; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; Commissions; System status; Audit log |
 
 The matrix lives in `platform/security/src/permissions.json`; the gateway enforces it.
 
@@ -261,8 +261,9 @@ Over the API:
 | Submit, approve or reject | `POST /api/v3/transactions/{id}/commission/submit` (`/approve`, `/reject` `{ reason }`) |
 | Generate payouts, mark one paid | `POST /api/v3/transactions/{id}/commission/payouts`, `POST …/payouts/{payoutId}/paid` |
 
-- **"Commission can be worked out only after the sale closes."** Complete Closing first (step 14). A transaction
-  typed in without a listing has no sale price, so it has no commission.
+- **"Commission can be worked out only after the sale closes."** Complete Closing first (step 14).
+- **"This transaction wasn't opened from an offer, so it has no sale price."** Only a transaction opened from an
+  accepted offer has a commission; one typed in by hand has none.
 - **"Can't reach transaction-go (or property-go) right now. Try again."** Calculating reads the sale and its offer.
   Nothing was saved. Calculate again once the service is healthy.
 

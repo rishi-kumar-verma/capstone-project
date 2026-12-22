@@ -56,7 +56,8 @@ managing broker must check it before anything is paid. No bank is connected.
   now. Asking for a step that is already done changes nothing and records nothing.
 - **Every change is in the audit trail.** `commission.calculate`, `commission.submit`, `commission.approve`,
   `commission.reject`, `payout.generate` and `payout.pay` name the transaction, so they show in its Activity;
-  `plan.create` names the plan. commission-node writes each event to its own outbox in the same database
+  `plan.create` names the plan. The six transaction events carry only ids in their details, never an amount, a rate,
+  a plan or a payee, because a deal's Activity is open to everyone who can read the deal. commission-node writes each event to its own outbox in the same database
   transaction as the change, and a relay hands it to compliance-node (ADR-009). The Node kit gains that outbox
   here, as the Go and Python kits have.
 
