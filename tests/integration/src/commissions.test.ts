@@ -6,7 +6,6 @@ import { closeSale, eventually, findInPages, gateway, getAs, openSale, postAs, t
 // The offer is $500,000 at 300 bps on Standard 70/30 (agent 70%, fee $395, referral 25% of the gross).
 // Written out in dollars, with the rounding rules of the spec (each part rounded to the cent, the brokerage takes the rest):
 const WITH_REFERRAL = { gross: 15000, referral: 3750, agentNet: 7480, brokerageTotal: 3770 }; // 15000 - 3750 = 11250; 70% = 7875 - 395 = 7480
-const WITHOUT_REFERRAL = { gross: 15000, referral: 0, agentNet: 10105, brokerageTotal: 4895 }; // 70% of 15000 = 10500 - 395 = 10105
 
 const base = (id: string) => `/transactions/${id}/commission`;
 const read = async (user: string, id: string) => (await getAs<{ commission: Commission | null }>(user, base(id)));
@@ -64,7 +63,6 @@ describe("demo steps 15-17: commission and payouts", () => {
     expect(own.status).toBe(200);
     expect(own.body.commission).toMatchObject({ id: res.body.id, status: "draft" });
     expect((await postAs("agent", `${base(transaction.id)}/submit`)).status).toBe(403);
-    expect((await calculate(transaction.id, { planId: standard.id, rateBps: 300 })).status).toBe(201);
   });
 
   it("keeps each role to its own part", async () => {
@@ -93,11 +91,13 @@ describe("demo steps 15-17: commission and payouts", () => {
     expect((await postAs<Commission>("broker", `${base(transaction.id)}/reject`, { reason: "Referral fee is not agreed" })).body.status).toBe("rejected");
   });
 
-  it("is recalculated without a referral into a new draft, submitted and approved", async () => {
-    const res = await calculate(transaction.id, { planId: standard.id, rateBps: 300 });
+  it("is calculated again, with the referral, into a new draft, submitted and approved", async () => {
+    const res = await calculate(transaction.id, { planId: standard.id, rateBps: 300, referralPayee: "Acme Referrals" });
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: "draft", breakdown: { salePrice: 500000, ...WITHOUT_REFERRAL } });
-    expect(res.body.breakdown.referralPayee).toBeUndefined();
+    expect(res.body).toMatchObject({
+      status: "draft",
+      breakdown: { salePrice: 500000, referralPayee: "Acme Referrals", ...WITH_REFERRAL },
+    });
 
     expect((await postAs<Commission>("finance", `${base(transaction.id)}/submit`)).body.status).toBe("submitted");
     const approved = await postAs<Commission>("broker", `${base(transaction.id)}/approve`);
@@ -109,27 +109,36 @@ describe("demo steps 15-17: commission and payouts", () => {
     expect(again.body).toEqual(approved.body);
   });
 
-  it("generates one agent payout and marks it paid", async () => {
+  it("generates the agent's and the referral's payouts and marks both paid", async () => {
     const generated = await postAs<Commission>("finance", `${base(transaction.id)}/payouts`);
     expect(generated.status).toBe(200);
     expect(generated.body.status).toBe("payouts_generated");
-    expect(generated.body.payouts).toHaveLength(1);
-    expect(generated.body.payouts[0]).toMatchObject({ payeeType: "agent", amount: WITHOUT_REFERRAL.agentNet, status: "generated" });
-    expect((await postAs<Commission>("finance", `${base(transaction.id)}/payouts`)).body.payouts).toHaveLength(1);
+    expect(generated.body.payouts).toHaveLength(2);
+    expect(generated.body.payouts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ payeeType: "agent", amount: WITH_REFERRAL.agentNet, status: "generated" }),
+        expect.objectContaining({ payeeType: "referral", payee: "Acme Referrals", amount: WITH_REFERRAL.referral, status: "generated" }),
+      ]),
+    );
+    expect((await postAs<Commission>("finance", `${base(transaction.id)}/payouts`)).body.payouts).toHaveLength(2);
 
-    const payoutId = generated.body.payouts[0]!.id;
-    const paid = await postAs<Commission>("finance", `${base(transaction.id)}/payouts/${payoutId}/paid`);
+    const [first, second] = generated.body.payouts;
+    const firstPaid = await postAs<Commission>("finance", `${base(transaction.id)}/payouts/${first!.id}/paid`);
+    expect(firstPaid.status).toBe(200);
+    expect(firstPaid.body.status).toBe("payouts_generated");
+    const paid = await postAs<Commission>("finance", `${base(transaction.id)}/payouts/${second!.id}/paid`);
     expect(paid.status).toBe(200);
     expect(paid.body.status).toBe("paid");
-    expect(paid.body.payouts[0]).toMatchObject({ status: "paid", paidAt: expect.any(String), paidBy: expect.any(String) });
-    expect((await postAs<Commission>("finance", `${base(transaction.id)}/payouts/${payoutId}/paid`)).body.status).toBe("paid");
+    expect(paid.body.payouts).toHaveLength(2);
+    for (const payout of paid.body.payouts) expect(payout).toMatchObject({ status: "paid", paidAt: expect.any(String), paidBy: expect.any(String) });
+    expect((await postAs<Commission>("finance", `${base(transaction.id)}/payouts/${first!.id}/paid`)).body.status).toBe("paid");
   });
 
   it("lists the paid commission, and the agent sees only their own", async () => {
     const paid = await eventually(() =>
       findInPages<Commission>("finance", "/commissions?status=paid", (c) => c.transactionId === transaction.id),
     );
-    expect(paid).toMatchObject({ status: "paid", propertyAddress: transaction.propertyAddress, breakdown: { agentNet: WITHOUT_REFERRAL.agentNet } });
+    expect(paid).toMatchObject({ status: "paid", propertyAddress: transaction.propertyAddress, breakdown: { agentNet: WITH_REFERRAL.agentNet } });
     expect(await findInPages<Commission>("finance", "/commissions?status=draft", (c) => c.transactionId === transaction.id)).toBeUndefined();
     expect(await findInPages<Commission>("agent", "/commissions", (c) => c.transactionId === transaction.id)).toBeDefined();
     expect((await getAs("finance", "/commissions?status=nonsense")).status).toBe(400);

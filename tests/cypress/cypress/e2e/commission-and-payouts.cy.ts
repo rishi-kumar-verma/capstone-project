@@ -42,7 +42,7 @@ describe("commission and payouts", () => {
     cy.contains("Waiting for approval");
     cy.contains("button", "Submit for approval").should("not.exist");
     cy.contains("button", /^Approve$/).click();
-    cy.contains("Approved");
+    cy.get("#commission").contains("Approved");
 
     // Finance generates the payout and marks it paid.
     switchUser("finance");
@@ -50,7 +50,7 @@ describe("commission and payouts", () => {
     cy.contains("button", "Generate payouts").click();
     cy.contains("Payouts generated");
     cy.contains("button", "Mark paid").click();
-    cy.contains("Paid");
+    cy.get("#commission").contains("Paid");
     cy.contains("button", "Mark paid").should("not.exist");
 
     // The Commissions page lists the deal as paid.
