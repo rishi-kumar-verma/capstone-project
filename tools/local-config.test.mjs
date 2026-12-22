@@ -115,6 +115,14 @@ test("compliance-node gets its role's database, the other services' addresses an
   assert.equal(env.SESSION_SECRET, undefined);
 });
 
+test("commission-node gets its role's database and the addresses of the services it calls", () => {
+  const env = envOf("commission-node");
+  assert.equal(env.DATABASE_URL, "postgresql://commission:pw-commission@127.0.0.1:5432/brokerflow?sslmode=disable");
+  assert.equal(env.TRANSACTION_GO_URL, "http://127.0.0.1:9101/thrift");
+  assert.equal(env.PROPERTY_GO_URL, "http://127.0.0.1:9106/thrift");
+  assert.equal(env.COMPLIANCE_NODE_URL, "http://127.0.0.1:9102/thrift");
+});
+
 test("the Go services get the addresses they call", () => {
   assert.equal(envOf("transaction-go").COMPLIANCE_NODE_URL, "http://127.0.0.1:9102/thrift");
   assert.equal(envOf("transaction-go").PROPERTY_GO_URL, "http://127.0.0.1:9106/thrift");

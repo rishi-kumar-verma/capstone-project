@@ -1,4 +1,6 @@
+import { once } from "node:events";
 import { mkdtempSync, writeFileSync } from "node:fs";
+import { createServer, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
@@ -10,6 +12,31 @@ import { containersDisabled, startPostgres, type StartedService } from "./testin
 describe("database helpers", () => {
   it("waitForDatabase gives up after the timeout", async () => {
     await expect(waitForDatabase("postgres://nobody:x@127.0.0.1:1/none", 0)).rejects.toThrow();
+  });
+
+  it("createPool sets no connection timeout unless asked", async () => {
+    const pool = createPool("postgres://nobody:x@127.0.0.1:1/none");
+    expect(pool.options.max).toBe(10);
+    expect(pool.options.connectionTimeoutMillis).toBeUndefined();
+    await pool.end();
+  });
+
+  it("createPool with connectionTimeoutMillis gives up on a database that never answers", async () => {
+    // Accepts connections and never answers, as a hung database would.
+    const sockets = new Set<Socket>();
+    const silent = createServer((socket) => sockets.add(socket)).listen(0, "127.0.0.1");
+    await once(silent, "listening");
+    const { port } = silent.address() as AddressInfo;
+    const pool = createPool(`postgres://nobody:x@127.0.0.1:${port}/none`, undefined, { connectionTimeoutMillis: 200 });
+    try {
+      const started = Date.now();
+      await expect(pool.query("SELECT 1")).rejects.toThrow(/timeout/i);
+      expect(Date.now() - started).toBeLessThan(5000);
+    } finally {
+      await pool.end();
+      for (const socket of sockets) socket.destroy();
+      silent.close();
+    }
   });
 });
 
