@@ -57,3 +57,13 @@ test("the Audit log can filter by every new action, and by the permissions a ref
     ]),
   );
 });
+
+test("the Audit log can filter by the commission actions, and by the permissions a refusal names", () => {
+  expect(AUDIT_ACTIONS).toEqual(
+    expect.arrayContaining([
+      "commission.calculate", "commission.submit", "commission.approve", "commission.reject",
+      "payout.generate", "payout.pay", "plan.create", "commission.read", "commission.prepare", "commission.plans",
+    ]),
+  );
+  expect(new Set(AUDIT_ACTIONS).size).toBe(AUDIT_ACTIONS.length);
+});

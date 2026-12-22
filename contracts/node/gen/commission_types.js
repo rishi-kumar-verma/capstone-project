@@ -13,3 +13,1401 @@ const common_ttypes = require('./common_types.js');
 
 
 const ttypes = module.exports = {};
+ttypes.CommissionStatus = {
+  '1' : 'DRAFT',
+  'DRAFT' : 1,
+  '2' : 'SUBMITTED',
+  'SUBMITTED' : 2,
+  '3' : 'APPROVED',
+  'APPROVED' : 3,
+  '4' : 'REJECTED',
+  'REJECTED' : 4,
+  '5' : 'PAYOUTS_GENERATED',
+  'PAYOUTS_GENERATED' : 5,
+  '6' : 'PAID',
+  'PAID' : 6
+};
+ttypes.PayeeType = {
+  '1' : 'AGENT',
+  'AGENT' : 1,
+  '2' : 'REFERRAL',
+  'REFERRAL' : 2
+};
+ttypes.PayoutStatus = {
+  '1' : 'GENERATED',
+  'GENERATED' : 1,
+  '2' : 'PAID',
+  'PAID' : 2
+};
+const CommissionPlan = module.exports.CommissionPlan = class {
+  constructor(args) {
+    this.id = null;
+    this.name = null;
+    this.agentSplitBps = null;
+    this.brokerageFee = null;
+    this.referralBps = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.agentSplitBps !== undefined && args.agentSplitBps !== null) {
+        this.agentSplitBps = args.agentSplitBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentSplitBps is unset!');
+      }
+      if (args.brokerageFee !== undefined && args.brokerageFee !== null) {
+        this.brokerageFee = new common_ttypes.Money(args.brokerageFee);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field brokerageFee is unset!');
+      }
+      if (args.referralBps !== undefined && args.referralBps !== null) {
+        this.referralBps = args.referralBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field referralBps is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.I32) {
+            this.agentSplitBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.brokerageFee = new common_ttypes.Money();
+            this.brokerageFee[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.referralBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionPlan');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 2);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.agentSplitBps !== null && this.agentSplitBps !== undefined) {
+        output.writeFieldBegin('agentSplitBps', Thrift.Type.I32, 3);
+        output.writeI32(this.agentSplitBps);
+        output.writeFieldEnd();
+      }
+      if (this.brokerageFee !== null && this.brokerageFee !== undefined) {
+        output.writeFieldBegin('brokerageFee', Thrift.Type.STRUCT, 4);
+        this.brokerageFee[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.referralBps !== null && this.referralBps !== undefined) {
+        output.writeFieldBegin('referralBps', Thrift.Type.I32, 5);
+        output.writeI32(this.referralBps);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CreatePlanRequest = module.exports.CreatePlanRequest = class {
+  constructor(args) {
+    this.name = null;
+    this.agentSplitBps = null;
+    this.brokerageFeeMinor = null;
+    this.referralBps = null;
+    if (args) {
+      if (args.name !== undefined && args.name !== null) {
+        this.name = args.name;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field name is unset!');
+      }
+      if (args.agentSplitBps !== undefined && args.agentSplitBps !== null) {
+        this.agentSplitBps = args.agentSplitBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentSplitBps is unset!');
+      }
+      if (args.brokerageFeeMinor !== undefined && args.brokerageFeeMinor !== null) {
+        this.brokerageFeeMinor = args.brokerageFeeMinor;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field brokerageFeeMinor is unset!');
+      }
+      if (args.referralBps !== undefined && args.referralBps !== null) {
+        this.referralBps = args.referralBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field referralBps is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.name = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.I32) {
+            this.agentSplitBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.I64) {
+            this.brokerageFeeMinor = input.readI64();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.I32) {
+            this.referralBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CreatePlanRequest');
+      if (this.name !== null && this.name !== undefined) {
+        output.writeFieldBegin('name', Thrift.Type.STRING, 1);
+        output.writeString(this.name);
+        output.writeFieldEnd();
+      }
+      if (this.agentSplitBps !== null && this.agentSplitBps !== undefined) {
+        output.writeFieldBegin('agentSplitBps', Thrift.Type.I32, 2);
+        output.writeI32(this.agentSplitBps);
+        output.writeFieldEnd();
+      }
+      if (this.brokerageFeeMinor !== null && this.brokerageFeeMinor !== undefined) {
+        output.writeFieldBegin('brokerageFeeMinor', Thrift.Type.I64, 3);
+        output.writeI64(this.brokerageFeeMinor);
+        output.writeFieldEnd();
+      }
+      if (this.referralBps !== null && this.referralBps !== undefined) {
+        output.writeFieldBegin('referralBps', Thrift.Type.I32, 4);
+        output.writeI32(this.referralBps);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Breakdown = module.exports.Breakdown = class {
+  constructor(args) {
+    this.salePrice = null;
+    this.rateBps = null;
+    this.gross = null;
+    this.referralPayee = null;
+    this.referralBps = null;
+    this.referral = null;
+    this.agentSplitBps = null;
+    this.agentShare = null;
+    this.brokerageShare = null;
+    this.brokerageFee = null;
+    this.agentNet = null;
+    this.brokerageTotal = null;
+    if (args) {
+      if (args.salePrice !== undefined && args.salePrice !== null) {
+        this.salePrice = new common_ttypes.Money(args.salePrice);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field salePrice is unset!');
+      }
+      if (args.rateBps !== undefined && args.rateBps !== null) {
+        this.rateBps = args.rateBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field rateBps is unset!');
+      }
+      if (args.gross !== undefined && args.gross !== null) {
+        this.gross = new common_ttypes.Money(args.gross);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field gross is unset!');
+      }
+      if (args.referralPayee !== undefined && args.referralPayee !== null) {
+        this.referralPayee = args.referralPayee;
+      }
+      if (args.referralBps !== undefined && args.referralBps !== null) {
+        this.referralBps = args.referralBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field referralBps is unset!');
+      }
+      if (args.referral !== undefined && args.referral !== null) {
+        this.referral = new common_ttypes.Money(args.referral);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field referral is unset!');
+      }
+      if (args.agentSplitBps !== undefined && args.agentSplitBps !== null) {
+        this.agentSplitBps = args.agentSplitBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentSplitBps is unset!');
+      }
+      if (args.agentShare !== undefined && args.agentShare !== null) {
+        this.agentShare = new common_ttypes.Money(args.agentShare);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentShare is unset!');
+      }
+      if (args.brokerageShare !== undefined && args.brokerageShare !== null) {
+        this.brokerageShare = new common_ttypes.Money(args.brokerageShare);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field brokerageShare is unset!');
+      }
+      if (args.brokerageFee !== undefined && args.brokerageFee !== null) {
+        this.brokerageFee = new common_ttypes.Money(args.brokerageFee);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field brokerageFee is unset!');
+      }
+      if (args.agentNet !== undefined && args.agentNet !== null) {
+        this.agentNet = new common_ttypes.Money(args.agentNet);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentNet is unset!');
+      }
+      if (args.brokerageTotal !== undefined && args.brokerageTotal !== null) {
+        this.brokerageTotal = new common_ttypes.Money(args.brokerageTotal);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field brokerageTotal is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.salePrice = new common_ttypes.Money();
+            this.salePrice[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.I32) {
+            this.rateBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.gross = new common_ttypes.Money();
+            this.gross[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.referralPayee = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.referralBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.referral = new common_ttypes.Money();
+            this.referral[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.I32) {
+            this.agentSplitBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.agentShare = new common_ttypes.Money();
+            this.agentShare[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.brokerageShare = new common_ttypes.Money();
+            this.brokerageShare[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 10:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.brokerageFee = new common_ttypes.Money();
+            this.brokerageFee[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 11:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.agentNet = new common_ttypes.Money();
+            this.agentNet[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 12:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.brokerageTotal = new common_ttypes.Money();
+            this.brokerageTotal[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Breakdown');
+      if (this.salePrice !== null && this.salePrice !== undefined) {
+        output.writeFieldBegin('salePrice', Thrift.Type.STRUCT, 1);
+        this.salePrice[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.rateBps !== null && this.rateBps !== undefined) {
+        output.writeFieldBegin('rateBps', Thrift.Type.I32, 2);
+        output.writeI32(this.rateBps);
+        output.writeFieldEnd();
+      }
+      if (this.gross !== null && this.gross !== undefined) {
+        output.writeFieldBegin('gross', Thrift.Type.STRUCT, 3);
+        this.gross[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.referralPayee !== null && this.referralPayee !== undefined) {
+        output.writeFieldBegin('referralPayee', Thrift.Type.STRING, 4);
+        output.writeString(this.referralPayee);
+        output.writeFieldEnd();
+      }
+      if (this.referralBps !== null && this.referralBps !== undefined) {
+        output.writeFieldBegin('referralBps', Thrift.Type.I32, 5);
+        output.writeI32(this.referralBps);
+        output.writeFieldEnd();
+      }
+      if (this.referral !== null && this.referral !== undefined) {
+        output.writeFieldBegin('referral', Thrift.Type.STRUCT, 6);
+        this.referral[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.agentSplitBps !== null && this.agentSplitBps !== undefined) {
+        output.writeFieldBegin('agentSplitBps', Thrift.Type.I32, 7);
+        output.writeI32(this.agentSplitBps);
+        output.writeFieldEnd();
+      }
+      if (this.agentShare !== null && this.agentShare !== undefined) {
+        output.writeFieldBegin('agentShare', Thrift.Type.STRUCT, 8);
+        this.agentShare[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.brokerageShare !== null && this.brokerageShare !== undefined) {
+        output.writeFieldBegin('brokerageShare', Thrift.Type.STRUCT, 9);
+        this.brokerageShare[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.brokerageFee !== null && this.brokerageFee !== undefined) {
+        output.writeFieldBegin('brokerageFee', Thrift.Type.STRUCT, 10);
+        this.brokerageFee[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.agentNet !== null && this.agentNet !== undefined) {
+        output.writeFieldBegin('agentNet', Thrift.Type.STRUCT, 11);
+        this.agentNet[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.brokerageTotal !== null && this.brokerageTotal !== undefined) {
+        output.writeFieldBegin('brokerageTotal', Thrift.Type.STRUCT, 12);
+        this.brokerageTotal[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Payout = module.exports.Payout = class {
+  constructor(args) {
+    this.id = null;
+    this.payeeType = null;
+    this.payee = null;
+    this.amount = null;
+    this.status = null;
+    this.generatedAt = null;
+    this.paidAt = null;
+    this.paidBy = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.payeeType !== undefined && args.payeeType !== null) {
+        this.payeeType = args.payeeType;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field payeeType is unset!');
+      }
+      if (args.payee !== undefined && args.payee !== null) {
+        this.payee = args.payee;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field payee is unset!');
+      }
+      if (args.amount !== undefined && args.amount !== null) {
+        this.amount = new common_ttypes.Money(args.amount);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field amount is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.generatedAt !== undefined && args.generatedAt !== null) {
+        this.generatedAt = args.generatedAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field generatedAt is unset!');
+      }
+      if (args.paidAt !== undefined && args.paidAt !== null) {
+        this.paidAt = args.paidAt;
+      }
+      if (args.paidBy !== undefined && args.paidBy !== null) {
+        this.paidBy = args.paidBy;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.I32) {
+            this.payeeType = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.payee = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.amount = new common_ttypes.Money();
+            this.amount[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.generatedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.paidAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRING) {
+            this.paidBy = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Payout');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.payeeType !== null && this.payeeType !== undefined) {
+        output.writeFieldBegin('payeeType', Thrift.Type.I32, 2);
+        output.writeI32(this.payeeType);
+        output.writeFieldEnd();
+      }
+      if (this.payee !== null && this.payee !== undefined) {
+        output.writeFieldBegin('payee', Thrift.Type.STRING, 3);
+        output.writeString(this.payee);
+        output.writeFieldEnd();
+      }
+      if (this.amount !== null && this.amount !== undefined) {
+        output.writeFieldBegin('amount', Thrift.Type.STRUCT, 4);
+        this.amount[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 5);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.generatedAt !== null && this.generatedAt !== undefined) {
+        output.writeFieldBegin('generatedAt', Thrift.Type.STRING, 6);
+        output.writeString(this.generatedAt);
+        output.writeFieldEnd();
+      }
+      if (this.paidAt !== null && this.paidAt !== undefined) {
+        output.writeFieldBegin('paidAt', Thrift.Type.STRING, 7);
+        output.writeString(this.paidAt);
+        output.writeFieldEnd();
+      }
+      if (this.paidBy !== null && this.paidBy !== undefined) {
+        output.writeFieldBegin('paidBy', Thrift.Type.STRING, 8);
+        output.writeString(this.paidBy);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const Commission = module.exports.Commission = class {
+  constructor(args) {
+    this.id = null;
+    this.transactionId = null;
+    this.propertyAddress = null;
+    this.agentId = null;
+    this.agentName = null;
+    this.planId = null;
+    this.planName = null;
+    this.breakdown = null;
+    this.status = null;
+    this.preparedBy = null;
+    this.preparedAt = null;
+    this.submittedAt = null;
+    this.decidedBy = null;
+    this.decidedAt = null;
+    this.rejectionReason = null;
+    this.payouts = null;
+    if (args) {
+      if (args.id !== undefined && args.id !== null) {
+        this.id = args.id;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field id is unset!');
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field transactionId is unset!');
+      }
+      if (args.propertyAddress !== undefined && args.propertyAddress !== null) {
+        this.propertyAddress = args.propertyAddress;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field propertyAddress is unset!');
+      }
+      if (args.agentId !== undefined && args.agentId !== null) {
+        this.agentId = args.agentId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentId is unset!');
+      }
+      if (args.agentName !== undefined && args.agentName !== null) {
+        this.agentName = args.agentName;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field agentName is unset!');
+      }
+      if (args.planId !== undefined && args.planId !== null) {
+        this.planId = args.planId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field planId is unset!');
+      }
+      if (args.planName !== undefined && args.planName !== null) {
+        this.planName = args.planName;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field planName is unset!');
+      }
+      if (args.breakdown !== undefined && args.breakdown !== null) {
+        this.breakdown = new ttypes.Breakdown(args.breakdown);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field breakdown is unset!');
+      }
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field status is unset!');
+      }
+      if (args.preparedBy !== undefined && args.preparedBy !== null) {
+        this.preparedBy = args.preparedBy;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field preparedBy is unset!');
+      }
+      if (args.preparedAt !== undefined && args.preparedAt !== null) {
+        this.preparedAt = args.preparedAt;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field preparedAt is unset!');
+      }
+      if (args.submittedAt !== undefined && args.submittedAt !== null) {
+        this.submittedAt = args.submittedAt;
+      }
+      if (args.decidedBy !== undefined && args.decidedBy !== null) {
+        this.decidedBy = args.decidedBy;
+      }
+      if (args.decidedAt !== undefined && args.decidedAt !== null) {
+        this.decidedAt = args.decidedAt;
+      }
+      if (args.rejectionReason !== undefined && args.rejectionReason !== null) {
+        this.rejectionReason = args.rejectionReason;
+      }
+      if (args.payouts !== undefined && args.payouts !== null) {
+        this.payouts = Thrift.copyList(args.payouts, [ttypes.Payout]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field payouts is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.id = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.propertyAddress = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.agentId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 5:
+          if (ftype == Thrift.Type.STRING) {
+            this.agentName = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 6:
+          if (ftype == Thrift.Type.STRING) {
+            this.planId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 7:
+          if (ftype == Thrift.Type.STRING) {
+            this.planName = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 8:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.breakdown = new ttypes.Breakdown();
+            this.breakdown[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 9:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 10:
+          if (ftype == Thrift.Type.STRING) {
+            this.preparedBy = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 11:
+          if (ftype == Thrift.Type.STRING) {
+            this.preparedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 12:
+          if (ftype == Thrift.Type.STRING) {
+            this.submittedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 13:
+          if (ftype == Thrift.Type.STRING) {
+            this.decidedBy = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 14:
+          if (ftype == Thrift.Type.STRING) {
+            this.decidedAt = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 15:
+          if (ftype == Thrift.Type.STRING) {
+            this.rejectionReason = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 16:
+          if (ftype == Thrift.Type.LIST) {
+            this.payouts = [];
+            const _rtmp31 = input.readListBegin();
+            const _size0 = _rtmp31.size || 0;
+            for (let _i2 = 0; _i2 < _size0; ++_i2) {
+              let elem3 = null;
+              elem3 = new ttypes.Payout();
+              elem3[Symbol.for("read")](input);
+              this.payouts.push(elem3);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('Commission');
+      if (this.id !== null && this.id !== undefined) {
+        output.writeFieldBegin('id', Thrift.Type.STRING, 1);
+        output.writeString(this.id);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      if (this.propertyAddress !== null && this.propertyAddress !== undefined) {
+        output.writeFieldBegin('propertyAddress', Thrift.Type.STRING, 3);
+        output.writeString(this.propertyAddress);
+        output.writeFieldEnd();
+      }
+      if (this.agentId !== null && this.agentId !== undefined) {
+        output.writeFieldBegin('agentId', Thrift.Type.STRING, 4);
+        output.writeString(this.agentId);
+        output.writeFieldEnd();
+      }
+      if (this.agentName !== null && this.agentName !== undefined) {
+        output.writeFieldBegin('agentName', Thrift.Type.STRING, 5);
+        output.writeString(this.agentName);
+        output.writeFieldEnd();
+      }
+      if (this.planId !== null && this.planId !== undefined) {
+        output.writeFieldBegin('planId', Thrift.Type.STRING, 6);
+        output.writeString(this.planId);
+        output.writeFieldEnd();
+      }
+      if (this.planName !== null && this.planName !== undefined) {
+        output.writeFieldBegin('planName', Thrift.Type.STRING, 7);
+        output.writeString(this.planName);
+        output.writeFieldEnd();
+      }
+      if (this.breakdown !== null && this.breakdown !== undefined) {
+        output.writeFieldBegin('breakdown', Thrift.Type.STRUCT, 8);
+        this.breakdown[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 9);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      if (this.preparedBy !== null && this.preparedBy !== undefined) {
+        output.writeFieldBegin('preparedBy', Thrift.Type.STRING, 10);
+        output.writeString(this.preparedBy);
+        output.writeFieldEnd();
+      }
+      if (this.preparedAt !== null && this.preparedAt !== undefined) {
+        output.writeFieldBegin('preparedAt', Thrift.Type.STRING, 11);
+        output.writeString(this.preparedAt);
+        output.writeFieldEnd();
+      }
+      if (this.submittedAt !== null && this.submittedAt !== undefined) {
+        output.writeFieldBegin('submittedAt', Thrift.Type.STRING, 12);
+        output.writeString(this.submittedAt);
+        output.writeFieldEnd();
+      }
+      if (this.decidedBy !== null && this.decidedBy !== undefined) {
+        output.writeFieldBegin('decidedBy', Thrift.Type.STRING, 13);
+        output.writeString(this.decidedBy);
+        output.writeFieldEnd();
+      }
+      if (this.decidedAt !== null && this.decidedAt !== undefined) {
+        output.writeFieldBegin('decidedAt', Thrift.Type.STRING, 14);
+        output.writeString(this.decidedAt);
+        output.writeFieldEnd();
+      }
+      if (this.rejectionReason !== null && this.rejectionReason !== undefined) {
+        output.writeFieldBegin('rejectionReason', Thrift.Type.STRING, 15);
+        output.writeString(this.rejectionReason);
+        output.writeFieldEnd();
+      }
+      if (this.payouts !== null && this.payouts !== undefined) {
+        output.writeFieldBegin('payouts', Thrift.Type.LIST, 16);
+        output.writeListBegin(Thrift.Type.STRUCT, this.payouts.length);
+        for (let iter4 in this.payouts) {
+          if (this.payouts.hasOwnProperty(iter4)) {
+            iter4 = this.payouts[iter4];
+            iter4[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionView = module.exports.CommissionView = class {
+  constructor(args) {
+    this.commission = null;
+    if (args) {
+      if (args.commission !== undefined && args.commission !== null) {
+        this.commission = new ttypes.Commission(args.commission);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.commission = new ttypes.Commission();
+            this.commission[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionView');
+      if (this.commission !== null && this.commission !== undefined) {
+        output.writeFieldBegin('commission', Thrift.Type.STRUCT, 1);
+        this.commission[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CalculateRequest = module.exports.CalculateRequest = class {
+  constructor(args) {
+    this.transactionId = null;
+    this.planId = null;
+    this.rateBps = null;
+    this.referralPayee = null;
+    if (args) {
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field transactionId is unset!');
+      }
+      if (args.planId !== undefined && args.planId !== null) {
+        this.planId = args.planId;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field planId is unset!');
+      }
+      if (args.rateBps !== undefined && args.rateBps !== null) {
+        this.rateBps = args.rateBps;
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field rateBps is unset!');
+      }
+      if (args.referralPayee !== undefined && args.referralPayee !== null) {
+        this.referralPayee = args.referralPayee;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.planId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.I32) {
+            this.rateBps = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRING) {
+            this.referralPayee = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CalculateRequest');
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 1);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      if (this.planId !== null && this.planId !== undefined) {
+        output.writeFieldBegin('planId', Thrift.Type.STRING, 2);
+        output.writeString(this.planId);
+        output.writeFieldEnd();
+      }
+      if (this.rateBps !== null && this.rateBps !== undefined) {
+        output.writeFieldBegin('rateBps', Thrift.Type.I32, 3);
+        output.writeI32(this.rateBps);
+        output.writeFieldEnd();
+      }
+      if (this.referralPayee !== null && this.referralPayee !== undefined) {
+        output.writeFieldBegin('referralPayee', Thrift.Type.STRING, 4);
+        output.writeString(this.referralPayee);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionFilter = module.exports.CommissionFilter = class {
+  constructor(args) {
+    this.status = null;
+    if (args) {
+      if (args.status !== undefined && args.status !== null) {
+        this.status = args.status;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.I32) {
+            this.status = input.readI32();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionFilter');
+      if (this.status !== null && this.status !== undefined) {
+        output.writeFieldBegin('status', Thrift.Type.I32, 1);
+        output.writeI32(this.status);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionPage = module.exports.CommissionPage = class {
+  constructor(args) {
+    this.items = null;
+    this.page = null;
+    if (args) {
+      if (args.items !== undefined && args.items !== null) {
+        this.items = Thrift.copyList(args.items, [ttypes.Commission]);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field items is unset!');
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageInfo(args.page);
+      } else {
+        throw new Thrift.TProtocolException(Thrift.TProtocolExceptionType.UNKNOWN, 'Required field page is unset!');
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.LIST) {
+            this.items = [];
+            const _rtmp36 = input.readListBegin();
+            const _size5 = _rtmp36.size || 0;
+            for (let _i7 = 0; _i7 < _size5; ++_i7) {
+              let elem8 = null;
+              elem8 = new ttypes.Commission();
+              elem8[Symbol.for("read")](input);
+              this.items.push(elem8);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageInfo();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionPage');
+      if (this.items !== null && this.items !== undefined) {
+        output.writeFieldBegin('items', Thrift.Type.LIST, 1);
+        output.writeListBegin(Thrift.Type.STRUCT, this.items.length);
+        for (let iter9 in this.items) {
+          if (this.items.hasOwnProperty(iter9)) {
+            iter9 = this.items[iter9];
+            iter9[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 2);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};

@@ -37,6 +37,9 @@ describe("login", () => {
       "listing:read": "all",
       "listing:write": "all",
       "partner:read": "all",
+      "commission:read": "all",
+      "commission:approve": "all",
+      "commission:plans": "all",
     });
 
     const me = await request(app).get("/api/v3/me").set("Authorization", `Bearer ${body.accessToken}`);

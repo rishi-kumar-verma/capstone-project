@@ -258,6 +258,9 @@ services:
       PORT: "9104"
       OTEL_SERVICE_NAME: commission-node
       DATABASE_URL: postgresql://commission:${COMMISSION_DB_PASSWORD}@postgres:5432/brokerflow?sslmode=disable
+      TRANSACTION_GO_URL: http://transaction-go:9101/thrift
+      PROPERTY_GO_URL: http://property-go:9106/thrift
+      COMPLIANCE_NODE_URL: http://compliance-node:9102/thrift
     healthcheck: *node-healthcheck
 
   backoffice-go:

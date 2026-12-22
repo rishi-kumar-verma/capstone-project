@@ -13,13 +13,129 @@ import common_ttypes = require('./common_types.js');
 
 
 import ttypes = require('./commission_types');
+import CommissionStatus = ttypes.CommissionStatus
+import PayeeType = ttypes.PayeeType
+import PayoutStatus = ttypes.PayoutStatus
+import CommissionPlan = ttypes.CommissionPlan
+import CreatePlanRequest = ttypes.CreatePlanRequest
+import Breakdown = ttypes.Breakdown
+import Payout = ttypes.Payout
+import Commission = ttypes.Commission
+import CommissionView = ttypes.CommissionView
+import CalculateRequest = ttypes.CalculateRequest
+import CommissionFilter = ttypes.CommissionFilter
+import CommissionPage = ttypes.CommissionPage
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {
     constructor(output: thrift.TTransport, pClass: { new(trans: thrift.TTransport): thrift.TProtocol });
+
+    /**
+     * Newest first.
+     */
+    listPlans(rc: common_ttypes.RequestContext): Promise<CommissionPlan[]>;
+
+    /**
+     * Newest first.
+     */
+    listPlans(rc: common_ttypes.RequestContext, callback: (error: void, response: CommissionPlan[])=>void): void;
+
+    /**
+     * A repeat with the same request id returns the plan it made.
+     */
+    createPlan(rc: common_ttypes.RequestContext, req: CreatePlanRequest): Promise<CommissionPlan>;
+
+    /**
+     * A repeat with the same request id returns the plan it made.
+     */
+    createPlan(rc: common_ttypes.RequestContext, req: CreatePlanRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.Conflict, response: CommissionPlan)=>void): void;
+
+    /**
+     * Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+     */
+    getCommission(rc: common_ttypes.RequestContext, transactionId: string): Promise<CommissionView>;
+
+    /**
+     * Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+     */
+    getCommission(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: void, response: CommissionView)=>void): void;
+
+    /**
+     * Newest first, under the caller's scope.
+     */
+    listCommissions(rc: common_ttypes.RequestContext, filter: CommissionFilter, page: common_ttypes.PageRequest): Promise<CommissionPage>;
+
+    /**
+     * Newest first, under the caller's scope.
+     */
+    listCommissions(rc: common_ttypes.RequestContext, filter: CommissionFilter, page: common_ttypes.PageRequest, callback: (error: common_ttypes.ValidationError, response: CommissionPage)=>void): void;
+
+    /**
+     * Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+     */
+    calculate(rc: common_ttypes.RequestContext, req: CalculateRequest): Promise<Commission>;
+
+    /**
+     * Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+     */
+    calculate(rc: common_ttypes.RequestContext, req: CalculateRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: Commission)=>void): void;
+
+    submit(rc: common_ttypes.RequestContext, transactionId: string): Promise<Commission>;
+
+    submit(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Commission)=>void): void;
+
+    /**
+     * Maker-checker: refused to whoever prepared the commission.
+     */
+    approve(rc: common_ttypes.RequestContext, transactionId: string): Promise<Commission>;
+
+    /**
+     * Maker-checker: refused to whoever prepared the commission.
+     */
+    approve(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Commission)=>void): void;
+
+    /**
+     * With a reason of 1-500 characters. Maker-checker as approve.
+     */
+    reject(rc: common_ttypes.RequestContext, transactionId: string, reason: string): Promise<Commission>;
+
+    /**
+     * With a reason of 1-500 characters. Maker-checker as approve.
+     */
+    reject(rc: common_ttypes.RequestContext, transactionId: string, reason: string, callback: (error: common_ttypes.NotFound | common_ttypes.ValidationError | common_ttypes.Conflict, response: Commission)=>void): void;
+
+    /**
+     * One payout for the agent's net and one for the referral, each only when above zero.
+     */
+    generatePayouts(rc: common_ttypes.RequestContext, transactionId: string): Promise<Commission>;
+
+    /**
+     * One payout for the agent's net and one for the referral, each only when above zero.
+     */
+    generatePayouts(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Commission)=>void): void;
+
+    /**
+     * A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+     */
+    markPaid(rc: common_ttypes.RequestContext, transactionId: string, payoutId: string): Promise<Commission>;
+
+    /**
+     * A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+     */
+    markPaid(rc: common_ttypes.RequestContext, transactionId: string, payoutId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Commission)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
   constructor(handler: object);
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listPlans(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_createPlan(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getCommission(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listCommissions(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_calculate(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_submit(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_approve(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_reject(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_generatePayouts(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_markPaid(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

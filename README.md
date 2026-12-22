@@ -7,9 +7,9 @@ Jaeger, Prometheus and Grafana. There is no Java.
 
 An agent lists a property and accepts an offer. A coordinator opens the transaction, which gets six
 milestones, each on track, at risk, overdue or complete. The coordinator follows the milestones, the
-documents and the tasks of outside partners until the sale closes and the listing is sold. A dashboard
-charts transactions by status and milestones by health. Commissions and payouts, showings and teams are
-not built yet.
+documents and the tasks of outside partners until the sale closes and the listing is sold. Finance then
+works out the commission, a managing broker approves it, and Finance pays it out. A dashboard charts
+transactions by status and milestones by health. Showings and teams are not built yet.
 
 ## What is where
 
@@ -23,7 +23,7 @@ capstone-project/
 │   ├── property-go/         Properties, listings and offers
 │   ├── backoffice-go/       Agents, licenses and offices
 │   ├── compliance-node/     Documents and reviews, and the audit trail
-│   ├── commission-node/     Commission splits and payouts (not built yet)
+│   ├── commission-node/     Commission plans, splits and payouts
 │   └── partner-python/      Tasks for outside partners, and their deadlines
 ├── platform/              Shared by all services
 │   ├── gateway/             The single entry point to the services
@@ -70,8 +70,9 @@ Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
 To walk through the demo, see the runbook: [steps 1–7](docs/runbook.md#demo-steps-17), from onboarding an agent to
 opening a transaction, [step 9](docs/runbook.md#demo-step-9), its partner tasks,
-[steps 10–13](docs/runbook.md#demo-steps-1013), from its documents to an approved compliance file, and
-[step 14](docs/runbook.md#demo-step-14), closing the sale.
+[steps 10–13](docs/runbook.md#demo-steps-1013), from its documents to an approved compliance file,
+[step 14](docs/runbook.md#demo-step-14), closing the sale, and
+[steps 15–17](docs/runbook.md#demo-steps-1517), its commission and payouts.
 
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 
@@ -96,12 +97,12 @@ All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 | Username | Role | Can do |
 |---|---|---|
 | `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones and close the sale; upload documents, generate the checklist, record signatures; assign and update partner tasks; read listings |
-| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
+| `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings; see the commission on their own listings' sales |
 | `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
-| `finance` | Finance | Read all transactions |
+| `finance` | Finance | Read all transactions; calculate commissions, submit them for approval, generate payouts and mark them paid (Commissions) |
 | `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; Partner tasks; System status |
-| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; System status; Audit log |
-| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; System status; Audit log |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; approve or reject commissions, add commission plans; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; Commissions; System status; Audit log |
 
 ## Architecture
 
@@ -118,7 +119,7 @@ every process ──OTLP──► OpenTelemetry Collector ──► Jaeger (trac
 | `services/transaction-go` | Go | 9101 | `transactions` | Transactions, parties, milestone template, health rules, transitions, closing, stats |
 | `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events (append-only audit trail) |
 | `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks (assign, update, deadlines) and status history |
-| `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker) and payouts are not built yet |
+| `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker) and payouts |
 | `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, agents, licenses (onboard, verify, reject, correct); teams are not built yet |
 | `services/property-go` | Go | 9106 | `property` | Health; properties, listings (draft, publish, sold), offers (record, accept, reject); showings are not built yet |
 
@@ -137,6 +138,7 @@ Decisions are recorded in [docs/adr](docs/adr):
 11. [documents through the gateway](docs/adr/ADR-011-documents-through-the-gateway.md)
 12. [running without containers](docs/adr/ADR-012-running-without-containers.md)
 13. [closing a sale](docs/adr/ADR-013-closing-a-sale.md)
+14. [commission and payouts](docs/adr/ADR-014-commission-and-payouts.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md). The design is in
 [docs/BrokerFlow-HLD.docx](docs/BrokerFlow-HLD.docx) (high level) and [docs/BrokerFlow-LLD.docx](docs/BrokerFlow-LLD.docx)

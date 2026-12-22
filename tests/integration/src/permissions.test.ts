@@ -39,6 +39,17 @@ const ROUTES: { method: "GET" | "POST"; path: string; permission: string; body?:
   { method: "POST", path: `${UNKNOWN}/partner-tasks`, permission: "partner:manage", body: () => ({}) },
   { method: "POST", path: `${UNKNOWN}/partner-tasks/${UNKNOWN_ID}/status`, permission: "partner:manage", body: () => ({}) },
   { method: "GET", path: "/partner-tasks", permission: "partner:read" },
+  { method: "GET", path: "/commission-plans", permission: "commission:read" },
+  // Past the permission check, an empty request is invalid: 400.
+  { method: "POST", path: "/commission-plans", permission: "commission:plans", body: () => ({}) },
+  { method: "GET", path: "/commissions", permission: "commission:read" },
+  { method: "GET", path: `${UNKNOWN}/commission`, permission: "commission:read" },
+  { method: "POST", path: `${UNKNOWN}/commission`, permission: "commission:prepare", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/commission/submit`, permission: "commission:prepare", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/commission/approve`, permission: "commission:approve", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/commission/reject`, permission: "commission:approve", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/commission/payouts`, permission: "commission:prepare", body: () => ({}) },
+  { method: "POST", path: `${UNKNOWN}/commission/payouts/${UNKNOWN_ID}/paid`, permission: "commission:prepare", body: () => ({}) },
 ];
 
 // Generated from permissions.json, as the gateway's unit test is, but over HTTP against the real stack.

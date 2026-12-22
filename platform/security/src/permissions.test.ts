@@ -33,6 +33,16 @@ describe("permission matrix", () => {
     }
   });
 
+  test("commissions: read by finance, brokers, admins and (own) agents; prepared by finance; approved and planned by managing brokers", () => {
+    expect(ROLES.filter((r) => scopeFor(r, "commission:read"))).toEqual(["finance", "managing_broker", "agent", "admin"]);
+    expect(scopeFor("agent", "commission:read")).toBe("own");
+    for (const role of ["finance", "managing_broker", "admin"] as const) expect(scopeFor(role, "commission:read")).toBe("all");
+    expect(ROLES.filter((r) => scopeFor(r, "commission:prepare"))).toEqual(["finance"]);
+    expect(ROLES.filter((r) => scopeFor(r, "commission:approve"))).toEqual(["managing_broker"]);
+    expect(ROLES.filter((r) => scopeFor(r, "commission:plans"))).toEqual(["managing_broker"]);
+    expect(scopeFor("coordinator", "commission:read")).toBeUndefined();
+  });
+
   test("system health is for office managers, managing brokers and admins", () => {
     const allowed = ROLES.filter((role) => "system:health" in permissionsFor(role));
     expect(allowed).toEqual(["office_manager", "managing_broker", "admin"]);
@@ -45,6 +55,7 @@ describe("permission matrix", () => {
       "listing:read": "own",
       "listing:write": "own",
       "document:upload": "own",
+      "commission:read": "own",
     });
     expect(permissionsFor("compliance")).toEqual({ "transaction:read": "all", "audit:read": "all", "compliance:review": "all" });
   });

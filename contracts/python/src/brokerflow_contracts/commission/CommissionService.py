@@ -21,17 +21,533 @@ all_structs = []
 
 
 class Iface(brokerflow_contracts.common.HealthService.Iface):
-    pass
+    def listPlans(self, rc):
+        """
+        Newest first.
+
+        Parameters:
+         - rc
+
+        """
+        pass
+
+    def createPlan(self, rc, req):
+        """
+        A repeat with the same request id returns the plan it made.
+
+        Parameters:
+         - rc
+         - req
+
+        """
+        pass
+
+    def getCommission(self, rc, transactionId):
+        """
+        Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        pass
+
+    def listCommissions(self, rc, filter, page):
+        """
+        Newest first, under the caller's scope.
+
+        Parameters:
+         - rc
+         - filter
+         - page
+
+        """
+        pass
+
+    def calculate(self, rc, req):
+        """
+        Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+
+        Parameters:
+         - rc
+         - req
+
+        """
+        pass
+
+    def submit(self, rc, transactionId):
+        """
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        pass
+
+    def approve(self, rc, transactionId):
+        """
+        Maker-checker: refused to whoever prepared the commission.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        pass
+
+    def reject(self, rc, transactionId, reason):
+        """
+        With a reason of 1-500 characters. Maker-checker as approve.
+
+        Parameters:
+         - rc
+         - transactionId
+         - reason
+
+        """
+        pass
+
+    def generatePayouts(self, rc, transactionId):
+        """
+        One payout for the agent's net and one for the referral, each only when above zero.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        pass
+
+    def markPaid(self, rc, transactionId, payoutId):
+        """
+        A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+
+        Parameters:
+         - rc
+         - transactionId
+         - payoutId
+
+        """
+        pass
 
 
 class Client(brokerflow_contracts.common.HealthService.Client, Iface):
     def __init__(self, iprot, oprot=None):
         brokerflow_contracts.common.HealthService.Client.__init__(self, iprot, oprot)
 
+    def listPlans(self, rc):
+        """
+        Newest first.
+
+        Parameters:
+         - rc
+
+        """
+        self.send_listPlans(rc)
+        return self.recv_listPlans()
+
+    def send_listPlans(self, rc):
+        self._oprot.writeMessageBegin('listPlans', TMessageType.CALL, self._seqid)
+        args = listPlans_args()
+        args.rc = rc
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_listPlans(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = listPlans_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "listPlans failed: unknown result")
+
+    def createPlan(self, rc, req):
+        """
+        A repeat with the same request id returns the plan it made.
+
+        Parameters:
+         - rc
+         - req
+
+        """
+        self.send_createPlan(rc, req)
+        return self.recv_createPlan()
+
+    def send_createPlan(self, rc, req):
+        self._oprot.writeMessageBegin('createPlan', TMessageType.CALL, self._seqid)
+        args = createPlan_args()
+        args.rc = rc
+        args.req = req
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_createPlan(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = createPlan_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.invalid is not None:
+            raise result.invalid
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "createPlan failed: unknown result")
+
+    def getCommission(self, rc, transactionId):
+        """
+        Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        self.send_getCommission(rc, transactionId)
+        return self.recv_getCommission()
+
+    def send_getCommission(self, rc, transactionId):
+        self._oprot.writeMessageBegin('getCommission', TMessageType.CALL, self._seqid)
+        args = getCommission_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_getCommission(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = getCommission_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "getCommission failed: unknown result")
+
+    def listCommissions(self, rc, filter, page):
+        """
+        Newest first, under the caller's scope.
+
+        Parameters:
+         - rc
+         - filter
+         - page
+
+        """
+        self.send_listCommissions(rc, filter, page)
+        return self.recv_listCommissions()
+
+    def send_listCommissions(self, rc, filter, page):
+        self._oprot.writeMessageBegin('listCommissions', TMessageType.CALL, self._seqid)
+        args = listCommissions_args()
+        args.rc = rc
+        args.filter = filter
+        args.page = page
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_listCommissions(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = listCommissions_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.invalid is not None:
+            raise result.invalid
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "listCommissions failed: unknown result")
+
+    def calculate(self, rc, req):
+        """
+        Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+
+        Parameters:
+         - rc
+         - req
+
+        """
+        self.send_calculate(rc, req)
+        return self.recv_calculate()
+
+    def send_calculate(self, rc, req):
+        self._oprot.writeMessageBegin('calculate', TMessageType.CALL, self._seqid)
+        args = calculate_args()
+        args.rc = rc
+        args.req = req
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_calculate(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = calculate_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.invalid is not None:
+            raise result.invalid
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        if result.unavailable is not None:
+            raise result.unavailable
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "calculate failed: unknown result")
+
+    def submit(self, rc, transactionId):
+        """
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        self.send_submit(rc, transactionId)
+        return self.recv_submit()
+
+    def send_submit(self, rc, transactionId):
+        self._oprot.writeMessageBegin('submit', TMessageType.CALL, self._seqid)
+        args = submit_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_submit(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = submit_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "submit failed: unknown result")
+
+    def approve(self, rc, transactionId):
+        """
+        Maker-checker: refused to whoever prepared the commission.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        self.send_approve(rc, transactionId)
+        return self.recv_approve()
+
+    def send_approve(self, rc, transactionId):
+        self._oprot.writeMessageBegin('approve', TMessageType.CALL, self._seqid)
+        args = approve_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_approve(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = approve_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "approve failed: unknown result")
+
+    def reject(self, rc, transactionId, reason):
+        """
+        With a reason of 1-500 characters. Maker-checker as approve.
+
+        Parameters:
+         - rc
+         - transactionId
+         - reason
+
+        """
+        self.send_reject(rc, transactionId, reason)
+        return self.recv_reject()
+
+    def send_reject(self, rc, transactionId, reason):
+        self._oprot.writeMessageBegin('reject', TMessageType.CALL, self._seqid)
+        args = reject_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.reason = reason
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_reject(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = reject_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.invalid is not None:
+            raise result.invalid
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "reject failed: unknown result")
+
+    def generatePayouts(self, rc, transactionId):
+        """
+        One payout for the agent's net and one for the referral, each only when above zero.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        self.send_generatePayouts(rc, transactionId)
+        return self.recv_generatePayouts()
+
+    def send_generatePayouts(self, rc, transactionId):
+        self._oprot.writeMessageBegin('generatePayouts', TMessageType.CALL, self._seqid)
+        args = generatePayouts_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_generatePayouts(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = generatePayouts_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "generatePayouts failed: unknown result")
+
+    def markPaid(self, rc, transactionId, payoutId):
+        """
+        A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+
+        Parameters:
+         - rc
+         - transactionId
+         - payoutId
+
+        """
+        self.send_markPaid(rc, transactionId, payoutId)
+        return self.recv_markPaid()
+
+    def send_markPaid(self, rc, transactionId, payoutId):
+        self._oprot.writeMessageBegin('markPaid', TMessageType.CALL, self._seqid)
+        args = markPaid_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.payoutId = payoutId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_markPaid(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = markPaid_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.conflict is not None:
+            raise result.conflict
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "markPaid failed: unknown result")
+
 
 class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TProcessor):
     def __init__(self, handler):
         brokerflow_contracts.common.HealthService.Processor.__init__(self, handler)
+        self._processMap["listPlans"] = Processor.process_listPlans
+        self._processMap["createPlan"] = Processor.process_createPlan
+        self._processMap["getCommission"] = Processor.process_getCommission
+        self._processMap["listCommissions"] = Processor.process_listCommissions
+        self._processMap["calculate"] = Processor.process_calculate
+        self._processMap["submit"] = Processor.process_submit
+        self._processMap["approve"] = Processor.process_approve
+        self._processMap["reject"] = Processor.process_reject
+        self._processMap["generatePayouts"] = Processor.process_generatePayouts
+        self._processMap["markPaid"] = Processor.process_markPaid
         self._on_message_begin = None
 
     def on_message_begin(self, func):
@@ -54,6 +570,2112 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             self._processMap[name](self, seqid, iprot, oprot)
         return True
 
+    def process_listPlans(self, seqid, iprot, oprot):
+        args = listPlans_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = listPlans_result()
+        try:
+            result.success = self._handler.listPlans(args.rc)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("listPlans", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_createPlan(self, seqid, iprot, oprot):
+        args = createPlan_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = createPlan_result()
+        try:
+            result.success = self._handler.createPlan(args.rc, args.req)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("createPlan", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_getCommission(self, seqid, iprot, oprot):
+        args = getCommission_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = getCommission_result()
+        try:
+            result.success = self._handler.getCommission(args.rc, args.transactionId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("getCommission", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_listCommissions(self, seqid, iprot, oprot):
+        args = listCommissions_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = listCommissions_result()
+        try:
+            result.success = self._handler.listCommissions(args.rc, args.filter, args.page)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("listCommissions", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_calculate(self, seqid, iprot, oprot):
+        args = calculate_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = calculate_result()
+        try:
+            result.success = self._handler.calculate(args.rc, args.req)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except brokerflow_contracts.common.ttypes.Unavailable as unavailable:
+            msg_type = TMessageType.REPLY
+            result.unavailable = unavailable
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("calculate", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_submit(self, seqid, iprot, oprot):
+        args = submit_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = submit_result()
+        try:
+            result.success = self._handler.submit(args.rc, args.transactionId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("submit", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_approve(self, seqid, iprot, oprot):
+        args = approve_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = approve_result()
+        try:
+            result.success = self._handler.approve(args.rc, args.transactionId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("approve", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_reject(self, seqid, iprot, oprot):
+        args = reject_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = reject_result()
+        try:
+            result.success = self._handler.reject(args.rc, args.transactionId, args.reason)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.ValidationError as invalid:
+            msg_type = TMessageType.REPLY
+            result.invalid = invalid
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("reject", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_generatePayouts(self, seqid, iprot, oprot):
+        args = generatePayouts_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = generatePayouts_result()
+        try:
+            result.success = self._handler.generatePayouts(args.rc, args.transactionId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("generatePayouts", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_markPaid(self, seqid, iprot, oprot):
+        args = markPaid_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = markPaid_result()
+        try:
+            result.success = self._handler.markPaid(args.rc, args.transactionId, args.payoutId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Conflict as conflict:
+            msg_type = TMessageType.REPLY
+            result.conflict = conflict
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("markPaid", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
 # HELPER FUNCTIONS AND STRUCTURES
+
+
+class listPlans_args(object):
+    """
+    Attributes:
+     - rc
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None,):
+        self.rc = rc
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listPlans_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listPlans_args)
+listPlans_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+)
+
+
+class listPlans_result(object):
+    """
+    Attributes:
+     - success
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None,):
+        self.success = success
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.LIST:
+                        self.success = []
+                        (_etype17, _size14) = iprot.readListBegin()
+                        for _i18 in range(_size14):
+                            _elem19 = CommissionPlan()
+                            _elem19.read(iprot)
+                            self.success.append(_elem19)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listPlans_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.LIST, 0)
+                oprot.writeListBegin(TType.STRUCT, len(self.success))
+                for iter20 in self.success:
+                    iter20.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listPlans_result)
+listPlans_result.thrift_spec = (
+    (0, TType.LIST, 'success', (TType.STRUCT, [CommissionPlan, None], False), None, ),  # 0
+)
+
+
+class createPlan_args(object):
+    """
+    Attributes:
+     - rc
+     - req
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, req = None,):
+        self.rc = rc
+        self.req = req
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.req = CreatePlanRequest()
+                        self.req.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('createPlan_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.req is not None:
+                oprot.writeFieldBegin('req', TType.STRUCT, 2)
+                self.req.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(createPlan_args)
+createPlan_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRUCT, 'req', [CreatePlanRequest, None], None, ),  # 2
+)
+
+
+class createPlan_result(object):
+    """
+    Attributes:
+     - success
+     - invalid
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, invalid = None, conflict = None,):
+        self.success = success
+        self.invalid = invalid
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = CommissionPlan()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('createPlan_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 1)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(createPlan_result)
+createPlan_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [CommissionPlan, None], None, ),  # 0
+    (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class getCommission_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getCommission_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getCommission_args)
+getCommission_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+)
+
+
+class getCommission_result(object):
+    """
+    Attributes:
+     - success
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None,):
+        self.success = success
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = CommissionView()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getCommission_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getCommission_result)
+getCommission_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [CommissionView, None], None, ),  # 0
+)
+
+
+class listCommissions_args(object):
+    """
+    Attributes:
+     - rc
+     - filter
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, filter = None, page = None,):
+        self.rc = rc
+        self.filter = filter
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.filter = CommissionFilter()
+                        self.filter.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageRequest()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listCommissions_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.filter is not None:
+                oprot.writeFieldBegin('filter', TType.STRUCT, 2)
+                self.filter.write(oprot)
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 3)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listCommissions_args)
+listCommissions_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRUCT, 'filter', [CommissionFilter, None], None, ),  # 2
+    (3, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageRequest, None], None, ),  # 3
+)
+
+
+class listCommissions_result(object):
+    """
+    Attributes:
+     - success
+     - invalid
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, invalid = None,):
+        self.success = success
+        self.invalid = invalid
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = CommissionPage()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('listCommissions_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 1)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(listCommissions_result)
+listCommissions_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [CommissionPage, None], None, ),  # 0
+    (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
+)
+
+
+class calculate_args(object):
+    """
+    Attributes:
+     - rc
+     - req
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, req = None,):
+        self.rc = rc
+        self.req = req
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.req = CalculateRequest()
+                        self.req.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('calculate_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.req is not None:
+                oprot.writeFieldBegin('req', TType.STRUCT, 2)
+                self.req.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(calculate_args)
+calculate_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRUCT, 'req', [CalculateRequest, None], None, ),  # 2
+)
+
+
+class calculate_result(object):
+    """
+    Attributes:
+     - success
+     - invalid
+     - notFound
+     - conflict
+     - unavailable
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, invalid = None, notFound = None, conflict = None, unavailable = None,):
+        self.success = success
+        self.invalid = invalid
+        self.notFound = notFound
+        self.conflict = conflict
+        self.unavailable = unavailable
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRUCT:
+                        self.unavailable = brokerflow_contracts.common.ttypes.Unavailable.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('calculate_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 1)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 2)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 3)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            if self.unavailable is not None:
+                oprot.writeFieldBegin('unavailable', TType.STRUCT, 4)
+                self.unavailable.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(calculate_result)
+calculate_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 1
+    (2, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 2
+    (3, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 3
+    (4, TType.STRUCT, 'unavailable', [brokerflow_contracts.common.ttypes.Unavailable, None], None, ),  # 4
+)
+
+
+class submit_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('submit_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(submit_args)
+submit_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+)
+
+
+class submit_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('submit_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(submit_result)
+submit_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class approve_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('approve_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(approve_args)
+approve_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+)
+
+
+class approve_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('approve_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(approve_result)
+approve_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class reject_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+     - reason
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None, reason = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+        self.reason = reason
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.reason = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('reject_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.reason is not None:
+                oprot.writeFieldBegin('reason', TType.STRING, 3)
+                oprot.writeString(self.reason.encode('utf-8') if sys.version_info[0] == 2 else self.reason)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(reject_args)
+reject_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'reason', 'UTF8', None, ),  # 3
+)
+
+
+class reject_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - invalid
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, invalid = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.invalid = invalid
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.invalid = brokerflow_contracts.common.ttypes.ValidationError.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('reject_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.invalid is not None:
+                oprot.writeFieldBegin('invalid', TType.STRUCT, 2)
+                self.invalid.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 3)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(reject_result)
+reject_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'invalid', [brokerflow_contracts.common.ttypes.ValidationError, None], None, ),  # 2
+    (3, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 3
+)
+
+
+class generatePayouts_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('generatePayouts_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(generatePayouts_args)
+generatePayouts_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+)
+
+
+class generatePayouts_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('generatePayouts_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(generatePayouts_result)
+generatePayouts_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
+
+
+class markPaid_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+     - payoutId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None, payoutId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+        self.payoutId = payoutId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.payoutId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('markPaid_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.payoutId is not None:
+                oprot.writeFieldBegin('payoutId', TType.STRING, 3)
+                oprot.writeString(self.payoutId.encode('utf-8') if sys.version_info[0] == 2 else self.payoutId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(markPaid_args)
+markPaid_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'payoutId', 'UTF8', None, ),  # 3
+)
+
+
+class markPaid_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - conflict
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, conflict = None,):
+        self.success = success
+        self.notFound = notFound
+        self.conflict = conflict
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = Commission()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('markPaid_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.conflict is not None:
+                oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
+                self.conflict.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(markPaid_result)
+markPaid_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [Commission, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+)
 fix_spec(all_structs)
 del all_structs

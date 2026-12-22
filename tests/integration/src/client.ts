@@ -252,6 +252,21 @@ export async function openSale(): Promise<{ listing: Listing; transaction: Trans
   return { listing, transaction };
 }
 
+/** Demo steps 3-14 in one go: a sale opened from an offer ($500,000), every milestone done, the file approved, and Closing completed. */
+export async function closeSale(): Promise<{ listing: Listing; transaction: Transaction }> {
+  const { listing, transaction } = await openSale();
+  const complete = async (id: string) =>
+    must(await postAs<Transaction>("coordinator", `/transactions/${transaction.id}/milestones/${id}/complete`));
+  for (const { id, type } of transaction.milestones) {
+    if (type !== "closing") await complete(id);
+  }
+  await approveFile(transaction.id);
+  const closing = transaction.milestones.find((m) => m.type === "closing")!;
+  const closed = await complete(closing.id);
+  if (closed.status !== "closed") throw new Error(`the sale did not close: ${closed.status}`);
+  return { listing, transaction: closed };
+}
+
 /** Assigns a partner task as the coordinator. */
 export async function assignTask(transactionId: string, overrides: object = {}, key: string = randomUUID()) {
   return gateway<PartnerTask>(`/transactions/${transactionId}/partner-tasks`, {

@@ -76,6 +76,33 @@ export const TASK_STATUSES: Record<string, string> = {
 };
 /** An open partner task's health, most urgent first. */
 export const TASK_HEALTH: Record<string, string> = { overdue: "Overdue", due_soon: "Due soon", on_track: "On track" };
+export const COMMISSION_STATUSES: Record<string, string> = {
+  draft: "Draft",
+  submitted: "Waiting for approval",
+  approved: "Approved",
+  rejected: "Rejected",
+  payouts_generated: "Payouts generated",
+  paid: "Paid",
+};
+export const PAYOUT_STATUSES: Record<string, string> = { generated: "Generated", paid: "Paid" };
+export const PAYEE_TYPES: Record<string, string> = { agent: "Agent", referral: "Referral" };
+
+/** 7000 -> "70%", 325 -> "3.25%", 1 -> "0.01%". */
+export function formatPercent(bps: number): string {
+  return `${Number((bps / 100).toFixed(2))}%`;
+}
+
+/** What the user typed as a percentage -> whole basis points ("3" -> 300, "3.25" -> 325); undefined when it is not a number. */
+export function percentToBps(text: string): number | undefined {
+  const trimmed = text.trim();
+  const value = Number(trimmed);
+  // Number() also takes "1e2", "0x10" and "Infinity": only digits with at most one point are a percentage.
+  if (trimmed === "" || !Number.isFinite(value) || value < 0 || [...trimmed].some((c) => c !== "." && (c < "0" || c > "9"))) return undefined;
+  // More than two decimals is not whole basis points: refuse it rather than round it.
+  if ((trimmed.split(".")[1]?.length ?? 0) > 2) return undefined;
+  return Math.round(value * 100);
+}
+
 export const PROPERTY_TYPES: Record<string, string> = {
   single_family: "Single family",
   condo: "Condo",
@@ -84,11 +111,23 @@ export const PROPERTY_TYPES: Record<string, string> = {
   land: "Land",
 };
 
+const CENTS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+/** 15000 -> "$15,000.00": commission amounts have cents. */
+export function formatDollarsAndCents(amount: number): string {
+  return CENTS.format(amount);
+}
+
 const DOLLARS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 /** 512000 -> "$512,000". */
 export function formatDollars(amount: number): string {
   return DOLLARS.format(amount);
+}
+
+/** 395 -> "$395", 395.5 -> "$395.50": a plan's fee shows cents only when it has them. */
+export function formatFee(amount: number): string {
+  return Number.isInteger(amount) ? DOLLARS.format(amount) : CENTS.format(amount);
 }
 
 /** "12 Harbour St, Austin, TX 78701". */

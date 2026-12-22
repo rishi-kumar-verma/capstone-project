@@ -8,10 +8,532 @@
     "common"
   ],
   "enums": [
+    {
+      "name": "CommissionStatus",
+      "members": [
+        {
+          "name": "DRAFT",
+          "value": 1
+        },
+        {
+          "name": "SUBMITTED",
+          "value": 2
+        },
+        {
+          "name": "APPROVED",
+          "value": 3
+        },
+        {
+          "name": "REJECTED",
+          "value": 4
+        },
+        {
+          "name": "PAYOUTS_GENERATED",
+          "value": 5
+        },
+        {
+          "name": "PAID",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "PayeeType",
+      "members": [
+        {
+          "name": "AGENT",
+          "value": 1
+        },
+        {
+          "name": "REFERRAL",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "PayoutStatus",
+      "members": [
+        {
+          "name": "GENERATED",
+          "value": 1
+        },
+        {
+          "name": "PAID",
+          "value": 2
+        }
+      ]
+    }
   ],
   "typedefs": [
   ],
   "structs": [
+    {
+      "name": "CommissionPlan",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "agentSplitBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "brokerageFee",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "referralBps",
+          "typeId": "i32",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "CreatePlanRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "name",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "agentSplitBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "brokerageFeeMinor",
+          "typeId": "i64",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "referralBps",
+          "typeId": "i32",
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "Breakdown",
+      "doc": "The numbers of one calculation, frozen when it was made. referral is zero without a referral payee.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "salePrice",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "rateBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "gross",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "referralPayee",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 5,
+          "name": "referralBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "referral",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "agentSplitBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "agentShare",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 9,
+          "name": "brokerageShare",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 10,
+          "name": "brokerageFee",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 11,
+          "name": "agentNet",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 12,
+          "name": "brokerageTotal",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "Payout",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "payeeType",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PayeeType"
+          },
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "payee",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "amount",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.Money"
+          },
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "PayoutStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "generatedAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "paidAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 8,
+          "name": "paidBy",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "Commission",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "id",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "propertyAddress",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "agentId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 5,
+          "name": "agentName",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 6,
+          "name": "planId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 7,
+          "name": "planName",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 8,
+          "name": "breakdown",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Breakdown"
+          },
+          "required": "required"
+        },
+        {
+          "key": 9,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "CommissionStatus"
+          },
+          "required": "required"
+        },
+        {
+          "key": 10,
+          "name": "preparedBy",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 11,
+          "name": "preparedAt",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 12,
+          "name": "submittedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 13,
+          "name": "decidedBy",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 14,
+          "name": "decidedAt",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 15,
+          "name": "rejectionReason",
+          "typeId": "string",
+          "required": "optional"
+        },
+        {
+          "key": 16,
+          "name": "payouts",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Payout"
+            }
+          },
+          "required": "required"
+        }
+      ]
+    },
+    {
+      "name": "CommissionView",
+      "doc": "A transaction's commission: the one that is not rejected, else the latest rejected one; unset before the first.\n",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "commission",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "CalculateRequest",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "transactionId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "planId",
+          "typeId": "string",
+          "required": "required"
+        },
+        {
+          "key": 3,
+          "name": "rateBps",
+          "typeId": "i32",
+          "required": "required"
+        },
+        {
+          "key": 4,
+          "name": "referralPayee",
+          "typeId": "string",
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "CommissionFilter",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "status",
+          "typeId": "enum",
+          "type": {
+            "typeId": "enum",
+            "class": "CommissionStatus"
+          },
+          "required": "optional"
+        }
+      ]
+    },
+    {
+      "name": "CommissionPage",
+      "isException": false,
+      "isUnion": false,
+      "fields": [
+        {
+          "key": 1,
+          "name": "items",
+          "typeId": "list",
+          "type": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "Commission"
+            }
+          },
+          "required": "required"
+        },
+        {
+          "key": 2,
+          "name": "page",
+          "typeId": "struct",
+          "type": {
+            "typeId": "struct",
+            "class": "common.PageInfo"
+          },
+          "required": "required"
+        }
+      ]
+    }
   ],
   "constants": [
   ],
@@ -20,6 +542,517 @@
       "name": "CommissionService",
       "extends": "common.HealthService",
       "functions": [
+        {
+          "name": "listPlans",
+          "returnTypeId": "list",
+          "returnType": {
+            "typeId": "list",
+            "elemTypeId": "struct",
+            "elemType": {
+              "typeId": "struct",
+              "class": "CommissionPlan"
+            }
+          },
+          "oneway": false,
+          "doc": "Newest first.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "createPlan",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "CommissionPlan"
+          },
+          "oneway": false,
+          "doc": "A repeat with the same request id returns the plan it made.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CreatePlanRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "getCommission",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "CommissionView"
+          },
+          "oneway": false,
+          "doc": "Under the caller's scope: \"own\" sees only commissions whose listing agent's email is the caller's.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+          ]
+        },
+        {
+          "name": "listCommissions",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "CommissionPage"
+          },
+          "oneway": false,
+          "doc": "Newest first, under the caller's scope.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "filter",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CommissionFilter"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "page",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.PageRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "calculate",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "doc": "Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "req",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "CalculateRequest"
+              },
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 4,
+              "name": "unavailable",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Unavailable"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "submit",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "approve",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "doc": "Maker-checker: refused to whoever prepared the commission.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "reject",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "doc": "With a reason of 1-500 characters. Maker-checker as approve.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "reason",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "invalid",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.ValidationError"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "generatePayouts",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "doc": "One payout for the agent's net and one for the referral, each only when above zero.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        },
+        {
+          "name": "markPaid",
+          "returnTypeId": "struct",
+          "returnType": {
+            "typeId": "struct",
+            "class": "Commission"
+          },
+          "oneway": false,
+          "doc": "A mock: records that the payout was paid. When every payout is paid the commission is PAID.\n",
+          "arguments": [
+            {
+              "key": 1,
+              "name": "rc",
+              "typeId": "struct",
+              "type": {
+                "typeId": "struct",
+                "class": "common.RequestContext"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "transactionId",
+              "typeId": "string",
+              "required": "req_out"
+            },
+            {
+              "key": 3,
+              "name": "payoutId",
+              "typeId": "string",
+              "required": "req_out"
+            }
+          ],
+          "exceptions": [
+            {
+              "key": 1,
+              "name": "notFound",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.NotFound"
+              },
+              "required": "req_out"
+            },
+            {
+              "key": 2,
+              "name": "conflict",
+              "typeId": "exception",
+              "type": {
+                "typeId": "exception",
+                "class": "common.Conflict"
+              },
+              "required": "req_out"
+            }
+          ]
+        }
       ]
     }
   ]

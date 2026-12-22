@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FILE_STATES, TASK_STATUSES } from "../format";
+import { COMMISSION_STATUSES, FILE_STATES, PAYOUT_STATUSES, TASK_STATUSES } from "../format";
 import { AlertIcon, BlockIcon, CheckIcon, ClockIcon, DotIcon, PencilIcon } from "./icons";
 import { Chip } from "./ui";
 
@@ -25,6 +25,10 @@ const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }>
   in_progress: { label: TASK_STATUSES.in_progress!, kind: "active", icon: <DotIcon size={14} /> },
   blocked: { label: TASK_STATUSES.blocked!, kind: "down", icon: <BlockIcon size={14} /> },
   escalated: { label: TASK_STATUSES.escalated!, kind: "degraded", icon: <AlertIcon size={14} /> },
+  submitted: { label: COMMISSION_STATUSES.submitted!, kind: "degraded", icon: <ClockIcon size={14} /> },
+  payouts_generated: { label: COMMISSION_STATUSES.payouts_generated!, kind: "active", icon: <DotIcon size={14} /> },
+  paid: { label: COMMISSION_STATUSES.paid!, kind: "ok", icon: <CheckIcon size={14} /> },
+  generated: { label: PAYOUT_STATUSES.generated!, kind: "active", icon: <DotIcon size={14} /> },
   done: { label: TASK_STATUSES.done!, kind: "ok", icon: <CheckIcon size={14} /> },
 };
 

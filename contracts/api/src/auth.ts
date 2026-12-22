@@ -33,6 +33,10 @@ export const PERMISSIONS = [
   "compliance:review",
   "partner:read",
   "partner:manage",
+  "commission:read",
+  "commission:prepare",
+  "commission:approve",
+  "commission:plans",
 ] as const;
 export const Permission = z.enum(PERMISSIONS);
 export type Permission = z.infer<typeof Permission>;

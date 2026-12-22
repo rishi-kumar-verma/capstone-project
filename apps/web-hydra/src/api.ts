@@ -13,6 +13,13 @@ import type {
   ComplianceFile,
   ComplianceFilePage,
   ComplianceFileSummary,
+  CalculateCommissionRequest,
+  Commission,
+  CommissionPage,
+  CommissionPlan,
+  CommissionPlanList,
+  CommissionView,
+  CreateCommissionPlanRequest,
   CreateFromOfferRequest,
   CreateTransactionInput,
   DocumentSigner,
@@ -61,6 +68,13 @@ export type {
   ComplianceFile,
   ComplianceFilePage,
   ComplianceFileSummary,
+  CalculateCommissionRequest,
+  Commission,
+  CommissionPage,
+  CommissionPlan,
+  CommissionPlanList,
+  CommissionView,
+  CreateCommissionPlanRequest,
   CreateFromOfferRequest,
   CreateTransactionInput,
   DocumentSigner,
@@ -212,6 +226,8 @@ const enc = encodeURIComponent;
 
 const documentsPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/documents`;
 
+const commissionPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/commission`;
+
 const partnerTasksPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/partner-tasks`;
 
 /** Opens one version in the browser. */
@@ -304,6 +320,26 @@ export const api = {
     params.set("page", String(page));
     params.set("pageSize", "20");
     return request<PartnerTaskPage>(`/bff/api/partner-tasks?${params}`);
+  },
+  commissionPlans: () => request<CommissionPlanList>("/bff/api/commission-plans"),
+  createCommissionPlan: (body: CreateCommissionPlanRequest, idempotencyKey: string) =>
+    request<CommissionPlan>("/bff/api/commission-plans", { method: "POST", body, idempotencyKey }),
+  commission: (transactionId: string) => request<CommissionView>(commissionPath(transactionId)),
+  calculateCommission: (transactionId: string, body: CalculateCommissionRequest, idempotencyKey: string) =>
+    request<Commission>(commissionPath(transactionId), { method: "POST", body, idempotencyKey }),
+  submitCommission: (transactionId: string) => request<Commission>(`${commissionPath(transactionId)}/submit`, { method: "POST", body: {} }),
+  approveCommission: (transactionId: string) => request<Commission>(`${commissionPath(transactionId)}/approve`, { method: "POST", body: {} }),
+  rejectCommission: (transactionId: string, reason: string) =>
+    request<Commission>(`${commissionPath(transactionId)}/reject`, { method: "POST", body: { reason } }),
+  generatePayouts: (transactionId: string) => request<Commission>(`${commissionPath(transactionId)}/payouts`, { method: "POST", body: {} }),
+  markPayoutPaid: (transactionId: string, payoutId: string) =>
+    request<Commission>(`${commissionPath(transactionId)}/payouts/${enc(payoutId)}/paid`, { method: "POST", body: {} }),
+  commissions: ({ status, page = 1 }: { status?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    if (status) params.set("status", status);
+    params.set("page", String(page));
+    params.set("pageSize", "20");
+    return request<CommissionPage>(`/bff/api/commissions?${params}`);
   },
 };
 

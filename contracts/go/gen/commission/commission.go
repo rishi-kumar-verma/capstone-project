@@ -5,6 +5,7 @@ package commission
 import (
 	"bytes"
 	"context"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"iter"
@@ -33,8 +34,4050 @@ var _ = strings.Contains
 var _ = regexp.MatchString
 var _ = common.GoUnusedProtection__
 
+type CommissionStatus int64
+
+const (
+	CommissionStatus_DRAFT             CommissionStatus = 1
+	CommissionStatus_SUBMITTED         CommissionStatus = 2
+	CommissionStatus_APPROVED          CommissionStatus = 3
+	CommissionStatus_REJECTED          CommissionStatus = 4
+	CommissionStatus_PAYOUTS_GENERATED CommissionStatus = 5
+	CommissionStatus_PAID              CommissionStatus = 6
+)
+
+var knownCommissionStatusValues = []CommissionStatus{
+	CommissionStatus_DRAFT,
+	CommissionStatus_SUBMITTED,
+	CommissionStatus_APPROVED,
+	CommissionStatus_REJECTED,
+	CommissionStatus_PAYOUTS_GENERATED,
+	CommissionStatus_PAID,
+}
+
+func CommissionStatusValues() iter.Seq[CommissionStatus] {
+	return func(yield func(CommissionStatus) bool) {
+		for _, v := range knownCommissionStatusValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p CommissionStatus) String() string {
+	switch p {
+	case CommissionStatus_DRAFT:
+		return "DRAFT"
+	case CommissionStatus_SUBMITTED:
+		return "SUBMITTED"
+	case CommissionStatus_APPROVED:
+		return "APPROVED"
+	case CommissionStatus_REJECTED:
+		return "REJECTED"
+	case CommissionStatus_PAYOUTS_GENERATED:
+		return "PAYOUTS_GENERATED"
+	case CommissionStatus_PAID:
+		return "PAID"
+	}
+	return fmt.Sprintf("CommissionStatus(%d)", p)
+}
+
+func CommissionStatusFromString(s string) (CommissionStatus, error) {
+	switch s {
+	case "DRAFT":
+		return CommissionStatus_DRAFT, nil
+	case "SUBMITTED":
+		return CommissionStatus_SUBMITTED, nil
+	case "APPROVED":
+		return CommissionStatus_APPROVED, nil
+	case "REJECTED":
+		return CommissionStatus_REJECTED, nil
+	case "PAYOUTS_GENERATED":
+		return CommissionStatus_PAYOUTS_GENERATED, nil
+	case "PAID":
+		return CommissionStatus_PAID, nil
+	}
+	return CommissionStatus(0), fmt.Errorf("not a valid CommissionStatus string")
+}
+
+func (p CommissionStatus) IsDefined() bool {
+	switch p {
+	case CommissionStatus_DRAFT:
+		return true
+	case CommissionStatus_SUBMITTED:
+		return true
+	case CommissionStatus_APPROVED:
+		return true
+	case CommissionStatus_REJECTED:
+		return true
+	case CommissionStatus_PAYOUTS_GENERATED:
+		return true
+	case CommissionStatus_PAID:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func CommissionStatusPtr(v CommissionStatus) *CommissionStatus { return new(v) }
+
+func (p CommissionStatus) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *CommissionStatus) UnmarshalText(text []byte) error {
+	q, err := CommissionStatusFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *CommissionStatus) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = CommissionStatus(v)
+	return nil
+}
+
+func (p *CommissionStatus) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type PayeeType int64
+
+const (
+	PayeeType_AGENT    PayeeType = 1
+	PayeeType_REFERRAL PayeeType = 2
+)
+
+var knownPayeeTypeValues = []PayeeType{
+	PayeeType_AGENT,
+	PayeeType_REFERRAL,
+}
+
+func PayeeTypeValues() iter.Seq[PayeeType] {
+	return func(yield func(PayeeType) bool) {
+		for _, v := range knownPayeeTypeValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p PayeeType) String() string {
+	switch p {
+	case PayeeType_AGENT:
+		return "AGENT"
+	case PayeeType_REFERRAL:
+		return "REFERRAL"
+	}
+	return fmt.Sprintf("PayeeType(%d)", p)
+}
+
+func PayeeTypeFromString(s string) (PayeeType, error) {
+	switch s {
+	case "AGENT":
+		return PayeeType_AGENT, nil
+	case "REFERRAL":
+		return PayeeType_REFERRAL, nil
+	}
+	return PayeeType(0), fmt.Errorf("not a valid PayeeType string")
+}
+
+func (p PayeeType) IsDefined() bool {
+	switch p {
+	case PayeeType_AGENT:
+		return true
+	case PayeeType_REFERRAL:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func PayeeTypePtr(v PayeeType) *PayeeType { return new(v) }
+
+func (p PayeeType) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *PayeeType) UnmarshalText(text []byte) error {
+	q, err := PayeeTypeFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *PayeeType) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = PayeeType(v)
+	return nil
+}
+
+func (p *PayeeType) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+type PayoutStatus int64
+
+const (
+	PayoutStatus_GENERATED PayoutStatus = 1
+	PayoutStatus_PAID      PayoutStatus = 2
+)
+
+var knownPayoutStatusValues = []PayoutStatus{
+	PayoutStatus_GENERATED,
+	PayoutStatus_PAID,
+}
+
+func PayoutStatusValues() iter.Seq[PayoutStatus] {
+	return func(yield func(PayoutStatus) bool) {
+		for _, v := range knownPayoutStatusValues {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+func (p PayoutStatus) String() string {
+	switch p {
+	case PayoutStatus_GENERATED:
+		return "GENERATED"
+	case PayoutStatus_PAID:
+		return "PAID"
+	}
+	return fmt.Sprintf("PayoutStatus(%d)", p)
+}
+
+func PayoutStatusFromString(s string) (PayoutStatus, error) {
+	switch s {
+	case "GENERATED":
+		return PayoutStatus_GENERATED, nil
+	case "PAID":
+		return PayoutStatus_PAID, nil
+	}
+	return PayoutStatus(0), fmt.Errorf("not a valid PayoutStatus string")
+}
+
+func (p PayoutStatus) IsDefined() bool {
+	switch p {
+	case PayoutStatus_GENERATED:
+		return true
+	case PayoutStatus_PAID:
+		return true
+	}
+	return false
+}
+
+//go:fix inline
+func PayoutStatusPtr(v PayoutStatus) *PayoutStatus { return new(v) }
+
+func (p PayoutStatus) MarshalText() ([]byte, error) {
+	return []byte(p.String()), nil
+}
+
+func (p *PayoutStatus) UnmarshalText(text []byte) error {
+	q, err := PayoutStatusFromString(string(text))
+	if err != nil {
+		return err
+	}
+	*p = q
+	return nil
+}
+
+func (p *PayoutStatus) Scan(value interface{}) error {
+	v, ok := value.(int64)
+	if !ok {
+		return errors.New("Scan value is not int64")
+	}
+	*p = PayoutStatus(v)
+	return nil
+}
+
+func (p *PayoutStatus) Value() (driver.Value, error) {
+	if p == nil {
+		return nil, nil
+	}
+	return int64(*p), nil
+}
+
+// Attributes:
+//   - ID
+//   - Name
+//   - AgentSplitBps
+//   - BrokerageFee
+//   - ReferralBps
+type CommissionPlan struct {
+	ID            string        `thrift:"id,1,required" db:"id" json:"id"`
+	Name          string        `thrift:"name,2,required" db:"name" json:"name"`
+	AgentSplitBps int32         `thrift:"agentSplitBps,3,required" db:"agentSplitBps" json:"agentSplitBps"`
+	BrokerageFee  *common.Money `thrift:"brokerageFee,4,required" db:"brokerageFee" json:"brokerageFee"`
+	ReferralBps   int32         `thrift:"referralBps,5,required" db:"referralBps" json:"referralBps"`
+}
+
+func NewCommissionPlan() *CommissionPlan {
+	return &CommissionPlan{}
+}
+
+func (p *CommissionPlan) GetID() string {
+	return p.ID
+}
+
+func (p *CommissionPlan) GetName() string {
+	return p.Name
+}
+
+func (p *CommissionPlan) GetAgentSplitBps() int32 {
+	return p.AgentSplitBps
+}
+
+var CommissionPlan_BrokerageFee_DEFAULT *common.Money
+
+func (p *CommissionPlan) GetBrokerageFee() *common.Money {
+	if !p.IsSetBrokerageFee() {
+		return CommissionPlan_BrokerageFee_DEFAULT
+	}
+	return p.BrokerageFee
+}
+
+func (p *CommissionPlan) GetReferralBps() int32 {
+	return p.ReferralBps
+}
+
+func (p *CommissionPlan) IsSetBrokerageFee() bool {
+	return p.BrokerageFee != nil
+}
+
+func (p *CommissionPlan) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetName bool = false
+	var issetAgentSplitBps bool = false
+	var issetBrokerageFee bool = false
+	var issetReferralBps bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentSplitBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetBrokerageFee = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetReferralBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	if !issetAgentSplitBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentSplitBps is not set"))
+	}
+	if !issetBrokerageFee {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field BrokerageFee is not set"))
+	}
+	if !issetReferralBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ReferralBps is not set"))
+	}
+	return nil
+}
+
+func (p *CommissionPlan) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *CommissionPlan) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *CommissionPlan) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.AgentSplitBps = v
+	}
+	return nil
+}
+
+func (p *CommissionPlan) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.BrokerageFee = &common.Money{}
+	if err := p.BrokerageFee.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.BrokerageFee), err)
+	}
+	return nil
+}
+
+func (p *CommissionPlan) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.ReferralBps = v
+	}
+	return nil
+}
+
+func (p *CommissionPlan) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CommissionPlan"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionPlan) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPlan) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:name: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPlan) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentSplitBps", thrift.I32, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:agentSplitBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.AgentSplitBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentSplitBps (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:agentSplitBps: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPlan) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "brokerageFee", thrift.STRUCT, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:brokerageFee: ", p), err)
+	}
+	if err := p.BrokerageFee.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.BrokerageFee), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:brokerageFee: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPlan) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "referralBps", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:referralBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.ReferralBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.referralBps (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:referralBps: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPlan) Equals(other *CommissionPlan) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.AgentSplitBps != other.AgentSplitBps {
+		return false
+	}
+	if !p.BrokerageFee.Equals(other.BrokerageFee) {
+		return false
+	}
+	if p.ReferralBps != other.ReferralBps {
+		return false
+	}
+	return true
+}
+
+func (p *CommissionPlan) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionPlan(%+v)", *p)
+}
+
+func (p *CommissionPlan) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionPlan",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionPlan)(nil)
+
+func (p *CommissionPlan) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Name
+//   - AgentSplitBps
+//   - BrokerageFeeMinor
+//   - ReferralBps
+type CreatePlanRequest struct {
+	Name              string `thrift:"name,1,required" db:"name" json:"name"`
+	AgentSplitBps     int32  `thrift:"agentSplitBps,2,required" db:"agentSplitBps" json:"agentSplitBps"`
+	BrokerageFeeMinor int64  `thrift:"brokerageFeeMinor,3,required" db:"brokerageFeeMinor" json:"brokerageFeeMinor"`
+	ReferralBps       int32  `thrift:"referralBps,4,required" db:"referralBps" json:"referralBps"`
+}
+
+func NewCreatePlanRequest() *CreatePlanRequest {
+	return &CreatePlanRequest{}
+}
+
+func (p *CreatePlanRequest) GetName() string {
+	return p.Name
+}
+
+func (p *CreatePlanRequest) GetAgentSplitBps() int32 {
+	return p.AgentSplitBps
+}
+
+func (p *CreatePlanRequest) GetBrokerageFeeMinor() int64 {
+	return p.BrokerageFeeMinor
+}
+
+func (p *CreatePlanRequest) GetReferralBps() int32 {
+	return p.ReferralBps
+}
+
+func (p *CreatePlanRequest) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetName bool = false
+	var issetAgentSplitBps bool = false
+	var issetBrokerageFeeMinor bool = false
+	var issetReferralBps bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentSplitBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I64 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetBrokerageFeeMinor = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetReferralBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"))
+	}
+	if !issetAgentSplitBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentSplitBps is not set"))
+	}
+	if !issetBrokerageFeeMinor {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field BrokerageFeeMinor is not set"))
+	}
+	if !issetReferralBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ReferralBps is not set"))
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.Name = v
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.AgentSplitBps = v
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI64(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.BrokerageFeeMinor = v
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.ReferralBps = v
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CreatePlanRequest"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CreatePlanRequest) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:name: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.name (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:name: ", p), err)
+	}
+	return err
+}
+
+func (p *CreatePlanRequest) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentSplitBps", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:agentSplitBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.AgentSplitBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentSplitBps (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:agentSplitBps: ", p), err)
+	}
+	return err
+}
+
+func (p *CreatePlanRequest) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "brokerageFeeMinor", thrift.I64, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:brokerageFeeMinor: ", p), err)
+	}
+	if err := oprot.WriteI64(ctx, int64(p.BrokerageFeeMinor)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.brokerageFeeMinor (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:brokerageFeeMinor: ", p), err)
+	}
+	return err
+}
+
+func (p *CreatePlanRequest) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "referralBps", thrift.I32, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:referralBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.ReferralBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.referralBps (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:referralBps: ", p), err)
+	}
+	return err
+}
+
+func (p *CreatePlanRequest) Equals(other *CreatePlanRequest) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Name != other.Name {
+		return false
+	}
+	if p.AgentSplitBps != other.AgentSplitBps {
+		return false
+	}
+	if p.BrokerageFeeMinor != other.BrokerageFeeMinor {
+		return false
+	}
+	if p.ReferralBps != other.ReferralBps {
+		return false
+	}
+	return true
+}
+
+func (p *CreatePlanRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CreatePlanRequest(%+v)", *p)
+}
+
+func (p *CreatePlanRequest) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CreatePlanRequest",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CreatePlanRequest)(nil)
+
+func (p *CreatePlanRequest) Validate() error {
+	return nil
+}
+
+// The numbers of one calculation, frozen when it was made. referral is zero without a referral payee.
+//
+// Attributes:
+//   - SalePrice
+//   - RateBps
+//   - Gross
+//   - ReferralPayee
+//   - ReferralBps
+//   - Referral
+//   - AgentSplitBps
+//   - AgentShare
+//   - BrokerageShare
+//   - BrokerageFee
+//   - AgentNet
+//   - BrokerageTotal
+type Breakdown struct {
+	SalePrice      *common.Money `thrift:"salePrice,1,required" db:"salePrice" json:"salePrice"`
+	RateBps        int32         `thrift:"rateBps,2,required" db:"rateBps" json:"rateBps"`
+	Gross          *common.Money `thrift:"gross,3,required" db:"gross" json:"gross"`
+	ReferralPayee  *string       `thrift:"referralPayee,4" db:"referralPayee" json:"referralPayee,omitempty"`
+	ReferralBps    int32         `thrift:"referralBps,5,required" db:"referralBps" json:"referralBps"`
+	Referral       *common.Money `thrift:"referral,6,required" db:"referral" json:"referral"`
+	AgentSplitBps  int32         `thrift:"agentSplitBps,7,required" db:"agentSplitBps" json:"agentSplitBps"`
+	AgentShare     *common.Money `thrift:"agentShare,8,required" db:"agentShare" json:"agentShare"`
+	BrokerageShare *common.Money `thrift:"brokerageShare,9,required" db:"brokerageShare" json:"brokerageShare"`
+	BrokerageFee   *common.Money `thrift:"brokerageFee,10,required" db:"brokerageFee" json:"brokerageFee"`
+	AgentNet       *common.Money `thrift:"agentNet,11,required" db:"agentNet" json:"agentNet"`
+	BrokerageTotal *common.Money `thrift:"brokerageTotal,12,required" db:"brokerageTotal" json:"brokerageTotal"`
+}
+
+func NewBreakdown() *Breakdown {
+	return &Breakdown{}
+}
+
+var Breakdown_SalePrice_DEFAULT *common.Money
+
+func (p *Breakdown) GetSalePrice() *common.Money {
+	if !p.IsSetSalePrice() {
+		return Breakdown_SalePrice_DEFAULT
+	}
+	return p.SalePrice
+}
+
+func (p *Breakdown) GetRateBps() int32 {
+	return p.RateBps
+}
+
+var Breakdown_Gross_DEFAULT *common.Money
+
+func (p *Breakdown) GetGross() *common.Money {
+	if !p.IsSetGross() {
+		return Breakdown_Gross_DEFAULT
+	}
+	return p.Gross
+}
+
+var Breakdown_ReferralPayee_DEFAULT string
+
+func (p *Breakdown) GetReferralPayee() string {
+	if !p.IsSetReferralPayee() {
+		return Breakdown_ReferralPayee_DEFAULT
+	}
+	return *p.ReferralPayee
+}
+
+func (p *Breakdown) GetReferralBps() int32 {
+	return p.ReferralBps
+}
+
+var Breakdown_Referral_DEFAULT *common.Money
+
+func (p *Breakdown) GetReferral() *common.Money {
+	if !p.IsSetReferral() {
+		return Breakdown_Referral_DEFAULT
+	}
+	return p.Referral
+}
+
+func (p *Breakdown) GetAgentSplitBps() int32 {
+	return p.AgentSplitBps
+}
+
+var Breakdown_AgentShare_DEFAULT *common.Money
+
+func (p *Breakdown) GetAgentShare() *common.Money {
+	if !p.IsSetAgentShare() {
+		return Breakdown_AgentShare_DEFAULT
+	}
+	return p.AgentShare
+}
+
+var Breakdown_BrokerageShare_DEFAULT *common.Money
+
+func (p *Breakdown) GetBrokerageShare() *common.Money {
+	if !p.IsSetBrokerageShare() {
+		return Breakdown_BrokerageShare_DEFAULT
+	}
+	return p.BrokerageShare
+}
+
+var Breakdown_BrokerageFee_DEFAULT *common.Money
+
+func (p *Breakdown) GetBrokerageFee() *common.Money {
+	if !p.IsSetBrokerageFee() {
+		return Breakdown_BrokerageFee_DEFAULT
+	}
+	return p.BrokerageFee
+}
+
+var Breakdown_AgentNet_DEFAULT *common.Money
+
+func (p *Breakdown) GetAgentNet() *common.Money {
+	if !p.IsSetAgentNet() {
+		return Breakdown_AgentNet_DEFAULT
+	}
+	return p.AgentNet
+}
+
+var Breakdown_BrokerageTotal_DEFAULT *common.Money
+
+func (p *Breakdown) GetBrokerageTotal() *common.Money {
+	if !p.IsSetBrokerageTotal() {
+		return Breakdown_BrokerageTotal_DEFAULT
+	}
+	return p.BrokerageTotal
+}
+
+func (p *Breakdown) IsSetSalePrice() bool {
+	return p.SalePrice != nil
+}
+
+func (p *Breakdown) IsSetGross() bool {
+	return p.Gross != nil
+}
+
+func (p *Breakdown) IsSetReferralPayee() bool {
+	return p.ReferralPayee != nil
+}
+
+func (p *Breakdown) IsSetReferral() bool {
+	return p.Referral != nil
+}
+
+func (p *Breakdown) IsSetAgentShare() bool {
+	return p.AgentShare != nil
+}
+
+func (p *Breakdown) IsSetBrokerageShare() bool {
+	return p.BrokerageShare != nil
+}
+
+func (p *Breakdown) IsSetBrokerageFee() bool {
+	return p.BrokerageFee != nil
+}
+
+func (p *Breakdown) IsSetAgentNet() bool {
+	return p.AgentNet != nil
+}
+
+func (p *Breakdown) IsSetBrokerageTotal() bool {
+	return p.BrokerageTotal != nil
+}
+
+func (p *Breakdown) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetSalePrice bool = false
+	var issetRateBps bool = false
+	var issetGross bool = false
+	var issetReferralBps bool = false
+	var issetReferral bool = false
+	var issetAgentSplitBps bool = false
+	var issetAgentShare bool = false
+	var issetBrokerageShare bool = false
+	var issetBrokerageFee bool = false
+	var issetAgentNet bool = false
+	var issetBrokerageTotal bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetSalePrice = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetRateBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetGross = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetReferralBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetReferral = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentSplitBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentShare = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 9:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField9(ctx, iprot); err != nil {
+					return err
+				}
+				issetBrokerageShare = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 10:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField10(ctx, iprot); err != nil {
+					return err
+				}
+				issetBrokerageFee = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 11:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField11(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentNet = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 12:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField12(ctx, iprot); err != nil {
+					return err
+				}
+				issetBrokerageTotal = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetSalePrice {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SalePrice is not set"))
+	}
+	if !issetRateBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field RateBps is not set"))
+	}
+	if !issetGross {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Gross is not set"))
+	}
+	if !issetReferralBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ReferralBps is not set"))
+	}
+	if !issetReferral {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Referral is not set"))
+	}
+	if !issetAgentSplitBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentSplitBps is not set"))
+	}
+	if !issetAgentShare {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentShare is not set"))
+	}
+	if !issetBrokerageShare {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field BrokerageShare is not set"))
+	}
+	if !issetBrokerageFee {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field BrokerageFee is not set"))
+	}
+	if !issetAgentNet {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentNet is not set"))
+	}
+	if !issetBrokerageTotal {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field BrokerageTotal is not set"))
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.SalePrice = &common.Money{}
+	if err := p.SalePrice.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.SalePrice), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.RateBps = v
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Gross = &common.Money{}
+	if err := p.Gross.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Gross), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.ReferralPayee = &v
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.ReferralBps = v
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Referral = &common.Money{}
+	if err := p.Referral.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Referral), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.AgentSplitBps = v
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	p.AgentShare = &common.Money{}
+	if err := p.AgentShare.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.AgentShare), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+	p.BrokerageShare = &common.Money{}
+	if err := p.BrokerageShare.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.BrokerageShare), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField10(ctx context.Context, iprot thrift.TProtocol) error {
+	p.BrokerageFee = &common.Money{}
+	if err := p.BrokerageFee.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.BrokerageFee), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField11(ctx context.Context, iprot thrift.TProtocol) error {
+	p.AgentNet = &common.Money{}
+	if err := p.AgentNet.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.AgentNet), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) ReadField12(ctx context.Context, iprot thrift.TProtocol) error {
+	p.BrokerageTotal = &common.Money{}
+	if err := p.BrokerageTotal.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.BrokerageTotal), err)
+	}
+	return nil
+}
+
+func (p *Breakdown) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Breakdown"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField9(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField10(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField11(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField12(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Breakdown) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "salePrice", thrift.STRUCT, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:salePrice: ", p), err)
+	}
+	if err := p.SalePrice.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.SalePrice), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:salePrice: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "rateBps", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:rateBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.RateBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.rateBps (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:rateBps: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "gross", thrift.STRUCT, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:gross: ", p), err)
+	}
+	if err := p.Gross.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Gross), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:gross: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReferralPayee() {
+		if err := oprot.WriteFieldBegin(ctx, "referralPayee", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:referralPayee: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ReferralPayee)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.referralPayee (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:referralPayee: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Breakdown) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "referralBps", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:referralBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.ReferralBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.referralBps (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:referralBps: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "referral", thrift.STRUCT, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:referral: ", p), err)
+	}
+	if err := p.Referral.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Referral), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:referral: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentSplitBps", thrift.I32, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:agentSplitBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.AgentSplitBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentSplitBps (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:agentSplitBps: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentShare", thrift.STRUCT, 8); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:agentShare: ", p), err)
+	}
+	if err := p.AgentShare.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.AgentShare), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 8:agentShare: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "brokerageShare", thrift.STRUCT, 9); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:brokerageShare: ", p), err)
+	}
+	if err := p.BrokerageShare.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.BrokerageShare), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 9:brokerageShare: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField10(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "brokerageFee", thrift.STRUCT, 10); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 10:brokerageFee: ", p), err)
+	}
+	if err := p.BrokerageFee.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.BrokerageFee), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 10:brokerageFee: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField11(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentNet", thrift.STRUCT, 11); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 11:agentNet: ", p), err)
+	}
+	if err := p.AgentNet.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.AgentNet), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 11:agentNet: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) writeField12(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "brokerageTotal", thrift.STRUCT, 12); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 12:brokerageTotal: ", p), err)
+	}
+	if err := p.BrokerageTotal.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.BrokerageTotal), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 12:brokerageTotal: ", p), err)
+	}
+	return err
+}
+
+func (p *Breakdown) Equals(other *Breakdown) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if !p.SalePrice.Equals(other.SalePrice) {
+		return false
+	}
+	if p.RateBps != other.RateBps {
+		return false
+	}
+	if !p.Gross.Equals(other.Gross) {
+		return false
+	}
+	if p.ReferralPayee != other.ReferralPayee {
+		if p.ReferralPayee == nil || other.ReferralPayee == nil {
+			return false
+		}
+		if *p.ReferralPayee != *other.ReferralPayee {
+			return false
+		}
+	}
+	if p.ReferralBps != other.ReferralBps {
+		return false
+	}
+	if !p.Referral.Equals(other.Referral) {
+		return false
+	}
+	if p.AgentSplitBps != other.AgentSplitBps {
+		return false
+	}
+	if !p.AgentShare.Equals(other.AgentShare) {
+		return false
+	}
+	if !p.BrokerageShare.Equals(other.BrokerageShare) {
+		return false
+	}
+	if !p.BrokerageFee.Equals(other.BrokerageFee) {
+		return false
+	}
+	if !p.AgentNet.Equals(other.AgentNet) {
+		return false
+	}
+	if !p.BrokerageTotal.Equals(other.BrokerageTotal) {
+		return false
+	}
+	return true
+}
+
+func (p *Breakdown) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Breakdown(%+v)", *p)
+}
+
+func (p *Breakdown) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.Breakdown",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Breakdown)(nil)
+
+func (p *Breakdown) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - ID
+//   - PayeeType
+//   - Payee
+//   - Amount
+//   - Status
+//   - GeneratedAt
+//   - PaidAt
+//   - PaidBy
+type Payout struct {
+	ID          string        `thrift:"id,1,required" db:"id" json:"id"`
+	PayeeType   PayeeType     `thrift:"payeeType,2,required" db:"payeeType" json:"payeeType"`
+	Payee       string        `thrift:"payee,3,required" db:"payee" json:"payee"`
+	Amount      *common.Money `thrift:"amount,4,required" db:"amount" json:"amount"`
+	Status      PayoutStatus  `thrift:"status,5,required" db:"status" json:"status"`
+	GeneratedAt string        `thrift:"generatedAt,6,required" db:"generatedAt" json:"generatedAt"`
+	PaidAt      *string       `thrift:"paidAt,7" db:"paidAt" json:"paidAt,omitempty"`
+	PaidBy      *string       `thrift:"paidBy,8" db:"paidBy" json:"paidBy,omitempty"`
+}
+
+func NewPayout() *Payout {
+	return &Payout{}
+}
+
+func (p *Payout) GetID() string {
+	return p.ID
+}
+
+func (p *Payout) GetPayeeType() PayeeType {
+	return p.PayeeType
+}
+
+func (p *Payout) GetPayee() string {
+	return p.Payee
+}
+
+var Payout_Amount_DEFAULT *common.Money
+
+func (p *Payout) GetAmount() *common.Money {
+	if !p.IsSetAmount() {
+		return Payout_Amount_DEFAULT
+	}
+	return p.Amount
+}
+
+func (p *Payout) GetStatus() PayoutStatus {
+	return p.Status
+}
+
+func (p *Payout) GetGeneratedAt() string {
+	return p.GeneratedAt
+}
+
+var Payout_PaidAt_DEFAULT string
+
+func (p *Payout) GetPaidAt() string {
+	if !p.IsSetPaidAt() {
+		return Payout_PaidAt_DEFAULT
+	}
+	return *p.PaidAt
+}
+
+var Payout_PaidBy_DEFAULT string
+
+func (p *Payout) GetPaidBy() string {
+	if !p.IsSetPaidBy() {
+		return Payout_PaidBy_DEFAULT
+	}
+	return *p.PaidBy
+}
+
+func (p *Payout) IsSetAmount() bool {
+	return p.Amount != nil
+}
+
+func (p *Payout) IsSetPaidAt() bool {
+	return p.PaidAt != nil
+}
+
+func (p *Payout) IsSetPaidBy() bool {
+	return p.PaidBy != nil
+}
+
+func (p *Payout) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetPayeeType bool = false
+	var issetPayee bool = false
+	var issetAmount bool = false
+	var issetStatus bool = false
+	var issetGeneratedAt bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPayeeType = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetPayee = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetAmount = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetStatus = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetGeneratedAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetPayeeType {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PayeeType is not set"))
+	}
+	if !issetPayee {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Payee is not set"))
+	}
+	if !issetAmount {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Amount is not set"))
+	}
+	if !issetStatus {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"))
+	}
+	if !issetGeneratedAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field GeneratedAt is not set"))
+	}
+	return nil
+}
+
+func (p *Payout) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Payout) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		temp := PayeeType(v)
+		p.PayeeType = temp
+	}
+	return nil
+}
+
+func (p *Payout) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Payee = v
+	}
+	return nil
+}
+
+func (p *Payout) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Amount = &common.Money{}
+	if err := p.Amount.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Amount), err)
+	}
+	return nil
+}
+
+func (p *Payout) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		temp := PayoutStatus(v)
+		p.Status = temp
+	}
+	return nil
+}
+
+func (p *Payout) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.GeneratedAt = v
+	}
+	return nil
+}
+
+func (p *Payout) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.PaidAt = &v
+	}
+	return nil
+}
+
+func (p *Payout) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 8: ", err)
+	} else {
+		p.PaidBy = &v
+	}
+	return nil
+}
+
+func (p *Payout) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Payout"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Payout) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "payeeType", thrift.I32, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:payeeType: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.PayeeType)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.payeeType (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:payeeType: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "payee", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:payee: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Payee)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.payee (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:payee: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "amount", thrift.STRUCT, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:amount: ", p), err)
+	}
+	if err := p.Amount.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Amount), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:amount: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:status: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Status)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.status (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:status: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "generatedAt", thrift.STRING, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:generatedAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.GeneratedAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.generatedAt (6) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:generatedAt: ", p), err)
+	}
+	return err
+}
+
+func (p *Payout) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPaidAt() {
+		if err := oprot.WriteFieldBegin(ctx, "paidAt", thrift.STRING, 7); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:paidAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.PaidAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.paidAt (7) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 7:paidAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Payout) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPaidBy() {
+		if err := oprot.WriteFieldBegin(ctx, "paidBy", thrift.STRING, 8); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:paidBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.PaidBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.paidBy (8) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 8:paidBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Payout) Equals(other *Payout) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.PayeeType != other.PayeeType {
+		return false
+	}
+	if p.Payee != other.Payee {
+		return false
+	}
+	if !p.Amount.Equals(other.Amount) {
+		return false
+	}
+	if p.Status != other.Status {
+		return false
+	}
+	if p.GeneratedAt != other.GeneratedAt {
+		return false
+	}
+	if p.PaidAt != other.PaidAt {
+		if p.PaidAt == nil || other.PaidAt == nil {
+			return false
+		}
+		if *p.PaidAt != *other.PaidAt {
+			return false
+		}
+	}
+	if p.PaidBy != other.PaidBy {
+		if p.PaidBy == nil || other.PaidBy == nil {
+			return false
+		}
+		if *p.PaidBy != *other.PaidBy {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *Payout) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Payout(%+v)", *p)
+}
+
+func (p *Payout) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.Payout",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Payout)(nil)
+
+func (p *Payout) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - ID
+//   - TransactionId
+//   - PropertyAddress
+//   - AgentId
+//   - AgentName
+//   - PlanId
+//   - PlanName
+//   - Breakdown
+//   - Status
+//   - PreparedBy
+//   - PreparedAt
+//   - SubmittedAt
+//   - DecidedBy
+//   - DecidedAt
+//   - RejectionReason
+//   - Payouts
+type Commission struct {
+	ID              string           `thrift:"id,1,required" db:"id" json:"id"`
+	TransactionId   string           `thrift:"transactionId,2,required" db:"transactionId" json:"transactionId"`
+	PropertyAddress string           `thrift:"propertyAddress,3,required" db:"propertyAddress" json:"propertyAddress"`
+	AgentId         string           `thrift:"agentId,4,required" db:"agentId" json:"agentId"`
+	AgentName       string           `thrift:"agentName,5,required" db:"agentName" json:"agentName"`
+	PlanId          string           `thrift:"planId,6,required" db:"planId" json:"planId"`
+	PlanName        string           `thrift:"planName,7,required" db:"planName" json:"planName"`
+	Breakdown       *Breakdown       `thrift:"breakdown,8,required" db:"breakdown" json:"breakdown"`
+	Status          CommissionStatus `thrift:"status,9,required" db:"status" json:"status"`
+	PreparedBy      string           `thrift:"preparedBy,10,required" db:"preparedBy" json:"preparedBy"`
+	PreparedAt      string           `thrift:"preparedAt,11,required" db:"preparedAt" json:"preparedAt"`
+	SubmittedAt     *string          `thrift:"submittedAt,12" db:"submittedAt" json:"submittedAt,omitempty"`
+	DecidedBy       *string          `thrift:"decidedBy,13" db:"decidedBy" json:"decidedBy,omitempty"`
+	DecidedAt       *string          `thrift:"decidedAt,14" db:"decidedAt" json:"decidedAt,omitempty"`
+	RejectionReason *string          `thrift:"rejectionReason,15" db:"rejectionReason" json:"rejectionReason,omitempty"`
+	Payouts         []*Payout        `thrift:"payouts,16,required" db:"payouts" json:"payouts"`
+}
+
+func NewCommission() *Commission {
+	return &Commission{}
+}
+
+func (p *Commission) GetID() string {
+	return p.ID
+}
+
+func (p *Commission) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *Commission) GetPropertyAddress() string {
+	return p.PropertyAddress
+}
+
+func (p *Commission) GetAgentId() string {
+	return p.AgentId
+}
+
+func (p *Commission) GetAgentName() string {
+	return p.AgentName
+}
+
+func (p *Commission) GetPlanId() string {
+	return p.PlanId
+}
+
+func (p *Commission) GetPlanName() string {
+	return p.PlanName
+}
+
+var Commission_Breakdown_DEFAULT *Breakdown
+
+func (p *Commission) GetBreakdown() *Breakdown {
+	if !p.IsSetBreakdown() {
+		return Commission_Breakdown_DEFAULT
+	}
+	return p.Breakdown
+}
+
+func (p *Commission) GetStatus() CommissionStatus {
+	return p.Status
+}
+
+func (p *Commission) GetPreparedBy() string {
+	return p.PreparedBy
+}
+
+func (p *Commission) GetPreparedAt() string {
+	return p.PreparedAt
+}
+
+var Commission_SubmittedAt_DEFAULT string
+
+func (p *Commission) GetSubmittedAt() string {
+	if !p.IsSetSubmittedAt() {
+		return Commission_SubmittedAt_DEFAULT
+	}
+	return *p.SubmittedAt
+}
+
+var Commission_DecidedBy_DEFAULT string
+
+func (p *Commission) GetDecidedBy() string {
+	if !p.IsSetDecidedBy() {
+		return Commission_DecidedBy_DEFAULT
+	}
+	return *p.DecidedBy
+}
+
+var Commission_DecidedAt_DEFAULT string
+
+func (p *Commission) GetDecidedAt() string {
+	if !p.IsSetDecidedAt() {
+		return Commission_DecidedAt_DEFAULT
+	}
+	return *p.DecidedAt
+}
+
+var Commission_RejectionReason_DEFAULT string
+
+func (p *Commission) GetRejectionReason() string {
+	if !p.IsSetRejectionReason() {
+		return Commission_RejectionReason_DEFAULT
+	}
+	return *p.RejectionReason
+}
+
+func (p *Commission) GetPayouts() []*Payout {
+	return p.Payouts
+}
+
+func (p *Commission) IsSetBreakdown() bool {
+	return p.Breakdown != nil
+}
+
+func (p *Commission) IsSetSubmittedAt() bool {
+	return p.SubmittedAt != nil
+}
+
+func (p *Commission) IsSetDecidedBy() bool {
+	return p.DecidedBy != nil
+}
+
+func (p *Commission) IsSetDecidedAt() bool {
+	return p.DecidedAt != nil
+}
+
+func (p *Commission) IsSetRejectionReason() bool {
+	return p.RejectionReason != nil
+}
+
+func (p *Commission) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetID bool = false
+	var issetTransactionId bool = false
+	var issetPropertyAddress bool = false
+	var issetAgentId bool = false
+	var issetAgentName bool = false
+	var issetPlanId bool = false
+	var issetPlanName bool = false
+	var issetBreakdown bool = false
+	var issetStatus bool = false
+	var issetPreparedBy bool = false
+	var issetPreparedAt bool = false
+	var issetPayouts bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetID = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetPropertyAddress = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 5:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField5(ctx, iprot); err != nil {
+					return err
+				}
+				issetAgentName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 6:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField6(ctx, iprot); err != nil {
+					return err
+				}
+				issetPlanId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField7(ctx, iprot); err != nil {
+					return err
+				}
+				issetPlanName = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 8:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField8(ctx, iprot); err != nil {
+					return err
+				}
+				issetBreakdown = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 9:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField9(ctx, iprot); err != nil {
+					return err
+				}
+				issetStatus = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 10:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField10(ctx, iprot); err != nil {
+					return err
+				}
+				issetPreparedBy = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 11:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField11(ctx, iprot); err != nil {
+					return err
+				}
+				issetPreparedAt = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 12:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField12(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 13:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField13(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 14:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField14(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 15:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField15(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 16:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField16(ctx, iprot); err != nil {
+					return err
+				}
+				issetPayouts = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetID {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"))
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetPropertyAddress {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PropertyAddress is not set"))
+	}
+	if !issetAgentId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentId is not set"))
+	}
+	if !issetAgentName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AgentName is not set"))
+	}
+	if !issetPlanId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PlanId is not set"))
+	}
+	if !issetPlanName {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PlanName is not set"))
+	}
+	if !issetBreakdown {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Breakdown is not set"))
+	}
+	if !issetStatus {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"))
+	}
+	if !issetPreparedBy {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PreparedBy is not set"))
+	}
+	if !issetPreparedAt {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PreparedAt is not set"))
+	}
+	if !issetPayouts {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Payouts is not set"))
+	}
+	return nil
+}
+
+func (p *Commission) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.ID = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.PropertyAddress = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.AgentId = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 5: ", err)
+	} else {
+		p.AgentName = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 6: ", err)
+	} else {
+		p.PlanId = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 7: ", err)
+	} else {
+		p.PlanName = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Breakdown = &Breakdown{}
+	if err := p.Breakdown.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Breakdown), err)
+	}
+	return nil
+}
+
+func (p *Commission) ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 9: ", err)
+	} else {
+		temp := CommissionStatus(v)
+		p.Status = temp
+	}
+	return nil
+}
+
+func (p *Commission) ReadField10(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 10: ", err)
+	} else {
+		p.PreparedBy = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField11(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 11: ", err)
+	} else {
+		p.PreparedAt = v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField12(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 12: ", err)
+	} else {
+		p.SubmittedAt = &v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField13(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 13: ", err)
+	} else {
+		p.DecidedBy = &v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField14(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 14: ", err)
+	} else {
+		p.DecidedAt = &v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField15(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 15: ", err)
+	} else {
+		p.RejectionReason = &v
+	}
+	return nil
+}
+
+func (p *Commission) ReadField16(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Payout, 0, thrift.PreallocSize(size))
+	p.Payouts = tSlice
+	for i := 0; i < size; i++ {
+		_elem0 := &Payout{}
+		if err := _elem0.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem0), err)
+		}
+		p.Payouts = append(p.Payouts, _elem0)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *Commission) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "Commission"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField5(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField6(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField7(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField8(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField9(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField10(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField11(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField12(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField13(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField14(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField15(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField16(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *Commission) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "propertyAddress", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:propertyAddress: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PropertyAddress)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.propertyAddress (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:propertyAddress: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentId", thrift.STRING, 4); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:agentId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentId (4) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 4:agentId: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "agentName", thrift.STRING, 5); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:agentName: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.AgentName)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.agentName (5) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 5:agentName: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "planId", thrift.STRING, 6); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:planId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PlanId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.planId (6) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 6:planId: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "planName", thrift.STRING, 7); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:planName: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PlanName)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.planName (7) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 7:planName: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "breakdown", thrift.STRUCT, 8); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:breakdown: ", p), err)
+	}
+	if err := p.Breakdown.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Breakdown), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 8:breakdown: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 9); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:status: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.Status)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.status (9) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 9:status: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField10(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "preparedBy", thrift.STRING, 10); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 10:preparedBy: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PreparedBy)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.preparedBy (10) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 10:preparedBy: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField11(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "preparedAt", thrift.STRING, 11); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 11:preparedAt: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PreparedAt)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.preparedAt (11) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 11:preparedAt: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) writeField12(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSubmittedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "submittedAt", thrift.STRING, 12); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 12:submittedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.SubmittedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.submittedAt (12) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 12:submittedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Commission) writeField13(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetDecidedBy() {
+		if err := oprot.WriteFieldBegin(ctx, "decidedBy", thrift.STRING, 13); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 13:decidedBy: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.DecidedBy)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.decidedBy (13) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 13:decidedBy: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Commission) writeField14(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetDecidedAt() {
+		if err := oprot.WriteFieldBegin(ctx, "decidedAt", thrift.STRING, 14); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 14:decidedAt: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.DecidedAt)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.decidedAt (14) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 14:decidedAt: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Commission) writeField15(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRejectionReason() {
+		if err := oprot.WriteFieldBegin(ctx, "rejectionReason", thrift.STRING, 15); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 15:rejectionReason: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.RejectionReason)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.rejectionReason (15) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 15:rejectionReason: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *Commission) writeField16(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "payouts", thrift.LIST, 16); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 16:payouts: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Payouts)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Payouts {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 16:payouts: ", p), err)
+	}
+	return err
+}
+
+func (p *Commission) Equals(other *Commission) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.ID != other.ID {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if p.PropertyAddress != other.PropertyAddress {
+		return false
+	}
+	if p.AgentId != other.AgentId {
+		return false
+	}
+	if p.AgentName != other.AgentName {
+		return false
+	}
+	if p.PlanId != other.PlanId {
+		return false
+	}
+	if p.PlanName != other.PlanName {
+		return false
+	}
+	if !p.Breakdown.Equals(other.Breakdown) {
+		return false
+	}
+	if p.Status != other.Status {
+		return false
+	}
+	if p.PreparedBy != other.PreparedBy {
+		return false
+	}
+	if p.PreparedAt != other.PreparedAt {
+		return false
+	}
+	if p.SubmittedAt != other.SubmittedAt {
+		if p.SubmittedAt == nil || other.SubmittedAt == nil {
+			return false
+		}
+		if *p.SubmittedAt != *other.SubmittedAt {
+			return false
+		}
+	}
+	if p.DecidedBy != other.DecidedBy {
+		if p.DecidedBy == nil || other.DecidedBy == nil {
+			return false
+		}
+		if *p.DecidedBy != *other.DecidedBy {
+			return false
+		}
+	}
+	if p.DecidedAt != other.DecidedAt {
+		if p.DecidedAt == nil || other.DecidedAt == nil {
+			return false
+		}
+		if *p.DecidedAt != *other.DecidedAt {
+			return false
+		}
+	}
+	if p.RejectionReason != other.RejectionReason {
+		if p.RejectionReason == nil || other.RejectionReason == nil {
+			return false
+		}
+		if *p.RejectionReason != *other.RejectionReason {
+			return false
+		}
+	}
+	if len(p.Payouts) != len(other.Payouts) {
+		return false
+	}
+	for i, _tgt := range p.Payouts {
+		_src1 := other.Payouts[i]
+		if !_tgt.Equals(_src1) {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *Commission) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("Commission(%+v)", *p)
+}
+
+func (p *Commission) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.Commission",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*Commission)(nil)
+
+func (p *Commission) Validate() error {
+	return nil
+}
+
+// A transaction's commission: the one that is not rejected, else the latest rejected one; unset before the first.
+//
+// Attributes:
+//   - Commission
+type CommissionView struct {
+	Commission *Commission `thrift:"commission,1" db:"commission" json:"commission,omitempty"`
+}
+
+func NewCommissionView() *CommissionView {
+	return &CommissionView{}
+}
+
+var CommissionView_Commission_DEFAULT *Commission
+
+func (p *CommissionView) GetCommission() *Commission {
+	if !p.IsSetCommission() {
+		return CommissionView_Commission_DEFAULT
+	}
+	return p.Commission
+}
+
+func (p *CommissionView) IsSetCommission() bool {
+	return p.Commission != nil
+}
+
+func (p *CommissionView) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionView) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Commission = &Commission{}
+	if err := p.Commission.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Commission), err)
+	}
+	return nil
+}
+
+func (p *CommissionView) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CommissionView"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionView) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetCommission() {
+		if err := oprot.WriteFieldBegin(ctx, "commission", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:commission: ", p), err)
+		}
+		if err := p.Commission.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Commission), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:commission: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionView) Equals(other *CommissionView) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if !p.Commission.Equals(other.Commission) {
+		return false
+	}
+	return true
+}
+
+func (p *CommissionView) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionView(%+v)", *p)
+}
+
+func (p *CommissionView) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionView",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionView)(nil)
+
+func (p *CommissionView) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - TransactionId
+//   - PlanId
+//   - RateBps
+//   - ReferralPayee
+type CalculateRequest struct {
+	TransactionId string  `thrift:"transactionId,1,required" db:"transactionId" json:"transactionId"`
+	PlanId        string  `thrift:"planId,2,required" db:"planId" json:"planId"`
+	RateBps       int32   `thrift:"rateBps,3,required" db:"rateBps" json:"rateBps"`
+	ReferralPayee *string `thrift:"referralPayee,4" db:"referralPayee" json:"referralPayee,omitempty"`
+}
+
+func NewCalculateRequest() *CalculateRequest {
+	return &CalculateRequest{}
+}
+
+func (p *CalculateRequest) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CalculateRequest) GetPlanId() string {
+	return p.PlanId
+}
+
+func (p *CalculateRequest) GetRateBps() int32 {
+	return p.RateBps
+}
+
+var CalculateRequest_ReferralPayee_DEFAULT string
+
+func (p *CalculateRequest) GetReferralPayee() string {
+	if !p.IsSetReferralPayee() {
+		return CalculateRequest_ReferralPayee_DEFAULT
+	}
+	return *p.ReferralPayee
+}
+
+func (p *CalculateRequest) IsSetReferralPayee() bool {
+	return p.ReferralPayee != nil
+}
+
+func (p *CalculateRequest) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetTransactionId bool = false
+	var issetPlanId bool = false
+	var issetRateBps bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetTransactionId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPlanId = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+				issetRateBps = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetTransactionId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field TransactionId is not set"))
+	}
+	if !issetPlanId {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PlanId is not set"))
+	}
+	if !issetRateBps {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field RateBps is not set"))
+	}
+	return nil
+}
+
+func (p *CalculateRequest) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CalculateRequest) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.PlanId = v
+	}
+	return nil
+}
+
+func (p *CalculateRequest) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.RateBps = v
+	}
+	return nil
+}
+
+func (p *CalculateRequest) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 4: ", err)
+	} else {
+		p.ReferralPayee = &v
+	}
+	return nil
+}
+
+func (p *CalculateRequest) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CalculateRequest"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CalculateRequest) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (1) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CalculateRequest) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "planId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:planId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PlanId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.planId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:planId: ", p), err)
+	}
+	return err
+}
+
+func (p *CalculateRequest) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "rateBps", thrift.I32, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:rateBps: ", p), err)
+	}
+	if err := oprot.WriteI32(ctx, int32(p.RateBps)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.rateBps (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:rateBps: ", p), err)
+	}
+	return err
+}
+
+func (p *CalculateRequest) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReferralPayee() {
+		if err := oprot.WriteFieldBegin(ctx, "referralPayee", thrift.STRING, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:referralPayee: ", p), err)
+		}
+		if err := oprot.WriteString(ctx, string(*p.ReferralPayee)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.referralPayee (4) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:referralPayee: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CalculateRequest) Equals(other *CalculateRequest) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.TransactionId != other.TransactionId {
+		return false
+	}
+	if p.PlanId != other.PlanId {
+		return false
+	}
+	if p.RateBps != other.RateBps {
+		return false
+	}
+	if p.ReferralPayee != other.ReferralPayee {
+		if p.ReferralPayee == nil || other.ReferralPayee == nil {
+			return false
+		}
+		if *p.ReferralPayee != *other.ReferralPayee {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *CalculateRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CalculateRequest(%+v)", *p)
+}
+
+func (p *CalculateRequest) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CalculateRequest",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CalculateRequest)(nil)
+
+func (p *CalculateRequest) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Status
+type CommissionFilter struct {
+	Status *CommissionStatus `thrift:"status,1" db:"status" json:"status,omitempty"`
+}
+
+func NewCommissionFilter() *CommissionFilter {
+	return &CommissionFilter{}
+}
+
+var CommissionFilter_Status_DEFAULT CommissionStatus
+
+func (p *CommissionFilter) GetStatus() CommissionStatus {
+	if !p.IsSetStatus() {
+		return CommissionFilter_Status_DEFAULT
+	}
+	return *p.Status
+}
+
+func (p *CommissionFilter) IsSetStatus() bool {
+	return p.Status != nil
+}
+
+func (p *CommissionFilter) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionFilter) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadI32(ctx); err != nil {
+		return thrift.PrependError("error reading field 1: ", err)
+	} else {
+		temp := CommissionStatus(v)
+		p.Status = &temp
+	}
+	return nil
+}
+
+func (p *CommissionFilter) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CommissionFilter"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionFilter) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetStatus() {
+		if err := oprot.WriteFieldBegin(ctx, "status", thrift.I32, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err)
+		}
+		if err := oprot.WriteI32(ctx, int32(*p.Status)); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T.status (1) field write error: ", p), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionFilter) Equals(other *CommissionFilter) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if p.Status != other.Status {
+		if p.Status == nil || other.Status == nil {
+			return false
+		}
+		if *p.Status != *other.Status {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *CommissionFilter) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionFilter(%+v)", *p)
+}
+
+func (p *CommissionFilter) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionFilter",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionFilter)(nil)
+
+func (p *CommissionFilter) Validate() error {
+	return nil
+}
+
+// Attributes:
+//   - Items
+//   - Page
+type CommissionPage struct {
+	Items []*Commission    `thrift:"items,1,required" db:"items" json:"items"`
+	Page  *common.PageInfo `thrift:"page,2,required" db:"page" json:"page"`
+}
+
+func NewCommissionPage() *CommissionPage {
+	return &CommissionPage{}
+}
+
+func (p *CommissionPage) GetItems() []*Commission {
+	return p.Items
+}
+
+var CommissionPage_Page_DEFAULT *common.PageInfo
+
+func (p *CommissionPage) GetPage() *common.PageInfo {
+	if !p.IsSetPage() {
+		return CommissionPage_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *CommissionPage) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *CommissionPage) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	var issetItems bool = false
+	var issetPage bool = false
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+				issetItems = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+				issetPage = true
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	if !issetItems {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Items is not set"))
+	}
+	if !issetPage {
+		return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Page is not set"))
+	}
+	return nil
+}
+
+func (p *CommissionPage) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*Commission, 0, thrift.PreallocSize(size))
+	p.Items = tSlice
+	for i := 0; i < size; i++ {
+		_elem2 := &Commission{}
+		if err := _elem2.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem2), err)
+		}
+		p.Items = append(p.Items, _elem2)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionPage) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageInfo{}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *CommissionPage) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "CommissionPage"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionPage) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "items", thrift.LIST, 1); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:items: ", p), err)
+	}
+	if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Items)); err != nil {
+		return thrift.PrependError("error writing list begin: ", err)
+	}
+	for _, v := range p.Items {
+		if err := v.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+		}
+	}
+	if err := oprot.WriteListEnd(ctx); err != nil {
+		return thrift.PrependError("error writing list end: ", err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 1:items: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPage) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:page: ", p), err)
+	}
+	if err := p.Page.Write(ctx, oprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:page: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionPage) Equals(other *CommissionPage) bool {
+	if p == other {
+		return true
+	} else if p == nil || other == nil {
+		return false
+	}
+	if len(p.Items) != len(other.Items) {
+		return false
+	}
+	for i, _tgt := range p.Items {
+		_src3 := other.Items[i]
+		if !_tgt.Equals(_src3) {
+			return false
+		}
+	}
+	if !p.Page.Equals(other.Page) {
+		return false
+	}
+	return true
+}
+
+func (p *CommissionPage) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionPage(%+v)", *p)
+}
+
+func (p *CommissionPage) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionPage",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionPage)(nil)
+
+func (p *CommissionPage) Validate() error {
+	return nil
+}
+
 type CommissionService interface {
 	common.HealthService
+	// Newest first.
+	//
+	// Parameters:
+	//   - Rc
+	ListPlans(ctx context.Context, rc *common.RequestContext) (_r []*CommissionPlan, _err error)
+	// A repeat with the same request id returns the plan it made.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Req
+	CreatePlan(ctx context.Context, rc *common.RequestContext, req *CreatePlanRequest) (_r *CommissionPlan, _err error)
+	// Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	GetCommission(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *CommissionView, _err error)
+	// Newest first, under the caller's scope.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Filter
+	//   - Page
+	ListCommissions(ctx context.Context, rc *common.RequestContext, filter *CommissionFilter, page *common.PageRequest) (_r *CommissionPage, _err error)
+	// Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+	//
+	// Parameters:
+	//   - Rc
+	//   - Req
+	Calculate(ctx context.Context, rc *common.RequestContext, req *CalculateRequest) (_r *Commission, _err error)
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	Submit(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error)
+	// Maker-checker: refused to whoever prepared the commission.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	Approve(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error)
+	// With a reason of 1-500 characters. Maker-checker as approve.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	//   - Reason
+	Reject(ctx context.Context, rc *common.RequestContext, transactionId string, reason string) (_r *Commission, _err error)
+	// One payout for the agent's net and one for the referral, each only when above zero.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	GeneratePayouts(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error)
+	// A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+	//
+	// Parameters:
+	//   - Rc
+	//   - TransactionId
+	//   - PayoutId
+	MarkPaid(ctx context.Context, rc *common.RequestContext, transactionId string, payoutId string) (_r *Commission, _err error)
 }
 
 type CommissionServiceClient struct {
@@ -55,13 +4098,5542 @@ func NewCommissionServiceClient(c thrift.TClient) *CommissionServiceClient {
 	}
 }
 
+// Newest first.
+//
+// Parameters:
+//   - Rc
+func (p *CommissionServiceClient) ListPlans(ctx context.Context, rc *common.RequestContext) (_r []*CommissionPlan, _err error) {
+	var _args4 CommissionServiceListPlansArgs
+	_args4.Rc = rc
+	var _result6 CommissionServiceListPlansResult
+	var _meta5 thrift.ResponseMeta
+	_meta5, _err = p.Client_().Call(ctx, "listPlans", &_args4, &_result6)
+	p.SetLastResponseMeta_(_meta5)
+	if _err != nil {
+		return
+	}
+	return _result6.GetSuccess(), nil
+}
+
+// A repeat with the same request id returns the plan it made.
+//
+// Parameters:
+//   - Rc
+//   - Req
+func (p *CommissionServiceClient) CreatePlan(ctx context.Context, rc *common.RequestContext, req *CreatePlanRequest) (_r *CommissionPlan, _err error) {
+	var _args7 CommissionServiceCreatePlanArgs
+	_args7.Rc = rc
+	_args7.Req = req
+	var _result9 CommissionServiceCreatePlanResult
+	var _meta8 thrift.ResponseMeta
+	_meta8, _err = p.Client_().Call(ctx, "createPlan", &_args7, &_result9)
+	p.SetLastResponseMeta_(_meta8)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result9.Invalid != nil:
+		return _r, _result9.Invalid
+	case _result9.Conflict != nil:
+		return _r, _result9.Conflict
+	}
+
+	if _ret10 := _result9.GetSuccess(); _ret10 != nil {
+		return _ret10, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "createPlan failed: unknown result")
+}
+
+// Under the caller's scope: "own" sees only commissions whose listing agent's email is the caller's.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *CommissionServiceClient) GetCommission(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *CommissionView, _err error) {
+	var _args11 CommissionServiceGetCommissionArgs
+	_args11.Rc = rc
+	_args11.TransactionId = transactionId
+	var _result13 CommissionServiceGetCommissionResult
+	var _meta12 thrift.ResponseMeta
+	_meta12, _err = p.Client_().Call(ctx, "getCommission", &_args11, &_result13)
+	p.SetLastResponseMeta_(_meta12)
+	if _err != nil {
+		return
+	}
+	if _ret14 := _result13.GetSuccess(); _ret14 != nil {
+		return _ret14, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getCommission failed: unknown result")
+}
+
+// Newest first, under the caller's scope.
+//
+// Parameters:
+//   - Rc
+//   - Filter
+//   - Page
+func (p *CommissionServiceClient) ListCommissions(ctx context.Context, rc *common.RequestContext, filter *CommissionFilter, page *common.PageRequest) (_r *CommissionPage, _err error) {
+	var _args15 CommissionServiceListCommissionsArgs
+	_args15.Rc = rc
+	_args15.Filter = filter
+	_args15.Page = page
+	var _result17 CommissionServiceListCommissionsResult
+	var _meta16 thrift.ResponseMeta
+	_meta16, _err = p.Client_().Call(ctx, "listCommissions", &_args15, &_result17)
+	p.SetLastResponseMeta_(_meta16)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result17.Invalid != nil:
+		return _r, _result17.Invalid
+	}
+
+	if _ret18 := _result17.GetSuccess(); _ret18 != nil {
+		return _ret18, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "listCommissions failed: unknown result")
+}
+
+// Reads the transaction and its accepted offer, then saves a draft (replacing a draft). A repeat with the same request id returns the original.
+//
+// Parameters:
+//   - Rc
+//   - Req
+func (p *CommissionServiceClient) Calculate(ctx context.Context, rc *common.RequestContext, req *CalculateRequest) (_r *Commission, _err error) {
+	var _args19 CommissionServiceCalculateArgs
+	_args19.Rc = rc
+	_args19.Req = req
+	var _result21 CommissionServiceCalculateResult
+	var _meta20 thrift.ResponseMeta
+	_meta20, _err = p.Client_().Call(ctx, "calculate", &_args19, &_result21)
+	p.SetLastResponseMeta_(_meta20)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result21.Invalid != nil:
+		return _r, _result21.Invalid
+	case _result21.NotFound != nil:
+		return _r, _result21.NotFound
+	case _result21.Conflict != nil:
+		return _r, _result21.Conflict
+	case _result21.Unavailable != nil:
+		return _r, _result21.Unavailable
+	}
+
+	if _ret22 := _result21.GetSuccess(); _ret22 != nil {
+		return _ret22, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "calculate failed: unknown result")
+}
+
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *CommissionServiceClient) Submit(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error) {
+	var _args23 CommissionServiceSubmitArgs
+	_args23.Rc = rc
+	_args23.TransactionId = transactionId
+	var _result25 CommissionServiceSubmitResult
+	var _meta24 thrift.ResponseMeta
+	_meta24, _err = p.Client_().Call(ctx, "submit", &_args23, &_result25)
+	p.SetLastResponseMeta_(_meta24)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result25.NotFound != nil:
+		return _r, _result25.NotFound
+	case _result25.Conflict != nil:
+		return _r, _result25.Conflict
+	}
+
+	if _ret26 := _result25.GetSuccess(); _ret26 != nil {
+		return _ret26, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "submit failed: unknown result")
+}
+
+// Maker-checker: refused to whoever prepared the commission.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *CommissionServiceClient) Approve(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error) {
+	var _args27 CommissionServiceApproveArgs
+	_args27.Rc = rc
+	_args27.TransactionId = transactionId
+	var _result29 CommissionServiceApproveResult
+	var _meta28 thrift.ResponseMeta
+	_meta28, _err = p.Client_().Call(ctx, "approve", &_args27, &_result29)
+	p.SetLastResponseMeta_(_meta28)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result29.NotFound != nil:
+		return _r, _result29.NotFound
+	case _result29.Conflict != nil:
+		return _r, _result29.Conflict
+	}
+
+	if _ret30 := _result29.GetSuccess(); _ret30 != nil {
+		return _ret30, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "approve failed: unknown result")
+}
+
+// With a reason of 1-500 characters. Maker-checker as approve.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+//   - Reason
+func (p *CommissionServiceClient) Reject(ctx context.Context, rc *common.RequestContext, transactionId string, reason string) (_r *Commission, _err error) {
+	var _args31 CommissionServiceRejectArgs
+	_args31.Rc = rc
+	_args31.TransactionId = transactionId
+	_args31.Reason = reason
+	var _result33 CommissionServiceRejectResult
+	var _meta32 thrift.ResponseMeta
+	_meta32, _err = p.Client_().Call(ctx, "reject", &_args31, &_result33)
+	p.SetLastResponseMeta_(_meta32)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result33.NotFound != nil:
+		return _r, _result33.NotFound
+	case _result33.Invalid != nil:
+		return _r, _result33.Invalid
+	case _result33.Conflict != nil:
+		return _r, _result33.Conflict
+	}
+
+	if _ret34 := _result33.GetSuccess(); _ret34 != nil {
+		return _ret34, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "reject failed: unknown result")
+}
+
+// One payout for the agent's net and one for the referral, each only when above zero.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+func (p *CommissionServiceClient) GeneratePayouts(ctx context.Context, rc *common.RequestContext, transactionId string) (_r *Commission, _err error) {
+	var _args35 CommissionServiceGeneratePayoutsArgs
+	_args35.Rc = rc
+	_args35.TransactionId = transactionId
+	var _result37 CommissionServiceGeneratePayoutsResult
+	var _meta36 thrift.ResponseMeta
+	_meta36, _err = p.Client_().Call(ctx, "generatePayouts", &_args35, &_result37)
+	p.SetLastResponseMeta_(_meta36)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result37.NotFound != nil:
+		return _r, _result37.NotFound
+	case _result37.Conflict != nil:
+		return _r, _result37.Conflict
+	}
+
+	if _ret38 := _result37.GetSuccess(); _ret38 != nil {
+		return _ret38, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "generatePayouts failed: unknown result")
+}
+
+// A mock: records that the payout was paid. When every payout is paid the commission is PAID.
+//
+// Parameters:
+//   - Rc
+//   - TransactionId
+//   - PayoutId
+func (p *CommissionServiceClient) MarkPaid(ctx context.Context, rc *common.RequestContext, transactionId string, payoutId string) (_r *Commission, _err error) {
+	var _args39 CommissionServiceMarkPaidArgs
+	_args39.Rc = rc
+	_args39.TransactionId = transactionId
+	_args39.PayoutId = payoutId
+	var _result41 CommissionServiceMarkPaidResult
+	var _meta40 thrift.ResponseMeta
+	_meta40, _err = p.Client_().Call(ctx, "markPaid", &_args39, &_result41)
+	p.SetLastResponseMeta_(_meta40)
+	if _err != nil {
+		return
+	}
+	switch {
+	case _result41.NotFound != nil:
+		return _r, _result41.NotFound
+	case _result41.Conflict != nil:
+		return _r, _result41.Conflict
+	}
+
+	if _ret42 := _result41.GetSuccess(); _ret42 != nil {
+		return _ret42, nil
+	}
+	return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "markPaid failed: unknown result")
+}
+
 type CommissionServiceProcessor struct {
 	*common.HealthServiceProcessor
 }
 
 func NewCommissionServiceProcessor(handler CommissionService) *CommissionServiceProcessor {
-	self0 := &CommissionServiceProcessor{common.NewHealthServiceProcessor(handler)}
-	return self0
+	self43 := &CommissionServiceProcessor{common.NewHealthServiceProcessor(handler)}
+	self43.AddToProcessorMap("listPlans", &commissionServiceProcessorListPlans{handler: handler})
+	self43.AddToProcessorMap("createPlan", &commissionServiceProcessorCreatePlan{handler: handler})
+	self43.AddToProcessorMap("getCommission", &commissionServiceProcessorGetCommission{handler: handler})
+	self43.AddToProcessorMap("listCommissions", &commissionServiceProcessorListCommissions{handler: handler})
+	self43.AddToProcessorMap("calculate", &commissionServiceProcessorCalculate{handler: handler})
+	self43.AddToProcessorMap("submit", &commissionServiceProcessorSubmit{handler: handler})
+	self43.AddToProcessorMap("approve", &commissionServiceProcessorApprove{handler: handler})
+	self43.AddToProcessorMap("reject", &commissionServiceProcessorReject{handler: handler})
+	self43.AddToProcessorMap("generatePayouts", &commissionServiceProcessorGeneratePayouts{handler: handler})
+	self43.AddToProcessorMap("markPaid", &commissionServiceProcessorMarkPaid{handler: handler})
+	return self43
+}
+
+type commissionServiceProcessorListPlans struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorListPlans) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err44 thrift.TException
+	args := CommissionServiceListPlansArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listPlans", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceListPlansResult{}
+	if retval, err2 := p.handler.ListPlans(ctx, args.Rc); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		if errors.Is(err2, thrift.ErrAbandonRequest) {
+			return false, &thrift.ProcessorError{
+				WriteError:    thrift.WrapTException(err2),
+				EndpointError: err,
+			}
+		}
+		if errors.Is(err2, context.Canceled) {
+			if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err3),
+					EndpointError: err,
+				}
+			}
+		}
+		_exc45 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listPlans: "+err2.Error())
+		if err2 := oprot.WriteMessageBegin(ctx, "listPlans", thrift.EXCEPTION, seqId); err2 != nil {
+			_write_err44 = thrift.WrapTException(err2)
+		}
+		if err2 := _exc45.Write(ctx, oprot); _write_err44 == nil && err2 != nil {
+			_write_err44 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err44 == nil && err2 != nil {
+			_write_err44 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.Flush(ctx); _write_err44 == nil && err2 != nil {
+			_write_err44 = thrift.WrapTException(err2)
+		}
+		if _write_err44 != nil {
+			return false, &thrift.ProcessorError{
+				WriteError:    _write_err44,
+				EndpointError: err,
+			}
+		}
+		return true, err
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listPlans", thrift.REPLY, seqId); err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err44 == nil && err2 != nil {
+		_write_err44 = thrift.WrapTException(err2)
+	}
+	if _write_err44 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err44,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorCreatePlan struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorCreatePlan) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err46 thrift.TException
+	args := CommissionServiceCreatePlanArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "createPlan", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceCreatePlanResult{}
+	if retval, err2 := p.handler.CreatePlan(ctx, args.Rc, args.Req); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc47 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing createPlan: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "createPlan", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc47.Write(ctx, oprot); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err46 == nil && err2 != nil {
+				_write_err46 = thrift.WrapTException(err2)
+			}
+			if _write_err46 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err46,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "createPlan", thrift.REPLY, seqId); err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err46 == nil && err2 != nil {
+		_write_err46 = thrift.WrapTException(err2)
+	}
+	if _write_err46 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err46,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorGetCommission struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorGetCommission) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err48 thrift.TException
+	args := CommissionServiceGetCommissionArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "getCommission", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceGetCommissionResult{}
+	if retval, err2 := p.handler.GetCommission(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		if errors.Is(err2, thrift.ErrAbandonRequest) {
+			return false, &thrift.ProcessorError{
+				WriteError:    thrift.WrapTException(err2),
+				EndpointError: err,
+			}
+		}
+		if errors.Is(err2, context.Canceled) {
+			if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err3),
+					EndpointError: err,
+				}
+			}
+		}
+		_exc49 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing getCommission: "+err2.Error())
+		if err2 := oprot.WriteMessageBegin(ctx, "getCommission", thrift.EXCEPTION, seqId); err2 != nil {
+			_write_err48 = thrift.WrapTException(err2)
+		}
+		if err2 := _exc49.Write(ctx, oprot); _write_err48 == nil && err2 != nil {
+			_write_err48 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.WriteMessageEnd(ctx); _write_err48 == nil && err2 != nil {
+			_write_err48 = thrift.WrapTException(err2)
+		}
+		if err2 := oprot.Flush(ctx); _write_err48 == nil && err2 != nil {
+			_write_err48 = thrift.WrapTException(err2)
+		}
+		if _write_err48 != nil {
+			return false, &thrift.ProcessorError{
+				WriteError:    _write_err48,
+				EndpointError: err,
+			}
+		}
+		return true, err
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "getCommission", thrift.REPLY, seqId); err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err48 == nil && err2 != nil {
+		_write_err48 = thrift.WrapTException(err2)
+	}
+	if _write_err48 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err48,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorListCommissions struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorListCommissions) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err50 thrift.TException
+	args := CommissionServiceListCommissionsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "listCommissions", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceListCommissionsResult{}
+	if retval, err2 := p.handler.ListCommissions(ctx, args.Rc, args.Filter, args.Page); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc51 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing listCommissions: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "listCommissions", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err50 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc51.Write(ctx, oprot); _write_err50 == nil && err2 != nil {
+				_write_err50 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err50 == nil && err2 != nil {
+				_write_err50 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err50 == nil && err2 != nil {
+				_write_err50 = thrift.WrapTException(err2)
+			}
+			if _write_err50 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err50,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "listCommissions", thrift.REPLY, seqId); err2 != nil {
+		_write_err50 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err50 == nil && err2 != nil {
+		_write_err50 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err50 == nil && err2 != nil {
+		_write_err50 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err50 == nil && err2 != nil {
+		_write_err50 = thrift.WrapTException(err2)
+	}
+	if _write_err50 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err50,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorCalculate struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorCalculate) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err52 thrift.TException
+	args := CommissionServiceCalculateArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "calculate", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceCalculateResult{}
+	if retval, err2 := p.handler.Calculate(ctx, args.Rc, args.Req); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		case *common.Unavailable:
+			result.Unavailable = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc53 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing calculate: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "calculate", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err52 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc53.Write(ctx, oprot); _write_err52 == nil && err2 != nil {
+				_write_err52 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err52 == nil && err2 != nil {
+				_write_err52 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err52 == nil && err2 != nil {
+				_write_err52 = thrift.WrapTException(err2)
+			}
+			if _write_err52 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err52,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "calculate", thrift.REPLY, seqId); err2 != nil {
+		_write_err52 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err52 == nil && err2 != nil {
+		_write_err52 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err52 == nil && err2 != nil {
+		_write_err52 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err52 == nil && err2 != nil {
+		_write_err52 = thrift.WrapTException(err2)
+	}
+	if _write_err52 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err52,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorSubmit struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorSubmit) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err54 thrift.TException
+	args := CommissionServiceSubmitArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "submit", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceSubmitResult{}
+	if retval, err2 := p.handler.Submit(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc55 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing submit: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "submit", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err54 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc55.Write(ctx, oprot); _write_err54 == nil && err2 != nil {
+				_write_err54 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err54 == nil && err2 != nil {
+				_write_err54 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err54 == nil && err2 != nil {
+				_write_err54 = thrift.WrapTException(err2)
+			}
+			if _write_err54 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err54,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "submit", thrift.REPLY, seqId); err2 != nil {
+		_write_err54 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err54 == nil && err2 != nil {
+		_write_err54 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err54 == nil && err2 != nil {
+		_write_err54 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err54 == nil && err2 != nil {
+		_write_err54 = thrift.WrapTException(err2)
+	}
+	if _write_err54 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err54,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorApprove struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorApprove) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err56 thrift.TException
+	args := CommissionServiceApproveArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "approve", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceApproveResult{}
+	if retval, err2 := p.handler.Approve(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc57 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing approve: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "approve", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err56 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc57.Write(ctx, oprot); _write_err56 == nil && err2 != nil {
+				_write_err56 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err56 == nil && err2 != nil {
+				_write_err56 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err56 == nil && err2 != nil {
+				_write_err56 = thrift.WrapTException(err2)
+			}
+			if _write_err56 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err56,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "approve", thrift.REPLY, seqId); err2 != nil {
+		_write_err56 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err56 == nil && err2 != nil {
+		_write_err56 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err56 == nil && err2 != nil {
+		_write_err56 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err56 == nil && err2 != nil {
+		_write_err56 = thrift.WrapTException(err2)
+	}
+	if _write_err56 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err56,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorReject struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorReject) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err58 thrift.TException
+	args := CommissionServiceRejectArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "reject", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceRejectResult{}
+	if retval, err2 := p.handler.Reject(ctx, args.Rc, args.TransactionId, args.Reason); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.ValidationError:
+			result.Invalid = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc59 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing reject: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "reject", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err58 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc59.Write(ctx, oprot); _write_err58 == nil && err2 != nil {
+				_write_err58 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err58 == nil && err2 != nil {
+				_write_err58 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err58 == nil && err2 != nil {
+				_write_err58 = thrift.WrapTException(err2)
+			}
+			if _write_err58 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err58,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "reject", thrift.REPLY, seqId); err2 != nil {
+		_write_err58 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err58 == nil && err2 != nil {
+		_write_err58 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err58 == nil && err2 != nil {
+		_write_err58 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err58 == nil && err2 != nil {
+		_write_err58 = thrift.WrapTException(err2)
+	}
+	if _write_err58 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err58,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorGeneratePayouts struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorGeneratePayouts) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err60 thrift.TException
+	args := CommissionServiceGeneratePayoutsArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "generatePayouts", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceGeneratePayoutsResult{}
+	if retval, err2 := p.handler.GeneratePayouts(ctx, args.Rc, args.TransactionId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc61 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing generatePayouts: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "generatePayouts", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err60 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc61.Write(ctx, oprot); _write_err60 == nil && err2 != nil {
+				_write_err60 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err60 == nil && err2 != nil {
+				_write_err60 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err60 == nil && err2 != nil {
+				_write_err60 = thrift.WrapTException(err2)
+			}
+			if _write_err60 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err60,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "generatePayouts", thrift.REPLY, seqId); err2 != nil {
+		_write_err60 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err60 == nil && err2 != nil {
+		_write_err60 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err60 == nil && err2 != nil {
+		_write_err60 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err60 == nil && err2 != nil {
+		_write_err60 = thrift.WrapTException(err2)
+	}
+	if _write_err60 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err60,
+			EndpointError: err,
+		}
+	}
+	return true, err
+}
+
+type commissionServiceProcessorMarkPaid struct {
+	handler CommissionService
+}
+
+func (p *commissionServiceProcessorMarkPaid) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	var _write_err62 thrift.TException
+	args := CommissionServiceMarkPaidArgs{}
+	if err2 := args.Read(ctx, iprot); err2 != nil {
+		iprot.ReadMessageEnd(ctx)
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+		oprot.WriteMessageBegin(ctx, "markPaid", thrift.EXCEPTION, seqId)
+		x.Write(ctx, oprot)
+		oprot.WriteMessageEnd(ctx)
+		oprot.Flush(ctx)
+		return false, thrift.WrapTException(err2)
+	}
+	iprot.ReadMessageEnd(ctx)
+
+	tickerCancel := func() {}
+	// Start a goroutine to do server side connectivity check.
+	if thrift.ServerConnectivityCheckInterval > 0 {
+		var cancel context.CancelCauseFunc
+		ctx, cancel = context.WithCancelCause(ctx)
+		defer cancel(nil)
+		var tickerCtx context.Context
+		tickerCtx, tickerCancel = context.WithCancel(context.Background())
+		defer tickerCancel()
+		go func(ctx context.Context, cancel context.CancelCauseFunc) {
+			ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !iprot.Transport().IsOpen() {
+						cancel(thrift.ErrAbandonRequest)
+						return
+					}
+				}
+			}
+		}(tickerCtx, cancel)
+	}
+
+	result := CommissionServiceMarkPaidResult{}
+	if retval, err2 := p.handler.MarkPaid(ctx, args.Rc, args.TransactionId, args.PayoutId); err2 != nil {
+		tickerCancel()
+		err = thrift.WrapTException(err2)
+		switch v := err2.(type) {
+		case *common.NotFound:
+			result.NotFound = v
+		case *common.Conflict:
+			result.Conflict = v
+		default:
+			if errors.Is(err2, thrift.ErrAbandonRequest) {
+				return false, &thrift.ProcessorError{
+					WriteError:    thrift.WrapTException(err2),
+					EndpointError: err,
+				}
+			}
+			if errors.Is(err2, context.Canceled) {
+				if err3 := context.Cause(ctx); errors.Is(err3, thrift.ErrAbandonRequest) {
+					return false, &thrift.ProcessorError{
+						WriteError:    thrift.WrapTException(err3),
+						EndpointError: err,
+					}
+				}
+			}
+			_exc63 := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing markPaid: "+err2.Error())
+			if err2 := oprot.WriteMessageBegin(ctx, "markPaid", thrift.EXCEPTION, seqId); err2 != nil {
+				_write_err62 = thrift.WrapTException(err2)
+			}
+			if err2 := _exc63.Write(ctx, oprot); _write_err62 == nil && err2 != nil {
+				_write_err62 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.WriteMessageEnd(ctx); _write_err62 == nil && err2 != nil {
+				_write_err62 = thrift.WrapTException(err2)
+			}
+			if err2 := oprot.Flush(ctx); _write_err62 == nil && err2 != nil {
+				_write_err62 = thrift.WrapTException(err2)
+			}
+			if _write_err62 != nil {
+				return false, &thrift.ProcessorError{
+					WriteError:    _write_err62,
+					EndpointError: err,
+				}
+			}
+			return true, err
+		}
+	} else {
+		result.Success = retval
+	}
+	tickerCancel()
+	if err2 := oprot.WriteMessageBegin(ctx, "markPaid", thrift.REPLY, seqId); err2 != nil {
+		_write_err62 = thrift.WrapTException(err2)
+	}
+	if err2 := result.Write(ctx, oprot); _write_err62 == nil && err2 != nil {
+		_write_err62 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.WriteMessageEnd(ctx); _write_err62 == nil && err2 != nil {
+		_write_err62 = thrift.WrapTException(err2)
+	}
+	if err2 := oprot.Flush(ctx); _write_err62 == nil && err2 != nil {
+		_write_err62 = thrift.WrapTException(err2)
+	}
+	if _write_err62 != nil {
+		return false, &thrift.ProcessorError{
+			WriteError:    _write_err62,
+			EndpointError: err,
+		}
+	}
+	return true, err
 }
 
 // HELPER FUNCTIONS AND STRUCTURES
+
+// Attributes:
+//   - Rc
+type CommissionServiceListPlansArgs struct {
+	Rc *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+}
+
+func NewCommissionServiceListPlansArgs() *CommissionServiceListPlansArgs {
+	return &CommissionServiceListPlansArgs{}
+}
+
+var CommissionServiceListPlansArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceListPlansArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceListPlansArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceListPlansArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceListPlansArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listPlans_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListPlansArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceListPlansArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceListPlansArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceListPlansArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceListPlansArgs)(nil)
+
+// Attributes:
+//   - Success
+type CommissionServiceListPlansResult struct {
+	Success []*CommissionPlan `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewCommissionServiceListPlansResult() *CommissionServiceListPlansResult {
+	return &CommissionServiceListPlansResult{}
+}
+
+var CommissionServiceListPlansResult_Success_DEFAULT []*CommissionPlan
+
+func (p *CommissionServiceListPlansResult) GetSuccess() []*CommissionPlan {
+	return p.Success
+}
+
+func (p *CommissionServiceListPlansResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceListPlansResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.LIST {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	_, size, err := iprot.ReadListBegin(ctx)
+	if err != nil {
+		return thrift.PrependError("error reading list begin: ", err)
+	}
+	tSlice := make([]*CommissionPlan, 0, thrift.PreallocSize(size))
+	p.Success = tSlice
+	for i := 0; i < size; i++ {
+		_elem64 := &CommissionPlan{}
+		if err := _elem64.Read(ctx, iprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem64), err)
+		}
+		p.Success = append(p.Success, _elem64)
+	}
+	if err := iprot.ReadListEnd(ctx); err != nil {
+		return thrift.PrependError("error reading list end: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listPlans_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListPlansResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.LIST, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Success)); err != nil {
+			return thrift.PrependError("error writing list begin: ", err)
+		}
+		for _, v := range p.Success {
+			if err := v.Write(ctx, oprot); err != nil {
+				return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+			}
+		}
+		if err := oprot.WriteListEnd(ctx); err != nil {
+			return thrift.PrependError("error writing list end: ", err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListPlansResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceListPlansResult(%+v)", *p)
+}
+
+func (p *CommissionServiceListPlansResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceListPlansResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceListPlansResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Req
+type CommissionServiceCreatePlanArgs struct {
+	Rc  *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Req *CreatePlanRequest     `thrift:"req,2" db:"req" json:"req"`
+}
+
+func NewCommissionServiceCreatePlanArgs() *CommissionServiceCreatePlanArgs {
+	return &CommissionServiceCreatePlanArgs{}
+}
+
+var CommissionServiceCreatePlanArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceCreatePlanArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceCreatePlanArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var CommissionServiceCreatePlanArgs_Req_DEFAULT *CreatePlanRequest
+
+func (p *CommissionServiceCreatePlanArgs) GetReq() *CreatePlanRequest {
+	if !p.IsSetReq() {
+		return CommissionServiceCreatePlanArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *CommissionServiceCreatePlanArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Req = &CreatePlanRequest{}
+	if err := p.Req.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "createPlan_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCreatePlanArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReq() {
+		if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:req: ", p), err)
+		}
+		if err := p.Req.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:req: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCreatePlanArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceCreatePlanArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceCreatePlanArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceCreatePlanArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceCreatePlanArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+//   - Conflict
+type CommissionServiceCreatePlanResult struct {
+	Success  *CommissionPlan         `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid  *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+	Conflict *common.Conflict        `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceCreatePlanResult() *CommissionServiceCreatePlanResult {
+	return &CommissionServiceCreatePlanResult{}
+}
+
+var CommissionServiceCreatePlanResult_Success_DEFAULT *CommissionPlan
+
+func (p *CommissionServiceCreatePlanResult) GetSuccess() *CommissionPlan {
+	if !p.IsSetSuccess() {
+		return CommissionServiceCreatePlanResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceCreatePlanResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *CommissionServiceCreatePlanResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return CommissionServiceCreatePlanResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var CommissionServiceCreatePlanResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceCreatePlanResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceCreatePlanResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceCreatePlanResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceCreatePlanResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *CommissionServiceCreatePlanResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceCreatePlanResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &CommissionPlan{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "createPlan_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCreatePlanResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCreatePlanResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCreatePlanResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCreatePlanResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceCreatePlanResult(%+v)", *p)
+}
+
+func (p *CommissionServiceCreatePlanResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceCreatePlanResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceCreatePlanResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type CommissionServiceGetCommissionArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewCommissionServiceGetCommissionArgs() *CommissionServiceGetCommissionArgs {
+	return &CommissionServiceGetCommissionArgs{}
+}
+
+var CommissionServiceGetCommissionArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceGetCommissionArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceGetCommissionArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceGetCommissionArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceGetCommissionArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceGetCommissionArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getCommission_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGetCommissionArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceGetCommissionArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceGetCommissionArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceGetCommissionArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceGetCommissionArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceGetCommissionArgs)(nil)
+
+// Attributes:
+//   - Success
+type CommissionServiceGetCommissionResult struct {
+	Success *CommissionView `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewCommissionServiceGetCommissionResult() *CommissionServiceGetCommissionResult {
+	return &CommissionServiceGetCommissionResult{}
+}
+
+var CommissionServiceGetCommissionResult_Success_DEFAULT *CommissionView
+
+func (p *CommissionServiceGetCommissionResult) GetSuccess() *CommissionView {
+	if !p.IsSetSuccess() {
+		return CommissionServiceGetCommissionResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *CommissionServiceGetCommissionResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceGetCommissionResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &CommissionView{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "getCommission_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGetCommissionResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGetCommissionResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceGetCommissionResult(%+v)", *p)
+}
+
+func (p *CommissionServiceGetCommissionResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceGetCommissionResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceGetCommissionResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Filter
+//   - Page
+type CommissionServiceListCommissionsArgs struct {
+	Rc     *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Filter *CommissionFilter      `thrift:"filter,2" db:"filter" json:"filter"`
+	Page   *common.PageRequest    `thrift:"page,3" db:"page" json:"page"`
+}
+
+func NewCommissionServiceListCommissionsArgs() *CommissionServiceListCommissionsArgs {
+	return &CommissionServiceListCommissionsArgs{}
+}
+
+var CommissionServiceListCommissionsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceListCommissionsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceListCommissionsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var CommissionServiceListCommissionsArgs_Filter_DEFAULT *CommissionFilter
+
+func (p *CommissionServiceListCommissionsArgs) GetFilter() *CommissionFilter {
+	if !p.IsSetFilter() {
+		return CommissionServiceListCommissionsArgs_Filter_DEFAULT
+	}
+	return p.Filter
+}
+
+var CommissionServiceListCommissionsArgs_Page_DEFAULT *common.PageRequest
+
+func (p *CommissionServiceListCommissionsArgs) GetPage() *common.PageRequest {
+	if !p.IsSetPage() {
+		return CommissionServiceListCommissionsArgs_Page_DEFAULT
+	}
+	return p.Page
+}
+
+func (p *CommissionServiceListCommissionsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) IsSetFilter() bool {
+	return p.Filter != nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) IsSetPage() bool {
+	return p.Page != nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Filter = &CommissionFilter{}
+	if err := p.Filter.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Filter), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Page = &common.PageRequest{
+		Page:     1,
+		PageSize: 20,
+	}
+	if err := p.Page.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Page), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listCommissions_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListCommissionsArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetFilter() {
+		if err := oprot.WriteFieldBegin(ctx, "filter", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:filter: ", p), err)
+		}
+		if err := p.Filter.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Filter), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:filter: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListCommissionsArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetPage() {
+		if err := oprot.WriteFieldBegin(ctx, "page", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:page: ", p), err)
+		}
+		if err := p.Page.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Page), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:page: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListCommissionsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceListCommissionsArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceListCommissionsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceListCommissionsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceListCommissionsArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+type CommissionServiceListCommissionsResult struct {
+	Success *CommissionPage         `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+}
+
+func NewCommissionServiceListCommissionsResult() *CommissionServiceListCommissionsResult {
+	return &CommissionServiceListCommissionsResult{}
+}
+
+var CommissionServiceListCommissionsResult_Success_DEFAULT *CommissionPage
+
+func (p *CommissionServiceListCommissionsResult) GetSuccess() *CommissionPage {
+	if !p.IsSetSuccess() {
+		return CommissionServiceListCommissionsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceListCommissionsResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *CommissionServiceListCommissionsResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return CommissionServiceListCommissionsResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+func (p *CommissionServiceListCommissionsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceListCommissionsResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *CommissionServiceListCommissionsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &CommissionPage{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "listCommissions_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceListCommissionsResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListCommissionsResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceListCommissionsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceListCommissionsResult(%+v)", *p)
+}
+
+func (p *CommissionServiceListCommissionsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceListCommissionsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceListCommissionsResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - Req
+type CommissionServiceCalculateArgs struct {
+	Rc  *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	Req *CalculateRequest      `thrift:"req,2" db:"req" json:"req"`
+}
+
+func NewCommissionServiceCalculateArgs() *CommissionServiceCalculateArgs {
+	return &CommissionServiceCalculateArgs{}
+}
+
+var CommissionServiceCalculateArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceCalculateArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceCalculateArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+var CommissionServiceCalculateArgs_Req_DEFAULT *CalculateRequest
+
+func (p *CommissionServiceCalculateArgs) GetReq() *CalculateRequest {
+	if !p.IsSetReq() {
+		return CommissionServiceCalculateArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *CommissionServiceCalculateArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceCalculateArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *CommissionServiceCalculateArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Req = &CalculateRequest{}
+	if err := p.Req.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "calculate_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetReq() {
+		if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:req: ", p), err)
+		}
+		if err := p.Req.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:req: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceCalculateArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceCalculateArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceCalculateArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceCalculateArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - Invalid
+//   - NotFound
+//   - Conflict
+//   - Unavailable
+type CommissionServiceCalculateResult struct {
+	Success     *Commission             `thrift:"success,0" db:"success" json:"success,omitempty"`
+	Invalid     *common.ValidationError `thrift:"invalid,1" db:"invalid" json:"invalid,omitempty"`
+	NotFound    *common.NotFound        `thrift:"notFound,2" db:"notFound" json:"notFound,omitempty"`
+	Conflict    *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+	Unavailable *common.Unavailable     `thrift:"unavailable,4" db:"unavailable" json:"unavailable,omitempty"`
+}
+
+func NewCommissionServiceCalculateResult() *CommissionServiceCalculateResult {
+	return &CommissionServiceCalculateResult{}
+}
+
+var CommissionServiceCalculateResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceCalculateResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceCalculateResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceCalculateResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *CommissionServiceCalculateResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return CommissionServiceCalculateResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var CommissionServiceCalculateResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceCalculateResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceCalculateResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceCalculateResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceCalculateResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceCalculateResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+var CommissionServiceCalculateResult_Unavailable_DEFAULT *common.Unavailable
+
+func (p *CommissionServiceCalculateResult) GetUnavailable() *common.Unavailable {
+	if !p.IsSetUnavailable() {
+		return CommissionServiceCalculateResult_Unavailable_DEFAULT
+	}
+	return p.Unavailable
+}
+
+func (p *CommissionServiceCalculateResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceCalculateResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *CommissionServiceCalculateResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceCalculateResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceCalculateResult) IsSetUnavailable() bool {
+	return p.Unavailable != nil
+}
+
+func (p *CommissionServiceCalculateResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField4(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Unavailable = &common.Unavailable{}
+	if err := p.Unavailable.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Unavailable), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "calculate_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField4(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceCalculateResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateResult) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetUnavailable() {
+		if err := oprot.WriteFieldBegin(ctx, "unavailable", thrift.STRUCT, 4); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:unavailable: ", p), err)
+		}
+		if err := p.Unavailable.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Unavailable), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 4:unavailable: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceCalculateResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceCalculateResult(%+v)", *p)
+}
+
+func (p *CommissionServiceCalculateResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceCalculateResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceCalculateResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type CommissionServiceSubmitArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewCommissionServiceSubmitArgs() *CommissionServiceSubmitArgs {
+	return &CommissionServiceSubmitArgs{}
+}
+
+var CommissionServiceSubmitArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceSubmitArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceSubmitArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceSubmitArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceSubmitArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceSubmitArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "submit_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceSubmitArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceSubmitArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceSubmitArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceSubmitArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceSubmitArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceSubmitArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type CommissionServiceSubmitResult struct {
+	Success  *Commission      `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceSubmitResult() *CommissionServiceSubmitResult {
+	return &CommissionServiceSubmitResult{}
+}
+
+var CommissionServiceSubmitResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceSubmitResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceSubmitResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceSubmitResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceSubmitResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceSubmitResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceSubmitResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceSubmitResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceSubmitResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceSubmitResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceSubmitResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceSubmitResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceSubmitResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "submit_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceSubmitResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceSubmitResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceSubmitResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceSubmitResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceSubmitResult(%+v)", *p)
+}
+
+func (p *CommissionServiceSubmitResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceSubmitResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceSubmitResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type CommissionServiceApproveArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewCommissionServiceApproveArgs() *CommissionServiceApproveArgs {
+	return &CommissionServiceApproveArgs{}
+}
+
+var CommissionServiceApproveArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceApproveArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceApproveArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceApproveArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceApproveArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceApproveArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "approve_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceApproveArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceApproveArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceApproveArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceApproveArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceApproveArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceApproveArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type CommissionServiceApproveResult struct {
+	Success  *Commission      `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceApproveResult() *CommissionServiceApproveResult {
+	return &CommissionServiceApproveResult{}
+}
+
+var CommissionServiceApproveResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceApproveResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceApproveResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceApproveResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceApproveResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceApproveResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceApproveResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceApproveResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceApproveResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceApproveResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceApproveResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceApproveResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceApproveResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "approve_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceApproveResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceApproveResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceApproveResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceApproveResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceApproveResult(%+v)", *p)
+}
+
+func (p *CommissionServiceApproveResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceApproveResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceApproveResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+//   - Reason
+type CommissionServiceRejectArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+	Reason        string                 `thrift:"reason,3" db:"reason" json:"reason"`
+}
+
+func NewCommissionServiceRejectArgs() *CommissionServiceRejectArgs {
+	return &CommissionServiceRejectArgs{}
+}
+
+var CommissionServiceRejectArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceRejectArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceRejectArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceRejectArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceRejectArgs) GetReason() string {
+	return p.Reason
+}
+
+func (p *CommissionServiceRejectArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceRejectArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.Reason = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "reject_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "reason", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:reason: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.Reason)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.reason (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:reason: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceRejectArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceRejectArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceRejectArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceRejectArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Invalid
+//   - Conflict
+type CommissionServiceRejectResult struct {
+	Success  *Commission             `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound        `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Invalid  *common.ValidationError `thrift:"invalid,2" db:"invalid" json:"invalid,omitempty"`
+	Conflict *common.Conflict        `thrift:"conflict,3" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceRejectResult() *CommissionServiceRejectResult {
+	return &CommissionServiceRejectResult{}
+}
+
+var CommissionServiceRejectResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceRejectResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceRejectResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceRejectResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceRejectResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceRejectResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceRejectResult_Invalid_DEFAULT *common.ValidationError
+
+func (p *CommissionServiceRejectResult) GetInvalid() *common.ValidationError {
+	if !p.IsSetInvalid() {
+		return CommissionServiceRejectResult_Invalid_DEFAULT
+	}
+	return p.Invalid
+}
+
+var CommissionServiceRejectResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceRejectResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceRejectResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceRejectResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceRejectResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceRejectResult) IsSetInvalid() bool {
+	return p.Invalid != nil
+}
+
+func (p *CommissionServiceRejectResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceRejectResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Invalid = &common.ValidationError{}
+	if err := p.Invalid.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Invalid), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "reject_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceRejectResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetInvalid() {
+		if err := oprot.WriteFieldBegin(ctx, "invalid", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:invalid: ", p), err)
+		}
+		if err := p.Invalid.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Invalid), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:invalid: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectResult) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 3); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 3:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceRejectResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceRejectResult(%+v)", *p)
+}
+
+func (p *CommissionServiceRejectResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceRejectResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceRejectResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+type CommissionServiceGeneratePayoutsArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+}
+
+func NewCommissionServiceGeneratePayoutsArgs() *CommissionServiceGeneratePayoutsArgs {
+	return &CommissionServiceGeneratePayoutsArgs{}
+}
+
+var CommissionServiceGeneratePayoutsArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceGeneratePayoutsArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceGeneratePayoutsArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "generatePayouts_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceGeneratePayoutsArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceGeneratePayoutsArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceGeneratePayoutsArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceGeneratePayoutsArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type CommissionServiceGeneratePayoutsResult struct {
+	Success  *Commission      `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceGeneratePayoutsResult() *CommissionServiceGeneratePayoutsResult {
+	return &CommissionServiceGeneratePayoutsResult{}
+}
+
+var CommissionServiceGeneratePayoutsResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceGeneratePayoutsResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceGeneratePayoutsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceGeneratePayoutsResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceGeneratePayoutsResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceGeneratePayoutsResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceGeneratePayoutsResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceGeneratePayoutsResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceGeneratePayoutsResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "generatePayouts_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceGeneratePayoutsResult(%+v)", *p)
+}
+
+func (p *CommissionServiceGeneratePayoutsResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceGeneratePayoutsResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceGeneratePayoutsResult)(nil)
+
+// Attributes:
+//   - Rc
+//   - TransactionId
+//   - PayoutId
+type CommissionServiceMarkPaidArgs struct {
+	Rc            *common.RequestContext `thrift:"rc,1" db:"rc" json:"rc"`
+	TransactionId string                 `thrift:"transactionId,2" db:"transactionId" json:"transactionId"`
+	PayoutId      string                 `thrift:"payoutId,3" db:"payoutId" json:"payoutId"`
+}
+
+func NewCommissionServiceMarkPaidArgs() *CommissionServiceMarkPaidArgs {
+	return &CommissionServiceMarkPaidArgs{}
+}
+
+var CommissionServiceMarkPaidArgs_Rc_DEFAULT *common.RequestContext
+
+func (p *CommissionServiceMarkPaidArgs) GetRc() *common.RequestContext {
+	if !p.IsSetRc() {
+		return CommissionServiceMarkPaidArgs_Rc_DEFAULT
+	}
+	return p.Rc
+}
+
+func (p *CommissionServiceMarkPaidArgs) GetTransactionId() string {
+	return p.TransactionId
+}
+
+func (p *CommissionServiceMarkPaidArgs) GetPayoutId() string {
+	return p.PayoutId
+}
+
+func (p *CommissionServiceMarkPaidArgs) IsSetRc() bool {
+	return p.Rc != nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err := p.ReadField3(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Rc = &common.RequestContext{}
+	if err := p.Rc.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Rc), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 2: ", err)
+	} else {
+		p.TransactionId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+	if v, err := iprot.ReadString(ctx); err != nil {
+		return thrift.PrependError("error reading field 3: ", err)
+	} else {
+		p.PayoutId = v
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "markPaid_args"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField3(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetRc() {
+		if err := oprot.WriteFieldBegin(ctx, "rc", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:rc: ", p), err)
+		}
+		if err := p.Rc.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Rc), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:rc: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidArgs) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "transactionId", thrift.STRING, 2); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:transactionId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.TransactionId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.transactionId (2) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 2:transactionId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidArgs) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if err := oprot.WriteFieldBegin(ctx, "payoutId", thrift.STRING, 3); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:payoutId: ", p), err)
+	}
+	if err := oprot.WriteString(ctx, string(p.PayoutId)); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T.payoutId (3) field write error: ", p), err)
+	}
+	if err := oprot.WriteFieldEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write field end error 3:payoutId: ", p), err)
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceMarkPaidArgs(%+v)", *p)
+}
+
+func (p *CommissionServiceMarkPaidArgs) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceMarkPaidArgs",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceMarkPaidArgs)(nil)
+
+// Attributes:
+//   - Success
+//   - NotFound
+//   - Conflict
+type CommissionServiceMarkPaidResult struct {
+	Success  *Commission      `thrift:"success,0" db:"success" json:"success,omitempty"`
+	NotFound *common.NotFound `thrift:"notFound,1" db:"notFound" json:"notFound,omitempty"`
+	Conflict *common.Conflict `thrift:"conflict,2" db:"conflict" json:"conflict,omitempty"`
+}
+
+func NewCommissionServiceMarkPaidResult() *CommissionServiceMarkPaidResult {
+	return &CommissionServiceMarkPaidResult{}
+}
+
+var CommissionServiceMarkPaidResult_Success_DEFAULT *Commission
+
+func (p *CommissionServiceMarkPaidResult) GetSuccess() *Commission {
+	if !p.IsSetSuccess() {
+		return CommissionServiceMarkPaidResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var CommissionServiceMarkPaidResult_NotFound_DEFAULT *common.NotFound
+
+func (p *CommissionServiceMarkPaidResult) GetNotFound() *common.NotFound {
+	if !p.IsSetNotFound() {
+		return CommissionServiceMarkPaidResult_NotFound_DEFAULT
+	}
+	return p.NotFound
+}
+
+var CommissionServiceMarkPaidResult_Conflict_DEFAULT *common.Conflict
+
+func (p *CommissionServiceMarkPaidResult) GetConflict() *common.Conflict {
+	if !p.IsSetConflict() {
+		return CommissionServiceMarkPaidResult_Conflict_DEFAULT
+	}
+	return p.Conflict
+}
+
+func (p *CommissionServiceMarkPaidResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *CommissionServiceMarkPaidResult) IsSetNotFound() bool {
+	return p.NotFound != nil
+}
+
+func (p *CommissionServiceMarkPaidResult) IsSetConflict() bool {
+	return p.Conflict != nil
+}
+
+func (p *CommissionServiceMarkPaidResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if _, err := iprot.ReadStructBegin(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+	}
+	for {
+		_, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+		if err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField0(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField1(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if fieldTypeId == thrift.STRUCT {
+				if err := p.ReadField2(ctx, iprot); err != nil {
+					return err
+				}
+			} else {
+				if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+					return err
+				}
+			}
+		default:
+			if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+				return err
+			}
+		}
+		if err := iprot.ReadFieldEnd(ctx); err != nil {
+			return err
+		}
+	}
+	if err := iprot.ReadStructEnd(ctx); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidResult) ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Success = &Commission{}
+	if err := p.Success.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidResult) ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+	p.NotFound = &common.NotFound{}
+	if err := p.NotFound.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.NotFound), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidResult) ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+	p.Conflict = &common.Conflict{}
+	if err := p.Conflict.Read(ctx, iprot); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Conflict), err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+	ctx, err := thrift.CheckRecursionDepth(ctx)
+	if err != nil {
+		return err
+	}
+	defer thrift.DecrementRecursionDepth(ctx)
+	if err := oprot.WriteStructBegin(ctx, "markPaid_result"); err != nil {
+		return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+	}
+	if p != nil {
+		if err := p.writeField0(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField1(ctx, oprot); err != nil {
+			return err
+		}
+		if err := p.writeField2(ctx, oprot); err != nil {
+			return err
+		}
+	}
+	if err := oprot.WriteFieldStop(ctx); err != nil {
+		return thrift.PrependError("write field stop error: ", err)
+	}
+	if err := oprot.WriteStructEnd(ctx); err != nil {
+		return thrift.PrependError("write struct stop error: ", err)
+	}
+	return nil
+}
+
+func (p *CommissionServiceMarkPaidResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err)
+		}
+		if err := p.Success.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidResult) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetNotFound() {
+		if err := oprot.WriteFieldBegin(ctx, "notFound", thrift.STRUCT, 1); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:notFound: ", p), err)
+		}
+		if err := p.NotFound.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.NotFound), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 1:notFound: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidResult) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+	if p.IsSetConflict() {
+		if err := oprot.WriteFieldBegin(ctx, "conflict", thrift.STRUCT, 2); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:conflict: ", p), err)
+		}
+		if err := p.Conflict.Write(ctx, oprot); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Conflict), err)
+		}
+		if err := oprot.WriteFieldEnd(ctx); err != nil {
+			return thrift.PrependError(fmt.Sprintf("%T write field end error 2:conflict: ", p), err)
+		}
+	}
+	return err
+}
+
+func (p *CommissionServiceMarkPaidResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("CommissionServiceMarkPaidResult(%+v)", *p)
+}
+
+func (p *CommissionServiceMarkPaidResult) LogValue() slog.Value {
+	if p == nil {
+		return slog.AnyValue(nil)
+	}
+	v := thrift.SlogTStructWrapper{
+		Type:  "*commission.CommissionServiceMarkPaidResult",
+		Value: p,
+	}
+	return slog.AnyValue(v)
+}
+
+var _ slog.LogValuer = (*CommissionServiceMarkPaidResult)(nil)

@@ -7,9 +7,12 @@ import type { Logger } from "./log.js";
  * when nobody listens. pg-pool listens only while a client is idle, so each client gets its own listener, and the pool
  * gets one for the idle ones it re-emits. The query that was running rejects by itself and the pool replaces the
  * client, so all there is left to do is log it. The client's listener does that, once, for either case.
+ *
+ * `connectionTimeoutMillis` makes a query give up when no connection is made, or no client is free, within that many
+ * ms; unset, it waits as long as it takes. A pool that serves a PostgresOutbox sets it (2000).
  */
-export function createPool(databaseUrl: string, logger?: Logger): pg.Pool {
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 });
+export function createPool(databaseUrl: string, logger?: Logger, options: { connectionTimeoutMillis?: number } = {}): pg.Pool {
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: 10, ...options });
   pool.on("error", () => undefined); // an idle client's loss: its own listener has logged it
   pool.on("connect", (client) => {
     let logged = false; // the server's FATAL and the socket's end are two errors of one loss

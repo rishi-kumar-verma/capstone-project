@@ -1,6 +1,7 @@
 import {
   backoffice,
   BackofficeService,
+  commission,
   CommissionService,
   common,
   compliance,
@@ -24,6 +25,8 @@ type ComplianceFile = InstanceType<typeof compliance.ComplianceFile>;
 type Listing = InstanceType<typeof property.Listing>;
 type PropertyClient = InstanceType<typeof PropertyService.Client>;
 type PartnerTask = InstanceType<typeof partner.PartnerTask>;
+type Commission = InstanceType<typeof commission.Commission>;
+type CommissionClient = InstanceType<typeof CommissionService.Client>;
 
 /** The calls the gateway makes; tests replace them with fakes. */
 export interface ServiceClients {
@@ -106,6 +109,22 @@ export interface ServiceClients {
       page: InstanceType<typeof common.PageRequest>,
     ): Promise<InstanceType<typeof compliance.FilePage>>;
   };
+  commission: {
+    listPlans(rc: RequestContext): Promise<InstanceType<typeof commission.CommissionPlan>[]>;
+    createPlan(rc: RequestContext, req: InstanceType<typeof commission.CreatePlanRequest>): Promise<InstanceType<typeof commission.CommissionPlan>>;
+    getCommission(rc: RequestContext, transactionId: string): Promise<InstanceType<typeof commission.CommissionView>>;
+    listCommissions(
+      rc: RequestContext,
+      filter: InstanceType<typeof commission.CommissionFilter>,
+      page: InstanceType<typeof common.PageRequest>,
+    ): Promise<InstanceType<typeof commission.CommissionPage>>;
+    calculate(rc: RequestContext, req: InstanceType<typeof commission.CalculateRequest>): Promise<Commission>;
+    submit(rc: RequestContext, transactionId: string): Promise<Commission>;
+    approve(rc: RequestContext, transactionId: string): Promise<Commission>;
+    reject(rc: RequestContext, transactionId: string, reason: string): Promise<Commission>;
+    generatePayouts(rc: RequestContext, transactionId: string): Promise<Commission>;
+    markPaid(rc: RequestContext, transactionId: string, payoutId: string): Promise<Commission>;
+  };
   health(service: ServiceName): Promise<HealthStatus>;
 }
 
@@ -139,6 +158,9 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
   const partnerUrl = config.serviceUrls["partner-python"];
   const onPartner = <T>(rc: RequestContext, call: (c: PartnerClient) => Promise<T>) =>
     callThrift(PartnerService as ServiceModule<PartnerClient>, partnerUrl, call, options(rc));
+  const commissionUrl = config.serviceUrls["commission-node"];
+  const onCommission = <T>(rc: RequestContext, call: (c: CommissionClient) => Promise<T>) =>
+    callThrift(CommissionService as ServiceModule<CommissionClient>, commissionUrl, call, options(rc));
   const backofficeUrl = config.serviceUrls["backoffice-go"];
   const onBackoffice = <T>(rc: RequestContext, call: (c: BackofficeClient) => Promise<T>) =>
     callThrift(BackofficeService as ServiceModule<BackofficeClient>, backofficeUrl, call, options(rc));
@@ -162,6 +184,18 @@ export function createThriftClients(config: GatewayConfig): ServiceClients {
       assignTask: (rc, req) => onPartner(rc, (c) => c.assignTask(rc, req)),
       updateTask: (rc, req) => onPartner(rc, (c) => c.updateTask(rc, req)),
       listOpenTasks: (rc, filter, page) => onPartner(rc, (c) => c.listOpenTasks(rc, filter, page)),
+    },
+    commission: {
+      listPlans: (rc) => onCommission(rc, (c) => c.listPlans(rc)),
+      createPlan: (rc, req) => onCommission(rc, (c) => c.createPlan(rc, req)),
+      getCommission: (rc, id) => onCommission(rc, (c) => c.getCommission(rc, id)),
+      listCommissions: (rc, filter, page) => onCommission(rc, (c) => c.listCommissions(rc, filter, page)),
+      calculate: (rc, req) => onCommission(rc, (c) => c.calculate(rc, req)),
+      submit: (rc, id) => onCommission(rc, (c) => c.submit(rc, id)),
+      approve: (rc, id) => onCommission(rc, (c) => c.approve(rc, id)),
+      reject: (rc, id, reason) => onCommission(rc, (c) => c.reject(rc, id, reason)),
+      generatePayouts: (rc, id) => onCommission(rc, (c) => c.generatePayouts(rc, id)),
+      markPaid: (rc, id, payoutId) => onCommission(rc, (c) => c.markPaid(rc, id, payoutId)),
     },
     compliance: {
       recordAuditEvents: (rc, events) => onCompliance(rc, (c) => c.recordAuditEvents(rc, events)),

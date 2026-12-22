@@ -16,5 +16,1359 @@ import brokerflow_contracts.common.ttypes
 
 from thrift.transport import TTransport
 all_structs = []
+
+
+class CommissionStatus(object):
+    DRAFT = 1
+    SUBMITTED = 2
+    APPROVED = 3
+    REJECTED = 4
+    PAYOUTS_GENERATED = 5
+    PAID = 6
+
+    _VALUES_TO_NAMES = {
+        1: "DRAFT",
+        2: "SUBMITTED",
+        3: "APPROVED",
+        4: "REJECTED",
+        5: "PAYOUTS_GENERATED",
+        6: "PAID",
+    }
+
+    _NAMES_TO_VALUES = {
+        "DRAFT": 1,
+        "SUBMITTED": 2,
+        "APPROVED": 3,
+        "REJECTED": 4,
+        "PAYOUTS_GENERATED": 5,
+        "PAID": 6,
+    }
+
+
+class PayeeType(object):
+    AGENT = 1
+    REFERRAL = 2
+
+    _VALUES_TO_NAMES = {
+        1: "AGENT",
+        2: "REFERRAL",
+    }
+
+    _NAMES_TO_VALUES = {
+        "AGENT": 1,
+        "REFERRAL": 2,
+    }
+
+
+class PayoutStatus(object):
+    GENERATED = 1
+    PAID = 2
+
+    _VALUES_TO_NAMES = {
+        1: "GENERATED",
+        2: "PAID",
+    }
+
+    _NAMES_TO_VALUES = {
+        "GENERATED": 1,
+        "PAID": 2,
+    }
+
+
+class CommissionPlan(object):
+    """
+    Attributes:
+     - id
+     - name
+     - agentSplitBps
+     - brokerageFee
+     - referralBps
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, name = None, agentSplitBps = None, brokerageFee = None, referralBps = None,):
+        self.id = id
+        self.name = name
+        self.agentSplitBps = agentSplitBps
+        self.brokerageFee = brokerageFee
+        self.referralBps = referralBps
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.name = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.agentSplitBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRUCT:
+                        self.brokerageFee = brokerflow_contracts.common.ttypes.Money()
+                        self.brokerageFee.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.referralBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CommissionPlan')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.name is not None:
+                oprot.writeFieldBegin('name', TType.STRING, 2)
+                oprot.writeString(self.name.encode('utf-8') if sys.version_info[0] == 2 else self.name)
+                oprot.writeFieldEnd()
+            if self.agentSplitBps is not None:
+                oprot.writeFieldBegin('agentSplitBps', TType.I32, 3)
+                oprot.writeI32(self.agentSplitBps)
+                oprot.writeFieldEnd()
+            if self.brokerageFee is not None:
+                oprot.writeFieldBegin('brokerageFee', TType.STRUCT, 4)
+                self.brokerageFee.write(oprot)
+                oprot.writeFieldEnd()
+            if self.referralBps is not None:
+                oprot.writeFieldBegin('referralBps', TType.I32, 5)
+                oprot.writeI32(self.referralBps)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.name is None:
+            raise TProtocolException(message='Required field name is unset!')
+        if self.agentSplitBps is None:
+            raise TProtocolException(message='Required field agentSplitBps is unset!')
+        if self.brokerageFee is None:
+            raise TProtocolException(message='Required field brokerageFee is unset!')
+        if self.referralBps is None:
+            raise TProtocolException(message='Required field referralBps is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CreatePlanRequest(object):
+    """
+    Attributes:
+     - name
+     - agentSplitBps
+     - brokerageFeeMinor
+     - referralBps
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, name = None, agentSplitBps = None, brokerageFeeMinor = None, referralBps = None,):
+        self.name = name
+        self.agentSplitBps = agentSplitBps
+        self.brokerageFeeMinor = brokerageFeeMinor
+        self.referralBps = referralBps
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.name = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.agentSplitBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I64:
+                        self.brokerageFeeMinor = iprot.readI64()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.I32:
+                        self.referralBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CreatePlanRequest')
+            if self.name is not None:
+                oprot.writeFieldBegin('name', TType.STRING, 1)
+                oprot.writeString(self.name.encode('utf-8') if sys.version_info[0] == 2 else self.name)
+                oprot.writeFieldEnd()
+            if self.agentSplitBps is not None:
+                oprot.writeFieldBegin('agentSplitBps', TType.I32, 2)
+                oprot.writeI32(self.agentSplitBps)
+                oprot.writeFieldEnd()
+            if self.brokerageFeeMinor is not None:
+                oprot.writeFieldBegin('brokerageFeeMinor', TType.I64, 3)
+                oprot.writeI64(self.brokerageFeeMinor)
+                oprot.writeFieldEnd()
+            if self.referralBps is not None:
+                oprot.writeFieldBegin('referralBps', TType.I32, 4)
+                oprot.writeI32(self.referralBps)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.name is None:
+            raise TProtocolException(message='Required field name is unset!')
+        if self.agentSplitBps is None:
+            raise TProtocolException(message='Required field agentSplitBps is unset!')
+        if self.brokerageFeeMinor is None:
+            raise TProtocolException(message='Required field brokerageFeeMinor is unset!')
+        if self.referralBps is None:
+            raise TProtocolException(message='Required field referralBps is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Breakdown(object):
+    """
+    The numbers of one calculation, frozen when it was made. referral is zero without a referral payee.
+
+    Attributes:
+     - salePrice
+     - rateBps
+     - gross
+     - referralPayee
+     - referralBps
+     - referral
+     - agentSplitBps
+     - agentShare
+     - brokerageShare
+     - brokerageFee
+     - agentNet
+     - brokerageTotal
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, salePrice = None, rateBps = None, gross = None, referralPayee = None, referralBps = None, referral = None, agentSplitBps = None, agentShare = None, brokerageShare = None, brokerageFee = None, agentNet = None, brokerageTotal = None,):
+        self.salePrice = salePrice
+        self.rateBps = rateBps
+        self.gross = gross
+        self.referralPayee = referralPayee
+        self.referralBps = referralBps
+        self.referral = referral
+        self.agentSplitBps = agentSplitBps
+        self.agentShare = agentShare
+        self.brokerageShare = brokerageShare
+        self.brokerageFee = brokerageFee
+        self.agentNet = agentNet
+        self.brokerageTotal = brokerageTotal
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.salePrice = brokerflow_contracts.common.ttypes.Money()
+                        self.salePrice.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.rateBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.gross = brokerflow_contracts.common.ttypes.Money()
+                        self.gross.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.referralPayee = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.referralBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRUCT:
+                        self.referral = brokerflow_contracts.common.ttypes.Money()
+                        self.referral.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.I32:
+                        self.agentSplitBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRUCT:
+                        self.agentShare = brokerflow_contracts.common.ttypes.Money()
+                        self.agentShare.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.STRUCT:
+                        self.brokerageShare = brokerflow_contracts.common.ttypes.Money()
+                        self.brokerageShare.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.STRUCT:
+                        self.brokerageFee = brokerflow_contracts.common.ttypes.Money()
+                        self.brokerageFee.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRUCT:
+                        self.agentNet = brokerflow_contracts.common.ttypes.Money()
+                        self.agentNet.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 12:
+                    if ftype == TType.STRUCT:
+                        self.brokerageTotal = brokerflow_contracts.common.ttypes.Money()
+                        self.brokerageTotal.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Breakdown')
+            if self.salePrice is not None:
+                oprot.writeFieldBegin('salePrice', TType.STRUCT, 1)
+                self.salePrice.write(oprot)
+                oprot.writeFieldEnd()
+            if self.rateBps is not None:
+                oprot.writeFieldBegin('rateBps', TType.I32, 2)
+                oprot.writeI32(self.rateBps)
+                oprot.writeFieldEnd()
+            if self.gross is not None:
+                oprot.writeFieldBegin('gross', TType.STRUCT, 3)
+                self.gross.write(oprot)
+                oprot.writeFieldEnd()
+            if self.referralPayee is not None:
+                oprot.writeFieldBegin('referralPayee', TType.STRING, 4)
+                oprot.writeString(self.referralPayee.encode('utf-8') if sys.version_info[0] == 2 else self.referralPayee)
+                oprot.writeFieldEnd()
+            if self.referralBps is not None:
+                oprot.writeFieldBegin('referralBps', TType.I32, 5)
+                oprot.writeI32(self.referralBps)
+                oprot.writeFieldEnd()
+            if self.referral is not None:
+                oprot.writeFieldBegin('referral', TType.STRUCT, 6)
+                self.referral.write(oprot)
+                oprot.writeFieldEnd()
+            if self.agentSplitBps is not None:
+                oprot.writeFieldBegin('agentSplitBps', TType.I32, 7)
+                oprot.writeI32(self.agentSplitBps)
+                oprot.writeFieldEnd()
+            if self.agentShare is not None:
+                oprot.writeFieldBegin('agentShare', TType.STRUCT, 8)
+                self.agentShare.write(oprot)
+                oprot.writeFieldEnd()
+            if self.brokerageShare is not None:
+                oprot.writeFieldBegin('brokerageShare', TType.STRUCT, 9)
+                self.brokerageShare.write(oprot)
+                oprot.writeFieldEnd()
+            if self.brokerageFee is not None:
+                oprot.writeFieldBegin('brokerageFee', TType.STRUCT, 10)
+                self.brokerageFee.write(oprot)
+                oprot.writeFieldEnd()
+            if self.agentNet is not None:
+                oprot.writeFieldBegin('agentNet', TType.STRUCT, 11)
+                self.agentNet.write(oprot)
+                oprot.writeFieldEnd()
+            if self.brokerageTotal is not None:
+                oprot.writeFieldBegin('brokerageTotal', TType.STRUCT, 12)
+                self.brokerageTotal.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.salePrice is None:
+            raise TProtocolException(message='Required field salePrice is unset!')
+        if self.rateBps is None:
+            raise TProtocolException(message='Required field rateBps is unset!')
+        if self.gross is None:
+            raise TProtocolException(message='Required field gross is unset!')
+        if self.referralBps is None:
+            raise TProtocolException(message='Required field referralBps is unset!')
+        if self.referral is None:
+            raise TProtocolException(message='Required field referral is unset!')
+        if self.agentSplitBps is None:
+            raise TProtocolException(message='Required field agentSplitBps is unset!')
+        if self.agentShare is None:
+            raise TProtocolException(message='Required field agentShare is unset!')
+        if self.brokerageShare is None:
+            raise TProtocolException(message='Required field brokerageShare is unset!')
+        if self.brokerageFee is None:
+            raise TProtocolException(message='Required field brokerageFee is unset!')
+        if self.agentNet is None:
+            raise TProtocolException(message='Required field agentNet is unset!')
+        if self.brokerageTotal is None:
+            raise TProtocolException(message='Required field brokerageTotal is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Payout(object):
+    """
+    Attributes:
+     - id
+     - payeeType
+     - payee
+     - amount
+     - status
+     - generatedAt
+     - paidAt
+     - paidBy
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, payeeType = None, payee = None, amount = None, status = None, generatedAt = None, paidAt = None, paidBy = None,):
+        self.id = id
+        self.payeeType = payeeType
+        self.payee = payee
+        self.amount = amount
+        self.status = status
+        self.generatedAt = generatedAt
+        self.paidAt = paidAt
+        self.paidBy = paidBy
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.I32:
+                        self.payeeType = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.payee = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRUCT:
+                        self.amount = brokerflow_contracts.common.ttypes.Money()
+                        self.amount.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.generatedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.paidAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRING:
+                        self.paidBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Payout')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.payeeType is not None:
+                oprot.writeFieldBegin('payeeType', TType.I32, 2)
+                oprot.writeI32(self.payeeType)
+                oprot.writeFieldEnd()
+            if self.payee is not None:
+                oprot.writeFieldBegin('payee', TType.STRING, 3)
+                oprot.writeString(self.payee.encode('utf-8') if sys.version_info[0] == 2 else self.payee)
+                oprot.writeFieldEnd()
+            if self.amount is not None:
+                oprot.writeFieldBegin('amount', TType.STRUCT, 4)
+                self.amount.write(oprot)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 5)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.generatedAt is not None:
+                oprot.writeFieldBegin('generatedAt', TType.STRING, 6)
+                oprot.writeString(self.generatedAt.encode('utf-8') if sys.version_info[0] == 2 else self.generatedAt)
+                oprot.writeFieldEnd()
+            if self.paidAt is not None:
+                oprot.writeFieldBegin('paidAt', TType.STRING, 7)
+                oprot.writeString(self.paidAt.encode('utf-8') if sys.version_info[0] == 2 else self.paidAt)
+                oprot.writeFieldEnd()
+            if self.paidBy is not None:
+                oprot.writeFieldBegin('paidBy', TType.STRING, 8)
+                oprot.writeString(self.paidBy.encode('utf-8') if sys.version_info[0] == 2 else self.paidBy)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.payeeType is None:
+            raise TProtocolException(message='Required field payeeType is unset!')
+        if self.payee is None:
+            raise TProtocolException(message='Required field payee is unset!')
+        if self.amount is None:
+            raise TProtocolException(message='Required field amount is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.generatedAt is None:
+            raise TProtocolException(message='Required field generatedAt is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class Commission(object):
+    """
+    Attributes:
+     - id
+     - transactionId
+     - propertyAddress
+     - agentId
+     - agentName
+     - planId
+     - planName
+     - breakdown
+     - status
+     - preparedBy
+     - preparedAt
+     - submittedAt
+     - decidedBy
+     - decidedAt
+     - rejectionReason
+     - payouts
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, id = None, transactionId = None, propertyAddress = None, agentId = None, agentName = None, planId = None, planName = None, breakdown = None, status = None, preparedBy = None, preparedAt = None, submittedAt = None, decidedBy = None, decidedAt = None, rejectionReason = None, payouts = None,):
+        self.id = id
+        self.transactionId = transactionId
+        self.propertyAddress = propertyAddress
+        self.agentId = agentId
+        self.agentName = agentName
+        self.planId = planId
+        self.planName = planName
+        self.breakdown = breakdown
+        self.status = status
+        self.preparedBy = preparedBy
+        self.preparedAt = preparedAt
+        self.submittedAt = submittedAt
+        self.decidedBy = decidedBy
+        self.decidedAt = decidedAt
+        self.rejectionReason = rejectionReason
+        self.payouts = payouts
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.id = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRING:
+                        self.propertyAddress = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.agentId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 5:
+                    if ftype == TType.STRING:
+                        self.agentName = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 6:
+                    if ftype == TType.STRING:
+                        self.planId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 7:
+                    if ftype == TType.STRING:
+                        self.planName = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 8:
+                    if ftype == TType.STRUCT:
+                        self.breakdown = Breakdown()
+                        self.breakdown.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 9:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 10:
+                    if ftype == TType.STRING:
+                        self.preparedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 11:
+                    if ftype == TType.STRING:
+                        self.preparedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 12:
+                    if ftype == TType.STRING:
+                        self.submittedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 13:
+                    if ftype == TType.STRING:
+                        self.decidedBy = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 14:
+                    if ftype == TType.STRING:
+                        self.decidedAt = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 15:
+                    if ftype == TType.STRING:
+                        self.rejectionReason = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 16:
+                    if ftype == TType.LIST:
+                        self.payouts = []
+                        (_etype3, _size0) = iprot.readListBegin()
+                        for _i4 in range(_size0):
+                            _elem5 = Payout()
+                            _elem5.read(iprot)
+                            self.payouts.append(_elem5)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('Commission')
+            if self.id is not None:
+                oprot.writeFieldBegin('id', TType.STRING, 1)
+                oprot.writeString(self.id.encode('utf-8') if sys.version_info[0] == 2 else self.id)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.propertyAddress is not None:
+                oprot.writeFieldBegin('propertyAddress', TType.STRING, 3)
+                oprot.writeString(self.propertyAddress.encode('utf-8') if sys.version_info[0] == 2 else self.propertyAddress)
+                oprot.writeFieldEnd()
+            if self.agentId is not None:
+                oprot.writeFieldBegin('agentId', TType.STRING, 4)
+                oprot.writeString(self.agentId.encode('utf-8') if sys.version_info[0] == 2 else self.agentId)
+                oprot.writeFieldEnd()
+            if self.agentName is not None:
+                oprot.writeFieldBegin('agentName', TType.STRING, 5)
+                oprot.writeString(self.agentName.encode('utf-8') if sys.version_info[0] == 2 else self.agentName)
+                oprot.writeFieldEnd()
+            if self.planId is not None:
+                oprot.writeFieldBegin('planId', TType.STRING, 6)
+                oprot.writeString(self.planId.encode('utf-8') if sys.version_info[0] == 2 else self.planId)
+                oprot.writeFieldEnd()
+            if self.planName is not None:
+                oprot.writeFieldBegin('planName', TType.STRING, 7)
+                oprot.writeString(self.planName.encode('utf-8') if sys.version_info[0] == 2 else self.planName)
+                oprot.writeFieldEnd()
+            if self.breakdown is not None:
+                oprot.writeFieldBegin('breakdown', TType.STRUCT, 8)
+                self.breakdown.write(oprot)
+                oprot.writeFieldEnd()
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 9)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            if self.preparedBy is not None:
+                oprot.writeFieldBegin('preparedBy', TType.STRING, 10)
+                oprot.writeString(self.preparedBy.encode('utf-8') if sys.version_info[0] == 2 else self.preparedBy)
+                oprot.writeFieldEnd()
+            if self.preparedAt is not None:
+                oprot.writeFieldBegin('preparedAt', TType.STRING, 11)
+                oprot.writeString(self.preparedAt.encode('utf-8') if sys.version_info[0] == 2 else self.preparedAt)
+                oprot.writeFieldEnd()
+            if self.submittedAt is not None:
+                oprot.writeFieldBegin('submittedAt', TType.STRING, 12)
+                oprot.writeString(self.submittedAt.encode('utf-8') if sys.version_info[0] == 2 else self.submittedAt)
+                oprot.writeFieldEnd()
+            if self.decidedBy is not None:
+                oprot.writeFieldBegin('decidedBy', TType.STRING, 13)
+                oprot.writeString(self.decidedBy.encode('utf-8') if sys.version_info[0] == 2 else self.decidedBy)
+                oprot.writeFieldEnd()
+            if self.decidedAt is not None:
+                oprot.writeFieldBegin('decidedAt', TType.STRING, 14)
+                oprot.writeString(self.decidedAt.encode('utf-8') if sys.version_info[0] == 2 else self.decidedAt)
+                oprot.writeFieldEnd()
+            if self.rejectionReason is not None:
+                oprot.writeFieldBegin('rejectionReason', TType.STRING, 15)
+                oprot.writeString(self.rejectionReason.encode('utf-8') if sys.version_info[0] == 2 else self.rejectionReason)
+                oprot.writeFieldEnd()
+            if self.payouts is not None:
+                oprot.writeFieldBegin('payouts', TType.LIST, 16)
+                oprot.writeListBegin(TType.STRUCT, len(self.payouts))
+                for iter6 in self.payouts:
+                    iter6.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.id is None:
+            raise TProtocolException(message='Required field id is unset!')
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.propertyAddress is None:
+            raise TProtocolException(message='Required field propertyAddress is unset!')
+        if self.agentId is None:
+            raise TProtocolException(message='Required field agentId is unset!')
+        if self.agentName is None:
+            raise TProtocolException(message='Required field agentName is unset!')
+        if self.planId is None:
+            raise TProtocolException(message='Required field planId is unset!')
+        if self.planName is None:
+            raise TProtocolException(message='Required field planName is unset!')
+        if self.breakdown is None:
+            raise TProtocolException(message='Required field breakdown is unset!')
+        if self.status is None:
+            raise TProtocolException(message='Required field status is unset!')
+        if self.preparedBy is None:
+            raise TProtocolException(message='Required field preparedBy is unset!')
+        if self.preparedAt is None:
+            raise TProtocolException(message='Required field preparedAt is unset!')
+        if self.payouts is None:
+            raise TProtocolException(message='Required field payouts is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CommissionView(object):
+    """
+    A transaction's commission: the one that is not rejected, else the latest rejected one; unset before the first.
+
+    Attributes:
+     - commission
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, commission = None,):
+        self.commission = commission
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.commission = Commission()
+                        self.commission.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CommissionView')
+            if self.commission is not None:
+                oprot.writeFieldBegin('commission', TType.STRUCT, 1)
+                self.commission.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CalculateRequest(object):
+    """
+    Attributes:
+     - transactionId
+     - planId
+     - rateBps
+     - referralPayee
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, transactionId = None, planId = None, rateBps = None, referralPayee = None,):
+        self.transactionId = transactionId
+        self.planId = planId
+        self.rateBps = rateBps
+        self.referralPayee = referralPayee
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.planId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.I32:
+                        self.rateBps = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 4:
+                    if ftype == TType.STRING:
+                        self.referralPayee = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CalculateRequest')
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 1)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            if self.planId is not None:
+                oprot.writeFieldBegin('planId', TType.STRING, 2)
+                oprot.writeString(self.planId.encode('utf-8') if sys.version_info[0] == 2 else self.planId)
+                oprot.writeFieldEnd()
+            if self.rateBps is not None:
+                oprot.writeFieldBegin('rateBps', TType.I32, 3)
+                oprot.writeI32(self.rateBps)
+                oprot.writeFieldEnd()
+            if self.referralPayee is not None:
+                oprot.writeFieldBegin('referralPayee', TType.STRING, 4)
+                oprot.writeString(self.referralPayee.encode('utf-8') if sys.version_info[0] == 2 else self.referralPayee)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.transactionId is None:
+            raise TProtocolException(message='Required field transactionId is unset!')
+        if self.planId is None:
+            raise TProtocolException(message='Required field planId is unset!')
+        if self.rateBps is None:
+            raise TProtocolException(message='Required field rateBps is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CommissionFilter(object):
+    """
+    Attributes:
+     - status
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, status = None,):
+        self.status = status
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.I32:
+                        self.status = iprot.readI32()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CommissionFilter')
+            if self.status is not None:
+                oprot.writeFieldBegin('status', TType.I32, 1)
+                oprot.writeI32(self.status)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+
+
+class CommissionPage(object):
+    """
+    Attributes:
+     - items
+     - page
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, items = None, page = None,):
+        self.items = items
+        self.page = page
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.LIST:
+                        self.items = []
+                        (_etype10, _size7) = iprot.readListBegin()
+                        for _i11 in range(_size7):
+                            _elem12 = Commission()
+                            _elem12.read(iprot)
+                            self.items.append(_elem12)
+                        iprot.readListEnd()
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.page = brokerflow_contracts.common.ttypes.PageInfo()
+                        self.page.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('CommissionPage')
+            if self.items is not None:
+                oprot.writeFieldBegin('items', TType.LIST, 1)
+                oprot.writeListBegin(TType.STRUCT, len(self.items))
+                for iter13 in self.items:
+                    iter13.write(oprot)
+                oprot.writeListEnd()
+                oprot.writeFieldEnd()
+            if self.page is not None:
+                oprot.writeFieldBegin('page', TType.STRUCT, 2)
+                self.page.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        if self.items is None:
+            raise TProtocolException(message='Required field items is unset!')
+        if self.page is None:
+            raise TProtocolException(message='Required field page is unset!')
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(CommissionPlan)
+CommissionPlan.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'name', 'UTF8', None, ),  # 2
+    (3, TType.I32, 'agentSplitBps', None, None, ),  # 3
+    (4, TType.STRUCT, 'brokerageFee', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 4
+    (5, TType.I32, 'referralBps', None, None, ),  # 5
+)
+all_structs.append(CreatePlanRequest)
+CreatePlanRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'name', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'agentSplitBps', None, None, ),  # 2
+    (3, TType.I64, 'brokerageFeeMinor', None, None, ),  # 3
+    (4, TType.I32, 'referralBps', None, None, ),  # 4
+)
+all_structs.append(Breakdown)
+Breakdown.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'salePrice', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 1
+    (2, TType.I32, 'rateBps', None, None, ),  # 2
+    (3, TType.STRUCT, 'gross', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 3
+    (4, TType.STRING, 'referralPayee', 'UTF8', None, ),  # 4
+    (5, TType.I32, 'referralBps', None, None, ),  # 5
+    (6, TType.STRUCT, 'referral', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 6
+    (7, TType.I32, 'agentSplitBps', None, None, ),  # 7
+    (8, TType.STRUCT, 'agentShare', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 8
+    (9, TType.STRUCT, 'brokerageShare', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 9
+    (10, TType.STRUCT, 'brokerageFee', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 10
+    (11, TType.STRUCT, 'agentNet', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 11
+    (12, TType.STRUCT, 'brokerageTotal', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 12
+)
+all_structs.append(Payout)
+Payout.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.I32, 'payeeType', None, None, ),  # 2
+    (3, TType.STRING, 'payee', 'UTF8', None, ),  # 3
+    (4, TType.STRUCT, 'amount', [brokerflow_contracts.common.ttypes.Money, None], None, ),  # 4
+    (5, TType.I32, 'status', None, None, ),  # 5
+    (6, TType.STRING, 'generatedAt', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'paidAt', 'UTF8', None, ),  # 7
+    (8, TType.STRING, 'paidBy', 'UTF8', None, ),  # 8
+)
+all_structs.append(Commission)
+Commission.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'id', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+    (3, TType.STRING, 'propertyAddress', 'UTF8', None, ),  # 3
+    (4, TType.STRING, 'agentId', 'UTF8', None, ),  # 4
+    (5, TType.STRING, 'agentName', 'UTF8', None, ),  # 5
+    (6, TType.STRING, 'planId', 'UTF8', None, ),  # 6
+    (7, TType.STRING, 'planName', 'UTF8', None, ),  # 7
+    (8, TType.STRUCT, 'breakdown', [Breakdown, None], None, ),  # 8
+    (9, TType.I32, 'status', None, None, ),  # 9
+    (10, TType.STRING, 'preparedBy', 'UTF8', None, ),  # 10
+    (11, TType.STRING, 'preparedAt', 'UTF8', None, ),  # 11
+    (12, TType.STRING, 'submittedAt', 'UTF8', None, ),  # 12
+    (13, TType.STRING, 'decidedBy', 'UTF8', None, ),  # 13
+    (14, TType.STRING, 'decidedAt', 'UTF8', None, ),  # 14
+    (15, TType.STRING, 'rejectionReason', 'UTF8', None, ),  # 15
+    (16, TType.LIST, 'payouts', (TType.STRUCT, [Payout, None], False), None, ),  # 16
+)
+all_structs.append(CommissionView)
+CommissionView.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'commission', [Commission, None], None, ),  # 1
+)
+all_structs.append(CalculateRequest)
+CalculateRequest.thrift_spec = (
+    None,  # 0
+    (1, TType.STRING, 'transactionId', 'UTF8', None, ),  # 1
+    (2, TType.STRING, 'planId', 'UTF8', None, ),  # 2
+    (3, TType.I32, 'rateBps', None, None, ),  # 3
+    (4, TType.STRING, 'referralPayee', 'UTF8', None, ),  # 4
+)
+all_structs.append(CommissionFilter)
+CommissionFilter.thrift_spec = (
+    None,  # 0
+    (1, TType.I32, 'status', None, None, ),  # 1
+)
+all_structs.append(CommissionPage)
+CommissionPage.thrift_spec = (
+    None,  # 0
+    (1, TType.LIST, 'items', (TType.STRUCT, [Commission, None], False), None, ),  # 1
+    (2, TType.STRUCT, 'page', [brokerflow_contracts.common.ttypes.PageInfo, None], None, ),  # 2
+)
 fix_spec(all_structs)
 del all_structs
