@@ -188,17 +188,35 @@ describe("the open tasks of every transaction", () => {
 
   it("answers only what the filters ask for, soonest due first", async () => {
     const { id } = await openTransaction();
-    const tasks = [];
-    for (const slaHours of [20, 10]) tasks.push((await assignTask(id, { partnerType: "escrow", slaHours })).body);
+    const tasks: PartnerTask[] = [];
+    try {
+      for (const slaHours of [20, 10]) {
+        const res = await assignTask(id, { partnerType: "escrow", slaHours });
+        expect(res.status).toBe(201);
+        tasks.push(res.body);
+      }
+      const [later, sooner] = tasks as [PartnerTask, PartnerTask];
 
-    const { status, body } = await getAs<PartnerTaskPage>("coordinator", "/partner-tasks?partnerType=escrow&health=due_soon&pageSize=100");
-    expect(status).toBe(200);
-    expect(body.items.length).toBeGreaterThanOrEqual(2);
-    expect(body.items.every((t) => t.partnerType === "escrow" && t.health === "due_soon")).toBe(true);
-    const due = body.items.map((t) => t.dueAt);
-    expect(due).toEqual([...due].sort());
-
-    for (const task of tasks) await updateTask(id, task.id, "done");
+      // Every page, to find both tasks; each page only what the filters ask for, soonest due first.
+      const query = "/partner-tasks?partnerType=escrow&health=due_soon";
+      const positions = await eventually(async () => {
+        const seen: string[] = [];
+        await findInPages<PartnerTask>("coordinator", query, (t) => {
+          expect(t).toMatchObject({ partnerType: "escrow", health: "due_soon" });
+          seen.push(t.id);
+          return false;
+        });
+        const found = [seen.indexOf(sooner.id), seen.indexOf(later.id)];
+        return found.every((i) => i >= 0) ? found : undefined;
+      });
+      expect(positions[0]).toBeLessThan(positions[1]!);
+      expect(Date.parse(sooner.dueAt)).toBeLessThan(Date.parse(later.dueAt));
+      const { body } = await getAs<PartnerTaskPage>("coordinator", `${query}&pageSize=100`);
+      const due = body.items.map((t) => Date.parse(t.dueAt));
+      expect(due).toEqual([...due].sort((x, y) => x - y));
+    } finally {
+      for (const task of tasks) await updateTask(id, task.id, "done");
+    }
   });
 
   it("refuses a filter that doesn't exist", async () => {

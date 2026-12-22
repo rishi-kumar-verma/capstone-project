@@ -17,7 +17,8 @@ partner-python and the listing in property-go.
   - the compliance file approved (compliance-node);
   - every partner task done (partner-python). A sale without partner tasks can close.
 - **A refusal says what is missing,** such as "Closing needs the compliance file approved and 1 partner task done:
-  Title search (Lone Star Title)."
+  Title search (Lone Star Title)." When property-go refuses to mark the listing sold, the refusal starts with "The
+  listing can't be marked sold:" and gives property-go's reason.
 - **Anyone who can read the transaction can see the same facts.** `GET /transactions/{id}/closing-readiness` feeds
   "Ready to close" on the transaction page. It is only a view: completing Closing checks again.
 - **Sold first, then closed.**
@@ -25,6 +26,10 @@ partner-python and the listing in property-go.
   - Marking a sold listing again changes nothing. If the commit fails, the user completes Closing again and it goes
     through.
   - A transaction typed in without a listing skips this step.
+- **A close that wasn't checked is refused.** transaction-go first reads the sale without a lock. If another
+  milestone was open then, it runs no checks. If that milestone is done by the time of the commit, Closing is refused
+  with "The transaction changed while it was being closed. Try again." Otherwise a sale could close with nothing
+  checked and its listing not sold. Trying again runs the checks.
 - **A service that doesn't answer stops the close.** Each call has 2 seconds, as in ADR-010. The user reads which
   service can't be reached, and the sale stays open.
 - **Partner tasks are assigned on active transactions only.** partner-python asks transaction-go before it saves one.

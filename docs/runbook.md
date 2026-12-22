@@ -209,6 +209,7 @@ Closing the sale, on the transaction from steps 7 to 13. **Ready to close** on i
 14. **`coordinator`**, the transaction:
     - **Mark done** on the five milestones before Closing.
     - **Mark done** on Closing while a partner task is open. It is refused: "Closing needs 1 partner task done: …", with the task and its company. Without an approved file it also names the compliance file.
+    - Other refusals: "The listing can't be marked sold: …", with property-go's reason, and "The transaction changed while it was being closed. Try again.", when someone completed the last other milestone at the same moment. Try again.
     - **Mark done** on the last partner task. **Ready to close** now shows that everything is done.
     - **Mark done** on Closing. The transaction is Closed, and its listing (**Listings**) is Sold.
 
