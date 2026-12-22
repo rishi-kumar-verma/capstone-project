@@ -18,6 +18,1804 @@ const HealthServiceProcessor = HealthService.Processor;
 const ttypes = require('./commission_types');
 //HELPER FUNCTIONS AND STRUCTURES
 
+const CommissionService_listPlans_args = class {
+  constructor(args) {
+    this.rc = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_listPlans_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_listPlans_result = class {
+  constructor(args) {
+    this.success = null;
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = Thrift.copyList(args.success, [ttypes.CommissionPlan]);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.LIST) {
+            this.success = [];
+            const _rtmp311 = input.readListBegin();
+            const _size10 = _rtmp311.size || 0;
+            for (let _i12 = 0; _i12 < _size10; ++_i12) {
+              let elem13 = null;
+              elem13 = new ttypes.CommissionPlan();
+              elem13[Symbol.for("read")](input);
+              this.success.push(elem13);
+            }
+            input.readListEnd();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_listPlans_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.LIST, 0);
+        output.writeListBegin(Thrift.Type.STRUCT, this.success.length);
+        for (let iter14 in this.success) {
+          if (this.success.hasOwnProperty(iter14)) {
+            iter14 = this.success[iter14];
+            iter14[Symbol.for("write")](output);
+          }
+        }
+        output.writeListEnd();
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_createPlan_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.req = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.req !== undefined && args.req !== null) {
+        this.req = new ttypes.CreatePlanRequest(args.req);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.req = new ttypes.CreatePlanRequest();
+            this.req[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_createPlan_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.req !== null && this.req !== undefined) {
+        output.writeFieldBegin('req', Thrift.Type.STRUCT, 2);
+        this.req[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_createPlan_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.CommissionPlan(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.CommissionPlan();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_createPlan_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_getCommission_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_getCommission_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_getCommission_result = class {
+  constructor(args) {
+    this.success = null;
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.CommissionView(args.success);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.CommissionView();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 0:
+            input.skip(ftype);
+            break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_getCommission_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_listCommissions_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.filter = null;
+    this.page = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.filter !== undefined && args.filter !== null) {
+        this.filter = new ttypes.CommissionFilter(args.filter);
+      }
+      if (args.page !== undefined && args.page !== null) {
+        this.page = new common_ttypes.PageRequest(args.page);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.filter = new ttypes.CommissionFilter();
+            this.filter[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.page = new common_ttypes.PageRequest();
+            this.page[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_listCommissions_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.filter !== null && this.filter !== undefined) {
+        output.writeFieldBegin('filter', Thrift.Type.STRUCT, 2);
+        this.filter[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.page !== null && this.page !== undefined) {
+        output.writeFieldBegin('page', Thrift.Type.STRUCT, 3);
+        this.page[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_listCommissions_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.CommissionPage(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.CommissionPage();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_listCommissions_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_calculate_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.req = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.req !== undefined && args.req !== null) {
+        this.req = new ttypes.CalculateRequest(args.req);
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.req = new ttypes.CalculateRequest();
+            this.req[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_calculate_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.req !== null && this.req !== undefined) {
+        output.writeFieldBegin('req', Thrift.Type.STRUCT, 2);
+        this.req[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_calculate_result = class {
+  constructor(args) {
+    this.success = null;
+    this.invalid = null;
+    this.notFound = null;
+    this.conflict = null;
+    this.unavailable = null;
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Unavailable) {
+        this.unavailable = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+      if (args.unavailable !== undefined && args.unavailable !== null) {
+        this.unavailable = args.unavailable;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 4:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.unavailable = new common_ttypes.Unavailable();
+            this.unavailable[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_calculate_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 1);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 2);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 3);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.unavailable !== null && this.unavailable !== undefined) {
+        output.writeFieldBegin('unavailable', Thrift.Type.STRUCT, 4);
+        this.unavailable[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_submit_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_submit_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_submit_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_submit_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_approve_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_approve_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_approve_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_approve_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_reject_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    this.reason = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+      if (args.reason !== undefined && args.reason !== null) {
+        this.reason = args.reason;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.reason = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_reject_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      if (this.reason !== null && this.reason !== undefined) {
+        output.writeFieldBegin('reason', Thrift.Type.STRING, 3);
+        output.writeString(this.reason);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_reject_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.invalid = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.ValidationError) {
+        this.invalid = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.invalid !== undefined && args.invalid !== null) {
+        this.invalid = args.invalid;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.invalid = new common_ttypes.ValidationError();
+            this.invalid[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_reject_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.invalid !== null && this.invalid !== undefined) {
+        output.writeFieldBegin('invalid', Thrift.Type.STRUCT, 2);
+        this.invalid[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 3);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_generatePayouts_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_generatePayouts_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_generatePayouts_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_generatePayouts_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_markPaid_args = class {
+  constructor(args) {
+    this.rc = null;
+    this.transactionId = null;
+    this.payoutId = null;
+    if (args) {
+      if (args.rc !== undefined && args.rc !== null) {
+        this.rc = new common_ttypes.RequestContext(args.rc);
+      }
+      if (args.transactionId !== undefined && args.transactionId !== null) {
+        this.transactionId = args.transactionId;
+      }
+      if (args.payoutId !== undefined && args.payoutId !== null) {
+        this.payoutId = args.payoutId;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.rc = new common_ttypes.RequestContext();
+            this.rc[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRING) {
+            this.transactionId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 3:
+          if (ftype == Thrift.Type.STRING) {
+            this.payoutId = input.readString();
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_markPaid_args');
+      if (this.rc !== null && this.rc !== undefined) {
+        output.writeFieldBegin('rc', Thrift.Type.STRUCT, 1);
+        this.rc[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.transactionId !== null && this.transactionId !== undefined) {
+        output.writeFieldBegin('transactionId', Thrift.Type.STRING, 2);
+        output.writeString(this.transactionId);
+        output.writeFieldEnd();
+      }
+      if (this.payoutId !== null && this.payoutId !== undefined) {
+        output.writeFieldBegin('payoutId', Thrift.Type.STRING, 3);
+        output.writeString(this.payoutId);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
+const CommissionService_markPaid_result = class {
+  constructor(args) {
+    this.success = null;
+    this.notFound = null;
+    this.conflict = null;
+    if (args instanceof common_ttypes.NotFound) {
+        this.notFound = args;
+        return;
+    }
+    if (args instanceof common_ttypes.Conflict) {
+        this.conflict = args;
+        return;
+    }
+    if (args) {
+      if (args.success !== undefined && args.success !== null) {
+        this.success = new ttypes.Commission(args.success);
+      }
+      if (args.notFound !== undefined && args.notFound !== null) {
+        this.notFound = args.notFound;
+      }
+      if (args.conflict !== undefined && args.conflict !== null) {
+        this.conflict = args.conflict;
+      }
+    }
+  }
+
+  [Symbol.for("read")] (input) {
+    input.incrementRecursionDepth();
+    try {
+      input.readStructBegin();
+      while (true) {
+        const ret = input.readFieldBegin();
+        const ftype = ret.ftype;
+        const fid = ret.fid;
+        if (ftype == Thrift.Type.STOP) {
+          break;
+        }
+        switch (fid) {
+          case 0:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.success = new ttypes.Commission();
+            this.success[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 1:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.notFound = new common_ttypes.NotFound();
+            this.notFound[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          case 2:
+          if (ftype == Thrift.Type.STRUCT) {
+            this.conflict = new common_ttypes.Conflict();
+            this.conflict[Symbol.for("read")](input);
+          } else {
+            input.skip(ftype);
+          }
+          break;
+          default:
+            input.skip(ftype);
+        }
+        input.readFieldEnd();
+      }
+      input.readStructEnd();
+    } finally {
+      input.decrementRecursionDepth();
+    }
+    return;
+  }
+
+  [Symbol.for("write")] (output) {
+    output.incrementRecursionDepth();
+    try {
+      output.writeStructBegin('CommissionService_markPaid_result');
+      if (this.success !== null && this.success !== undefined) {
+        output.writeFieldBegin('success', Thrift.Type.STRUCT, 0);
+        this.success[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.notFound !== null && this.notFound !== undefined) {
+        output.writeFieldBegin('notFound', Thrift.Type.STRUCT, 1);
+        this.notFound[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      if (this.conflict !== null && this.conflict !== undefined) {
+        output.writeFieldBegin('conflict', Thrift.Type.STRUCT, 2);
+        this.conflict[Symbol.for("write")](output);
+        output.writeFieldEnd();
+      }
+      output.writeFieldStop();
+      output.writeStructEnd();
+    } finally {
+      output.decrementRecursionDepth();
+    }
+    return;
+  }
+
+};
 const CommissionServiceClient = class CommissionServiceClient extends HealthServiceClient {
   constructor(output, pClass) {
     super(output, pClass);
@@ -28,6 +1826,582 @@ const CommissionServiceClient = class CommissionServiceClient extends HealthServ
   }
   seqid () { return this._seqid; }
   new_seqid () { return this._seqid += 1; }
+
+  listPlans (rc) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_listPlans(rc);
+    });
+  }
+
+  send_listPlans (rc) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc
+    };
+    const args = new CommissionService_listPlans_args(params);
+    try {
+      output.writeMessageBegin('listPlans', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_listPlans (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_listPlans_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('listPlans failed: unknown result');
+  }
+
+  createPlan (rc, req) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_createPlan(rc, req);
+    });
+  }
+
+  send_createPlan (rc, req) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      req: req
+    };
+    const args = new CommissionService_createPlan_args(params);
+    try {
+      output.writeMessageBegin('createPlan', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_createPlan (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_createPlan_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('createPlan failed: unknown result');
+  }
+
+  getCommission (rc, transactionId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_getCommission(rc, transactionId);
+    });
+  }
+
+  send_getCommission (rc, transactionId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId
+    };
+    const args = new CommissionService_getCommission_args(params);
+    try {
+      output.writeMessageBegin('getCommission', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_getCommission (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_getCommission_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('getCommission failed: unknown result');
+  }
+
+  listCommissions (rc, filter, page) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_listCommissions(rc, filter, page);
+    });
+  }
+
+  send_listCommissions (rc, filter, page) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      filter: filter,
+      page: page
+    };
+    const args = new CommissionService_listCommissions_args(params);
+    try {
+      output.writeMessageBegin('listCommissions', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_listCommissions (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_listCommissions_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('listCommissions failed: unknown result');
+  }
+
+  calculate (rc, req) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_calculate(rc, req);
+    });
+  }
+
+  send_calculate (rc, req) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      req: req
+    };
+    const args = new CommissionService_calculate_args(params);
+    try {
+      output.writeMessageBegin('calculate', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_calculate (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_calculate_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.unavailable) {
+      return callback(result.unavailable);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('calculate failed: unknown result');
+  }
+
+  submit (rc, transactionId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_submit(rc, transactionId);
+    });
+  }
+
+  send_submit (rc, transactionId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId
+    };
+    const args = new CommissionService_submit_args(params);
+    try {
+      output.writeMessageBegin('submit', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_submit (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_submit_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('submit failed: unknown result');
+  }
+
+  approve (rc, transactionId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_approve(rc, transactionId);
+    });
+  }
+
+  send_approve (rc, transactionId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId
+    };
+    const args = new CommissionService_approve_args(params);
+    try {
+      output.writeMessageBegin('approve', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_approve (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_approve_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('approve failed: unknown result');
+  }
+
+  reject (rc, transactionId, reason) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_reject(rc, transactionId, reason);
+    });
+  }
+
+  send_reject (rc, transactionId, reason) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId,
+      reason: reason
+    };
+    const args = new CommissionService_reject_args(params);
+    try {
+      output.writeMessageBegin('reject', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_reject (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_reject_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.invalid) {
+      return callback(result.invalid);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('reject failed: unknown result');
+  }
+
+  generatePayouts (rc, transactionId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_generatePayouts(rc, transactionId);
+    });
+  }
+
+  send_generatePayouts (rc, transactionId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId
+    };
+    const args = new CommissionService_generatePayouts_args(params);
+    try {
+      output.writeMessageBegin('generatePayouts', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_generatePayouts (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_generatePayouts_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('generatePayouts failed: unknown result');
+  }
+
+  markPaid (rc, transactionId, payoutId) {
+    this._seqid = this.new_seqid();
+    const self = this;
+    return new Promise((resolve, reject) => {
+      self._reqs[self.seqid()] = (error, result) => {
+        return error ? reject(error) : resolve(result);
+      };
+      self.send_markPaid(rc, transactionId, payoutId);
+    });
+  }
+
+  send_markPaid (rc, transactionId, payoutId) {
+    const output = new this.pClass(this.output);
+    const params = {
+      rc: rc,
+      transactionId: transactionId,
+      payoutId: payoutId
+    };
+    const args = new CommissionService_markPaid_args(params);
+    try {
+      output.writeMessageBegin('markPaid', Thrift.MessageType.CALL, this.seqid());
+      args[Symbol.for("write")](output);
+      output.writeMessageEnd();
+      return this.output.flush();
+    }
+    catch (e) {
+      delete this._reqs[this.seqid()];
+      if (typeof output.reset === 'function') {
+        output.reset();
+      }
+      throw e;
+    }
+  }
+
+  recv_markPaid (input, mtype, rseqid) {
+    const callback = this._reqs[rseqid] || function() {};
+    delete this._reqs[rseqid];
+    if (mtype == Thrift.MessageType.EXCEPTION) {
+      const x = new Thrift.TApplicationException();
+      x[Symbol.for("read")](input);
+      input.readMessageEnd();
+      return callback(x);
+    }
+    const result = new CommissionService_markPaid_result();
+    result[Symbol.for("read")](input);
+    input.readMessageEnd();
+
+    if (null !== result.notFound) {
+      return callback(result.notFound);
+    }
+    if (null !== result.conflict) {
+      return callback(result.conflict);
+    }
+    if (null !== result.success) {
+      return callback(null, result.success);
+    }
+    return callback('markPaid failed: unknown result');
+  }
 };
 exports.Client = CommissionServiceClient;
 const CommissionServiceProcessor = class CommissionServiceProcessor extends HealthServiceProcessor {
@@ -47,6 +2421,428 @@ const CommissionServiceProcessor = class CommissionServiceProcessor extends Heal
       x[Symbol.for("write")](output);
       output.writeMessageEnd();
       output.flush();
+    }
+  }
+  process_listPlans (seqid, input, output) {
+    const args = new CommissionService_listPlans_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.listPlans.length === 1) {
+      new Promise((resolve) => resolve(this._handler.listPlans.bind(this._handler)(
+        args.rc
+      ))).then(result => {
+        const result_obj = new CommissionService_listPlans_result({success: result});
+        output.writeMessageBegin("listPlans", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+        output.writeMessageBegin("listPlans", Thrift.MessageType.EXCEPTION, seqid);
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.listPlans(args.rc, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined')) {
+          result_obj = new CommissionService_listPlans_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listPlans", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listPlans", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_createPlan (seqid, input, output) {
+    const args = new CommissionService_createPlan_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.createPlan.length === 2) {
+      new Promise((resolve) => resolve(this._handler.createPlan.bind(this._handler)(
+        args.rc,
+        args.req
+      ))).then(result => {
+        const result_obj = new CommissionService_createPlan_result({success: result});
+        output.writeMessageBegin("createPlan", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_createPlan_result(err);
+          output.writeMessageBegin("createPlan", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("createPlan", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.createPlan(args.rc, args.req, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_createPlan_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("createPlan", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("createPlan", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_getCommission (seqid, input, output) {
+    const args = new CommissionService_getCommission_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.getCommission.length === 2) {
+      new Promise((resolve) => resolve(this._handler.getCommission.bind(this._handler)(
+        args.rc,
+        args.transactionId
+      ))).then(result => {
+        const result_obj = new CommissionService_getCommission_result({success: result});
+        output.writeMessageBegin("getCommission", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+        output.writeMessageBegin("getCommission", Thrift.MessageType.EXCEPTION, seqid);
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.getCommission(args.rc, args.transactionId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined')) {
+          result_obj = new CommissionService_getCommission_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("getCommission", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("getCommission", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_listCommissions (seqid, input, output) {
+    const args = new CommissionService_listCommissions_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.listCommissions.length === 3) {
+      new Promise((resolve) => resolve(this._handler.listCommissions.bind(this._handler)(
+        args.rc,
+        args.filter,
+        args.page
+      ))).then(result => {
+        const result_obj = new CommissionService_listCommissions_result({success: result});
+        output.writeMessageBegin("listCommissions", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError) {
+          result = new CommissionService_listCommissions_result(err);
+          output.writeMessageBegin("listCommissions", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listCommissions", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.listCommissions(args.rc, args.filter, args.page, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError) {
+          result_obj = new CommissionService_listCommissions_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("listCommissions", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("listCommissions", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_calculate (seqid, input, output) {
+    const args = new CommissionService_calculate_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.calculate.length === 2) {
+      new Promise((resolve) => resolve(this._handler.calculate.bind(this._handler)(
+        args.rc,
+        args.req
+      ))).then(result => {
+        const result_obj = new CommissionService_calculate_result({success: result});
+        output.writeMessageBegin("calculate", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result = new CommissionService_calculate_result(err);
+          output.writeMessageBegin("calculate", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("calculate", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.calculate(args.rc, args.req, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict || err instanceof common_ttypes.Unavailable) {
+          result_obj = new CommissionService_calculate_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("calculate", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("calculate", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_submit (seqid, input, output) {
+    const args = new CommissionService_submit_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.submit.length === 2) {
+      new Promise((resolve) => resolve(this._handler.submit.bind(this._handler)(
+        args.rc,
+        args.transactionId
+      ))).then(result => {
+        const result_obj = new CommissionService_submit_result({success: result});
+        output.writeMessageBegin("submit", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_submit_result(err);
+          output.writeMessageBegin("submit", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("submit", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.submit(args.rc, args.transactionId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_submit_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("submit", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("submit", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_approve (seqid, input, output) {
+    const args = new CommissionService_approve_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.approve.length === 2) {
+      new Promise((resolve) => resolve(this._handler.approve.bind(this._handler)(
+        args.rc,
+        args.transactionId
+      ))).then(result => {
+        const result_obj = new CommissionService_approve_result({success: result});
+        output.writeMessageBegin("approve", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_approve_result(err);
+          output.writeMessageBegin("approve", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("approve", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.approve(args.rc, args.transactionId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_approve_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("approve", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("approve", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_reject (seqid, input, output) {
+    const args = new CommissionService_reject_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.reject.length === 3) {
+      new Promise((resolve) => resolve(this._handler.reject.bind(this._handler)(
+        args.rc,
+        args.transactionId,
+        args.reason
+      ))).then(result => {
+        const result_obj = new CommissionService_reject_result({success: result});
+        output.writeMessageBegin("reject", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_reject_result(err);
+          output.writeMessageBegin("reject", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("reject", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.reject(args.rc, args.transactionId, args.reason, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.ValidationError || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_reject_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("reject", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("reject", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_generatePayouts (seqid, input, output) {
+    const args = new CommissionService_generatePayouts_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.generatePayouts.length === 2) {
+      new Promise((resolve) => resolve(this._handler.generatePayouts.bind(this._handler)(
+        args.rc,
+        args.transactionId
+      ))).then(result => {
+        const result_obj = new CommissionService_generatePayouts_result({success: result});
+        output.writeMessageBegin("generatePayouts", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_generatePayouts_result(err);
+          output.writeMessageBegin("generatePayouts", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("generatePayouts", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.generatePayouts(args.rc, args.transactionId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_generatePayouts_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("generatePayouts", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("generatePayouts", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    }
+  }
+  process_markPaid (seqid, input, output) {
+    const args = new CommissionService_markPaid_args();
+    args[Symbol.for("read")](input);
+    input.readMessageEnd();
+    if (this._handler.markPaid.length === 3) {
+      new Promise((resolve) => resolve(this._handler.markPaid.bind(this._handler)(
+        args.rc,
+        args.transactionId,
+        args.payoutId
+      ))).then(result => {
+        const result_obj = new CommissionService_markPaid_result({success: result});
+        output.writeMessageBegin("markPaid", Thrift.MessageType.REPLY, seqid);
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      }).catch(err => {
+        let result;
+        if (err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result = new CommissionService_markPaid_result(err);
+          output.writeMessageBegin("markPaid", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("markPaid", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
+    } else {
+      this._handler.markPaid(args.rc, args.transactionId, args.payoutId, (err, result) => {
+        let result_obj;
+        if ((err === null || typeof err === 'undefined') || err instanceof common_ttypes.NotFound || err instanceof common_ttypes.Conflict) {
+          result_obj = new CommissionService_markPaid_result((err !== null || typeof err === 'undefined') ? err : {success: result});
+          output.writeMessageBegin("markPaid", Thrift.MessageType.REPLY, seqid);
+        } else {
+          result_obj = new Thrift.TApplicationException(Thrift.TApplicationExceptionType.UNKNOWN, err.message);
+          output.writeMessageBegin("markPaid", Thrift.MessageType.EXCEPTION, seqid);
+        }
+        result_obj[Symbol.for("write")](output);
+        output.writeMessageEnd();
+        output.flush();
+      });
     }
   }
 };

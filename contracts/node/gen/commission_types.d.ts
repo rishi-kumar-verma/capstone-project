@@ -10,3 +10,126 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
+
+declare enum CommissionStatus {
+  DRAFT = 1,
+  SUBMITTED = 2,
+  APPROVED = 3,
+  REJECTED = 4,
+  PAYOUTS_GENERATED = 5,
+  PAID = 6,
+}
+
+declare enum PayeeType {
+  AGENT = 1,
+  REFERRAL = 2,
+}
+
+declare enum PayoutStatus {
+  GENERATED = 1,
+  PAID = 2,
+}
+
+declare class CommissionPlan {
+    public id: string;
+    public name: string;
+    public agentSplitBps: number;
+    public brokerageFee: common_ttypes.Money;
+    public referralBps: number;
+
+      constructor(args?: { id: string; name: string; agentSplitBps: number; brokerageFee: common_ttypes.Money; referralBps: number; });
+  }
+
+declare class CreatePlanRequest {
+    public name: string;
+    public agentSplitBps: number;
+    public brokerageFeeMinor: Int64;
+    public referralBps: number;
+
+      constructor(args?: { name: string; agentSplitBps: number; brokerageFeeMinor: Int64; referralBps: number; });
+  }
+
+/**
+ * The numbers of one calculation, frozen when it was made. referral is zero without a referral payee.
+ */
+declare class Breakdown {
+    public salePrice: common_ttypes.Money;
+    public rateBps: number;
+    public gross: common_ttypes.Money;
+    public referralPayee?: string;
+    public referralBps: number;
+    public referral: common_ttypes.Money;
+    public agentSplitBps: number;
+    public agentShare: common_ttypes.Money;
+    public brokerageShare: common_ttypes.Money;
+    public brokerageFee: common_ttypes.Money;
+    public agentNet: common_ttypes.Money;
+    public brokerageTotal: common_ttypes.Money;
+
+      constructor(args?: { salePrice: common_ttypes.Money; rateBps: number; gross: common_ttypes.Money; referralPayee?: string; referralBps: number; referral: common_ttypes.Money; agentSplitBps: number; agentShare: common_ttypes.Money; brokerageShare: common_ttypes.Money; brokerageFee: common_ttypes.Money; agentNet: common_ttypes.Money; brokerageTotal: common_ttypes.Money; });
+  }
+
+declare class Payout {
+    public id: string;
+    public payeeType: PayeeType;
+    public payee: string;
+    public amount: common_ttypes.Money;
+    public status: PayoutStatus;
+    public generatedAt: string;
+    public paidAt?: string;
+    public paidBy?: string;
+
+      constructor(args?: { id: string; payeeType: PayeeType; payee: string; amount: common_ttypes.Money; status: PayoutStatus; generatedAt: string; paidAt?: string; paidBy?: string; });
+  }
+
+declare class Commission {
+    public id: string;
+    public transactionId: string;
+    public propertyAddress: string;
+    public agentId: string;
+    public agentName: string;
+    public planId: string;
+    public planName: string;
+    public breakdown: Breakdown;
+    public status: CommissionStatus;
+    public preparedBy: string;
+    public preparedAt: string;
+    public submittedAt?: string;
+    public decidedBy?: string;
+    public decidedAt?: string;
+    public rejectionReason?: string;
+    public payouts: Payout[];
+
+      constructor(args?: { id: string; transactionId: string; propertyAddress: string; agentId: string; agentName: string; planId: string; planName: string; breakdown: Breakdown; status: CommissionStatus; preparedBy: string; preparedAt: string; submittedAt?: string; decidedBy?: string; decidedAt?: string; rejectionReason?: string; payouts: Payout[]; });
+  }
+
+/**
+ * A transaction's commission: the one that is not rejected, else the latest rejected one; unset before the first.
+ */
+declare class CommissionView {
+    public commission?: Commission;
+
+      constructor(args?: { commission?: Commission; });
+  }
+
+declare class CalculateRequest {
+    public transactionId: string;
+    public planId: string;
+    public rateBps: number;
+    public referralPayee?: string;
+
+      constructor(args?: { transactionId: string; planId: string; rateBps: number; referralPayee?: string; });
+  }
+
+declare class CommissionFilter {
+    public status?: CommissionStatus;
+
+      constructor(args?: { status?: CommissionStatus; });
+  }
+
+declare class CommissionPage {
+    public items: Commission[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: Commission[]; page: common_ttypes.PageInfo; });
+  }
