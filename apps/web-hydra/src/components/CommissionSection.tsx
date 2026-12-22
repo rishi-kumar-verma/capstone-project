@@ -11,15 +11,19 @@ import { StatusChip } from "./StatusChip";
 import { Button, Card, noticeClass } from "./ui";
 
 const HEADING = "commission-heading";
+/** The words of commission-node's refusal (domain/lifecycle.ts). */
+const NO_OFFER = "This transaction wasn't opened from an offer, so it has no sale price.";
 
 interface CommissionSectionProps {
   transactionId: string;
+  /** Whether the transaction was opened from an offer: without one it has no sale price to work from. */
+  hasOffer: boolean;
   /** Called after each change. Its audit event arrives a little later. */
   onChanged: () => void;
 }
 
 /** What the closed deal pays, who gets it, and how far it is (ADR-014). It loads on its own. */
-export function CommissionSection({ transactionId, onChanged }: CommissionSectionProps) {
+export function CommissionSection({ transactionId, hasOffer, onChanged }: CommissionSectionProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const mayPrepare = useSession((s) => s.permissions["commission:prepare"] !== undefined);
   const mayApprove = useSession((s) => s.permissions["commission:approve"] !== undefined);
@@ -73,8 +77,12 @@ export function CommissionSection({ transactionId, onChanged }: CommissionSectio
 
         {data && !commission && (
           <>
-            <p className="mb-3 text-sm text-muted">No commission yet.</p>
-            {mayPrepare && <CalculateCommissionForm transactionId={transactionId} busy={busy} onChange={change} onCalculated={() => undefined} />}
+            {hasOffer ? (
+              <p className="mb-3 text-sm text-muted">No commission yet.</p>
+            ) : (
+              <p className="text-sm text-muted">{NO_OFFER}</p>
+            )}
+            {hasOffer && mayPrepare && <CalculateCommissionForm transactionId={transactionId} busy={busy} onChange={change} onCalculated={() => undefined} />}
           </>
         )}
 

@@ -25,7 +25,7 @@ describe("CommissionsPage", () => {
       "12 Harbour St",
       "Riley Agent",
       "$15,000.00",
-      "$7,480.00",
+      "$10,105.00",
       "Waiting for approval",
       "Feb 20, 2027",
     ]);

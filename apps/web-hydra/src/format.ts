@@ -125,6 +125,11 @@ export function formatDollars(amount: number): string {
   return DOLLARS.format(amount);
 }
 
+/** 395 -> "$395", 395.5 -> "$395.50": a plan's fee shows cents only when it has them. */
+export function formatFee(amount: number): string {
+  return Number.isInteger(amount) ? DOLLARS.format(amount) : CENTS.format(amount);
+}
+
 /** "12 Harbour St, Austin, TX 78701". */
 export function addressLine(p: { address: string; city: string; state: string; postalCode: string }): string {
   return `${p.address}, ${p.city}, ${p.state} ${p.postalCode}`;

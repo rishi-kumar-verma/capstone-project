@@ -327,7 +327,7 @@ export function commissionPlan(over: Partial<CommissionPlan> = {}): CommissionPl
   return { id: "plan-standard", name: "Standard 70/30", agentSplitBps: 7000, brokerageFee: 395, referralBps: 2500, ...over };
 }
 
-/** A calculated commission on a $500,000 sale at 3%: $15,000.00 gross, $7,480.00 agent net. */
+/** A calculated commission on a $500,000 sale at 3%: $15,000.00 gross, $10,105.00 agent net. */
 export function sampleCommission(over: Partial<Commission> = {}): Commission {
   return {
     id: "c-1",
@@ -349,8 +349,8 @@ export function sampleCommission(over: Partial<Commission> = {}): Commission {
       agentShare: 10500,
       brokerageShare: 4500,
       brokerageFee: 395,
-      agentNet: 7480,
-      brokerageTotal: 7520,
+      agentNet: 10105,
+      brokerageTotal: 4895,
     },
     status: "draft",
     preparedBy: "u-finance",

@@ -1,7 +1,7 @@
 import { api, errorMessage } from "../api";
 import { AddPlanForm } from "../components/AddPlanForm";
 import { Card, noticeClass, PageHeader } from "../components/ui";
-import { formatDollars, formatPercent } from "../format";
+import { formatFee, formatPercent } from "../format";
 import { useSession } from "../store/session";
 import { useLoad } from "../useLoad";
 
@@ -40,7 +40,7 @@ export function CommissionPlansPage() {
                   <tr key={plan.id}>
                     <td className="px-4 py-3 font-semibold">{plan.name}</td>
                     <td className="px-4 py-3">{formatPercent(plan.agentSplitBps)}</td>
-                    <td className="px-4 py-3">{formatDollars(plan.brokerageFee)}</td>
+                    <td className="px-4 py-3">{formatFee(plan.brokerageFee)}</td>
                     <td className="px-4 py-3">{formatPercent(plan.referralBps)}</td>
                   </tr>
                 ))}

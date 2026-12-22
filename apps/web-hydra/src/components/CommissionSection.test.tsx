@@ -14,9 +14,9 @@ const view = (commission: Commission | null): MockResponse => ({ body: { commiss
 const failure = (status: number, code: string, message: string): MockResponse => ({ status, body: { error: { code, message } } });
 const plans = { body: { items: [commissionPlan(), commissionPlan({ id: "plan-senior", name: "Senior 80/20", agentSplitBps: 8000, brokerageFee: 295 })] } };
 
-function renderSection(user: User = finance, onChanged = () => undefined) {
+function renderSection(user: User = finance, onChanged = () => undefined, hasOffer = true) {
   signIn(user);
-  return renderAt(<CommissionSection transactionId="d-1" onChanged={onChanged} />);
+  return renderAt(<CommissionSection transactionId="d-1" hasOffer={hasOffer} onChanged={onChanged} />);
 }
 
 const buttons = () => screen.queryAllByRole("button").map((b) => b.textContent);
@@ -29,6 +29,7 @@ describe("CommissionSection with no commission", () => {
     expect(await screen.findByText("No commission yet.")).toBeInTheDocument();
     const select = await screen.findByLabelText("Plan");
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Choose a plan",
       "Standard 70/30 - agent 70%, fee $395, referral 25%",
       "Senior 80/20 - agent 80%, fee $295, referral 25%",
     ]);
@@ -54,9 +55,10 @@ describe("CommissionSection with no commission", () => {
     const onChanged = vi.fn();
     renderSection(finance, onChanged);
     await screen.findByLabelText("Plan");
+    await userEvent.selectOptions(screen.getByLabelText("Plan"), "plan-standard");
     await userEvent.click(screen.getByRole("button", { name: "Calculate" }));
     expect(await screen.findByText("$15,000.00")).toBeInTheDocument();
-    expect(screen.getByText("$7,480.00")).toBeInTheDocument();
+    expect(screen.getByText("$10,105.00")).toBeInTheDocument();
     const call = fetch.mock.calls.find(([url, init]) => url === base && init?.method === "POST")!;
     expect(JSON.parse(String(call[1]!.body))).toEqual({ planId: "plan-standard", rateBps: 300 });
     expect((call[1]!.headers as Record<string, string>)["Idempotency-Key"]).toBeTruthy();
@@ -76,6 +78,48 @@ describe("CommissionSection with no commission", () => {
     await screen.findByText("$15,000.00");
     const call = fetch.mock.calls.find(([url, init]) => url === base && init?.method === "POST")!;
     expect(JSON.parse(String(call[1]!.body))).toEqual({ planId: "plan-senior", rateBps: 250, referralPayee: "Pat Referrer" });
+  });
+
+  it("chooses no plan for finance and refuses a submit without one", async () => {
+    const fetch = mockFetch({ [GET]: view(null), [PLANS]: plans });
+    renderSection();
+    const select = await screen.findByLabelText("Plan");
+    expect(select).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: "Calculate" }));
+    expect(await screen.findByText("Choose a commission plan.")).toBeInTheDocument();
+    expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
+  it("shows a plan fee with its cents only when it has them", async () => {
+    mockFetch({ [GET]: view(null), [PLANS]: { body: { items: [commissionPlan({ brokerageFee: 395.5 })] } } });
+    renderSection();
+    const select = await screen.findByLabelText("Plan");
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Choose a plan",
+      "Standard 70/30 - agent 70%, fee $395.50, referral 25%",
+    ]);
+  });
+
+  it("says a sale not opened from an offer has no sale price, and offers no form", async () => {
+    mockFetch({ [GET]: view(null), [PLANS]: plans });
+    renderSection(finance, () => undefined, false);
+    expect(await screen.findByText("This transaction wasn't opened from an offer, so it has no sale price.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Plan")).not.toBeInTheDocument();
+    expect(buttons()).toEqual([]);
+  });
+
+  it("shows an error that is not about a field once", async () => {
+    mockFetch({
+      [GET]: view(null),
+      [PLANS]: plans,
+      [CALCULATE]: failure(409, "conflict", "A commission is already waiting for approval."),
+    });
+    renderSection();
+    await screen.findByLabelText("Plan");
+    await userEvent.selectOptions(screen.getByLabelText("Plan"), "plan-standard");
+    await userEvent.click(screen.getByRole("button", { name: "Calculate" }));
+    await screen.findAllByText("A commission is already waiting for approval.");
+    expect(screen.getAllByText("A commission is already waiting for approval.")).toHaveLength(1);
   });
 
   it("refuses a rate that is not a number", async () => {
@@ -99,7 +143,7 @@ describe("CommissionSection with a commission", () => {
     expect(screen.getByText("Standard 70/30")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: /breakdown/i });
     const text = table.textContent;
-    for (const expected of ["$500,000.00", "3%", "$15,000.00", "70%", "$395.00", "$7,480.00", "$7,520.00"]) expect(text).toContain(expected);
+    for (const expected of ["$500,000.00", "3%", "$15,000.00", "70%", "$395.00", "$10,105.00", "$4,895.00"]) expect(text).toContain(expected);
     expect(screen.getByText(/Prepared by Avery Finance/)).toBeInTheDocument();
     expect(screen.getByText(/Decided by Taylor Broker/)).toBeInTheDocument();
   });
@@ -136,6 +180,7 @@ describe("CommissionSection with a commission", () => {
     });
     renderSection();
     await userEvent.click(await screen.findByRole("button", { name: "Recalculate" }));
+    await userEvent.selectOptions(await screen.findByLabelText("Plan"), "plan-standard");
     await userEvent.click(await screen.findByRole("button", { name: "Calculate" }));
     await waitFor(() => expect(fetch.mock.calls.some(([url, init]) => url === base && init?.method === "POST")).toBe(true));
   });
@@ -195,7 +240,7 @@ describe("CommissionSection with a commission", () => {
 
   it("generates payouts and shows Mark paid only for generated ones", async () => {
     const payouts = [
-      { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 7480, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" },
+      { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 10105, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" },
       { id: "p-2", payeeType: "referral", payee: "Pat Referrer", amount: 500, status: "paid", generatedAt: "2027-02-22T10:00:00.000Z", paidAt: "2027-02-23T10:00:00.000Z", paidBy: "u-finance" },
     ] as const;
     mockFetch({
@@ -206,12 +251,12 @@ describe("CommissionSection with a commission", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Generate payouts" }));
     const table = await screen.findByRole("table", { name: /payouts/i });
     expect(within(table).getAllByRole("button").map((b) => b.textContent)).toEqual(["Mark paid"]);
-    expect(within(table).getByText("$7,480.00")).toBeInTheDocument();
+    expect(within(table).getByText("$10,105.00")).toBeInTheDocument();
     expect(within(table).getByText("Referral")).toBeInTheDocument();
   });
 
   it("marks a payout paid", async () => {
-    const generated = { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 7480, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" } as const;
+    const generated = { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 10105, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" } as const;
     const fetch = mockFetch({
       [GET]: view(sampleCommission({ status: "payouts_generated", payouts: [generated] })),
       [`POST ${base}/payouts/p-1/paid`]: { body: sampleCommission({ status: "paid", payouts: [{ ...generated, status: "paid", paidAt: "2027-02-23T10:00:00.000Z" }] }) },
@@ -224,7 +269,7 @@ describe("CommissionSection with a commission", () => {
   });
 
   it("a payee's Mark paid is hidden from a managing broker", async () => {
-    const generated = { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 7480, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" } as const;
+    const generated = { id: "p-1", payeeType: "agent", payee: "Riley Agent", amount: 10105, status: "generated", generatedAt: "2027-02-22T10:00:00.000Z" } as const;
     mockFetch({ [GET]: view(sampleCommission({ status: "payouts_generated", payouts: [generated] })) });
     renderSection(broker);
     await screen.findByRole("table", { name: /payouts/i });

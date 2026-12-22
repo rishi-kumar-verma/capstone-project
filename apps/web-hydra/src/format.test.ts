@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDollarsAndCents, formatPercent, percentToBps } from "./format";
+import { formatDollarsAndCents, formatFee, formatPercent, percentToBps } from "./format";
 
 describe("commission formats", () => {
   it("writes basis points as a percentage without trailing zeros", () => {
@@ -17,6 +17,13 @@ describe("commission formats", () => {
     expect(percentToBps("abc")).toBeUndefined();
     expect(percentToBps("")).toBeUndefined();
     expect(percentToBps("-1")).toBeUndefined();
+  });
+
+  it("writes a fee with cents only when it has them", () => {
+    expect(formatFee(395)).toBe("$395");
+    expect(formatFee(0)).toBe("$0");
+    expect(formatFee(395.5)).toBe("$395.50");
+    expect(formatFee(1234.05)).toBe("$1,234.05");
   });
 
   it("writes money with cents", () => {

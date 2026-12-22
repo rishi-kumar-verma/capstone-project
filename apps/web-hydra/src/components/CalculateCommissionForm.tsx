@@ -1,7 +1,7 @@
 import { CalculateCommissionRequest } from "@brokerflow/api-contracts";
 import { useState, type FormEvent } from "react";
-import { api, ApiError, errorMessage, type Commission } from "../api";
-import { formatDollars, formatPercent, percentToBps } from "../format";
+import { api, ApiError, type Commission } from "../api";
+import { formatFee, formatPercent, percentToBps } from "../format";
 import type { Change } from "../useChanges";
 import { useLoad } from "../useLoad";
 import { Field } from "./form";
@@ -33,17 +33,14 @@ export function CalculateCommissionForm({
   const [rate, setRate] = useState("3");
   const [payee, setPayee] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const plans = data?.items ?? [];
-  const chosen = planId || plans[0]?.id || "";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setFormError(undefined);
     const origin = document.activeElement;
     const parsed = CalculateCommissionRequest.safeParse({
-      planId: chosen,
+      planId,
       rateBps: percentToBps(rate),
       referralPayee: payee,
     });
@@ -80,7 +77,6 @@ export function CalculateCommissionForm({
           setErrors(
             Object.fromEntries(fields.map((f) => [f.field, f.message])),
           );
-          setFormError(fields.length > 0 ? undefined : errorMessage(err));
           throw err;
         }
       },
@@ -106,11 +102,6 @@ export function CalculateCommissionForm({
           </Button>
         </p>
       )}
-      {formError && (
-        <p role="alert" className={`${noticeClass("danger")} mb-3`}>
-          {formError}
-        </p>
-      )}
       {!data && error === undefined && (
         <p className="text-sm text-muted">Loading the plans…</p>
       )}
@@ -120,12 +111,13 @@ export function CalculateCommissionForm({
             {(control) => (
               <select
                 {...control}
-                value={chosen}
+                value={planId}
                 onChange={(e) => setPlanId(e.target.value)}
               >
+                <option value="">Choose a plan</option>
                 {plans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
-                    {`${plan.name} - agent ${formatPercent(plan.agentSplitBps)}, fee ${formatDollars(plan.brokerageFee)}, referral ${formatPercent(plan.referralBps)}`}
+                    {`${plan.name} - agent ${formatPercent(plan.agentSplitBps)}, fee ${formatFee(plan.brokerageFee)}, referral ${formatPercent(plan.referralBps)}`}
                   </option>
                 ))}
               </select>

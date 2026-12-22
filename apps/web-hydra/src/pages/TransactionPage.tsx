@@ -174,7 +174,7 @@ export function TransactionPage() {
           }}
         />
         {transaction.status === "closed" && mayReadCommission && (
-          <CommissionSection transactionId={transaction.id} onChanged={reloadActivityLater} />
+          <CommissionSection transactionId={transaction.id} hasOffer={transaction.offerId !== undefined} onChanged={reloadActivityLater} />
         )}
         <DocumentsSection
           transactionId={transaction.id}
