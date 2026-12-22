@@ -13,6 +13,8 @@ import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { OnboardAgentPage } from "./pages/OnboardAgentPage";
 import { OpenTransactionPage } from "./pages/OpenTransactionPage";
+import { CommissionPlansPage } from "./pages/CommissionPlansPage";
+import { CommissionsPage } from "./pages/CommissionsPage";
 import { PartnerTasksPage } from "./pages/PartnerTasksPage";
 import { RegisterPropertyPage } from "./pages/RegisterPropertyPage";
 import { SystemPage } from "./pages/SystemPage";
@@ -166,6 +168,22 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="partner:read" message="Your role can't see partner tasks.">
               <PartnerTasksPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/commissions"
+          element={
+            <RequirePermission permission="commission:read" message="Your role can't see commissions.">
+              <CommissionsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/commission-plans"
+          element={
+            <RequirePermission permission="commission:read" message="Your role can't see commission plans.">
+              <CommissionPlansPage />
             </RequirePermission>
           }
         />

@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { formatDollarsAndCents, formatPercent, percentToBps } from "./format";
+
+describe("commission formats", () => {
+  it("writes basis points as a percentage without trailing zeros", () => {
+    expect(formatPercent(7000)).toBe("70%");
+    expect(formatPercent(325)).toBe("3.25%");
+    expect(formatPercent(1)).toBe("0.01%");
+  });
+
+  it("reads what the user typed as whole basis points", () => {
+    expect(percentToBps("3")).toBe(300);
+    expect(percentToBps("3.25")).toBe(325);
+    expect(percentToBps(" 0.01 ")).toBe(1);
+    expect(percentToBps("abc")).toBeUndefined();
+    expect(percentToBps("")).toBeUndefined();
+    expect(percentToBps("-1")).toBeUndefined();
+  });
+
+  it("writes money with cents", () => {
+    expect(formatDollarsAndCents(15000)).toBe("$15,000.00");
+  });
+});

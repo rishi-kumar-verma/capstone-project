@@ -223,3 +223,30 @@ describe("TransactionPage", () => {
     expect(await screen.findByRole("heading", { name: "Transaction not found" })).toBeInTheDocument();
   });
 });
+
+describe("TransactionPage commission section", () => {
+  const COMMISSION = "GET /bff/api/transactions/d-1/commission";
+  const closed = { body: { ...view, transaction: sampleTransaction({ status: "closed" }) } };
+
+  it("is shown on a closed transaction to a role that can read commissions", async () => {
+    mockFetch({ "GET /bff/views/transaction/d-1": closed, ...noActivity, [COMMISSION]: { body: { commission: null } } });
+    renderPage(finance);
+    expect(await screen.findByRole("heading", { level: 2, name: "Commission" })).toBeInTheDocument();
+    expect(await screen.findByText("No commission yet.")).toBeInTheDocument();
+  });
+
+  it("is hidden on an active transaction", async () => {
+    mockFetch({ "GET /bff/views/transaction/d-1": { body: view }, ...noActivity });
+    renderPage(finance);
+    await screen.findByRole("heading", { level: 1, name: "12 Harbour St" });
+    expect(screen.queryByRole("heading", { name: "Commission" })).not.toBeInTheDocument();
+  });
+
+  it("is hidden from roles without commission:read", async () => {
+    mockFetch({ "GET /bff/views/transaction/d-1": closed, ...noActivity });
+    renderPage(coordinator);
+    await screen.findByRole("heading", { level: 1, name: "12 Harbour St" });
+    expect(screen.queryByRole("heading", { name: "Commission" })).not.toBeInTheDocument();
+  });
+});
+

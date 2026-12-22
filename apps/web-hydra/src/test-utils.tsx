@@ -5,6 +5,8 @@ import { vi } from "vitest";
 import type {
   Agent,
   AuditEntry,
+  Commission,
+  CommissionPlan,
   ChecklistItem,
   ChecklistItemType,
   ClosingReadiness,
@@ -71,7 +73,7 @@ const PERMISSIONS: Record<string, Permissions> = {
     "partner:manage": "all",
   },
   compliance: { "transaction:read": "all", "audit:read": "all", "compliance:review": "all" },
-  finance: { "transaction:read": "all" },
+  finance: { "transaction:read": "all", "commission:read": "all", "commission:prepare": "all" },
   office_manager: {
     "transaction:read": "all",
     "system:health": "all",
@@ -90,8 +92,18 @@ const PERMISSIONS: Record<string, Permissions> = {
     "listing:read": "all",
     "listing:write": "all",
     "partner:read": "all",
+    "commission:read": "all",
+    "commission:approve": "all",
+    "commission:plans": "all",
   },
-  agent: { "transaction:read": "own", "transaction:create": "own", "listing:read": "own", "listing:write": "own", "document:upload": "own" },
+  agent: {
+    "transaction:read": "own",
+    "transaction:create": "own",
+    "listing:read": "own",
+    "listing:write": "own",
+    "document:upload": "own",
+    "commission:read": "own",
+  },
   admin: {
     "transaction:read": "all",
     "system:health": "all",
@@ -99,6 +111,7 @@ const PERMISSIONS: Record<string, Permissions> = {
     "agent:read": "all",
     "listing:read": "all",
     "partner:read": "all",
+    "commission:read": "all",
   },
 };
 
@@ -306,6 +319,43 @@ export function sampleTransaction(over: Partial<Transaction> = {}): Transaction 
     ],
     summary: { total: 6, done: 1, atRisk: 1, overdue: 0 },
     createdAt: "2027-01-04T10:00:00Z",
+    ...over,
+  };
+}
+
+export function commissionPlan(over: Partial<CommissionPlan> = {}): CommissionPlan {
+  return { id: "plan-standard", name: "Standard 70/30", agentSplitBps: 7000, brokerageFee: 395, referralBps: 2500, ...over };
+}
+
+/** A calculated commission on a $500,000 sale at 3%: $15,000.00 gross, $7,480.00 agent net. */
+export function sampleCommission(over: Partial<Commission> = {}): Commission {
+  return {
+    id: "c-1",
+    transactionId: "d-1",
+    propertyAddress: "12 Harbour St",
+    agentId: "a-1",
+    agentName: "Riley Agent",
+    planId: "plan-standard",
+    planName: "Standard 70/30",
+    breakdown: {
+      currency: "USD",
+      salePrice: 500000,
+      rateBps: 300,
+      gross: 15000,
+      referralPayee: undefined,
+      referralBps: 0,
+      referral: 0,
+      agentSplitBps: 7000,
+      agentShare: 10500,
+      brokerageShare: 4500,
+      brokerageFee: 395,
+      agentNet: 7480,
+      brokerageTotal: 7520,
+    },
+    status: "draft",
+    preparedBy: "u-finance",
+    preparedAt: "2027-02-20T10:00:00.000Z",
+    payouts: [],
     ...over,
   };
 }

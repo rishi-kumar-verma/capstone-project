@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { api, ApiError, errorMessage, type TransactionView } from "../api";
 import { ActivitySection } from "../components/ActivitySection";
 import { ClosingSection } from "../components/ClosingSection";
+import { CommissionSection } from "../components/CommissionSection";
 import { DocumentsSection } from "../components/DocumentsSection";
 import { PartnerTasksSection } from "../components/PartnerTasksSection";
 import { Timeline } from "../components/Timeline";
@@ -24,6 +25,7 @@ export const ACTIVITY_RELOAD_MS = 2000;
 export function TransactionPage() {
   const { id = "" } = useParams();
   const mayComplete = useSession((s) => s.permissions["milestone:complete"] !== undefined);
+  const mayReadCommission = useSession((s) => s.permissions["commission:read"] !== undefined);
   const [view, setView] = useState<TransactionView>();
   const [loadError, setLoadError] = useState<Error>();
   const [actionError, setActionError] = useState<string>();
@@ -171,6 +173,9 @@ export function TransactionPage() {
             reloadActivityLater();
           }}
         />
+        {transaction.status === "closed" && mayReadCommission && (
+          <CommissionSection transactionId={transaction.id} onChanged={reloadActivityLater} />
+        )}
         <DocumentsSection
           transactionId={transaction.id}
           active={active}

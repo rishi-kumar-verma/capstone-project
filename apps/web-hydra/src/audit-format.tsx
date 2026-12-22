@@ -66,6 +66,16 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "partner.update": { label: "Partner task updated", done: "updated", attempt: "tried to update" },
   "partner.manage": { label: "Partner tasks changed", done: "changed partner tasks", attempt: "tried to change partner tasks" },
   "partner.read": { label: "Partner tasks viewed", done: "viewed partner tasks", attempt: "tried to view partner tasks" },
+  "commission.calculate": { label: "Commission calculated", done: "calculated the commission", attempt: "tried to calculate the commission" },
+  "commission.submit": { label: "Commission submitted", done: "submitted the commission", attempt: "tried to submit the commission" },
+  "commission.approve": { label: "Commission approved", done: "approved the commission", attempt: "tried to approve the commission" },
+  "commission.reject": { label: "Commission rejected", done: "rejected the commission", attempt: "tried to reject the commission" },
+  "payout.generate": { label: "Payouts generated", done: "generated the payouts", attempt: "tried to generate the payouts" },
+  "payout.pay": { label: "Payout paid", done: "marked a payout paid", attempt: "tried to mark a payout paid" },
+  "plan.create": { label: "Commission plan added", done: "added a commission plan", attempt: "tried to add a commission plan" },
+  "commission.read": { label: "Commissions viewed", done: "viewed commissions", attempt: "tried to view commissions" },
+  "commission.prepare": { label: "Commissions prepared", done: "prepared commissions", attempt: "tried to prepare commissions" },
+  "commission.plans": { label: "Commission plans changed", done: "changed commission plans", attempt: "tried to change commission plans" },
   "compliance.review": { label: "Documents reviewed", done: "reviewed the documents", attempt: "tried to review the documents" },
 };
 

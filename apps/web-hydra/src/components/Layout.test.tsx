@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { User } from "../api";
-import { admin, agent, compliance, coordinator, finance, flags, officeManager, renderAt, signIn } from "../test-utils";
+import { admin, agent, broker, compliance, coordinator, finance, flags, officeManager, renderAt, signIn } from "../test-utils";
 import { Layout } from "./Layout";
 
 function renderLayout(user: User, flagOverrides: Record<string, boolean> = {}) {
@@ -36,12 +36,12 @@ describe("Layout navigation", () => {
     expect(navLinks(compliance)).toEqual(["Transactions", "Dashboard", "Compliance reviews", "Audit log"]);
   });
 
-  it("finance reads only", () => {
-    expect(navLinks(finance)).toEqual(["Transactions", "Dashboard"]);
+  it("finance reads transactions and works the commissions", () => {
+    expect(navLinks(finance)).toEqual(["Transactions", "Dashboard", "Commissions", "Commission plans"]);
   });
 
   it("agents can open their own transactions and list their own properties", () => {
-    expect(navLinks(agent)).toEqual(["Transactions", "Dashboard", "Listings", "New transaction"]);
+    expect(navLinks(agent)).toEqual(["Transactions", "Dashboard", "Commissions", "Commission plans", "Listings", "New transaction"]);
   });
 
   it("puts Partner tasks after Compliance reviews", () => {
@@ -57,11 +57,11 @@ describe("Layout navigation", () => {
   });
 
   it("admins see System while its flag is on", () => {
-    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Partner tasks", "Agents", "Listings", "Audit log", "System"]);
+    expect(navLinks(admin)).toEqual(["Transactions", "Dashboard", "Partner tasks", "Commissions", "Commission plans", "Agents", "Listings", "Audit log", "System"]);
   });
 
   it("hides System when its flag is off", () => {
-    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Partner tasks", "Agents", "Listings", "Audit log"]);
+    expect(navLinks(admin, { systemStatusPage: false })).toEqual(["Transactions", "Dashboard", "Partner tasks", "Commissions", "Commission plans", "Agents", "Listings", "Audit log"]);
   });
 
   it("shows who is signed in, with a skip link to the main content", () => {
@@ -157,3 +157,29 @@ describe("Layout sidebar", () => {
   });
 });
 
+
+describe("Layout commission links", () => {
+  it.each([
+    ["finance", finance],
+    ["the managing broker", broker],
+    ["the admin", admin],
+    ["the agent", agent],
+  ])("shows Commissions and Commission plans to %s", (_name, user) => {
+    const links = navLinks(user);
+    expect(links).toContain("Commissions");
+    expect(links.indexOf("Commission plans")).toBe(links.indexOf("Commissions") + 1);
+  });
+
+  it("hides them from the coordinator", () => {
+    const links = navLinks(coordinator);
+    expect(links).not.toContain("Commissions");
+    expect(links).not.toContain("Commission plans");
+  });
+
+  it("puts them after Partner tasks", () => {
+    signIn(coordinator, { permissions: { "partner:read": "all", "commission:read": "all", "agent:read": "all" } });
+    renderAt(<Layout />);
+    const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual(["Partner tasks", "Commissions", "Commission plans", "Agents"]);
+  });
+});
