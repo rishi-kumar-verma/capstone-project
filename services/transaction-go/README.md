@@ -34,8 +34,8 @@ npx turbo run test --filter=@brokerflow/transaction-go  # its tests (Podman must
 
 ## Talks to
 
-- **Called by:** the [gateway](../../platform/gateway), [compliance-node](../compliance-node) and
-  [partner-python](../partner-python), on port 9101.
+- **Called by:** the [gateway](../../platform/gateway), [compliance-node](../compliance-node),
+  [partner-python](../partner-python) and [commission-node](../commission-node), on port 9101.
 - **Calls:** [property-go](../property-go) to read accepted offers and to mark a listing sold,
   [compliance-node](../compliance-node) to hand over audit events and to check the compliance file, and
   [partner-python](../partner-python) to list a transaction's partner tasks.

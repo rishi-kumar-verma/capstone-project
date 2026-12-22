@@ -230,6 +230,42 @@ Over the API:
 - **The listing is Sold but the transaction is still Active.** Closing stopped half-way. Complete it again: marking the
   listing sold twice changes nothing.
 
+## Demo: steps 15–17
+
+Commission and payouts, on the transaction closed in step 14 ([ADR-014](adr/ADR-014-commission-and-payouts.md)).
+A closed transaction's page has a **Commission** section. **Commissions** and **Commission plans** are in the menu
+for `finance`, `broker`, `admin` and `agent`.
+
+15. **`finance`**, the transaction → **Commission**:
+    - Choose the **Plan** (Standard 70/30), type the **Rate (%)**, for example 3, and, if a referral is owed, who it
+      is in **Referred by (optional)**. **Calculate**. The breakdown shows the gross, the referral, the agent's share
+      less the brokerage fee, and the brokerage's share. The commission is a Draft; **Recalculate** changes it.
+    - **Submit for approval**. It is Waiting for approval.
+16. **`broker`**, **Commissions** → the row, which opens the transaction → **Approve**. Or **Reject** with a
+    reason; Finance then calculates again, and the rejected one stays in the list. Whoever prepared a commission
+    can never approve it.
+17. **`finance`**, **Generate payouts**: one for the agent and one for the referral, if any. **Mark paid** on each.
+    When all are paid, the commission is Paid. No money moves: this is a mock.
+
+`agent` sees the commission on their own transactions, read only. On **Commission plans**, `broker` can **Add plan**.
+
+The steps are in the transaction's **Activity**.
+
+Over the API:
+
+| To | Call |
+|---|---|
+| List the plans, or add one | `GET` / `POST /api/v3/commission-plans` |
+| List commissions | `GET /api/v3/commissions?status=` |
+| See or calculate a transaction's commission | `GET` / `POST /api/v3/transactions/{id}/commission` `{ planId, rateBps, referralPayee? }` |
+| Submit, approve or reject | `POST /api/v3/transactions/{id}/commission/submit` (`/approve`, `/reject` `{ reason }`) |
+| Generate payouts, mark one paid | `POST /api/v3/transactions/{id}/commission/payouts`, `POST …/payouts/{payoutId}/paid` |
+
+- **"Commission can be worked out only after the sale closes."** Complete Closing first (step 14). A transaction
+  typed in without a listing has no sale price, so it has no commission.
+- **"Can't reach transaction-go (or property-go) right now. Try again."** Calculating reads the sale and its offer.
+  Nothing was saved. Calculate again once the service is healthy.
+
 ## Documents
 
 Files are in MinIO, in the bucket `brokerflow-documents`, as `transactions/<transaction id>/<document id>`. Everything
@@ -282,11 +318,11 @@ Requests keep one `X-Correlation-Id` from the browser to the database. It appear
 Every change and sign-in ends up in `compliance.audit_events` (ADR-009). The table is append-only:
 UPDATE, DELETE and TRUNCATE fail, even for its owner.
 
-- **Where events come from.** transaction-go, backoffice-go, property-go and partner-python each write a change's
-  event to their own `audit_outbox` table (in their own schema) in the same database transaction, and their relays
-  hand the events to compliance-node within about a second. compliance-node's own changes (documents, signatures,
-  reviews) go straight into the table, in the same database transaction. The gateway sends sign-ins, refreshes,
-  sign-outs, refused requests and failed changes itself.
+- **Where events come from.** transaction-go, backoffice-go, property-go, partner-python and commission-node each
+  write a change's event to their own `audit_outbox` table (in their own schema) in the same database transaction,
+  and their relays hand the events to compliance-node within about a second. compliance-node's own changes
+  (documents, signatures, reviews) go straight into the table, in the same database transaction. The gateway sends
+  sign-ins, refreshes, sign-outs, refused requests and failed changes itself.
 - **Reading the trail.** In the app: a transaction's **Activity** section, or **Audit log** in the
   sidebar (compliance, broker, admin). Over the API: `GET /api/v3/transactions/{id}/activity` and
   `GET /api/v3/audit?actor=&action=&outcome=&from=&to=` (dates are UTC days; `to` includes its day).
@@ -297,7 +333,8 @@ UPDATE, DELETE and TRUNCATE fail, even for its owner.
   Changes keep working, and the backlog drains by itself once compliance-node is back.
 - **Rejected events.** List them with
   `podman compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d brokerflow -c "SELECT event_id, action, error FROM transactions.audit_outbox WHERE failed_at IS NOT NULL"'`
-  (use `backoffice.audit_outbox`, `property.audit_outbox` or `partner.audit_outbox` for those services).
+  (use `backoffice.audit_outbox`, `property.audit_outbox`, `partner.audit_outbox` or `commission.audit_outbox` for
+  those services).
   The error names the bad field. Fix the code that recorded the event; to send the rows again, set
   their `failed_at` back to NULL.
 - **Gateway drops.** Each one is logged at error level as `audit event dropped`, with the event and the

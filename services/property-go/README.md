@@ -32,7 +32,8 @@ npx turbo run test --filter=@brokerflow/property-go  # its tests (Podman must be
 
 ## Talks to
 
-- **Called by:** the [gateway](../../platform/gateway) and [transaction-go](../transaction-go), on port 9106.
+- **Called by:** the [gateway](../../platform/gateway), [transaction-go](../transaction-go) and
+  [commission-node](../commission-node), on port 9106.
 - **Calls:** [backoffice-go](../backoffice-go) to read the listing agent, and
   [compliance-node](../compliance-node) to hand over audit events.
 - **Database schema:** `property`.
