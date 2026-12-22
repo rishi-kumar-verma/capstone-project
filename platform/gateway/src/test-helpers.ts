@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { pino } from "pino";
 import request from "supertest";
-import { backoffice, common, compliance, partner, property, transaction } from "@brokerflow/contracts";
+import { backoffice, commission, common, compliance, partner, property, transaction } from "@brokerflow/contracts";
 import { AccessTokens, MemoryRefreshStore, type Role } from "@brokerflow/security";
 import { createApp } from "./app.js";
 import type { AuditRecord } from "./audit.js";
@@ -160,6 +160,53 @@ export function samplePartnerTask(over: Record<string, unknown> = {}): InstanceT
   } as never);
 }
 
+const money = (cents: number) => new common.Money({ amountMinor: cents as never, currency: "USD" });
+
+export function samplePlan(over: Record<string, unknown> = {}): InstanceType<typeof commission.CommissionPlan> {
+  return new commission.CommissionPlan({ id: "cp-1", name: "Standard 70/30", agentSplitBps: 7000, brokerageFee: money(39_500), referralBps: 2500, ...over } as never);
+}
+
+/** A draft commission on a $500,000 sale at 3%: gross $15,000. */
+export function sampleCommission(over: Record<string, unknown> = {}): InstanceType<typeof commission.Commission> {
+  return new commission.Commission({
+    id: "c-1",
+    transactionId: "t-1",
+    propertyAddress: "12 Harbour St",
+    agentId: "a-1",
+    agentName: "Riley Agent",
+    planId: "cp-1",
+    planName: "Standard 70/30",
+    breakdown: new commission.Breakdown({
+      salePrice: money(50_000_000),
+      rateBps: 300,
+      gross: money(1_500_000),
+      referralPayee: "Pat Referrer",
+      referralBps: 2500,
+      referral: money(375_000),
+      agentSplitBps: 7000,
+      agentShare: money(787_500),
+      brokerageShare: money(337_500),
+      brokerageFee: money(39_500),
+      agentNet: money(748_000),
+      brokerageTotal: money(377_000),
+    } as never),
+    status: commission.CommissionStatus.DRAFT,
+    preparedBy: "u-finance",
+    preparedAt: "2027-01-10T10:00:00Z",
+    payouts: [
+      new commission.Payout({
+        id: "po-1",
+        payeeType: commission.PayeeType.AGENT,
+        payee: "Riley Agent",
+        amount: money(748_000),
+        status: commission.PayoutStatus.GENERATED,
+        generatedAt: "2027-01-11T10:00:00Z",
+      }),
+    ],
+    ...over,
+  } as never);
+}
+
 export function sampleAgent(over: Record<string, unknown> = {}): InstanceType<typeof backoffice.Agent> {
   return new backoffice.Agent({
     id: "a-1",
@@ -254,6 +301,7 @@ export type FakeClients = {
   backoffice: jest.Mocked<ServiceClients["backoffice"]>;
   property: jest.Mocked<ServiceClients["property"]>;
   partner: jest.Mocked<ServiceClients["partner"]>;
+  commission: jest.Mocked<ServiceClients["commission"]>;
   health: jest.MockedFunction<ServiceClients["health"]>;
 };
 
@@ -358,6 +406,20 @@ export function fakeClients(): FakeClients {
       listOpenTasks: jest.fn(
         async () => new partner.TaskPage({ items: [samplePartnerTask()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
       ),
+    },
+    commission: {
+      listPlans: jest.fn(async () => [samplePlan()]),
+      createPlan: jest.fn(async () => samplePlan({ id: "cp-2", name: "Team 60/40" })),
+      getCommission: jest.fn(async () => new commission.CommissionView({ commission: sampleCommission() })),
+      listCommissions: jest.fn(
+        async () => new commission.CommissionPage({ items: [sampleCommission()], page: new common.PageInfo({ page: 1, pageSize: 20, total: 1 }) }),
+      ),
+      calculate: jest.fn(async () => sampleCommission()),
+      submit: jest.fn(async () => sampleCommission({ status: commission.CommissionStatus.SUBMITTED })),
+      approve: jest.fn(async () => sampleCommission({ status: commission.CommissionStatus.APPROVED })),
+      reject: jest.fn(async () => sampleCommission({ status: commission.CommissionStatus.REJECTED })),
+      generatePayouts: jest.fn(async () => sampleCommission({ status: commission.CommissionStatus.PAYOUTS_GENERATED })),
+      markPaid: jest.fn(async () => sampleCommission({ status: commission.CommissionStatus.PAID })),
     },
     health: jest.fn(
       async (name: string) => new common.HealthStatus({ service: name, version: "1.0", state: common.HealthState.OK, checks: {} }),

@@ -17,6 +17,7 @@ import { documentRoutes } from "./routes/documents.js";
 import { listingRoutes } from "./routes/listings.js";
 import { meRoutes } from "./routes/me.js";
 import { offerRoutes } from "./routes/offers.js";
+import { commissionRoutes } from "./routes/commissions.js";
 import { partnerTaskRoutes } from "./routes/partner-tasks.js";
 import { systemRoutes } from "./routes/system.js";
 import { transactionRoutes } from "./routes/transactions.js";
@@ -69,6 +70,7 @@ export function createApp({ config, clients, logger, refreshStore, ready, now, r
     transactionRoutes(clients, audit),
     documentRoutes(clients, audit),
     partnerTaskRoutes(clients, audit),
+    commissionRoutes(clients, audit),
     agentRoutes(clients, audit),
     listingRoutes(clients, audit),
     auditRoutes(clients, users, audit),

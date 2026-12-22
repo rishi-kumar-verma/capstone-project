@@ -50,6 +50,16 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   },
   { method: "post", path: "/api/v3/transactions/t-1/partner-tasks/p-1/status", permission: "partner:manage", body: () => ({ status: "done" }) },
   { method: "get", path: "/api/v3/partner-tasks", permission: "partner:read" },
+  { method: "get", path: "/api/v3/commission-plans", permission: "commission:read" },
+  { method: "post", path: "/api/v3/commission-plans", permission: "commission:plans", body: () => ({ name: "Team 60/40", agentSplitBps: 6000, brokerageFee: 395, referralBps: 2500 }) },
+  { method: "get", path: "/api/v3/commissions", permission: "commission:read" },
+  { method: "get", path: "/api/v3/transactions/t-1/commission", permission: "commission:read" },
+  { method: "post", path: "/api/v3/transactions/t-1/commission", permission: "commission:prepare", body: () => ({ planId: "cp-1", rateBps: 300 }) },
+  { method: "post", path: "/api/v3/transactions/t-1/commission/submit", permission: "commission:prepare", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/commission/approve", permission: "commission:approve", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/commission/reject", permission: "commission:approve", body: () => ({ reason: "Wrong plan" }) },
+  { method: "post", path: "/api/v3/transactions/t-1/commission/payouts", permission: "commission:prepare", body: () => ({}) },
+  { method: "post", path: "/api/v3/transactions/t-1/commission/payouts/po-1/paid", permission: "commission:prepare", body: () => ({}) },
   { method: "get", path: "/api/v3/transactions/t-1/closing-readiness", permission: "transaction:read" },
 ];
 
@@ -147,6 +157,7 @@ describe("resource scope", () => {
       "listing:read": "own",
       "listing:write": "own",
       "document:upload": "own",
+      "commission:read": "own",
     });
   });
 });

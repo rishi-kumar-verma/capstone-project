@@ -66,5 +66,20 @@
   },
   "partner:manage": {
     "coordinator": "all"
+  },
+  "commission:read": {
+    "finance": "all",
+    "managing_broker": "all",
+    "admin": "all",
+    "agent": "own"
+  },
+  "commission:prepare": {
+    "finance": "all"
+  },
+  "commission:approve": {
+    "managing_broker": "all"
+  },
+  "commission:plans": {
+    "managing_broker": "all"
   }
 }
