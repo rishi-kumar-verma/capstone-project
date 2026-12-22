@@ -61,8 +61,10 @@ def test_transactions_come_from_transaction_go_url(monkeypatch, serve):
             raise NotFound(message="transaction t-1 not found")
 
     monkeypatch.setenv("TRANSACTION_GO_URL", serve(TransactionService.Processor(TransactionGo())))
+    # Without a request id there is no earlier task to look for, so no database is needed.
+    rc = RequestContext(requestId="", userId="u-casey", role="coordinator")
     with pytest.raises(NotFound):
-        thrift_call(TestClient(build_app(None)), PartnerService.Client, "assignTask", RC, TASK)
+        thrift_call(TestClient(build_app(None)), PartnerService.Client, "assignTask", rc, TASK)
     assert asked == ["t-1"]
 
 

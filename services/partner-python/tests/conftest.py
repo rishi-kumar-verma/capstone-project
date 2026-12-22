@@ -18,14 +18,20 @@ MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
 
 @pytest.fixture(scope="session")
-def partner_url():
-    """A migrated partner schema in one Postgres container, shared by every test file."""
+def admin_url():
+    """A superuser URL for the one Postgres container that every test file shares."""
     if containers_disabled:
         pytest.skip("SKIP_CONTAINER_TESTS=true")
-    with postgres_url() as admin_url:
-        url = service_database_url(admin_url, "partner")
-        migrate(url, MIGRATIONS)
+    with postgres_url() as url:
         yield url
+
+
+@pytest.fixture(scope="session")
+def partner_url(admin_url):
+    """A migrated partner schema in the shared container."""
+    url = service_database_url(admin_url, "partner")
+    migrate(url, MIGRATIONS)
+    return url
 
 
 @pytest.fixture

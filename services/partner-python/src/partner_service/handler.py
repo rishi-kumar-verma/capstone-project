@@ -35,6 +35,7 @@ from partner_service.domain import (
     assign,
     change_status,
     label,
+    transaction_key,
     validate_new_task,
     validate_update,
 )
@@ -78,6 +79,14 @@ class Handler:
             )
         except Invalid as invalid:
             raise _validation_error(invalid) from None
+        request_id = (rc and rc.requestId) or ""
+        # A repeat gets the first answer (ADR-005), even if the sale has closed since or
+        # transaction-go is down.
+        earlier = self._store.for_request(request_id)
+        if earlier:
+            if earlier.transaction_id != transaction_key(req.transactionId):
+                raise Conflict(message="request id already used")
+            return _to_thrift(earlier, self._now())
         try:
             transaction = self._read_transaction(rc, req.transactionId)
         except NotFound:
@@ -96,7 +105,8 @@ class Handler:
         )
         details = {"company": task.company, "due": _rfc3339(task.due_at)}
         event = _event(rc, now, "partner.assign", task, details)
-        saved, created = self._store.create(task, (rc and rc.requestId) or "", event)
+        # Two copies that arrive at once both get here; the store saves one of them.
+        saved, created = self._store.create(task, request_id, event)
         if saved.transaction_id != task.transaction_id:
             raise Conflict(message="request id already used")
         if created:

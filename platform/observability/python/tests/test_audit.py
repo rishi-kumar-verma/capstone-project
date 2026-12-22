@@ -511,3 +511,18 @@ def test_failed_rows_stay_with_their_reason_and_are_not_claimed_again(outbox_url
             "SELECT event_id::text, error, failed_at IS NOT NULL FROM audit_outbox"
         ).fetchone()
     assert row == (sample(2).event_id, "bad action", True)
+
+
+def test_claim_and_counts_give_up_connecting_after_two_seconds(monkeypatch):
+    timeouts = []
+
+    def connect(url, **options):
+        timeouts.append(options.get("connect_timeout"))
+        raise psycopg.OperationalError("no database")
+
+    monkeypatch.setattr(audit.psycopg, "connect", connect)
+    outbox = PostgresOutbox("postgresql://nowhere/brokerflow")
+    for call in (lambda: outbox.claim(10, lambda batch: Result()), outbox.counts):
+        with pytest.raises(psycopg.OperationalError):
+            call()
+    assert timeouts == [2, 2]

@@ -1,7 +1,7 @@
 """Keeps partner tasks in the service's own schema (the role's search_path selects it).
 
 Each change and its audit event are saved in one database transaction (ADR-009). A call opens one
-connection of its own.
+connection of its own, and gives up on connecting after two seconds.
 """
 
 import uuid
@@ -19,6 +19,7 @@ from partner_service.domain import (
     Task,
     TaskHealth,
     TaskStatus,
+    transaction_key,
 )
 
 _TASKS = """SELECT id::text, transaction_id, address, partner_type, title, company, sla_hours,
@@ -44,7 +45,7 @@ class Store:
     def create(self, task: Task, request_id: str, event: Event) -> tuple[Task, bool]:
         """Saves a new task and its event, and returns it with True. When request_id was used
         before, saves nothing and returns that request's task with False."""
-        with psycopg.connect(self._url) as conn:
+        with psycopg.connect(self._url, connect_timeout=2) as conn:
             # When another request holds this id in an open transaction, the insert waits for it,
             # so two copies of one request never both save a task.
             saved = conn.execute(
@@ -72,13 +73,21 @@ class Store:
             record(conn, event)
         return task, True
 
+    def for_request(self, request_id: str) -> Task | None:
+        """The task that request_id saved, if any."""
+        if not request_id:
+            return None
+        with _snapshot(self._url) as conn:
+            found = _read(conn, f"{_TASKS} WHERE request_id = %s", (request_id,))
+        return found[0] if found else None
+
     def for_transaction(self, transaction_id: str) -> list[Task]:
         """A transaction's tasks, oldest first."""
         with _snapshot(self._url) as conn:
             return _read(
                 conn,
                 f"{_TASKS} WHERE transaction_id = %s ORDER BY created_at, id",
-                (transaction_id,),
+                (transaction_key(transaction_id),),
             )
 
     def update(
@@ -90,9 +99,9 @@ class Store:
             key = uuid.UUID(task_id or "")
         except ValueError:
             raise TaskNotFound from None
-        with psycopg.connect(self._url) as conn:
+        with psycopg.connect(self._url, connect_timeout=2) as conn:
             found = _read(conn, f"{_TASKS} WHERE id = %s FOR UPDATE", (key,))
-            if not found or found[0].transaction_id != transaction_id:
+            if not found or found[0].transaction_id != transaction_key(transaction_id):
                 raise TaskNotFound
             changed, event = change(found[0])
             conn.execute(
@@ -135,7 +144,7 @@ class Store:
 def _snapshot(database_url: str | None) -> psycopg.Connection:
     """A connection whose queries all see the data of one moment, so a page agrees with its total
     and a task with its history."""
-    conn = psycopg.connect(database_url)
+    conn = psycopg.connect(database_url, connect_timeout=2)
     conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
     return conn
 

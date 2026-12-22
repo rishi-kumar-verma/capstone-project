@@ -29,6 +29,15 @@ describe("PartnerTasksPage", () => {
     expect(lastUrl(fetch)).toBe("/bff/api/partner-tasks?page=1&pageSize=20");
   });
 
+  it("keeps each status and health on one line", async () => {
+    mockFetch({ [TASKS]: page([partnerTask({ status: "in_progress", health: "on_track" })]) });
+    renderPage();
+    const row = (await screen.findByRole("link", { name: "12 Harbour St" })).closest("tr")!;
+    const [status, health] = within(row).getAllByRole("cell").slice(-2);
+    expect(status!.firstElementChild).toHaveClass("whitespace-nowrap");
+    expect(health!.firstElementChild).toHaveClass("whitespace-nowrap");
+  });
+
   it("keeps the filters and the page in the URL", async () => {
     const fetch = mockFetch({ [TASKS]: page([partnerTask()], 45) });
     renderPage("/partner-tasks?partnerType=mortgage&health=overdue");

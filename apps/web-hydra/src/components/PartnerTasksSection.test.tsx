@@ -309,6 +309,14 @@ describe("assigning", () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
+  it("names the task the server saved, which a repeated key may have saved before", async () => {
+    mockFetch({ [TASKS]: list(), [ASSIGN]: { status: 201, body: titleTask } });
+    renderSection();
+    await fillAndSend(await openForm());
+    expect(await screen.findByText("Title search assigned to Lone Star Title")).toBeInTheDocument();
+    expect(screen.queryByText(/assigned to Hill Escrow/)).not.toBeInTheDocument();
+  });
+
   it("puts the server's field errors on the fields", async () => {
     const fields = [{ field: "company", message: "Use at most 100 characters." }];
     mockFetch({ [TASKS]: list(), [ASSIGN]: { status: 400, body: { error: { code: "validation_failed", message: "Request body is invalid", fields } } } });

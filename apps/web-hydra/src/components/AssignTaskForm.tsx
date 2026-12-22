@@ -57,7 +57,8 @@ export function AssignTaskForm({ transactionId, busy, onChange, onAssigned, onCa
     setFormError(undefined);
     return onChange({
       item: "assign", // no row has this name: the form shows its own problem
-      done: `${values.title} assigned to ${values.company}`,
+      // The saved task: a repeated key answers with the one it saved first.
+      done: (task) => `${task.title} assigned to ${task.company}`,
       origin,
       run: async () => {
         try {

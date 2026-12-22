@@ -31,6 +31,7 @@ from partner_service.app import build_app
 START = datetime(2027, 1, 5, 10, 0, 0, 123456, tzinfo=UTC)
 ADDRESS = "12 Harbour St, Austin, TX 78701"
 UNKNOWN_ID = "0b0e8c52-0000-4000-8000-000000000001"
+TRANSACTION = "5d1c2b3a-0000-4000-8000-00000000abcd"
 
 
 def caller(request_id="req-1", *, user="u-casey", scope="all") -> RequestContext:
@@ -48,6 +49,10 @@ def title_task(**changes) -> AssignTaskRequest:
         "slaHours": 240,
     }
     return AssignTaskRequest(**{**fields, **changes})
+
+
+def unavailable() -> Unavailable:
+    return Unavailable(message="did not answer", dependency="transaction-go")
 
 
 class FakeTransactions:
@@ -233,12 +238,48 @@ def test_a_repeated_request_returns_its_task(call, events):
     assert call("assignTask", caller("req-2"), title_task()).id != first.id
 
 
-def test_a_request_id_used_for_another_transaction_is_refused(call):
+@pytest.mark.parametrize(
+    "meanwhile",
+    [
+        lambda transactions: transactions.statuses.update({"t-1": TransactionStatus.CLOSED}),
+        lambda transactions: setattr(transactions, "error", unavailable()),
+    ],
+    ids=["the sale closed", "transaction-go does not answer"],
+)
+def test_a_retry_after_a_lost_answer_returns_its_task(call, transactions, events, meanwhile):
+    first = call("assignTask", caller("req-1"), title_task())
+    meanwhile(transactions)
+    assert call("assignTask", caller("req-1"), title_task()) == first
+    assert len(transactions.calls) == 1
+    assert len(events()) == 1
+
+
+def test_a_request_id_used_for_another_transaction_is_refused(call, transactions):
     call("assignTask", caller("req-1"), title_task())
+    transactions.error = unavailable()
     with pytest.raises(Conflict) as refused:
         call("assignTask", caller("req-1"), title_task(transactionId="t-2"))
     assert refused.value.message == "request id already used"
+    assert len(transactions.calls) == 1  # refused before asking transaction-go
     assert call("listTasks", caller(), "t-2") == []
+
+
+def test_a_transaction_id_in_capitals_is_the_same_transaction(call, transactions):
+    transactions.statuses[TRANSACTION] = TransactionStatus.ACTIVE
+    capitals = title_task(transactionId=TRANSACTION.upper())
+    task = call("assignTask", caller("req-1"), capitals)
+    assert task.transactionId == TRANSACTION
+    assert call("assignTask", caller("req-1"), capitals) == task
+    assert call("listTasks", caller(), TRANSACTION.upper()) == [task]
+    done = update(task, TaskStatus.DONE, transactionId=TRANSACTION.upper())
+    assert call("updateTask", caller(), done).status == TaskStatus.DONE
+
+
+def test_control_characters_are_left_out_of_the_text(call):
+    task = call("assignTask", caller(), title_task(title="Title\x00 search", company="LST\x07"))
+    assert (task.title, task.company) == ("Title search", "LST")
+    blocked = update(task, TaskStatus.BLOCKED, "Waiting\x00 for the survey")
+    assert call("updateTask", caller(), blocked).history[0].note == "Waiting for the survey"
 
 
 def test_two_copies_of_a_request_at_once_make_one_task(call, transactions, events):

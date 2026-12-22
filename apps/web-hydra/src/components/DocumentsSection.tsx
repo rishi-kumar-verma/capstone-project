@@ -13,7 +13,7 @@ interface DocumentsSectionProps {
   transactionId: string;
   /** Only an active transaction's documents can change. */
   active: boolean;
-  /** Called after each change. Its audit event is already stored by then. */
+  /** Called after each change, the user's or another one that a conflict reveals. Its audit event is already stored by then. */
   onChanged: () => void;
 }
 

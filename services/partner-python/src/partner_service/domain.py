@@ -4,6 +4,7 @@ No I/O here. The rules raise plain exceptions of their own; the handler turns th
 ones, which cannot pass through a context manager.
 """
 
+import re
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
@@ -14,6 +15,9 @@ MAX_COMPANY = 100
 MAX_NOTE = 500
 MAX_SLA_HOURS = 2160  # 90 days
 DUE_SOON_WINDOW = timedelta(hours=24)
+
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")  # Unicode's Cc characters
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 
 
 class PartnerType(StrEnum):
@@ -42,6 +46,19 @@ class TaskHealth(StrEnum):
 def label(value: PartnerType | TaskStatus) -> str:
     """The value as people read it: "In progress"."""
     return value.replace("_", " ").capitalize()
+
+
+def transaction_key(transaction_id: str | None) -> str | None:
+    """The id as transaction-go spells it, which is how tasks keep it: a UUID in lowercase. It
+    accepts other spellings, such as capitals. An id that is not a UUID stays as it is."""
+    if transaction_id and _UUID.fullmatch(transaction_id):
+        return transaction_id.lower()
+    return transaction_id
+
+
+def _clean(text: str | None) -> str:
+    """The text without control characters and outer spaces. Postgres refuses NUL."""
+    return _CONTROL.sub("", text or "").strip()
 
 
 class Invalid(Exception):  # noqa: N818 - reads as the answer it becomes
@@ -104,8 +121,8 @@ class Task:
 def validate_new_task(
     partner_type: PartnerType | None, title: str | None, company: str | None, sla_hours: int | None
 ) -> NewTask:
-    """Returns the request with its text trimmed, or raises Invalid naming every wrong field."""
-    title, company = (title or "").strip(), (company or "").strip()
+    """Returns the request with its text cleaned, or raises Invalid naming every wrong field."""
+    title, company = _clean(title), _clean(company)
     errors = []
     if partner_type is None:
         errors.append(("partnerType", "Choose a partner type."))
@@ -125,9 +142,9 @@ def validate_new_task(
 
 
 def validate_update(status: TaskStatus | None, note: str | None) -> str | None:
-    """Returns the note trimmed (a blank one is None), or raises Invalid naming every wrong
+    """Returns the note cleaned (a blank one is None), or raises Invalid naming every wrong
     field."""
-    note = (note or "").strip() or None
+    note = _clean(note) or None
     errors = []
     if status is None or status is TaskStatus.ASSIGNED:
         errors.append(("status", "Choose In progress, Blocked, Escalated or Done."))

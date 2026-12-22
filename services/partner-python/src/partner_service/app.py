@@ -18,9 +18,9 @@ def build_app(
     read_transaction: ReadTransaction | None = None,
     now: Callable[[], datetime] | None = None,
 ) -> FastAPI:
-    """Build the ASGI app. Without a database URL the service always reports ready, but has no
-    tasks. Transactions come from TRANSACTION_GO_URL and the time from the clock unless a test
-    gives its own."""
+    """Build the ASGI app. Without a database URL the service always reports ready, but every
+    task call fails. Transactions come from TRANSACTION_GO_URL and the time from the clock unless
+    a test gives its own."""
     read_transaction = read_transaction or transaction_reader(
         env_str("TRANSACTION_GO_URL", "http://transaction-go:9101/thrift")
     )

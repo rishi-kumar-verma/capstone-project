@@ -186,7 +186,8 @@ func closesSale(d domain.Transaction, milestoneID string) bool {
 	return false
 }
 
-// dependencyFailure passes on common.Unavailable and hides anything else, which only happens when the caller gave up.
+// dependencyFailure passes on common.Unavailable and hides anything else. Through ThriftClosing anything else is a
+// declared exception the call does not expect: a caller that gave up, like any transport failure, is Unavailable.
 func (h *Handler) dependencyFailure(ctx context.Context, op string, err error) error {
 	var unavailable *common.Unavailable
 	if errors.As(err, &unavailable) {

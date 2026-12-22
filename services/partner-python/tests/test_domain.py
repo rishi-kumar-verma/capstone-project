@@ -15,6 +15,7 @@ from partner_service.domain import (
     assign,
     change_status,
     label,
+    transaction_key,
     validate_new_task,
     validate_update,
 )
@@ -71,6 +72,18 @@ def test_a_done_task_is_complete_whenever_it_was_due(until_due):
 def test_a_valid_new_task_is_trimmed():
     new = validate_new_task(PartnerType.TITLE, "  Title search ", "\tLone Star Title\n", 240)
     assert new == NewTask(PartnerType.TITLE, "Title search", "Lone Star Title", 240)
+
+
+def test_control_characters_are_left_out_before_trimming():
+    # Postgres refuses NUL in text.
+    new = validate_new_task(PartnerType.TITLE, "\x00 Title\x00 search\x7f ", "Lone\x1b Star\x9f", 1)
+    assert (new.title, new.company) == ("Title search", "Lone Star")
+    assert validate_update(TaskStatus.BLOCKED, " Waiting\x00 for the lender\x01") == (
+        "Waiting for the lender"
+    )
+    with pytest.raises(Invalid) as refused:
+        validate_update(TaskStatus.BLOCKED, "\x00 \x08")
+    assert refused.value.errors == [("note", "Say why in a note.")]
 
 
 @pytest.mark.parametrize(
@@ -205,6 +218,26 @@ def test_done_is_final(after, note):
     with pytest.raises(Refused) as refused:
         change_status(task_with(TaskStatus.DONE), after, note, by="u-lee", now=NOW)
     assert str(refused.value) == "This task is already done."
+
+
+TRANSACTION = "5d1c2b3a-0000-4000-8000-00000000abcd"
+
+
+@pytest.mark.parametrize(
+    ("given", "key"),
+    [
+        (TRANSACTION, TRANSACTION),
+        (TRANSACTION.upper(), TRANSACTION),
+        ("5D1C2B3A-0000-4000-8000-00000000aBcD", TRANSACTION),
+        ("T-1", "T-1"),
+        ("5D1C2B3A00004000800000000000ABCD", "5D1C2B3A00004000800000000000ABCD"),
+        (f"{{{TRANSACTION.upper()}}}", f"{{{TRANSACTION.upper()}}}"),
+        ("", ""),
+        (None, None),
+    ],
+)
+def test_a_transaction_id_is_compared_in_transaction_gos_spelling(given, key):
+    assert transaction_key(given) == key
 
 
 def test_labels_are_in_sentence_case():

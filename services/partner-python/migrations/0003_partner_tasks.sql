@@ -1,5 +1,12 @@
 -- Partner tasks as they are assigned and followed. The tables have held no data, so the new columns need no
 -- defaults for old rows. The partner's company replaces the assignee: partners do not sign in.
+-- Should a database hold tasks after all, stop here with a clear message rather than on a null column.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM partner_tasks) THEN
+        RAISE EXCEPTION 'partner_tasks holds rows: move them by hand before this migration';
+    END IF;
+END $$;
 ALTER TABLE partner_tasks DROP COLUMN assignee;
 ALTER TABLE partner_tasks ADD COLUMN address text NOT NULL;
 ALTER TABLE partner_tasks ADD COLUMN company text NOT NULL;

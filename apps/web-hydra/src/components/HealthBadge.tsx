@@ -67,7 +67,7 @@ function Icon({ health }: { health: string }) {
 export function HealthBadge({ health }: { health: string }) {
   const style = STYLES[health as Health] ?? "bg-subtle text-muted border-line";
   return (
-    <span data-health={health} className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${style}`}>
+    <span data-health={health} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold ${style}`}>
       <span className="inline-flex" style={{ color: HEALTH_COLORS[health as Health] }}>
         <Icon health={health} />
       </span>

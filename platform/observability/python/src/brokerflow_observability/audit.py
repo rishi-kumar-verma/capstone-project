@@ -157,7 +157,7 @@ class PostgresOutbox:
         all in one transaction. The rows stay locked while fn runs and other relays skip them
         (SKIP LOCKED), so no two relays send the same event. An error from fn rolls everything
         back. Returns how many events were sent."""
-        with psycopg.connect(self._url) as conn:
+        with psycopg.connect(self._url, connect_timeout=2) as conn:
             rows = conn.execute(
                 """SELECT event_id::text, occurred_at, source, actor_id, coalesce(role, ''), action,
                     resource_type, coalesce(resource_id, ''), outcome, details,

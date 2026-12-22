@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import psycopg
@@ -5,6 +6,7 @@ import pytest
 
 from brokerflow_observability import migrate
 from brokerflow_observability.audit import OUTBOX_SCHEMA
+from brokerflow_observability.containers import service_database_url
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
@@ -64,3 +66,23 @@ def test_the_outbox_is_the_kits():
 
 def test_is_idempotent(partner_url):
     migrate(partner_url, MIGRATIONS)  # nothing left to apply
+
+
+def test_stops_rather_than_give_old_tasks_columns_without_values(admin_url, tmp_path):
+    url = service_database_url(admin_url, "partner_with_old_tasks")
+    for name in ("0001_init.sql", "0002_owned_records.sql"):
+        shutil.copy(MIGRATIONS / name, tmp_path)
+    migrate(url, tmp_path)
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO partner_tasks (id, transaction_id, partner_type, title, due_at, sla_hours)"
+            " VALUES (gen_random_uuid(), 't-1', 'title', 'Title search', now(), 48)"
+        )
+    with pytest.raises(psycopg.errors.RaiseException, match="partner_tasks holds rows"):
+        migrate(url, MIGRATIONS)
+    with psycopg.connect(url) as conn:
+        columns = conn.execute(
+            "SELECT column_name FROM information_schema.columns"
+            " WHERE table_schema = 'partner_with_old_tasks' AND table_name = 'partner_tasks'"
+        ).fetchall()
+    assert ("company",) not in columns

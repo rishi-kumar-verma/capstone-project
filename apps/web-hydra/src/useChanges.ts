@@ -7,8 +7,8 @@ export interface Change<T> {
   item?: string;
   /** "Sending loan.pdf…" */
   doing?: string;
-  /** "Loan approval uploaded" */
-  done: string;
+  /** "Loan approval uploaded", or that text made from the answer. */
+  done: string | ((answer: T) => string);
   run: () => Promise<T>;
   /** The element to give the focus back to, when it isn't the one that has the focus as the change starts. */
   origin?: Element | null;
@@ -66,8 +66,9 @@ export function useChanges<T>({ headingId, show, refresh, onChanged }: Section<T
     setNotice("");
     setProblem(undefined);
     try {
-      show(await next.run());
-      setNotice(next.done);
+      const answer = await next.run();
+      show(answer);
+      setNotice(typeof next.done === "function" ? next.done(answer) : next.done);
       onChanged();
       return true;
     } catch (err) {
@@ -76,10 +77,11 @@ export function useChanges<T>({ headingId, show, refresh, onChanged }: Section<T
       if (err instanceof ApiError && err.status === 409) {
         try {
           await refresh();
-          onChanged();
         } catch {
           // Keep what is on the screen, with the message of the conflict.
         }
+        // The other change happened whether or not this section could load it.
+        onChanged();
       }
       return false;
     } finally {

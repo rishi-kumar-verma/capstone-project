@@ -107,6 +107,15 @@ def test_a_used_request_id_returns_its_task_and_saves_nothing(store, database):
     assert counts(database) == (1, 1, 1)
 
 
+def test_a_request_ids_task_is_found(store):
+    task, other = a_task(), a_task("Another title", transaction_id="t-2")
+    store.create(task, "req-1", an_event(task))
+    add(store, other)
+    assert store.for_request("req-1") == task
+    assert store.for_request("req-2") is None
+    assert store.for_request("") is None
+
+
 def test_tasks_without_a_request_id_are_all_saved(store, database):
     add(store, a_task("One"), a_task("Two"))
     assert counts(database) == (2, 2, 2)
@@ -159,6 +168,17 @@ def test_a_transactions_tasks_come_oldest_first(store):
     add(store, newer, older, a_task("Elsewhere", transaction_id="t-2"))
     assert store.for_transaction("t-1") == [older, newer]
     assert store.for_transaction("t-3") == []
+
+
+TRANSACTION = "5d1c2b3a-0000-4000-8000-00000000abcd"
+
+
+def test_a_transaction_id_finds_its_tasks_in_capitals_too(store):
+    task = a_task(transaction_id=TRANSACTION)
+    add(store, task, a_task())
+    assert store.for_transaction(TRANSACTION.upper()) == [task]
+    # Only UUIDs: transaction-go spells no other id.
+    assert store.for_transaction("T-1") == []
 
 
 # --- update ------------------------------------------------------------------------------------
@@ -219,6 +239,15 @@ def test_an_update_of_an_unknown_task_is_not_found(store, database, transaction_
     assert counts(database) == (1, 1, 1)
 
 
+def test_an_update_finds_the_task_with_its_transaction_id_in_capitals(store):
+    task, other = a_task(transaction_id=TRANSACTION), a_task()
+    add(store, task, other)
+    changed = store.update(TRANSACTION.upper(), task.id, to(TaskStatus.DONE))
+    assert changed.status is TaskStatus.DONE
+    with pytest.raises(TaskNotFound):
+        store.update("T-1", other.id, to(TaskStatus.DONE))
+
+
 def test_updates_of_one_task_wait_for_each_other(store, database):
     task = a_task()
     add(store, task)
@@ -234,6 +263,30 @@ def test_updates_of_one_task_wait_for_each_other(store, database):
         store.update("t-1", task.id, finish_while_another_waits)
         assert isinstance(other.exception(10), Refused)  # it saw the task done
     assert counts(database) == (1, 2, 2)
+
+
+# --- connecting --------------------------------------------------------------------------------
+
+
+def test_every_call_gives_up_connecting_after_two_seconds(monkeypatch):
+    timeouts = []
+
+    def connect(url, **options):
+        timeouts.append(options.get("connect_timeout"))
+        raise psycopg.OperationalError("no database")
+
+    monkeypatch.setattr(store_module.psycopg, "connect", connect)
+    store, task = store_module.Store("postgresql://nowhere/partner"), a_task()
+    for call in (
+        lambda: store.create(task, "req-1", an_event(task)),
+        lambda: store.for_request("req-1"),
+        lambda: store.for_transaction("t-1"),
+        lambda: store.update("t-1", task.id, to(TaskStatus.DONE)),
+        lambda: store.open_tasks(NOW, page=1, size=20),
+    ):
+        with pytest.raises(psycopg.OperationalError):
+            call()
+    assert timeouts == [2] * 5
 
 
 # --- open_tasks --------------------------------------------------------------------------------
