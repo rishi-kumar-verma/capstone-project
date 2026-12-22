@@ -73,7 +73,8 @@ export type Change =
   | { kind: "submit" }
   | { kind: "approve" }
   | { kind: "reject"; reason: string }
-  | { kind: "generatePayouts"; payouts: NewPayout[] }
+  /** `paid`: nothing is owed above zero, so the commission is paid at once. */
+  | { kind: "generatePayouts"; payouts: NewPayout[]; paid: boolean }
   /** `paid`: this was the last unpaid payout, so the commission is paid. */
   | { kind: "markPaid"; payoutId: string; paid: boolean };
 
@@ -161,7 +162,10 @@ export function decide(action: Action, current: Calculation | undefined, actorId
     }
 
     case "generatePayouts":
-      if (status === "approved") return { kind: "generatePayouts", payouts: payoutsOf(current) };
+      if (status === "approved") {
+        const payouts = payoutsOf(current);
+        return { kind: "generatePayouts", payouts, paid: payouts.length === 0 };
+      }
       if (status === "payouts_generated" || status === "paid") return "unchanged";
       throw new Refused(`Payouts can be generated only for an approved commission; this commission is ${label}.`);
 

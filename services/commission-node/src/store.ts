@@ -189,8 +189,29 @@ async function clock(client: pg.ClientBase): Promise<Date> {
 /** Whether a statement failed on this constraint or unique index. */
 const violates = (err: unknown, constraint: string) => (err as { constraint?: string } | undefined)?.constraint === constraint;
 
-/** The request id is already in the table: a copy of this request saved first. */
+/** The plan's request id is already in the table: a copy of this request saved first. */
 class RequestIdTaken extends Error {}
+
+/** The transaction a calculate request id was used for, if it was. */
+async function requestedFor(client: pg.ClientBase, requestId: string): Promise<string | undefined> {
+  const { rows } = await client.query<{ transaction_id: string }>("SELECT transaction_id FROM calculation_requests WHERE request_id = $1", [requestId]);
+  return rows[0]?.transaction_id;
+}
+
+/**
+ * What a repeated calculate answers, changing nothing: the calculation the request saved, as it stands now, or the
+ * transaction's current one when that draft has since been replaced.
+ */
+async function repeatOf(client: pg.ClientBase, requestId: string, transactionId: string): Promise<Calculation> {
+  const [original] = await readCalculations(client, `${CALCULATIONS} WHERE request_id = $1`, [requestId]);
+  return original ?? currentOf(await readCalculations(client, `${CALCULATIONS} WHERE transaction_id = $1`, [transactionId]))!;
+}
+
+/** A repeat of a request used for `known`, asked again for `transactionId`. */
+function answerRepeat(client: pg.ClientBase, requestId: string, known: string, transactionId: string): Promise<Calculation> {
+  if (known !== transactionId) throw new Refused(WORDS.requestIdUsed);
+  return repeatOf(client, requestId, transactionId);
+}
 
 /** Writes a change to an existing calculation, and answers the details of its audit event. */
 async function write(client: pg.ClientBase, c: Calculation, change: Change, actor: string, at: Date): Promise<Record<string, string>> {
@@ -216,11 +237,12 @@ async function write(client: pg.ClientBase, c: Calculation, change: Change, acto
           [randomUUID(), c.id, p.payeeType, p.payee, p.amountMinor, c.currency, at],
         );
       }
-      await client.query("UPDATE calculations SET status = 'payouts_generated' WHERE id = $1", [c.id]);
+      if (change.paid) await client.query("UPDATE calculations SET status = 'paid', paid_at = $2 WHERE id = $1", [c.id, at]);
+      else await client.query("UPDATE calculations SET status = 'payouts_generated' WHERE id = $1", [c.id]);
       return { calculationId, payouts: String(change.payouts.length) };
     case "markPaid":
       await client.query("UPDATE payouts SET status = 'paid', paid_at = $2, paid_by = $3 WHERE id = $1", [change.payoutId, at, actor]);
-      if (change.paid) await client.query("UPDATE calculations SET status = 'paid' WHERE id = $1", [c.id]);
+      if (change.paid) await client.query("UPDATE calculations SET status = 'paid', paid_at = $2 WHERE id = $1", [c.id, at]);
       return { calculationId, payoutId: change.payoutId };
     case "calculate":
       throw new Error("a new calculation is saved by CommissionStore.calculate");
@@ -281,10 +303,13 @@ export class CommissionStore {
     }
   }
 
-  /** The calculation this request id saved, if it is still there (a replaced draft is not). */
-  async forRequest(requestId: string): Promise<Calculation | undefined> {
+  /** For a calculate request id seen before: the transaction it was for, and what a repeat of it answers. */
+  async replay(requestId: string): Promise<{ transactionId: string; calculation: Calculation } | undefined> {
     if (!requestId) return undefined;
-    return this.snapshot(async (client) => (await readCalculations(client, `${CALCULATIONS} WHERE request_id = $1`, [requestId]))[0]);
+    return this.snapshot(async (client) => {
+      const transactionId = await requestedFor(client, requestId);
+      return transactionId === undefined ? undefined : { transactionId, calculation: await repeatOf(client, requestId, transactionId) };
+    });
   }
 
   /** The transaction's current calculation; undefined before the first. */
@@ -308,18 +333,20 @@ export class CommissionStore {
   }
 
   /**
-   * Saves a draft with its event: next to the transaction's rejected calculations, or in place of its draft. A
-   * request id used before answers that request's calculation, or is refused when it was for another transaction.
+   * Saves a draft with its event: next to the transaction's rejected calculations, or in place of its draft. A request
+   * id used before is answered as a repeat (see repeatOf), or refused when it was for another transaction; the request
+   * id is kept with the draft, in the same database transaction.
    */
   async calculate(rc: Caller, draft: Draft): Promise<Calculation> {
     const requestId = rc.requestId ?? "";
     const id = randomUUID();
     try {
       return await this.inTransaction(async (client) => {
-        const [earlier] = requestId ? await readCalculations(client, `${CALCULATIONS} WHERE request_id = $1`, [requestId]) : [];
-        if (earlier) {
-          if (earlier.transactionId !== draft.transactionId) throw new Refused(WORDS.requestIdUsed);
-          return earlier;
+        if (requestId) {
+          const known = await requestedFor(client, requestId);
+          if (known !== undefined) return answerRepeat(client, requestId, known, draft.transactionId);
+          // A copy of this request saving at the same moment makes this insert wait for it, then fail: see below.
+          await client.query("INSERT INTO calculation_requests (request_id, transaction_id) VALUES ($1, $2)", [requestId, draft.transactionId]);
         }
         const current = currentOf(await readCalculations(client, `${CALCULATIONS} WHERE transaction_id = $1 FOR UPDATE`, [draft.transactionId]));
         const change = decide({ kind: "calculate" }, current, actorOf(rc));
@@ -328,11 +355,10 @@ export class CommissionStore {
           await client.query("DELETE FROM calculations WHERE id = $1", [change.replaces]);
         }
         const { breakdown } = draft;
-        const inserted = await client.query(
+        await client.query(
           `INSERT INTO calculations (id, transaction_id, property_address, agent_id, agent_name, agent_email, plan_id, plan_name,
                                      rate_bps, referral_payee, currency, breakdown, status, prepared_by, prepared_at, request_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'draft', $13, $14, NULLIF($15, ''))
-           ON CONFLICT (request_id) DO NOTHING`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'draft', $13, $14, NULLIF($15, ''))`,
           [
             id,
             draft.transactionId,
@@ -351,17 +377,14 @@ export class CommissionStore {
             requestId,
           ],
         );
-        if (inserted.rowCount === 0) throw new RequestIdTaken();
         const details = { calculationId: id, planId: draft.planId, rateBps: String(breakdown.rateBps) };
         await recordEvent(client, this.event(rc, at, "calculate", draft.transactionId, details));
         return (await readCalculations(client, `${CALCULATIONS} WHERE id = $1`, [id]))[0]!;
       });
     } catch (err) {
-      // A copy of this request, racing this one, saved first.
-      if (err instanceof RequestIdTaken) {
-        const earlier = await this.forRequest(requestId);
-        if (earlier?.transactionId === draft.transactionId) return earlier;
-        throw new Refused(WORDS.requestIdUsed);
+      // A copy of this request, racing this one, saved first: answer as a repeat of it.
+      if (requestId && violates(err, "calculation_requests_pkey")) {
+        return this.snapshot(async (client) => answerRepeat(client, requestId, (await requestedFor(client, requestId))!, draft.transactionId));
       }
       // Another calculate for this transaction saved first.
       if (violates(err, "calculations_one_live")) throw new Refused(WORDS.changedMeanwhile);

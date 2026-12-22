@@ -73,6 +73,9 @@ const refusal = (promise: Promise<unknown>) =>
       )
     ).rows;
 
+  /** When the calculation became paid, as the table keeps it. */
+  const paidAt = async (id: string) => (await pool.query<{ paid_at: Date | null }>("SELECT paid_at FROM calculations WHERE id = $1", [id])).rows[0]!.paid_at;
+
   it("saves a draft with its event, in one transaction", async () => {
     const t = randomUUID();
     const saved = await store.calculate(finance("r-save"), draft(t));
@@ -86,7 +89,9 @@ const refusal = (promise: Promise<unknown>) =>
       payouts: [],
     });
     expect(await store.current(t)).toEqual(saved);
-    expect(await store.forRequest("r-save")).toEqual(saved);
+    expect(await store.replay("r-save")).toEqual({ transactionId: t, calculation: saved });
+    expect(await store.replay("r-unknown")).toBeUndefined();
+    expect(await store.replay("")).toBeUndefined();
     expect(await events(t)).toEqual([
       {
         action: "commission.calculate",
@@ -106,7 +111,7 @@ const refusal = (promise: Promise<unknown>) =>
     const first = await store.calculate(finance("r-first"), draft(t));
     const second = await store.calculate(finance(), draft(t, { breakdown: breakdown() }));
     expect(second.id).not.toBe(first.id);
-    expect(await store.forRequest("r-first")).toBeUndefined();
+    expect(await store.replay("r-first")).toEqual({ transactionId: t, calculation: second });
     expect(await store.current(t)).toEqual(second);
 
     await store.change(finance(), t, { kind: "submit" });
@@ -118,6 +123,24 @@ const refusal = (promise: Promise<unknown>) =>
       [third.id, "draft"],
       [second.id, "rejected"],
     ]);
+  });
+
+  it("answers a late repeat of a replaced draft's request with the current draft, and writes nothing", async () => {
+    const t = randomUUID();
+    await store.calculate(finance("r-late"), draft(t));
+    const second = await store.calculate(finance(), draft(t, { breakdown: breakdown() }));
+    // The handler answers a repeat before working anything out; this one raced past that look-up.
+    expect(await store.calculate(finance("r-late"), draft(t))).toEqual(second);
+    expect(await store.current(t)).toEqual(second);
+    expect(await events(t)).toHaveLength(2);
+  });
+
+  it("gives two copies of a first request the same commission, saved once", async () => {
+    const t = randomUUID();
+    const [a, b] = await Promise.all([store.calculate(finance("r-twin"), draft(t)), store.calculate(finance("r-twin"), draft(t))]);
+    expect(b).toEqual(a);
+    expect(await store.current(t)).toEqual(a);
+    expect(await events(t)).toHaveLength(1);
   });
 
   it("answers the latest rejected calculation when none is live", async () => {
@@ -150,10 +173,12 @@ const refusal = (promise: Promise<unknown>) =>
                  300, 'USD', '{}', 'draft', 'u-other', now())`,
         [t, STANDARD_ID],
       );
-      const losing = refusal(store.calculate(finance(), draft(t)));
+      const lost = randomUUID();
+      const losing = refusal(store.calculate(finance(lost), draft(t)));
       await waitForALockWait(pool);
       await other.query("COMMIT");
       expect(await losing).toBe("The commission changed while it was being worked out. Try again.");
+      expect(await store.replay(lost)).toBeUndefined(); // a retry with the same request id works it out again
     } finally {
       other.release();
     }
@@ -166,6 +191,7 @@ const refusal = (promise: Promise<unknown>) =>
     const other = await pool.connect();
     try {
       await other.query("BEGIN");
+      await other.query("INSERT INTO calculation_requests (request_id, transaction_id) VALUES ('r-race', $1)", [t]);
       await other.query(
         `INSERT INTO calculations (id, transaction_id, property_address, agent_id, agent_name, agent_email, plan_id, plan_name,
                                    rate_bps, currency, breakdown, status, prepared_by, prepared_at, request_id)
@@ -181,6 +207,23 @@ const refusal = (promise: Promise<unknown>) =>
       other.release();
     }
     expect(await events(t)).toEqual([]); // the copy's own event was not written by this test
+  });
+
+  it("refuses a racing copy of a request id that was saved for another transaction", async () => {
+    const t = randomUUID();
+    const other = await pool.connect();
+    try {
+      await other.query("BEGIN");
+      await other.query("INSERT INTO calculation_requests (request_id, transaction_id) VALUES ('r-race-other', $1)", [randomUUID()]);
+      const losing = refusal(store.calculate(finance("r-race-other"), draft(t)));
+      await waitForALockWait(pool);
+      await other.query("COMMIT");
+      expect(await losing).toBe("This request id was already used for another transaction.");
+    } finally {
+      other.release();
+    }
+    expect(await store.current(t)).toBeUndefined();
+    expect(await events(t)).toEqual([]);
   });
 
   it("refuses a request id used for another transaction, and answers the original for its own", async () => {
@@ -212,8 +255,10 @@ const refusal = (promise: Promise<unknown>) =>
     const half = await store.change(finance(), t, { kind: "markPaid", payoutId: agent!.id });
     expect(half.status).toBe("payouts_generated");
     expect(half.payouts[0]).toMatchObject({ status: "paid", paidBy: "u-finance", paidAt: expect.any(String) });
+    expect(await paidAt(id)).toBeNull();
     const paid = await store.change(finance(), t, { kind: "markPaid", payoutId: referral!.id });
     expect(paid.status).toBe("paid");
+    expect(await paidAt(id)).toEqual(new Date(paid.payouts[1]!.paidAt!));
 
     expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
       ["commission.calculate", { calculationId: id, planId: STANDARD_ID, rateBps: "300" }],
@@ -222,6 +267,27 @@ const refusal = (promise: Promise<unknown>) =>
       ["payout.generate", { calculationId: id, payouts: "2" }],
       ["payout.pay", { calculationId: id, payoutId: agent!.id }],
       ["payout.pay", { calculationId: id, payoutId: referral!.id }],
+    ]);
+  });
+
+  it("pays a commission at once when nothing is owed above zero", async () => {
+    // $20,000 at 2.5%, no referral: all of the agent's $350 share goes to the brokerage fee.
+    const input = { salePriceMinor: 2_000_000, rateBps: 250, plan: STANDARD };
+    const nothingOwed: Breakdown = { ...input, ...split({ ...input, referral: false }) };
+    expect(nothingOwed).toMatchObject({ referralMinor: 0, agentShareMinor: 35_000, feeMinor: 35_000, agentNetMinor: 0 });
+    const t = randomUUID();
+    const { id } = await store.calculate(finance(), draft(t, { breakdown: nothingOwed }));
+    await store.change(finance(), t, { kind: "submit" });
+    await store.change(broker(), t, { kind: "approve" });
+    const paid = await store.change(finance(), t, { kind: "generatePayouts" });
+    expect(paid).toMatchObject({ status: "paid", payouts: [] });
+    expect(await paidAt(id)).toBeInstanceOf(Date);
+    expect(await store.change(finance(), t, { kind: "generatePayouts" })).toEqual(paid);
+    expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
+      ["commission.calculate", { calculationId: id, planId: STANDARD_ID, rateBps: "250" }],
+      ["commission.submit", { calculationId: id }],
+      ["commission.approve", { calculationId: id }],
+      ["payout.generate", { calculationId: id, payouts: "0" }],
     ]);
   });
 

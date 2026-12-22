@@ -44,7 +44,7 @@ const COMMISSIONS = "1797897600000_commissions-and-payouts.sql";
     const { rows } = await client.query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'commission' AND table_name <> 'pgmigrations' ORDER BY table_name",
     );
-    expect(rows.map((r) => r.table_name)).toEqual(["audit_outbox", "calculations", "commission_plans", "payouts"]);
+    expect(rows.map((r) => r.table_name)).toEqual(["audit_outbox", "calculation_requests", "calculations", "commission_plans", "payouts"]);
   });
 
   it("seeds the two plans", async () => {

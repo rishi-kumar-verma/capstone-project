@@ -138,18 +138,18 @@ export function createHandler(version: string, ready: ReadyCheck | undefined, de
 
   /** Steps (2)-(6) of calculate: the request is valid. */
   async function calculate(rc: RequestContext, req: CalculateRequest): Promise<Calculation> {
-    // A repeat gets the first answer (ADR-005), even when transaction-go is down by now.
-    const earlier = await store.forRequest(rc?.requestId ?? "");
+    // A repeat is answered from what is saved (ADR-005, ADR-014), even when transaction-go is down by now.
+    const earlier = await store.replay(rc?.requestId ?? "");
     if (earlier) {
       if (earlier.transactionId !== idKey(req.transactionId)) throw new Refused(WORDS.requestIdUsed);
-      return earlier;
+      return earlier.calculation;
     }
     const plan = await store.plan(idKey(req.planId));
     if (!plan) throw new Missing(WORDS.noPlan);
     const referralPayee = cleanText(req.referralPayee ?? undefined) || undefined;
     if (referralPayee && plan.referralBps === 0) throw invalid([{ field: "referralPayee", message: MESSAGES.noReferralFee }]);
 
-    const sale = await readTransaction(rc, req.transactionId);
+    const sale = await readTransaction(rc, idKey(req.transactionId));
     if (!sale.closed) throw new Refused(WORDS.notClosed);
     if (!sale.offerId) throw new Refused(WORDS.noOffer);
     const offer = await readOffer(rc, sale.offerId);

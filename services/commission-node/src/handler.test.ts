@@ -78,7 +78,7 @@ describe("health", () => {
 
   const readTransaction = async (_rc: unknown, id: string): Promise<Sale> => {
     if (down.transaction) throw new common.Unavailable({ message: "transaction-go did not answer", dependency: "transaction-go" });
-    const sale = sales.get(id.toLowerCase());
+    const sale = sales.get(id); // as transaction-go: the id must come lower-cased
     if (!sale) throw new common.NotFound({ message: `transaction ${id} not found` });
     return sale;
   };
@@ -110,12 +110,12 @@ describe("health", () => {
     await serve(createHandler("test", undefined, { store, readTransaction, readOffer, logger: { error } as unknown as Logger }));
   });
 
-  /** A closed sale of $500,000 opened from an offer on Riley Agent's listing. */
-  function closedSale(over: Partial<Sale> = {}): string {
+  /** A closed sale ($500,000 unless said otherwise) opened from an offer on Riley Agent's listing. */
+  function closedSale(over: Partial<Sale> = {}, amountMinor = 50_000_000): string {
     const id = randomUUID();
     const offerId = randomUUID();
     sales.set(id, { id, address: "12 Harbour St", closed: true, offerId, ...over });
-    offers.set(offerId, { amountMinor: 50_000_000, currency: "USD", agent: { id: "a-1", name: "Riley Agent", email: "Riley.Agent@BrokerFlow.example" } });
+    offers.set(offerId, { amountMinor, currency: "USD", agent: { id: "a-1", name: "Riley Agent", email: "Riley.Agent@BrokerFlow.example" } });
     return id;
   }
   const request = (transactionId: string, over: Partial<InstanceType<typeof commission.CalculateRequest>> = {}) =>
@@ -173,6 +173,11 @@ describe("health", () => {
       expect(b.gross.currency).toBe("USD");
       const { rows } = await pool.query("SELECT agent_email, referral_payee, rate_bps FROM calculations WHERE id = $1", [draft.id]);
       expect(rows).toEqual([{ agent_email: "riley.agent@brokerflow.example", referral_payee: "Acme Referrals", rate_bps: 300 }]);
+    });
+
+    it("reads the transaction by its lower-case id, however it was typed", async () => {
+      const t = closedSale();
+      expect((await calculate(t.toUpperCase())).transactionId).toBe(t);
     });
 
     it("cleans the referral payee, and a blank one means no referral", async () => {
@@ -257,6 +262,16 @@ describe("health", () => {
       );
     });
 
+    it("answers a late repeat of a replaced draft's request with the current draft, changing nothing", async () => {
+      const t = closedSale();
+      const rc = finance();
+      await calculate(t, rc);
+      const second = await calculate(t, finance(), { planId: SENIOR_ID });
+      down.transaction = true;
+      expect(await calculate(t, rc)).toEqual(second);
+      expect(await events(t)).toHaveLength(2);
+    });
+
     it("replaces a draft; after a rejection it makes a new draft and keeps the rejected one", async () => {
       const t = closedSale();
       const first = await calculate(t);
@@ -310,6 +325,24 @@ describe("health", () => {
       { ...transaction, action: "payout.generate", actor_id: "u-finance", role: "finance", details: { calculationId: id, payouts: "2" } },
       { ...transaction, action: "payout.pay", actor_id: "u-finance", role: "finance", details: { calculationId: id, payoutId: agentPayout!.id } },
       { ...transaction, action: "payout.pay", actor_id: "u-finance", role: "finance", details: { calculationId: id, payoutId: referralPayout!.id } },
+    ]);
+  });
+
+  it("pays a commission at once when nothing is owed above zero", async () => {
+    // $20,000 at 2.5%, no referral: all of the agent's $350 share goes to the brokerage fee.
+    const t = closedSale({}, 2_000_000);
+    const draft = await calculate(t, finance(), { rateBps: 250, referralPayee: undefined });
+    expect([minor(draft.breakdown.agentShare), minor(draft.breakdown.brokerageFee), minor(draft.breakdown.agentNet)]).toEqual([35_000, 35_000, 0]);
+    await call((c) => c.submit(finance(), t));
+    await call((c) => c.approve(broker(), t));
+    const paid = await call((c) => c.generatePayouts(finance(), t));
+    expect(paid).toMatchObject({ status: CommissionStatus.PAID, payouts: [] });
+    expect(await call((c) => c.generatePayouts(finance(), t))).toEqual(paid);
+    expect((await events(t)).map((e) => [e.action, e.details])).toEqual([
+      ["commission.calculate", { calculationId: draft.id, planId: STANDARD_ID, rateBps: "250" }],
+      ["commission.submit", { calculationId: draft.id }],
+      ["commission.approve", { calculationId: draft.id }],
+      ["payout.generate", { calculationId: draft.id, payouts: "0" }],
     ]);
   });
 

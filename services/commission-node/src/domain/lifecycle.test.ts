@@ -154,6 +154,7 @@ describe("generatePayouts", () => {
         { payeeType: "agent", payee: "Riley Agent", amountMinor: 748_000 },
         { payeeType: "referral", payee: "Acme Referrals", amountMinor: 375_000 },
       ],
+      paid: false,
     });
   });
 
@@ -161,13 +162,25 @@ describe("generatePayouts", () => {
     expect(decide(generate, calculation("approved", {}, false), FINANCE)).toEqual({
       kind: "generatePayouts",
       payouts: [{ payeeType: "agent", payee: "Riley Agent", amountMinor: 1_010_500 }],
+      paid: false,
     });
     const noAgentNet = calculation("approved");
     noAgentNet.breakdown = { ...noAgentNet.breakdown, agentNetMinor: 0 };
     expect(decide(generate, noAgentNet, FINANCE)).toEqual({
       kind: "generatePayouts",
       payouts: [{ payeeType: "referral", payee: "Acme Referrals", amountMinor: 375_000 }],
+      paid: false,
     });
+  });
+
+  it("pays a commission at once when nothing is owed above zero", () => {
+    // Standard 70/30, $20,000 at 2.5%, no referral: the $395 fee takes the agent's whole $350 share.
+    const plan = STANDARD;
+    const nothingOwed = calculation("approved", {}, false);
+    nothingOwed.breakdown = { salePriceMinor: 2_000_000, rateBps: 250, plan, ...split({ salePriceMinor: 2_000_000, rateBps: 250, plan, referral: false }) };
+    expect(nothingOwed.breakdown).toMatchObject({ grossMinor: 50_000, agentShareMinor: 35_000, feeMinor: 35_000, agentNetMinor: 0, referralMinor: 0 });
+    expect(decide(generate, nothingOwed, FINANCE)).toEqual({ kind: "generatePayouts", payouts: [], paid: true });
+    expect(decide(generate, { ...nothingOwed, status: "paid" }, FINANCE)).toBe("unchanged");
   });
 
   it.each(["payouts_generated", "paid"] as const)("changes nothing once %s", (status) => {
