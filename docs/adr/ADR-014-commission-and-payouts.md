@@ -40,8 +40,8 @@ managing broker must check it before anything is paid. No bank is connected.
     approve or reject it."
   - A deal has at most one commission that isn't rejected.
 - **Payouts are a mock.** Generating them makes one payout for the agent's net and one for the referral, if any.
-  An amount of zero gets no payout. Marking one paid records who and when; no money moves. When every payout is
-  paid, the commission is Paid.
+  An amount of zero gets no payout, and when nothing is owed at all the commission is Paid at once. Marking one paid
+  records who and when; no money moves. When every payout is paid, the commission is Paid.
 - **Who can do what.**
 
   | Permission | Roles |
@@ -51,8 +51,9 @@ managing broker must check it before anything is paid. No bank is connected.
   | `commission:approve` | managing broker |
   | `commission:plans` | managing broker |
 
-- **Repeats are safe.** A repeated calculate or add-plan request with the same request id returns the first
-  answer (ADR-005). Asking for a step that is already done changes nothing and records nothing.
+- **Repeats are safe.** A repeated calculate or add-plan request with the same request id changes nothing and
+  returns the first answer (ADR-005). If a later calculation replaced that draft, it returns the commission as it is
+  now. Asking for a step that is already done changes nothing and records nothing.
 - **Every change is in the audit trail.** `commission.calculate`, `commission.submit`, `commission.approve`,
   `commission.reject`, `payout.generate` and `payout.pay` name the transaction, so they show in its Activity;
   `plan.create` names the plan. commission-node writes each event to its own outbox in the same database
