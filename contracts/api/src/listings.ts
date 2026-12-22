@@ -9,7 +9,7 @@ export const MAX_DOLLARS = 100_000_000;
 
 export const PropertyType = z.enum(["single_family", "condo", "townhouse", "multi_family", "land"]);
 export type PropertyType = z.infer<typeof PropertyType>;
-export const ListingStatus = z.enum(["draft", "active", "under_contract"]);
+export const ListingStatus = z.enum(["draft", "active", "under_contract", "sold"]);
 export type ListingStatus = z.infer<typeof ListingStatus>;
 export const OfferStatus = z.enum(["received", "accepted", "rejected"]);
 export type OfferStatus = z.infer<typeof OfferStatus>;

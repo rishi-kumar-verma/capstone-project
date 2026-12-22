@@ -6,8 +6,8 @@
 ## Context
 
 The requirements doc asks for a persisted audit trail of who did what (demo step 18), owned by
-Compliance & Documents (compliance-node). The changes happen in other services' databases: today
-transaction-go; slices 2–4 add backoffice-go, property-go, partner-python and commission-node.
+Compliance & Documents (compliance-node). The changes happen in other services' databases:
+transaction-go, backoffice-go, property-go and partner-python.
 Calling compliance-node in the same request as a change would either lose events (the change commits,
 the call fails) or make every change depend on compliance-node being up. The doc lists event streaming
 as a "Future Kafka Extension"; the stack has no message broker.
@@ -15,10 +15,11 @@ as a "Future Kafka Extension"; the stack has no message broker.
 ## Decision
 
 - **A transactional outbox in each service that changes data.** The service records the change's audit
-  event with `audit.Record` in the same database transaction, into its own `audit_outbox` table. If the
-  change commits, so does its event; if it rolls back, the event goes with it.
-- **A relay.** `audit.Relay` (Go kit) reads up to 100 unsent rows every second with
-  `FOR UPDATE SKIP LOCKED`, so replicas never send the same row, sends them with
+  event with `audit.Record` (Go kit) or `record` (Python kit) in the same database transaction, into its
+  own `audit_outbox` table. If the change commits, so does its event; if it rolls back, the event goes
+  with it.
+- **A relay.** `audit.Relay` (Go kit), or `Relay` (Python kit), reads up to 100 unsent rows every second
+  with `FOR UPDATE SKIP LOCKED`, so replicas never send the same row, sends them with
   `ComplianceService.recordAuditEvents`, and deletes them once stored. A full batch is followed at once
   by the next. Failures back off from 1 s to 30 s with jitter. If compliance-node rejects a batch as
   invalid, the relay sends it one event at a time; rejected events get `failed_at` and `error`, are
@@ -45,9 +46,9 @@ as a "Future Kafka Extension"; the stack has no message broker.
 
 - A change and its audit event commit together, and compliance-node can be down without blocking
   changes or readiness. The trail lags by about a second.
-- Every service that changes data needs the outbox table and the relay. The Go kit has them now; the
-  Node.js and Python kits get them in slices 4 and 3. compliance-node's own changes insert into
-  `audit_events` directly, in the same transaction.
+- Every service that changes data needs the outbox table and the relay. The Go and Python kits
+  have them; the Node.js kit does not. compliance-node's own changes insert into `audit_events` directly,
+  in the same transaction.
 - The outbox is the usual first step towards Kafka: the relay would publish to a topic instead of
   calling Thrift.
 - The gateway's own events can be lost in a crash. That is acceptable for sign-in and refusal records,

@@ -19,23 +19,27 @@ import (
 
 const maxPageSize = 100
 
+// errChangedMeanwhile is what the locked update answers when a close was not checked and now needs checking.
+var errChangedMeanwhile = errors.New("transaction changed while it was being closed")
+
 // Handler serves TransactionService.
 type Handler struct {
-	store  store.Store
-	offers Offers
-	opts   *observability.Options
-	now    func() time.Time
-	log    *slog.Logger
+	store   store.Store
+	offers  Offers
+	closing Closing
+	opts    *observability.Options
+	now     func() time.Time
+	log     *slog.Logger
 }
 
 var _ transaction.TransactionService = (*Handler)(nil)
 
 // New builds a handler. opts is read at call time so Health reflects the final Options.
-func New(s store.Store, offers Offers, opts *observability.Options, now func() time.Time, log *slog.Logger) *Handler {
+func New(s store.Store, offers Offers, closing Closing, opts *observability.Options, now func() time.Time, log *slog.Logger) *Handler {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Handler{store: s, offers: offers, opts: opts, now: now, log: log}
+	return &Handler{store: s, offers: offers, closing: closing, opts: opts, now: now, log: log}
 }
 
 func (h *Handler) Health(ctx context.Context) (*common.HealthStatus, error) {
@@ -134,8 +138,27 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 	if req.Evidence != nil {
 		evidence = *req.Evidence
 	}
+	// Closing is the one milestone that needs other services. They are asked, and the listing marked sold, before the
+	// database transaction opens: a sale a user can retry stays open if any of it fails. A task assigned after this
+	// check but before the commit is accepted.
+	loaded, err := h.store.GetTransaction(ctx, scope, req.TransactionId)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, &common.NotFound{Message: "transaction " + req.TransactionId + " not found"}
+	}
+	if err != nil {
+		return nil, h.internal(ctx, "complete milestone", err)
+	}
+	checked, err := h.beforeClosing(ctx, rc, loaded, req.MilestoneId)
+	if err != nil {
+		return nil, err
+	}
 	now := h.now()
 	updated, err := h.store.UpdateTransaction(ctx, scope, req.TransactionId, func(d *domain.Transaction) (*audit.Event, error) {
+		// The load above was not locked. If it showed another milestone open, no checks ran, and the last one may
+		// have been completed since: Closing must not go through unchecked.
+		if !checked && closesSale(*d, req.MilestoneId) {
+			return nil, errChangedMeanwhile
+		}
 		changed, err := domain.CompleteMilestone(d, req.MilestoneId, userID(rc), evidence, now)
 		if err != nil || !changed {
 			return nil, err
@@ -151,6 +174,8 @@ func (h *Handler) CompleteMilestone(ctx context.Context, rc *common.RequestConte
 		return nil, &common.NotFound{Message: "transaction " + req.TransactionId + " not found"}
 	case errors.Is(err, domain.ErrMilestoneNotFound):
 		return nil, &common.NotFound{Message: "milestone " + req.MilestoneId + " not found"}
+	case errors.Is(err, errChangedMeanwhile):
+		return nil, &common.Conflict{Message: "The transaction changed while it was being closed. Try again."}
 	case errors.Is(err, domain.ErrDependenciesOpen), errors.Is(err, domain.ErrTransactionNotActive):
 		return nil, &common.Conflict{Message: err.Error()}
 	case err != nil:

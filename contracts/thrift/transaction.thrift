@@ -122,6 +122,18 @@ struct TransactionStats {
   2: map<MilestoneHealth, i32> milestonesByHealth
 }
 
+/** What a transaction still needs before its Closing milestone can be completed (ADR-013). */
+struct ClosingReadiness {
+  1: required bool ready
+  /** Titles of the open milestones other than Closing, in template order. */
+  2: required list<string> openMilestones
+  3: required bool documentsApproved
+  /** "Title search and commitment (Lone Star Title)", oldest first. */
+  4: required list<string> openTasks
+  /** How many tasks there are, open or done. */
+  5: required i32 totalTasks
+}
+
 struct CompleteMilestoneRequest {
   1: string transactionId
   2: string milestoneId
@@ -138,8 +150,16 @@ service TransactionService extends common.HealthService {
 
   TransactionPage listTransactions(1: common.RequestContext rc, 2: TransactionFilter filter, 3: common.PageRequest page)
 
+  /**
+   * Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold
+   * in property-go before the sale closes.
+   */
   Transaction completeMilestone(1: common.RequestContext rc, 2: CompleteMilestoneRequest req)
-    throws (1: common.NotFound notFound, 2: common.Conflict conflict)
+    throws (1: common.NotFound notFound, 2: common.Conflict conflict, 3: common.Unavailable unavailable)
+
+  /** Reads compliance-node and partner-python at that moment. */
+  ClosingReadiness getClosingReadiness(1: common.RequestContext rc, 2: string transactionId)
+    throws (1: common.NotFound notFound, 2: common.Unavailable unavailable)
 
   TransactionStats getStats(1: common.RequestContext rc)
 

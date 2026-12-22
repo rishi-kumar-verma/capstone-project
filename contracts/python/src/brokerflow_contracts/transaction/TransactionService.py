@@ -53,9 +53,23 @@ class Iface(brokerflow_contracts.common.HealthService.Iface):
 
     def completeMilestone(self, rc, req):
         """
+        Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold
+        in property-go before the sale closes.
+
         Parameters:
          - rc
          - req
+
+        """
+        pass
+
+    def getClosingReadiness(self, rc, transactionId):
+        """
+        Reads compliance-node and partner-python at that moment.
+
+        Parameters:
+         - rc
+         - transactionId
 
         """
         pass
@@ -211,6 +225,9 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
 
     def completeMilestone(self, rc, req):
         """
+        Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold
+        in property-go before the sale closes.
+
         Parameters:
          - rc
          - req
@@ -245,7 +262,49 @@ class Client(brokerflow_contracts.common.HealthService.Client, Iface):
             raise result.notFound
         if result.conflict is not None:
             raise result.conflict
+        if result.unavailable is not None:
+            raise result.unavailable
         raise TApplicationException(TApplicationException.MISSING_RESULT, "completeMilestone failed: unknown result")
+
+    def getClosingReadiness(self, rc, transactionId):
+        """
+        Reads compliance-node and partner-python at that moment.
+
+        Parameters:
+         - rc
+         - transactionId
+
+        """
+        self.send_getClosingReadiness(rc, transactionId)
+        return self.recv_getClosingReadiness()
+
+    def send_getClosingReadiness(self, rc, transactionId):
+        self._oprot.writeMessageBegin('getClosingReadiness', TMessageType.CALL, self._seqid)
+        args = getClosingReadiness_args()
+        args.rc = rc
+        args.transactionId = transactionId
+        args.write(self._oprot)
+        self._oprot.writeMessageEnd()
+        self._oprot.trans.flush()
+
+    def recv_getClosingReadiness(self):
+        iprot = self._iprot
+        (fname, mtype, rseqid) = iprot.readMessageBegin()
+        if mtype == TMessageType.EXCEPTION:
+            x = TApplicationException()
+            x.read(iprot)
+            iprot.readMessageEnd()
+            raise x
+        result = getClosingReadiness_result()
+        result.read(iprot)
+        iprot.readMessageEnd()
+        if result.success is not None:
+            return result.success
+        if result.notFound is not None:
+            raise result.notFound
+        if result.unavailable is not None:
+            raise result.unavailable
+        raise TApplicationException(TApplicationException.MISSING_RESULT, "getClosingReadiness failed: unknown result")
 
     def getStats(self, rc):
         """
@@ -369,6 +428,7 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
         self._processMap["getTransaction"] = Processor.process_getTransaction
         self._processMap["listTransactions"] = Processor.process_listTransactions
         self._processMap["completeMilestone"] = Processor.process_completeMilestone
+        self._processMap["getClosingReadiness"] = Processor.process_getClosingReadiness
         self._processMap["getStats"] = Processor.process_getStats
         self._processMap["createTransactionFromOffer"] = Processor.process_createTransactionFromOffer
         self._processMap["transactionsForOffers"] = Processor.process_transactionsForOffers
@@ -488,6 +548,9 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
         except brokerflow_contracts.common.ttypes.Conflict as conflict:
             msg_type = TMessageType.REPLY
             result.conflict = conflict
+        except brokerflow_contracts.common.ttypes.Unavailable as unavailable:
+            msg_type = TMessageType.REPLY
+            result.unavailable = unavailable
         except TApplicationException as ex:
             logging.exception('TApplication exception in handler')
             msg_type = TMessageType.EXCEPTION
@@ -497,6 +560,35 @@ class Processor(brokerflow_contracts.common.HealthService.Processor, Iface, TPro
             msg_type = TMessageType.EXCEPTION
             result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
         oprot.writeMessageBegin("completeMilestone", msg_type, seqid)
+        result.write(oprot)
+        oprot.writeMessageEnd()
+        oprot.trans.flush()
+
+    def process_getClosingReadiness(self, seqid, iprot, oprot):
+        args = getClosingReadiness_args()
+        args.read(iprot)
+        iprot.readMessageEnd()
+        result = getClosingReadiness_result()
+        try:
+            result.success = self._handler.getClosingReadiness(args.rc, args.transactionId)
+            msg_type = TMessageType.REPLY
+        except TTransport.TTransportException:
+            raise
+        except brokerflow_contracts.common.ttypes.NotFound as notFound:
+            msg_type = TMessageType.REPLY
+            result.notFound = notFound
+        except brokerflow_contracts.common.ttypes.Unavailable as unavailable:
+            msg_type = TMessageType.REPLY
+            result.unavailable = unavailable
+        except TApplicationException as ex:
+            logging.exception('TApplication exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = ex
+        except Exception:
+            logging.exception('Unexpected exception in handler')
+            msg_type = TMessageType.EXCEPTION
+            result = TApplicationException(TApplicationException.INTERNAL_ERROR, 'Internal error')
+        oprot.writeMessageBegin("getClosingReadiness", msg_type, seqid)
         result.write(oprot)
         oprot.writeMessageEnd()
         oprot.trans.flush()
@@ -1199,15 +1291,17 @@ class completeMilestone_result(object):
      - success
      - notFound
      - conflict
+     - unavailable
 
     """
     thrift_spec = None
 
 
-    def __init__(self, success = None, notFound = None, conflict = None,):
+    def __init__(self, success = None, notFound = None, conflict = None, unavailable = None,):
         self.success = success
         self.notFound = notFound
         self.conflict = conflict
+        self.unavailable = unavailable
 
     def read(self, iprot):
         if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
@@ -1234,6 +1328,11 @@ class completeMilestone_result(object):
                 elif fid == 2:
                     if ftype == TType.STRUCT:
                         self.conflict = brokerflow_contracts.common.ttypes.Conflict.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 3:
+                    if ftype == TType.STRUCT:
+                        self.unavailable = brokerflow_contracts.common.ttypes.Unavailable.read(iprot)
                     else:
                         iprot.skip(ftype)
                 else:
@@ -1263,6 +1362,10 @@ class completeMilestone_result(object):
                 oprot.writeFieldBegin('conflict', TType.STRUCT, 2)
                 self.conflict.write(oprot)
                 oprot.writeFieldEnd()
+            if self.unavailable is not None:
+                oprot.writeFieldBegin('unavailable', TType.STRUCT, 3)
+                self.unavailable.write(oprot)
+                oprot.writeFieldEnd()
             oprot.writeFieldStop()
             oprot.writeStructEnd()
         finally:
@@ -1286,6 +1389,188 @@ completeMilestone_result.thrift_spec = (
     (0, TType.STRUCT, 'success', [Transaction, None], None, ),  # 0
     (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
     (2, TType.STRUCT, 'conflict', [brokerflow_contracts.common.ttypes.Conflict, None], None, ),  # 2
+    (3, TType.STRUCT, 'unavailable', [brokerflow_contracts.common.ttypes.Unavailable, None], None, ),  # 3
+)
+
+
+class getClosingReadiness_args(object):
+    """
+    Attributes:
+     - rc
+     - transactionId
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, rc = None, transactionId = None,):
+        self.rc = rc
+        self.transactionId = transactionId
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.rc = brokerflow_contracts.common.ttypes.RequestContext()
+                        self.rc.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRING:
+                        self.transactionId = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getClosingReadiness_args')
+            if self.rc is not None:
+                oprot.writeFieldBegin('rc', TType.STRUCT, 1)
+                self.rc.write(oprot)
+                oprot.writeFieldEnd()
+            if self.transactionId is not None:
+                oprot.writeFieldBegin('transactionId', TType.STRING, 2)
+                oprot.writeString(self.transactionId.encode('utf-8') if sys.version_info[0] == 2 else self.transactionId)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getClosingReadiness_args)
+getClosingReadiness_args.thrift_spec = (
+    None,  # 0
+    (1, TType.STRUCT, 'rc', [brokerflow_contracts.common.ttypes.RequestContext, None], None, ),  # 1
+    (2, TType.STRING, 'transactionId', 'UTF8', None, ),  # 2
+)
+
+
+class getClosingReadiness_result(object):
+    """
+    Attributes:
+     - success
+     - notFound
+     - unavailable
+
+    """
+    thrift_spec = None
+
+
+    def __init__(self, success = None, notFound = None, unavailable = None,):
+        self.success = success
+        self.notFound = notFound
+        self.unavailable = unavailable
+
+    def read(self, iprot):
+        if iprot._fast_decode is not None and isinstance(iprot.trans, TTransport.CReadableTransport) and self.thrift_spec is not None:
+            iprot._fast_decode(self, iprot, [self.__class__, self.thrift_spec])
+            return
+        iprot.increment_recursion_depth()
+        try:
+            iprot.readStructBegin()
+            while True:
+                (fname, ftype, fid) = iprot.readFieldBegin()
+                if ftype == TType.STOP:
+                    break
+                if fid == 0:
+                    if ftype == TType.STRUCT:
+                        self.success = ClosingReadiness()
+                        self.success.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 1:
+                    if ftype == TType.STRUCT:
+                        self.notFound = brokerflow_contracts.common.ttypes.NotFound.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                elif fid == 2:
+                    if ftype == TType.STRUCT:
+                        self.unavailable = brokerflow_contracts.common.ttypes.Unavailable.read(iprot)
+                    else:
+                        iprot.skip(ftype)
+                else:
+                    iprot.skip(ftype)
+                iprot.readFieldEnd()
+            iprot.readStructEnd()
+        finally:
+            iprot.decrement_recursion_depth()
+
+    def write(self, oprot):
+        self.validate()
+        if oprot._fast_encode is not None and self.thrift_spec is not None:
+            oprot.trans.write(oprot._fast_encode(self, [self.__class__, self.thrift_spec]))
+            return
+        oprot.increment_recursion_depth()
+        try:
+            oprot.writeStructBegin('getClosingReadiness_result')
+            if self.success is not None:
+                oprot.writeFieldBegin('success', TType.STRUCT, 0)
+                self.success.write(oprot)
+                oprot.writeFieldEnd()
+            if self.notFound is not None:
+                oprot.writeFieldBegin('notFound', TType.STRUCT, 1)
+                self.notFound.write(oprot)
+                oprot.writeFieldEnd()
+            if self.unavailable is not None:
+                oprot.writeFieldBegin('unavailable', TType.STRUCT, 2)
+                self.unavailable.write(oprot)
+                oprot.writeFieldEnd()
+            oprot.writeFieldStop()
+            oprot.writeStructEnd()
+        finally:
+            oprot.decrement_recursion_depth()
+
+    def validate(self):
+        return
+
+    def __repr__(self):
+        L = ['%s=%r' % (key, value)
+             for key, value in self.__dict__.items()]
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(L))
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        return not (self == other)
+all_structs.append(getClosingReadiness_result)
+getClosingReadiness_result.thrift_spec = (
+    (0, TType.STRUCT, 'success', [ClosingReadiness, None], None, ),  # 0
+    (1, TType.STRUCT, 'notFound', [brokerflow_contracts.common.ttypes.NotFound, None], None, ),  # 1
+    (2, TType.STRUCT, 'unavailable', [brokerflow_contracts.common.ttypes.Unavailable, None], None, ),  # 2
 )
 
 
@@ -1674,10 +1959,10 @@ class transactionsForOffers_args(object):
                 elif fid == 2:
                     if ftype == TType.LIST:
                         self.offerIds = []
-                        (_etype56, _size53) = iprot.readListBegin()
-                        for _i57 in range(_size53):
-                            _elem58 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
-                            self.offerIds.append(_elem58)
+                        (_etype70, _size67) = iprot.readListBegin()
+                        for _i71 in range(_size67):
+                            _elem72 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            self.offerIds.append(_elem72)
                         iprot.readListEnd()
                     else:
                         iprot.skip(ftype)
@@ -1703,8 +1988,8 @@ class transactionsForOffers_args(object):
             if self.offerIds is not None:
                 oprot.writeFieldBegin('offerIds', TType.LIST, 2)
                 oprot.writeListBegin(TType.STRING, len(self.offerIds))
-                for iter59 in self.offerIds:
-                    oprot.writeString(iter59.encode('utf-8') if sys.version_info[0] == 2 else iter59)
+                for iter73 in self.offerIds:
+                    oprot.writeString(iter73.encode('utf-8') if sys.version_info[0] == 2 else iter73)
                 oprot.writeListEnd()
                 oprot.writeFieldEnd()
             oprot.writeFieldStop()
@@ -1759,11 +2044,11 @@ class transactionsForOffers_result(object):
                 if fid == 0:
                     if ftype == TType.MAP:
                         self.success = {}
-                        (_ktype61, _vtype62, _size60) = iprot.readMapBegin()
-                        for _i64 in range(_size60):
-                            _key65 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
-                            _val66 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
-                            self.success[_key65] = _val66
+                        (_ktype75, _vtype76, _size74) = iprot.readMapBegin()
+                        for _i78 in range(_size74):
+                            _key79 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            _val80 = iprot.readString().decode('utf-8', errors='replace') if sys.version_info[0] == 2 else iprot.readString()
+                            self.success[_key79] = _val80
                         iprot.readMapEnd()
                     else:
                         iprot.skip(ftype)
@@ -1785,9 +2070,9 @@ class transactionsForOffers_result(object):
             if self.success is not None:
                 oprot.writeFieldBegin('success', TType.MAP, 0)
                 oprot.writeMapBegin(TType.STRING, TType.STRING, len(self.success))
-                for kiter67, viter68 in self.success.items():
-                    oprot.writeString(kiter67.encode('utf-8') if sys.version_info[0] == 2 else kiter67)
-                    oprot.writeString(viter68.encode('utf-8') if sys.version_info[0] == 2 else viter68)
+                for kiter81, viter82 in self.success.items():
+                    oprot.writeString(kiter81.encode('utf-8') if sys.version_info[0] == 2 else kiter81)
+                    oprot.writeString(viter82.encode('utf-8') if sys.version_info[0] == 2 else viter82)
                 oprot.writeMapEnd()
                 oprot.writeFieldEnd()
             oprot.writeFieldStop()

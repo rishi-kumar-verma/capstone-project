@@ -5,11 +5,11 @@ commission payout. It is a polyglot monorepo: six domain services in **Go, Pytho
 contracts, a Koa gateway and web server, a React web app, and a **Podman** stack with OpenTelemetry,
 Jaeger, Prometheus and Grafana. There is no Java.
 
-Phase 1 delivers every service with its own schema, health and contract, plus one working vertical
-slice. A coordinator (or an agent, for their own deals) opens a transaction. The Transaction Service
-builds its six-milestone timeline, the web app tracks each milestone's health (on track, at risk,
-overdue, complete) until closing, and a dashboard charts transactions by status and milestones by
-health.
+An agent lists a property and accepts an offer. A coordinator opens the transaction, which gets six
+milestones, each on track, at risk, overdue or complete. The coordinator follows the milestones, the
+documents and the tasks of outside partners until the sale closes and the listing is sold. A dashboard
+charts transactions by status and milestones by health. Commissions and payouts, showings and teams are
+not built yet.
 
 ## What is where
 
@@ -22,9 +22,9 @@ capstone-project/
 │   ├── transaction-go/      Deals, milestones and deadlines
 │   ├── property-go/         Properties, listings and offers
 │   ├── backoffice-go/       Agents, licenses and offices
-│   ├── compliance-node/     The audit trail: who did what, and when
+│   ├── compliance-node/     Documents and reviews, and the audit trail
 │   ├── commission-node/     Commission splits and payouts (not built yet)
-│   └── partner-python/      Outside partners (not built yet)
+│   └── partner-python/      Tasks for outside partners, and their deadlines
 ├── platform/              Shared by all services
 │   ├── gateway/             The single entry point to the services
 │   ├── security/            Passwords, tokens and permissions
@@ -69,8 +69,9 @@ Open http://127.0.0.1:8080 (or the hot-reloading dev server on http://127.0.0.1:
 Jaeger on http://127.0.0.1:16686 and Prometheus on http://127.0.0.1:9090.
 
 To walk through the demo, see the runbook: [steps 1–7](docs/runbook.md#demo-steps-17), from onboarding an agent to
-opening a transaction, and [steps 10–13](docs/runbook.md#demo-steps-1013), from its documents to an approved
-compliance file.
+opening a transaction, [step 9](docs/runbook.md#demo-step-9), its partner tasks,
+[steps 10–13](docs/runbook.md#demo-steps-1013), from its documents to an approved compliance file, and
+[step 14](docs/runbook.md#demo-step-14), closing the sale.
 
 See [docs/runbook.md](docs/runbook.md) for operations and troubleshooting.
 
@@ -94,13 +95,13 @@ All seven share the password stored as `DEMO_USER_PASSWORD` in `.env`.
 
 | Username | Role | Can do |
 |---|---|---|
-| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones; upload documents, generate the checklist, record signatures; read listings |
+| `coordinator` | Transaction coordinator | Read all transactions, open transactions (also from accepted offers), complete milestones and close the sale; upload documents, generate the checklist, record signatures; assign and update partner tasks; read listings |
 | `agent` | Agent | Read and open only transactions that name them as buyer's or listing agent, and upload their documents; register, publish and take offers on their own listings |
 | `compliance` | Compliance reviewer | Read all transactions; accept or reject documents and approve the file (Compliance reviews); Audit log |
 | `finance` | Finance | Read all transactions |
-| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; System status |
-| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; System status; Audit log |
-| `admin` | Administrator | Read all transactions, agents and listings; System status; Audit log |
+| `office` | Office manager | Read all transactions; onboard agents and correct licenses; all listings; Partner tasks; System status |
+| `broker` | Managing broker | Read all transactions; verify or reject licenses; all listings; Partner tasks; System status; Audit log |
+| `admin` | Administrator | Read all transactions, agents and listings; Partner tasks; System status; Audit log |
 
 ## Architecture
 
@@ -114,12 +115,12 @@ every process ──OTLP──► OpenTelemetry Collector ──► Jaeger (trac
 
 | Service | Language | Port | Schema | Owns |
 |---|---|---|---|---|
-| `services/transaction-go` | Go | 9101 | `transactions` | Transactions, parties, milestone template, health rules, transitions, stats |
+| `services/transaction-go` | Go | 9101 | `transactions` | Transactions, parties, milestone template, health rules, transitions, closing, stats |
 | `services/compliance-node` | Node.js | 9102 | `compliance` | Health (database + MinIO documents bucket); documents, checklists, reviews, audit events (append-only audit trail) |
-| `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks and status history |
-| `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker), payouts |
-| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, agents, licenses (onboard, verify, reject, correct); teams |
-| `services/property-go` | Go | 9106 | `property` | Health; properties, listings (draft, publish), offers (record, accept, reject); showings |
+| `services/partner-python` | Python (FastAPI) | 9103 | `partner` | Health, OpenAPI at `/docs`; partner tasks (assign, update, deadlines) and status history |
+| `services/commission-node` | Node.js | 9104 | `commission` | Health; commission plans, calculations (maker-checker) and payouts are not built yet |
+| `services/backoffice-go` | Go | 9105 | `backoffice` | Health; offices, agents, licenses (onboard, verify, reject, correct); teams are not built yet |
+| `services/property-go` | Go | 9106 | `property` | Health; properties, listings (draft, publish, sold), offers (record, accept, reject); showings are not built yet |
 
 Decisions are recorded in [docs/adr](docs/adr):
 
@@ -135,6 +136,7 @@ Decisions are recorded in [docs/adr](docs/adr):
 10. [agents, listings and reads between services](docs/adr/ADR-010-agents-listings-cross-service-reads.md)
 11. [documents through the gateway](docs/adr/ADR-011-documents-through-the-gateway.md)
 12. [running without containers](docs/adr/ADR-012-running-without-containers.md)
+13. [closing a sale](docs/adr/ADR-013-closing-a-sale.md)
 
 The requirements are in [docs/requirements/brokerflow-nexus.md](docs/requirements/brokerflow-nexus.md). The design is in
 [docs/BrokerFlow-HLD.docx](docs/BrokerFlow-HLD.docx) (high level) and [docs/BrokerFlow-LLD.docx](docs/BrokerFlow-LLD.docx)

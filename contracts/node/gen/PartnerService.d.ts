@@ -13,13 +13,66 @@ import common_ttypes = require('./common_types.js');
 
 
 import ttypes = require('./partner_types');
+import PartnerType = ttypes.PartnerType
+import TaskStatus = ttypes.TaskStatus
+import TaskHealth = ttypes.TaskHealth
+import StatusChange = ttypes.StatusChange
+import PartnerTask = ttypes.PartnerTask
+import AssignTaskRequest = ttypes.AssignTaskRequest
+import UpdateTaskRequest = ttypes.UpdateTaskRequest
+import TaskFilter = ttypes.TaskFilter
+import TaskPage = ttypes.TaskPage
 import HealthService = require('./HealthService.js');
 
 declare class Client extends HealthService.Client {
     constructor(output: thrift.TTransport, pClass: { new(trans: thrift.TTransport): thrift.TProtocol });
+
+    /**
+     * A transaction's tasks, oldest first. Not scoped: the caller reads the transaction under its own scope first.
+     */
+    listTasks(rc: common_ttypes.RequestContext, transactionId: string): Promise<PartnerTask[]>;
+
+    /**
+     * A transaction's tasks, oldest first. Not scoped: the caller reads the transaction under its own scope first.
+     */
+    listTasks(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: void, response: PartnerTask[])=>void): void;
+
+    /**
+     * On an active transaction, read from transaction-go under the caller's scope. rc.requestId is the idempotency key.
+     */
+    assignTask(rc: common_ttypes.RequestContext, req: AssignTaskRequest): Promise<PartnerTask>;
+
+    /**
+     * On an active transaction, read from transaction-go under the caller's scope. rc.requestId is the idempotency key.
+     */
+    assignTask(rc: common_ttypes.RequestContext, req: AssignTaskRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: PartnerTask)=>void): void;
+
+    /**
+     * Any open status to In progress, Blocked, Escalated or Done. Done is final.
+     */
+    updateTask(rc: common_ttypes.RequestContext, req: UpdateTaskRequest): Promise<PartnerTask>;
+
+    /**
+     * Any open status to In progress, Blocked, Escalated or Done. Done is final.
+     */
+    updateTask(rc: common_ttypes.RequestContext, req: UpdateTaskRequest, callback: (error: common_ttypes.ValidationError | common_ttypes.NotFound | common_ttypes.Conflict, response: PartnerTask)=>void): void;
+
+    /**
+     * Tasks that are not done, across all transactions, soonest due first.
+     */
+    listOpenTasks(rc: common_ttypes.RequestContext, filter: TaskFilter, page: common_ttypes.PageRequest): Promise<TaskPage>;
+
+    /**
+     * Tasks that are not done, across all transactions, soonest due first.
+     */
+    listOpenTasks(rc: common_ttypes.RequestContext, filter: TaskFilter, page: common_ttypes.PageRequest, callback: (error: void, response: TaskPage)=>void): void;
   }
 
 declare class Processor extends HealthService.Processor {
   constructor(handler: object);
   process(input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listTasks(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_assignTask(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_updateTask(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_listOpenTasks(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
 }

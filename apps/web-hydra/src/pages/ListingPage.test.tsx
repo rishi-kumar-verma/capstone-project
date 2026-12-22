@@ -99,6 +99,18 @@ describe("ListingPage", () => {
     expect(screen.queryByRole("button", { name: /Accept/ })).not.toBeInTheDocument();
   });
 
+  it("a sold listing offers no actions", async () => {
+    mockFetch({
+      "GET /bff/api/listings/l-1": {
+        body: sampleListing({ status: "sold", offerCount: 1, offers: [sampleOffer({ status: "accepted", decidedAt: "2027-01-06T10:00:00Z" })] }),
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("Sold")).toBeInTheDocument();
+    expect(within(offers()).getByText("Accepted")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("rejects an offer with an optional reason", async () => {
     const requests: string[] = [];
     mockFetch({

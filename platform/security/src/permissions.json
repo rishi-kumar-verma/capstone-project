@@ -57,5 +57,14 @@
   },
   "compliance:review": {
     "compliance": "all"
+  },
+  "partner:read": {
+    "coordinator": "all",
+    "office_manager": "all",
+    "managing_broker": "all",
+    "admin": "all"
+  },
+  "partner:manage": {
+    "coordinator": "all"
   }
 }

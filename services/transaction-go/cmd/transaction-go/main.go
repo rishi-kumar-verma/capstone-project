@@ -71,6 +71,13 @@ func run(port int, version string, log *slog.Logger) error {
 	offers := handler.PropertyOffers{
 		Caller: observability.NewThriftCaller(observability.EnvString("PROPERTY_GO_URL", "http://property-go:9106/thrift"), 2*time.Second),
 	}
-	opts.Processor = transaction.NewTransactionServiceProcessor(handler.New(store.NewPostgres(pool), offers, opts, time.Now, log))
+	// Closing a sale asks compliance-node and partner-python, then marks the listing sold. Each call has 2 seconds,
+	// so the whole close stays inside the gateway's 5; the audit relay's slower caller above is not reused.
+	closing := handler.ThriftClosing{
+		Compliance: observability.NewThriftCaller(observability.EnvString("COMPLIANCE_NODE_URL", "http://compliance-node:9102/thrift"), 2*time.Second),
+		Partner:    observability.NewThriftCaller(observability.EnvString("PARTNER_PYTHON_URL", "http://partner-python:9103/thrift"), 2*time.Second),
+		Property:   observability.NewThriftCaller(observability.EnvString("PROPERTY_GO_URL", "http://property-go:9106/thrift"), 2*time.Second),
+	}
+	opts.Processor = transaction.NewTransactionServiceProcessor(handler.New(store.NewPostgres(pool), offers, closing, opts, time.Now, log))
 	return observability.Run(ctx, *opts)
 }

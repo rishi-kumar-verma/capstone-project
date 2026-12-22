@@ -31,7 +31,9 @@ ttypes.ListingStatus = {
   '2' : 'ACTIVE',
   'ACTIVE' : 2,
   '3' : 'UNDER_CONTRACT',
-  'UNDER_CONTRACT' : 3
+  'UNDER_CONTRACT' : 3,
+  '4' : 'SOLD',
+  'SOLD' : 4
 };
 ttypes.OfferStatus = {
   '1' : 'RECEIVED',

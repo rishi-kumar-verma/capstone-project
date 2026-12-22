@@ -13,6 +13,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { OnboardAgentPage } from "./pages/OnboardAgentPage";
 import { OpenTransactionPage } from "./pages/OpenTransactionPage";
+import { PartnerTasksPage } from "./pages/PartnerTasksPage";
 import { RegisterPropertyPage } from "./pages/RegisterPropertyPage";
 import { SystemPage } from "./pages/SystemPage";
 import { TransactionPage } from "./pages/TransactionPage";
@@ -157,6 +158,14 @@ export function AppRoutes() {
           element={
             <RequirePermission permission="compliance:review" message="Your role can't review compliance files.">
               <ComplianceReviewsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/partner-tasks"
+          element={
+            <RequirePermission permission="partner:read" message="Your role can't see partner tasks.">
+              <PartnerTasksPage />
             </RequirePermission>
           }
         />

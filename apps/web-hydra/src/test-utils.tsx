@@ -7,11 +7,13 @@ import type {
   AuditEntry,
   ChecklistItem,
   ChecklistItemType,
+  ClosingReadiness,
   ComplianceFile,
   DocumentVersion,
   Listing,
   Milestone,
   Offer,
+  PartnerTask,
   Permissions,
   SessionView,
   Transaction,
@@ -31,6 +33,8 @@ type Handler = MockResponse | ((init: RequestInit & { url: string }) => MockResp
 const DEFAULT_ROUTES: Record<string, Handler> = {
   "GET /bff/api/offers/ready-to-open": { body: { items: [] } },
   "GET /bff/api/transactions/d-1/documents": () => ({ body: complianceFile({ state: undefined }) }),
+  "GET /bff/api/transactions/d-1/partner-tasks": { body: { items: [] } },
+  "GET /bff/api/transactions/d-1/closing-readiness": () => ({ body: closingReadiness() }),
 };
 
 /** Stubs fetch with "METHOD /path" handlers (the query string is ignored when matching). */
@@ -63,6 +67,8 @@ const PERMISSIONS: Record<string, Permissions> = {
     "listing:read": "all",
     "document:upload": "all",
     "checklist:manage": "all",
+    "partner:read": "all",
+    "partner:manage": "all",
   },
   compliance: { "transaction:read": "all", "audit:read": "all", "compliance:review": "all" },
   finance: { "transaction:read": "all" },
@@ -73,6 +79,7 @@ const PERMISSIONS: Record<string, Permissions> = {
     "agent:onboard": "all",
     "listing:read": "all",
     "listing:write": "all",
+    "partner:read": "all",
   },
   managing_broker: {
     "transaction:read": "all",
@@ -82,9 +89,17 @@ const PERMISSIONS: Record<string, Permissions> = {
     "license:verify": "all",
     "listing:read": "all",
     "listing:write": "all",
+    "partner:read": "all",
   },
   agent: { "transaction:read": "own", "transaction:create": "own", "listing:read": "own", "listing:write": "own", "document:upload": "own" },
-  admin: { "transaction:read": "all", "system:health": "all", "audit:read": "all", "agent:read": "all", "listing:read": "all" },
+  admin: {
+    "transaction:read": "all",
+    "system:health": "all",
+    "audit:read": "all",
+    "agent:read": "all",
+    "listing:read": "all",
+    "partner:read": "all",
+  },
 };
 
 const person = (username: string, name: string, role: User["role"]): User => ({
@@ -181,6 +196,30 @@ export function complianceFile(over: Partial<ComplianceFile> = {}, items: Checkl
     state: "waiting",
     ...over,
   };
+}
+
+/** A loan approval that First Bank has just been given. */
+export function partnerTask(over: Partial<PartnerTask> = {}): PartnerTask {
+  return {
+    id: "t-1",
+    transactionId: "d-1",
+    address: "12 Harbour St",
+    partnerType: "mortgage",
+    title: "Loan approval",
+    company: "First Bank",
+    slaHours: 504,
+    dueAt: "2027-01-27T09:00:00.000Z",
+    status: "assigned",
+    health: "on_track",
+    createdAt: "2027-01-06T09:00:00.000Z",
+    history: [{ status: "assigned", recordedBy: "u-coordinator", recordedAt: "2027-01-06T09:00:00.000Z" }],
+    ...over,
+  };
+}
+
+/** What closing still needs, before anything is done about it; pass what differs. */
+export function closingReadiness(over: Partial<ClosingReadiness> = {}): ClosingReadiness {
+  return { ready: false, openMilestones: ["Appraisal", "Financing approval"], documentsApproved: false, openTasks: [], totalTasks: 0, ...over };
 }
 
 export function auditEntry(over: Partial<AuditEntry> = {}): AuditEntry {

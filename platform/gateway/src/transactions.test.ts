@@ -136,6 +136,15 @@ describe("complete milestone", () => {
     ]);
   });
 
+  test("a sale that cannot be checked yet is a 503 naming the service, and recorded", async () => {
+    const { app, clients, audits } = makeApp();
+    clients.transaction.completeMilestone.mockRejectedValueOnce(new common.Unavailable({ message: "no answer", dependency: "compliance-node" }));
+    const res = await request(app).post("/api/v3/transactions/t-1/milestones/m-6/complete").set(await authFor("coordinator")).send({});
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatchObject({ code: "service_unavailable", message: "Can't reach compliance-node right now. Try again." });
+    expect(audits()).toEqual([expect.objectContaining({ action: "milestone.complete", outcome: "failure", details: { milestoneId: "m-6", status: "503" } })]);
+  });
+
   test("evidence over 2000 characters → 400", async () => {
     const { app } = makeApp();
     const res = await request(app)

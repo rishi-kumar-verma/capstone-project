@@ -28,6 +28,7 @@ import OpenedTransaction = ttypes.OpenedTransaction
 import TransactionFilter = ttypes.TransactionFilter
 import TransactionPage = ttypes.TransactionPage
 import TransactionStats = ttypes.TransactionStats
+import ClosingReadiness = ttypes.ClosingReadiness
 import CompleteMilestoneRequest = ttypes.CompleteMilestoneRequest
 import HealthService = require('./HealthService.js');
 
@@ -52,9 +53,27 @@ declare class Client extends HealthService.Client {
 
     listTransactions(rc: common_ttypes.RequestContext, filter: TransactionFilter, page: common_ttypes.PageRequest, callback: (error: void, response: TransactionPage)=>void): void;
 
+    /**
+     * Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold
+     * in property-go before the sale closes.
+     */
     completeMilestone(rc: common_ttypes.RequestContext, req: CompleteMilestoneRequest): Promise<Transaction>;
 
-    completeMilestone(rc: common_ttypes.RequestContext, req: CompleteMilestoneRequest, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Transaction)=>void): void;
+    /**
+     * Closing also needs the compliance file approved and the partner tasks done, and marks the listing sold
+     * in property-go before the sale closes.
+     */
+    completeMilestone(rc: common_ttypes.RequestContext, req: CompleteMilestoneRequest, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict | common_ttypes.Unavailable, response: Transaction)=>void): void;
+
+    /**
+     * Reads compliance-node and partner-python at that moment.
+     */
+    getClosingReadiness(rc: common_ttypes.RequestContext, transactionId: string): Promise<ClosingReadiness>;
+
+    /**
+     * Reads compliance-node and partner-python at that moment.
+     */
+    getClosingReadiness(rc: common_ttypes.RequestContext, transactionId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Unavailable, response: ClosingReadiness)=>void): void;
 
     getStats(rc: common_ttypes.RequestContext): Promise<TransactionStats>;
 
@@ -92,6 +111,7 @@ declare class Processor extends HealthService.Processor {
     process_getTransaction(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_listTransactions(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_completeMilestone(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_getClosingReadiness(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_getStats(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_createTransactionFromOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_transactionsForOffers(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;

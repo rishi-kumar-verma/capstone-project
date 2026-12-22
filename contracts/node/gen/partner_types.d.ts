@@ -10,3 +10,88 @@ type uuid = string;
 import common_ttypes = require('./common_types.js');
 
 
+
+declare enum PartnerType {
+  ESCROW = 1,
+  TITLE = 2,
+  MORTGAGE = 3,
+  INSPECTION = 4,
+  APPRAISAL = 5,
+}
+
+declare enum TaskStatus {
+  ASSIGNED = 1,
+  IN_PROGRESS = 2,
+  BLOCKED = 3,
+  ESCALATED = 4,
+  DONE = 5,
+}
+
+/**
+ * Computed at read time.
+ */
+declare enum TaskHealth {
+  ON_TRACK = 1,
+  DUE_SOON = 2,
+  OVERDUE = 3,
+  COMPLETE = 4,
+}
+
+declare class StatusChange {
+    public status: TaskStatus;
+    public note?: string;
+    public recordedBy: string;
+    public recordedAt: string;
+
+      constructor(args?: { status: TaskStatus; note?: string; recordedBy: string; recordedAt: string; });
+  }
+
+declare class PartnerTask {
+    public id: string;
+    public transactionId: string;
+    public address: string;
+    public partnerType: PartnerType;
+    public title: string;
+    public company: string;
+    public slaHours: number;
+    public dueAt: string;
+    public status: TaskStatus;
+    public health: TaskHealth;
+    public createdAt: string;
+    public history: StatusChange[];
+
+      constructor(args?: { id: string; transactionId: string; address: string; partnerType: PartnerType; title: string; company: string; slaHours: number; dueAt: string; status: TaskStatus; health: TaskHealth; createdAt: string; history: StatusChange[]; });
+  }
+
+declare class AssignTaskRequest {
+    public transactionId: string;
+    public partnerType: PartnerType;
+    public title: string;
+    public company: string;
+    public slaHours: number;
+
+      constructor(args?: { transactionId: string; partnerType: PartnerType; title: string; company: string; slaHours: number; });
+  }
+
+declare class UpdateTaskRequest {
+    public transactionId: string;
+    public taskId: string;
+    public status: TaskStatus;
+    public note?: string;
+
+      constructor(args?: { transactionId: string; taskId: string; status: TaskStatus; note?: string; });
+  }
+
+declare class TaskFilter {
+    public partnerType?: PartnerType;
+    public health?: TaskHealth;
+
+      constructor(args?: { partnerType?: PartnerType; health?: TaskHealth; });
+  }
+
+declare class TaskPage {
+    public items: PartnerTask[];
+    public page: common_ttypes.PageInfo;
+
+      constructor(args?: { items: PartnerTask[]; page: common_ttypes.PageInfo; });
+  }

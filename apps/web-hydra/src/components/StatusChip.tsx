@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FILE_STATES } from "../format";
+import { FILE_STATES, TASK_STATUSES } from "../format";
 import { AlertIcon, BlockIcon, CheckIcon, ClockIcon, DotIcon, PencilIcon } from "./icons";
 import { Chip } from "./ui";
 
@@ -12,6 +12,7 @@ const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }>
   verified: { label: "Verified", kind: "ok", icon: <CheckIcon size={14} /> },
   accepted: { label: "Accepted", kind: "ok", icon: <CheckIcon size={14} /> },
   under_contract: { label: "Under contract", kind: "ok", icon: <CheckIcon size={14} /> },
+  sold: { label: "Sold", kind: "closed", icon: <CheckIcon size={14} /> },
   rejected: { label: "Rejected", kind: "down", icon: <BlockIcon size={14} /> },
   missing: { label: "Missing", kind: "cancelled", icon: <AlertIcon size={14} /> },
   awaiting_signatures: { label: "Awaiting signatures", kind: "degraded", icon: <PencilIcon size={14} /> },
@@ -20,9 +21,14 @@ const STATUSES: Record<string, { label: string; kind: string; icon: ReactNode }>
   waiting: { label: FILE_STATES.waiting!, kind: "degraded", icon: <ClockIcon size={14} /> },
   ready_to_approve: { label: FILE_STATES.ready_to_approve!, kind: "active", icon: <CheckIcon size={14} /> },
   approved: { label: FILE_STATES.approved!, kind: "ok", icon: <CheckIcon size={14} /> },
+  assigned: { label: TASK_STATUSES.assigned!, kind: "cancelled", icon: <ClockIcon size={14} /> },
+  in_progress: { label: TASK_STATUSES.in_progress!, kind: "active", icon: <DotIcon size={14} /> },
+  blocked: { label: TASK_STATUSES.blocked!, kind: "down", icon: <BlockIcon size={14} /> },
+  escalated: { label: TASK_STATUSES.escalated!, kind: "degraded", icon: <AlertIcon size={14} /> },
+  done: { label: TASK_STATUSES.done!, kind: "ok", icon: <CheckIcon size={14} /> },
 };
 
-/** A status of an agent, license, listing, offer, checklist item or compliance file: an icon and a word, never colour alone. */
+/** A status of an agent, license, listing, offer, checklist item, compliance file or partner task: an icon and a word, never colour alone. */
 export function StatusChip({ status }: { status: string }) {
   const known = STATUSES[status];
   return (

@@ -47,6 +47,24 @@ describe("ActivitySection", () => {
     events.forEach(([, sentence], i) => expect(rows[i]).toHaveTextContent(`Casey Coordinator ${sentence}`));
   });
 
+  it("reads the partner task events as sentences", async () => {
+    const task = { partner: "Mortgage", task: "Loan approval" };
+    const events: [Partial<AuditEntry>, string][] = [
+      [{ action: "partner.assign", details: { ...task, company: "First Bank", due: "2027-01-27T09:00:00Z" } }, "assigned Loan approval · Company: First Bank"],
+      [{ action: "partner.update", details: { ...task, status: "In progress" } }, "updated Loan approval · Status: In progress"],
+      [{ action: "partner.update", details: { ...task, status: "Blocked", note: "No tax return" } }, "updated Loan approval · Status: Blocked · Note: No tax return"],
+      // Recorded by the gateway, which knows no title; its status is the HTTP status, which says nothing to the reader.
+      [{ action: "partner.assign", outcome: "failure", details: { status: "409" } }, "tried to assign a partner task"],
+      [{ action: "partner.update", outcome: "failure", details: { taskId: "t-1", status: "409" } }, "tried to update a partner task"],
+      [{ action: "partner.manage", outcome: "denied", details: {} }, "tried to change partner tasks"],
+      [{ action: "partner.read", outcome: "denied", details: {} }, "tried to view partner tasks"],
+    ];
+    mockFetch({ [ACTIVITY]: page(events.map(([over], i) => auditEntry({ eventId: `e-${i}`, ...over }))) });
+    renderAt(<ActivitySection transactionId="d-1" />);
+    const rows = within(await screen.findByRole("list", { name: "Activity" })).getAllByRole("listitem");
+    events.forEach(([, sentence], i) => expect(rows[i]!.firstElementChild).toHaveTextContent(new RegExp(`^Casey Coordinator ${sentence}$`)));
+  });
+
   it("has a label for every action the Audit log can filter by", () => {
     expect(AUDIT_ACTIONS.filter((action) => actionLabel(action) === action)).toEqual([]);
   });

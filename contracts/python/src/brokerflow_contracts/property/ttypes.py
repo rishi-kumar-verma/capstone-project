@@ -46,17 +46,20 @@ class ListingStatus(object):
     DRAFT = 1
     ACTIVE = 2
     UNDER_CONTRACT = 3
+    SOLD = 4
 
     _VALUES_TO_NAMES = {
         1: "DRAFT",
         2: "ACTIVE",
         3: "UNDER_CONTRACT",
+        4: "SOLD",
     }
 
     _NAMES_TO_VALUES = {
         "DRAFT": 1,
         "ACTIVE": 2,
         "UNDER_CONTRACT": 3,
+        "SOLD": 4,
     }
 
 

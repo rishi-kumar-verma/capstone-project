@@ -47,6 +47,7 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "license.update": { label: "License corrected", done: "corrected the license of", attempt: "tried to correct the license of" },
   "listing.register": { label: "Property registered", done: "registered", attempt: "tried to register" },
   "listing.publish": { label: "Listing published", done: "published", attempt: "tried to publish" },
+  "listing.sell": { label: "Listing sold", done: "marked sold", attempt: "tried to mark sold" },
   "offer.record": { label: "Offer recorded", done: "recorded an offer on", attempt: "tried to record an offer on" },
   "offer.accept": { label: "Offer accepted", done: "accepted an offer on", attempt: "tried to accept an offer on" },
   "offer.reject": { label: "Offer rejected", done: "rejected an offer on", attempt: "tried to reject an offer on" },
@@ -61,6 +62,10 @@ const ACTIONS: Record<string, { label: string; done: string; attempt: string }> 
   "document.reject": { label: "Document rejected", done: "rejected", attempt: "tried to reject" },
   "checklist.approve": { label: "Compliance file approved", done: "approved the compliance file", attempt: "tried to approve the compliance file" },
   "checklist.manage": { label: "Checklist changed", done: "changed the checklist", attempt: "tried to change the checklist" },
+  "partner.assign": { label: "Partner task assigned", done: "assigned", attempt: "tried to assign" },
+  "partner.update": { label: "Partner task updated", done: "updated", attempt: "tried to update" },
+  "partner.manage": { label: "Partner tasks changed", done: "changed partner tasks", attempt: "tried to change partner tasks" },
+  "partner.read": { label: "Partner tasks viewed", done: "viewed partner tasks", attempt: "tried to view partner tasks" },
   "compliance.review": { label: "Documents reviewed", done: "reviewed the documents", attempt: "tried to review the documents" },
 };
 
@@ -69,7 +74,15 @@ const EXTRAS = [
   ["evidence", "Evidence"],
   ["signer", "Signer"],
   ["reason", "Reason"],
+  ["company", "Company"],
+  ["status", "Status"],
+  ["note", "Note"],
 ] as const;
+
+/** An Activity row's extras. A failure's status is the HTTP status the gateway answered: it says nothing to the reader. */
+function extrasOf({ outcome, details }: AuditEntry) {
+  return EXTRAS.filter(([key]) => details[key] && (key !== "status" || outcome === "success"));
+}
 
 /** "Milestone completed"; an action this screen does not know shows as it is. */
 export function actionLabel(action: string): string {
@@ -80,6 +93,9 @@ export function actionLabel(action: string): string {
 function objectOf({ action, details }: AuditEntry): ReactNode {
   if (action.startsWith("transaction.")) return "this transaction";
   if (action === "milestone.complete") return <strong className="font-semibold">{details.milestone ?? "a milestone"}</strong>;
+  if (action === "partner.assign" || action === "partner.update") {
+    return details.task ? <strong className="font-semibold">{details.task}</strong> : "a partner task";
+  }
   if (!action.startsWith("document.") && !action.startsWith("signature.")) return null;
   // A failure was recorded by the gateway, which may know only the document's id.
   if (!details.item) return "a document";
@@ -100,14 +116,11 @@ export function ActivitySentence({ entry }: { entry: AuditEntry }) {
     <span>
       <strong className="font-semibold">{entry.actorName}</strong> {verb}
       {object && <> {object}</>}
-      {EXTRAS.map(
-        ([key, label]) =>
-          entry.details[key] && (
-            <span key={key} className="text-muted">
-              {` · ${label}: ${entry.details[key]}`}
-            </span>
-          ),
-      )}
+      {extrasOf(entry).map(([key, label]) => (
+        <span key={key} className="text-muted">
+          {` · ${label}: ${entry.details[key]}`}
+        </span>
+      ))}
     </span>
   );
 }

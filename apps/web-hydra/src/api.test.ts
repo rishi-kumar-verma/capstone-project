@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { api, ApiError, documentUrl } from "./api";
-import { complianceFile, mockFetch } from "./test-utils";
+import { complianceFile, mockFetch, partnerTask } from "./test-utils";
 
 describe("api", () => {
   it("sends JSON with the idempotency key and returns the body", async () => {
@@ -65,6 +65,33 @@ describe("documents", () => {
     expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
       "/bff/api/compliance/files?state=needs_review&page=2&pageSize=20",
       "/bff/api/compliance/files?page=1&pageSize=20",
+    ]);
+  });
+});
+
+describe("partner tasks", () => {
+  it("assigns with the idempotency key and updates one task", async () => {
+    const fetch = mockFetch({
+      "POST /bff/api/transactions/d-1/partner-tasks": { status: 201, body: partnerTask() },
+      "POST /bff/api/transactions/d-1/partner-tasks/t-1/status": { body: partnerTask({ status: "blocked" }) },
+    });
+    const body = { partnerType: "mortgage", title: "Loan approval", company: "First Bank", slaHours: 504 } as const;
+    expect((await api.assignPartnerTask("d-1", body, "key-1")).id).toBe("t-1");
+    const assign = fetch.mock.calls[0]![1]!;
+    expect(new Headers(assign.headers).get("Idempotency-Key")).toBe("key-1");
+    expect(JSON.parse(String(assign.body))).toEqual(body);
+
+    expect((await api.updatePartnerTask("d-1", "t-1", { status: "blocked", note: "No tax return" })).status).toBe("blocked");
+    expect(JSON.parse(String(fetch.mock.calls[1]![1]!.body))).toEqual({ status: "blocked", note: "No tax return" });
+  });
+
+  it("lists the open tasks by partner type and health", async () => {
+    const fetch = mockFetch({ "GET /bff/api/partner-tasks": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } } });
+    await api.openPartnerTasks({ partnerType: "escrow", health: "overdue", page: 2 });
+    await api.openPartnerTasks({});
+    expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+      "/bff/api/partner-tasks?partnerType=escrow&health=overdue&page=2&pageSize=20",
+      "/bff/api/partner-tasks?page=1&pageSize=20",
     ]);
   });
 });

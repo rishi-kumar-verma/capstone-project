@@ -89,6 +89,19 @@ describe("App", () => {
     expect(await screen.findByText("Your role can't review compliance files.")).toBeInTheDocument();
   });
 
+  it("opens the partner tasks for roles with partner:read only", async () => {
+    mockFetch({
+      "GET /bff/session": { body: sessionView(coordinator) },
+      "GET /bff/api/partner-tasks": { body: { items: [], page: { page: 1, pageSize: 20, total: 0 } } },
+    });
+    const { unmount } = renderApp("/partner-tasks");
+    expect(await screen.findByRole("heading", { name: "Partner tasks" })).toBeInTheDocument();
+    unmount();
+    mockFetch({ "GET /bff/session": { body: sessionView(finance) } });
+    renderApp("/partner-tasks");
+    expect(await screen.findByText("Your role can't see partner tasks.")).toBeInTheDocument();
+  });
+
   it("opens the System page for roles with system:health while its flag is on", async () => {
     mockFetch({
       "GET /bff/session": { body: sessionView(admin) },

@@ -214,6 +214,23 @@ describe("reviewing", () => {
     expect(await loan.findByRole("alert")).toHaveTextContent(message);
     expect(await loan.findByText(/fixed\.pdf/)).toBeInTheDocument();
   });
+
+  it.each<[string, MockResponse]>([
+    ["the file loads again", { body: complianceFile({ state: "needs_review" }, [ready]) }],
+    ["the file can't load again", { status: 503, body: { error: { code: "service_unavailable", message: "Try again." } } }],
+  ])("tells the page about a conflict when %s", async (_name, reloaded) => {
+    const message = "A newer version was uploaded. Review that one.";
+    const onChanged = vi.fn();
+    let loads = 0;
+    mockFetch({ [FILE]: () => (loads++ === 0 ? { body: complianceFile({ state: "needs_review" }, [ready]) } : reloaded), [REVIEW]: conflict(message) });
+    renderSection(compliance, { onChanged });
+    const loan = within(await row("Loan approval"));
+    await userEvent.click(loan.getByRole("button", { name: "Accept Loan approval" }));
+    expect(await loan.findByRole("alert")).toHaveTextContent(message);
+    // Somebody else changed the file: the rest of the page is out of date too.
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
+    expect(loads).toBe(2);
+  });
 });
 
 describe("focus", () => {

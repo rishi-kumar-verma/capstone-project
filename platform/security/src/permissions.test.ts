@@ -23,6 +23,16 @@ describe("permission matrix", () => {
     }
   });
 
+  test("partner tasks are read by four roles and managed by coordinators", () => {
+    const readers = ROLES.filter((role) => "partner:read" in permissionsFor(role));
+    expect(readers).toEqual(["coordinator", "office_manager", "managing_broker", "admin"]);
+    for (const role of readers) expect(scopeFor(role, "partner:read")).toBe("all");
+    expect(scopeFor("coordinator", "partner:manage")).toBe("all");
+    for (const role of ROLES.filter((r) => r !== "coordinator")) {
+      expect(scopeFor(role, "partner:manage")).toBeUndefined();
+    }
+  });
+
   test("system health is for office managers, managing brokers and admins", () => {
     const allowed = ROLES.filter((role) => "system:health" in permissionsFor(role));
     expect(allowed).toEqual(["office_manager", "managing_broker", "admin"]);

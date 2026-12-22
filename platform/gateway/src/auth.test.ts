@@ -36,6 +36,7 @@ describe("login", () => {
       "license:verify": "all",
       "listing:read": "all",
       "listing:write": "all",
+      "partner:read": "all",
     });
 
     const me = await request(app).get("/api/v3/me").set("Authorization", `Bearer ${body.accessToken}`);

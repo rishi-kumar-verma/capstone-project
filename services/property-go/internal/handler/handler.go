@@ -190,6 +190,22 @@ func (h *Handler) AcceptOffer(ctx context.Context, rc *common.RequestContext, of
 	})
 }
 
+func (h *Handler) MarkSold(ctx context.Context, rc *common.RequestContext, offerID string) (*property.Listing, error) {
+	now := h.now()
+	return h.decide(ctx, rc, offerID, "mark sold", func(l *domain.Listing) (*audit.Event, error) {
+		changed, err := domain.Sell(l, offerID)
+		if err != nil || !changed {
+			// Nothing to record when the sale was already marked.
+			return nil, err
+		}
+		o, _ := l.Offer(offerID)
+		e := h.event(ctx, rc, now, "listing.sell", l.ID, map[string]string{
+			"address": l.Property.OneLine(), "offerId": offerID, "buyer": o.Buyer.Name, "amount": domain.FormatDollars(o.AmountCents),
+		})
+		return &e, nil
+	})
+}
+
 func (h *Handler) RejectOffer(ctx context.Context, rc *common.RequestContext, offerID string, reason string) (*property.Listing, error) {
 	r, fieldErrs := domain.ValidateReason(reason)
 	if len(fieldErrs) > 0 {
@@ -259,6 +275,8 @@ func (h *Handler) fail(ctx context.Context, op, what string, err error) error {
 		return &common.Conflict{Message: "This listing is not active."}
 	case errors.Is(err, domain.ErrOfferDecided):
 		return &common.Conflict{Message: "This offer has already been decided."}
+	case errors.Is(err, domain.ErrNotUnderContract):
+		return &common.Conflict{Message: "Only a listing under contract can be sold."}
 	}
 	return h.internal(ctx, op, err)
 }

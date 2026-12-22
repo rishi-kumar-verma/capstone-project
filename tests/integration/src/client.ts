@@ -7,10 +7,15 @@ import type {
   ChecklistItemType,
   ComplianceFile,
   CreateTransactionInput,
+  Listing,
   LoginResponse,
+  PageInfo,
+  PartnerTask,
   Role,
+  Transaction,
 } from "@brokerflow/api-contracts";
 import { demoPassword, STACK_URL } from "./env.js";
+import { pdf } from "./files.js";
 
 export interface Reply<T = any> {
   status: number;
@@ -70,6 +75,39 @@ const tokens = new Map<string, string>();
 export async function tokenFor(username: string): Promise<string> {
   if (!tokens.has(username)) tokens.set(username, (await login(username)).accessToken);
   return tokens.get(username)!;
+}
+
+/** A GET as a demo user. */
+export const getAs = async <T = any>(username: string, path: string) => gateway<T>(path, { token: await tokenFor(username) });
+
+/** A POST as a demo user. */
+export const postAs = async <T = any>(username: string, path: string, body: object = {}) => gateway<T>(path, { token: await tokenFor(username), body });
+
+/** The body of a reply that must have succeeded, for the helpers that prepare a test. */
+function must<T>({ status, body }: Reply<T>): T {
+  if (status >= 300) throw new Error(`${status} ${JSON.stringify(body)}`);
+  return body;
+}
+
+/** Polls until probe returns a value: the outbox relay delivers within about a second. */
+export async function eventually<T>(probe: () => Promise<T | undefined>, timeoutMs = 5000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = await probe();
+    if (value !== undefined) return value;
+    if (Date.now() > deadline) throw new Error(`not seen within ${timeoutMs} ms`);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+}
+
+/** The first match in a paged list, from whichever page it is on. path may hold filters. */
+export async function findInPages<T>(username: string, path: string, match: (item: T) => boolean): Promise<T | undefined> {
+  const pages = `${path}${path.includes("?") ? "&" : "?"}pageSize=100`;
+  for (let page = 1; ; page++) {
+    const { items, page: info } = must(await getAs<{ items: T[]; page: PageInfo }>(username, `${pages}&page=${page}`));
+    const found = items.find(match);
+    if (found || page * 100 >= info.total) return found;
+  }
 }
 
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -173,3 +211,56 @@ export async function upload(
     file: { content, type, name },
   });
 }
+
+export const checklistItem = (file: ComplianceFile, type: ChecklistItemType) => file.items.find((i) => i.type === type)!;
+export const latestVersion = (file: ComplianceFile, type: ChecklistItemType) => checklistItem(file, type).versions[0]!;
+
+/** Sends an item's document for signature and records every signature. */
+export async function signDocument(transactionId: string, file: ComplianceFile, type: ChecklistItemType): Promise<ComplianceFile> {
+  const { id } = latestVersion(file, type);
+  let signed = must(await postAs<ComplianceFile>("coordinator", `/transactions/${transactionId}/documents/${id}/signatures`));
+  for (const signer of latestVersion(signed, type).signers) {
+    signed = must(await postAs<ComplianceFile>("coordinator", `/transactions/${transactionId}/signers/${signer.id}/sign`));
+  }
+  return signed;
+}
+
+/** Demo steps 10-13 in one go: every document uploaded, signed and accepted, and the file approved. */
+export async function approveFile(transactionId: string): Promise<ComplianceFile> {
+  let file = must(await postAs<ComplianceFile>("coordinator", `/transactions/${transactionId}/checklist`));
+  for (const { type } of file.items) file = must(await upload("coordinator", transactionId, type, pdf(type)));
+  for (const { type, signedBy } of file.items) {
+    if (signedBy.length > 0) file = await signDocument(transactionId, file, type);
+  }
+  for (const { type } of file.items) {
+    const { id } = latestVersion(file, type);
+    file = must(await postAs<ComplianceFile>("compliance", `/transactions/${transactionId}/documents/${id}/review`, { decision: "accepted" }));
+  }
+  return must(await postAs<ComplianceFile>("compliance", `/transactions/${transactionId}/checklist/approve`));
+}
+
+/** Demo steps 3-7 in one go: Riley's listing under contract, and the transaction opened from its accepted offer. */
+export async function openSale(): Promise<{ listing: Listing; transaction: Transaction }> {
+  await ensureRileyVerified();
+  const draft = must(await postAs<Listing>("agent", "/listings", newListing(RILEY.email)));
+  must(await postAs("agent", `/listings/${draft.id}/publish`));
+  const { offers } = must(await postAs<Listing>("agent", `/listings/${draft.id}/offers`, { buyerName: "Alex Buyer", amount: 500000 }));
+  const offerId = offers[0]!.id;
+  const listing = must(await postAs<Listing>("agent", `/offers/${offerId}/accept`));
+  const closingDate = isoDate(new Date(Date.now() + 30 * 24 * 3600 * 1000));
+  const transaction = must(await postAs<Transaction>("coordinator", "/transactions/from-offer", { offerId, closingDate }));
+  return { listing, transaction };
+}
+
+/** Assigns a partner task as the coordinator. */
+export async function assignTask(transactionId: string, overrides: object = {}, key: string = randomUUID()) {
+  return gateway<PartnerTask>(`/transactions/${transactionId}/partner-tasks`, {
+    token: await tokenFor("coordinator"),
+    body: { partnerType: "title", title: "Title search", company: "Lone Star Title", slaHours: 240, ...overrides },
+    headers: { "Idempotency-Key": key },
+  });
+}
+
+/** Gives a partner task a status as the coordinator. */
+export const updateTask = (transactionId: string, taskId: string, status: string, note?: string) =>
+  postAs<PartnerTask>("coordinator", `/transactions/${transactionId}/partner-tasks/${taskId}/status`, { status, note });

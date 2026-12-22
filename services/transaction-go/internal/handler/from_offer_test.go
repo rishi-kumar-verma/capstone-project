@@ -57,7 +57,7 @@ func newOfferClient(t *testing.T) (*transaction.TransactionServiceClient, *fakeO
 	t.Helper()
 	offers := &fakeOffers{offers: map[string]*property.OfferWithListing{offerID: acceptedOffer(offerID)}}
 	mem := store.NewMemory()
-	return newServedClient(t, mem, offers), offers, mem
+	return newServedClient(t, mem, offers, &fakeClosing{approved: true}), offers, mem
 }
 
 func openRequest(id, closing string) *transaction.CreateFromOfferRequest {

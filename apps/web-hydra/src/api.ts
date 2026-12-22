@@ -3,11 +3,13 @@
 import type {
   Agent,
   AgentPage,
+  AssignPartnerTaskRequest,
   AuditEntry,
   AuditOutcome,
   AuditPage,
   ChecklistItem,
   ChecklistItemType,
+  ClosingReadiness,
   ComplianceFile,
   ComplianceFilePage,
   ComplianceFileSummary,
@@ -25,6 +27,9 @@ import type {
   OfferWithListing,
   OfficeList,
   OnboardAgentRequest,
+  PartnerTask,
+  PartnerTaskList,
+  PartnerTaskPage,
   Party,
   Permission,
   Permissions,
@@ -39,17 +44,20 @@ import type {
   TransactionPage,
   TransactionStats,
   TransactionStatus,
+  UpdatePartnerTaskRequest,
   User,
 } from "@brokerflow/api-contracts";
 
 export type {
   Agent,
   AgentPage,
+  AssignPartnerTaskRequest,
   AuditEntry,
   AuditOutcome,
   AuditPage,
   ChecklistItem,
   ChecklistItemType,
+  ClosingReadiness,
   ComplianceFile,
   ComplianceFilePage,
   ComplianceFileSummary,
@@ -66,6 +74,9 @@ export type {
   OfferWithListing,
   OfficeList,
   OnboardAgentRequest,
+  PartnerTask,
+  PartnerTaskList,
+  PartnerTaskPage,
   Party,
   Permission,
   Permissions,
@@ -79,6 +90,7 @@ export type {
   TransactionPage,
   TransactionStats,
   TransactionStatus,
+  UpdatePartnerTaskRequest,
   User,
 };
 
@@ -200,6 +212,8 @@ const enc = encodeURIComponent;
 
 const documentsPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/documents`;
 
+const partnerTasksPath = (transactionId: string) => `/bff/api/transactions/${enc(transactionId)}/partner-tasks`;
+
 /** Opens one version in the browser. */
 export const documentUrl = (transactionId: string, documentId: string) => `${documentsPath(transactionId)}/${enc(documentId)}/content`;
 
@@ -274,6 +288,22 @@ export const api = {
     params.set("page", String(page));
     params.set("pageSize", "20");
     return request<ComplianceFilePage>(`/bff/api/compliance/files?${params}`);
+  },
+  closingReadiness: (transactionId: string) =>
+    request<ClosingReadiness>(`/bff/api/transactions/${enc(transactionId)}/closing-readiness`),
+  partnerTasks: (transactionId: string) => request<PartnerTaskList>(partnerTasksPath(transactionId)),
+  assignPartnerTask: (transactionId: string, body: AssignPartnerTaskRequest, idempotencyKey: string) =>
+    request<PartnerTask>(partnerTasksPath(transactionId), { method: "POST", body, idempotencyKey }),
+  updatePartnerTask: (transactionId: string, taskId: string, body: UpdatePartnerTaskRequest) =>
+    request<PartnerTask>(`${partnerTasksPath(transactionId)}/${enc(taskId)}/status`, { method: "POST", body }),
+  /** The tasks that are not done, across transactions. */
+  openPartnerTasks: ({ partnerType, health, page = 1 }: { partnerType?: string; health?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    if (partnerType) params.set("partnerType", partnerType);
+    if (health) params.set("health", health);
+    params.set("page", String(page));
+    params.set("pageSize", "20");
+    return request<PartnerTaskPage>(`/bff/api/partner-tasks?${params}`);
   },
 };
 

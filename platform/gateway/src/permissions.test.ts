@@ -41,6 +41,16 @@ const ROUTES: { method: Method; path: string; permission: keyof typeof permissio
   { method: "post", path: "/api/v3/transactions/t-1/documents/d-1/review", permission: "compliance:review", body: () => ({ decision: "accepted" }) },
   { method: "post", path: "/api/v3/transactions/t-1/checklist/approve", permission: "compliance:review", body: () => ({}) },
   { method: "get", path: "/api/v3/compliance/files", permission: "compliance:review" },
+  { method: "get", path: "/api/v3/transactions/t-1/partner-tasks", permission: "transaction:read" },
+  {
+    method: "post",
+    path: "/api/v3/transactions/t-1/partner-tasks",
+    permission: "partner:manage",
+    body: () => ({ partnerType: "title", title: "Title search", company: "Lone Star Title", slaHours: 240 }),
+  },
+  { method: "post", path: "/api/v3/transactions/t-1/partner-tasks/p-1/status", permission: "partner:manage", body: () => ({ status: "done" }) },
+  { method: "get", path: "/api/v3/partner-tasks", permission: "partner:read" },
+  { method: "get", path: "/api/v3/transactions/t-1/closing-readiness", permission: "transaction:read" },
 ];
 
 // One test per role and route, generated from permissions.json: the data is the specification.
@@ -69,10 +79,14 @@ describe("permission matrix", () => {
     await request(app).post("/api/v3/transactions").set(await authFor("finance")).send(createBodyFor("finance"));
     await request(app).post("/api/v3/transactions/t-1/milestones/m-1/complete").set(await authFor("finance")).send({});
     await request(app).post("/api/v3/transactions/t-1/checklist/approve").set(await authFor("coordinator")).send({});
+    await request(app).post("/api/v3/transactions/t-1/partner-tasks").set(await authFor("finance")).send({});
+    await request(app).get("/api/v3/partner-tasks").set(await authFor("finance"));
     expect(audits()).toEqual([
       expect.objectContaining({ actorId: "u-finance", role: "finance", action: "transaction.create", outcome: "denied", resourceType: "transaction" }),
       expect.objectContaining({ actorId: "u-finance", action: "milestone.complete", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
       expect.objectContaining({ actorId: "u-coordinator", action: "compliance.review", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
+      expect.objectContaining({ actorId: "u-finance", action: "partner.manage", outcome: "denied", resourceType: "transaction", resourceId: "t-1" }),
+      expect.objectContaining({ actorId: "u-finance", action: "partner.read", outcome: "denied", resourceType: "partner" }),
     ]);
   });
 });

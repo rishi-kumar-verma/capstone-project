@@ -51,7 +51,7 @@ export function formatDateTime(value: string): string {
 
 export const AGENT_STATUSES: Record<string, string> = { onboarding: "Onboarding", active: "Active" };
 export const LICENSE_STATUSES: Record<string, string> = { pending: "Pending", verified: "Verified", rejected: "Rejected" };
-export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract" };
+export const LISTING_STATUSES: Record<string, string> = { draft: "Draft", active: "Active", under_contract: "Under contract", sold: "Sold" };
 export const OFFER_STATUSES: Record<string, string> = { received: "Received", accepted: "Accepted", rejected: "Rejected" };
 /** A compliance file's state, in the order the reviewer works through them. */
 export const FILE_STATES: Record<string, string> = {
@@ -60,6 +60,22 @@ export const FILE_STATES: Record<string, string> = {
   ready_to_approve: "Ready to approve",
   approved: "Approved",
 };
+export const PARTNER_TYPES: Record<string, string> = {
+  escrow: "Escrow",
+  title: "Title",
+  mortgage: "Mortgage",
+  inspection: "Inspection",
+  appraisal: "Appraisal",
+};
+export const TASK_STATUSES: Record<string, string> = {
+  assigned: "Assigned",
+  in_progress: "In progress",
+  blocked: "Blocked",
+  escalated: "Escalated",
+  done: "Done",
+};
+/** An open partner task's health, most urgent first. */
+export const TASK_HEALTH: Record<string, string> = { overdue: "Overdue", due_soon: "Due soon", on_track: "On track" };
 export const PROPERTY_TYPES: Record<string, string> = {
   single_family: "Single family",
   condo: "Condo",

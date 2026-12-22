@@ -91,6 +91,18 @@ declare class Client extends HealthService.Client {
     acceptOffer(rc: common_ttypes.RequestContext, offerId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Listing)=>void): void;
 
     /**
+     * Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+     * sale closes. Doing it again changes nothing.
+     */
+    markSold(rc: common_ttypes.RequestContext, offerId: string): Promise<Listing>;
+
+    /**
+     * Under contract -> Sold, for the listing whose accepted offer this is (ADR-013). transaction-go calls it as the
+     * sale closes. Doing it again changes nothing.
+     */
+    markSold(rc: common_ttypes.RequestContext, offerId: string, callback: (error: common_ttypes.NotFound | common_ttypes.Conflict, response: Listing)=>void): void;
+
+    /**
      * With a reason of 1-500 characters.
      */
     rejectOffer(rc: common_ttypes.RequestContext, offerId: string, reason: string): Promise<Listing>;
@@ -124,6 +136,7 @@ declare class Processor extends HealthService.Processor {
     process_publishListing(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_recordOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_acceptOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
+    process_markSold(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_rejectOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_listAcceptedOffers(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;
     process_getOffer(seqid: number, input: thrift.TProtocol, output: thrift.TProtocol): void;

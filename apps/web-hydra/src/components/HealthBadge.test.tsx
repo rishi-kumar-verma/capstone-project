@@ -6,6 +6,7 @@ describe("HealthBadge", () => {
   it.each([
     ["on_track", "On track"],
     ["at_risk", "At risk"],
+    ["due_soon", "Due soon"],
     ["overdue", "Overdue"],
     ["complete", "Complete"],
     ["mystery", "Unknown"],
